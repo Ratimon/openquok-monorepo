@@ -1,0 +1,20 @@
+{
+  "_note": "Story format #2 from AGENTS.md §5.4 — map topics and hooks before brief slot 2.",
+  "formatNumber": 2,
+  "formatName": "Why (explainer)",
+  "fits": "An everyday thing or natural effect whose mechanism can be drawn step by step",
+  "frameworks": ["Explain (STORYTELLING.md §8)"],
+  "suggestedCatalogKeys": ["s01", "s05", "s11", "s18", "s26", "s27", "s29", "s32", "s34", "s35", "s38", "s50", "s51"],
+  "hookShapes": [
+    "Why [everyday object] [does something you never questioned]",
+    "The [small thing] in your pocket has [N] moving parts",
+    "What teachers told you about [topic] was only half right"
+  ],
+  "chapterShapesForLongForm": {
+    "coldOpen": "Question under 15 words; first line under ~3 s",
+    "middleChapters": "One fresh analogy per chapter; mechanism revealed in steps",
+    "close": "Pay off the opening question in three points"
+  },
+  "pairWithBrief": "./brief-7-slot-default.json",
+  "seriesPlanning": "Add one row per episode in channel/series.md with this format number and a sourced hook."
+}

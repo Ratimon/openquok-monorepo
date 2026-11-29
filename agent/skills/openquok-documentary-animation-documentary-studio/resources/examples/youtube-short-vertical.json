@@ -1,0 +1,24 @@
+{
+  "_note": "Native 9:16 Short from step 12 — not a center crop of the long video. Upload the Short MP4 via openquok upload before scheduling.",
+  "scheduledAt": "2026-01-16T12:00:00.000Z",
+  "status": "scheduled",
+  "body": "One layer from the long episode — self-contained hook and payoff.\n\nFull deep dive: <link or handle>",
+  "integrationIds": ["<integration-id>"],
+  "media": [
+    {
+      "id": "<short-media-id>",
+      "path": "https://cdn.example.com/episodes/ep01/shorts/sh01.mp4"
+    }
+  ],
+  "providerSettingsByIntegrationId": {
+    "<integration-id>": {
+      "title": "The number almost nobody knows about coffee shipping",
+      "type": "public",
+      "selfDeclaredMadeForKids": "no",
+      "tags": [
+        { "value": "shorts", "label": "shorts" },
+        { "value": "coffee", "label": "coffee" }
+      ]
+    }
+  }
+}

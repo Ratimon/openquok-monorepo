@@ -1,0 +1,55 @@
+{
+  "_note": "Explainer Collage pack (book styles 21–26). All require Wikimedia Commons photos via scripts/commons.ts and ATTRIBUTION.md per episode.",
+  "packName": "Explainer Collage",
+  "photoRules": {
+    "fetch": "bun <skill-folder>/scripts/commons.ts search \"<keyword>\" --take 3 --out public/epNN/photos",
+    "licencesAllowed": ["public domain", "CC0", "CC BY", "CC BY-SA"],
+    "licencesRejected": ["NC", "ND", "missing licence"],
+    "onScreenCredit": "Author, licence, Wikimedia Commons — inside safe area while photo is visible",
+    "artifacts": ["photos.json", "ATTRIBUTION.md"]
+  },
+  "styles": [
+    {
+      "bookNumber": 21,
+      "catalogKey": "s21",
+      "nameEn": "Explainer Collage: Cut-out Archive",
+      "sampleTopic": "A sports upset told through halftone cut-outs",
+      "designDnaFlag": "--style 21"
+    },
+    {
+      "bookNumber": 22,
+      "catalogKey": "s22",
+      "nameEn": "Explainer Collage: Highlighted Dossier",
+      "sampleTopic": "A declassified letter, line by line",
+      "designDnaFlag": "--style 22"
+    },
+    {
+      "bookNumber": 23,
+      "catalogKey": "s23",
+      "nameEn": "Explainer Collage: Grain Type Essay",
+      "sampleTopic": "One number that reframes a famous disaster",
+      "designDnaFlag": "--style 23"
+    },
+    {
+      "bookNumber": 24,
+      "catalogKey": "s24",
+      "nameEn": "Explainer Collage: Riso Data Print",
+      "sampleTopic": "Five figures about food waste",
+      "designDnaFlag": "--style 24"
+    },
+    {
+      "bookNumber": 25,
+      "catalogKey": "s25",
+      "nameEn": "Explainer Collage: Contact Sheet & Loupe",
+      "sampleTopic": "Who took the iconic photo and why it almost never ran",
+      "designDnaFlag": "--style 25"
+    },
+    {
+      "bookNumber": 26,
+      "catalogKey": "s26",
+      "nameEn": "Explainer Collage: Annotated Photo & Map Snippets",
+      "sampleTopic": "Pointing at a dam on a historical map",
+      "designDnaFlag": "--style 26"
+    }
+  ]
+}

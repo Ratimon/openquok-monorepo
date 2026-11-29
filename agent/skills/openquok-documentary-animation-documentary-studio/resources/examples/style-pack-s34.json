@@ -1,0 +1,18 @@
+{
+  "catalogKey": "s34",
+  "bookNumber": 34,
+  "nameEn": "Claymation Look",
+  "fit": "animals, nature, the body, approachable science—warm and easy for all ages",
+  "designDna": {
+    "exampleChannel": "Clay Critters",
+    "exampleNiche": "nature and body science for families",
+    "command": "bun <skill-folder>/scripts/design-dna.ts \"Clay Critters\" \"nature and body science for families\" --style 34"
+  },
+  "recommendedFormats": [2, 5, 8],
+  "sampleEpisode": {
+    "title": "How a sea otter keeps warm",
+    "formatNumber": 2,
+    "mainPicture": "squash-and-stretch clay critter on a miniature set"
+  },
+  "renderNote": "Heavy blur and 12 fps stepping — budget extra render time in step 11."
+}

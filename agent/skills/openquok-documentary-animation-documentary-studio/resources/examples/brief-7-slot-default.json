@@ -1,0 +1,56 @@
+{
+  "_note": "Seven-slot episode brief (AGENTS.md §8 step 1). Copy to episodes/epNN/brief.json or merge into brief.md after human confirms.",
+  "workingTitle": "<working title>",
+  "slots": {
+    "1_topicAndAngle": {
+      "topic": "<specific subject>",
+      "viewerQuestion": "<one question that makes someone stop scrolling>",
+      "paradoxOrTwist": "<most people think X; sources show Y>"
+    },
+    "2_formatAndLength": {
+      "formatNumber": 2,
+      "formatName": "Why (explainer)",
+      "reason": "<why this format fits the topic>",
+      "length": "10 min long + 3 Shorts (45–60 s each, native 9:16)"
+    },
+    "3_narratorAndTone": {
+      "narrator": "second person",
+      "tone": "curious, calm, no hype",
+      "language": "en",
+      "politeParticle": null
+    },
+    "4_lookAndHost": {
+      "styleCard": "STYLE-CARD.md",
+      "bookStyleNumber": 5,
+      "catalogKey": "s05",
+      "hostOrHero": "<channel mascot or hero object>",
+      "roleInStory": "<how the host carries this episode>"
+    },
+    "5_mainPicture": {
+      "type": "cutaway",
+      "description": "<the one visual that carries the episode>",
+      "eraOrPlace": "<when/where>",
+      "mood": "<warm / clinical / tense>",
+      "needsNewKitPiece": false
+    },
+    "6_signatureMoments": [
+      {
+        "visual": "<image or gag worth stopping for>",
+        "spokenWord": "<word that pops it>"
+      },
+      {
+        "visual": "<second signature shot>",
+        "spokenWord": "<...>"
+      }
+    ],
+    "closingImage": "<returns to the cold-open hook>",
+    "7_offLimits": [
+      "no jokes about victims",
+      "no unsourced numbers in the hook",
+      "no real living people mocked"
+    ]
+  },
+  "sourcesToVerifyInStep2": [
+    "<claim you will need two dated sources for>"
+  ]
+}

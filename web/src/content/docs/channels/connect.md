@@ -36,7 +36,7 @@ Pick the network you want. OpenQuok picks the connection flow for that platform 
 ## Directory launch in Add Channel
 
 <Callout type="note">
-<p>The same <strong>Add Channel</strong> picker lists <strong>directory launch</strong> destinations. OpenQuok does not sign you in on the directory site. Build a product profile on <a href="/account/products">My Dashboard</a> → <strong>Products</strong> tab, then click <strong>Launch to directory</strong> — the <a href="/docs/installation/chrome-extension">browser extension</a> autofills after you install from the  <DocsExternalLink href={chromeWebStoreHref}>{chromeWebStoreLinkLabel}</DocsExternalLink>  listing on Chrome. You submit on the directory. See <a href="/docs/directory-submission">Directory submission</a>.</p>
+<p>The same <strong>Add Channel</strong> picker lists <strong>directory launch</strong> destinations. OpenQuok does not sign you in on the directory site. Build a product profile on <a href="/account/products">My Dashboard</a> → <strong>Products</strong> tab, then click <strong>Launch to directory</strong> — the <a href="/docs/installation/chrome-extension">browser extension</a> autofills after you install from the  <DocsExternalLink href={chromeWebStoreHref}>{chromeWebStoreLinkLabel}</DocsExternalLink>. See <a href="/docs/directory-submission">Directory submission</a>.</p>
 </Callout>
 
 ## Connection flows

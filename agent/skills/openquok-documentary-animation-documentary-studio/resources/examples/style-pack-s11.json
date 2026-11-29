@@ -1,0 +1,18 @@
+{
+  "catalogKey": "s11",
+  "bookNumber": 11,
+  "nameEn": "Manim-Style Math",
+  "fit": "math, logic puzzles, probability, visual proofs",
+  "designDna": {
+    "exampleChannel": "Probability Playground",
+    "exampleNiche": "visual math and logic puzzles",
+    "command": "bun <skill-folder>/scripts/design-dna.ts \"Probability Playground\" \"visual math and logic puzzles\" --style 11"
+  },
+  "recommendedFormats": [2, 7, 8],
+  "sampleEpisode": {
+    "title": "Why the birthday paradox is not a trick",
+    "formatNumber": 2,
+    "mainPicture": "equations morphing on a near-black canvas"
+  },
+  "seeAlso": ["./long-plan-10min-template.json"]
+}

@@ -1,0 +1,35 @@
+{
+  "_note": "Chapter plan shape (AGENTS.md §8.1). Write to episodes/epNN/plan.json after outline approval.",
+  "title": "<working title>",
+  "description": "<Two-sentence summary for YouTube and upload.md.>",
+  "lang": "en",
+  "targetDurationMinutes": 10,
+  "chapters": [
+    { "id": "c1", "title": "<cold open — hook question>" },
+    { "id": "c2", "title": "<chapter 2 title as shown on YouTube>" },
+    { "id": "c3", "title": "<chapter 3 — different main picture type from c2>" },
+    { "id": "c4", "title": "<mid-video CTA chapter (~35–45% of runtime)>" },
+    { "id": "c5", "title": "<chapter 5>" },
+    { "id": "c6", "title": "<heaviest evidence or mechanism>" },
+    { "id": "c7", "title": "<the ‘but’ turn>" },
+    { "id": "c8", "title": "<close — recap + comment question + end card>" }
+  ],
+  "sources": [
+    {
+      "title": "<source title>",
+      "publisher": "<publisher>",
+      "url": "https://example.org/source",
+      "published": "2024-06-01",
+      "accessed": "2026-11-29"
+    }
+  ],
+  "tags": ["documentary", "explainer", "<niche tag>"],
+  "video": "ep01-final.mp4",
+  "thumbnail": "thumb-a.jpg",
+  "midVideoCtaChapterId": "c4",
+  "shortsPlanned": [
+    { "id": "sh01", "topic": "<self-contained incident 1>", "formatNumber": 2 },
+    { "id": "sh02", "topic": "<incident 2>", "formatNumber": 7 },
+    { "id": "sh03", "topic": "<incident 3>", "formatNumber": 9 }
+  ]
+}

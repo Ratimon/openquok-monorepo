@@ -2,7 +2,7 @@
 title: Overview - Other skills
 description: Sibling agent skills that extend openquok-core  (e.g. research, media generation, posting).
 order: 0
-lastUpdated: 2026-08-03
+lastUpdated: 2026-11-29
 sidebar:
   label: Overview
 ---
@@ -24,6 +24,7 @@ They **never replace** openquok-core. Install core + the CLI first, then add the
 <CardGrid>
 <LinkCard title="openquok-tiktok-slideshow" description="Research a niche, lock a consistent character, generate portrait slides, overlay text, and draft a TikTok photo carousel via openquok-core" href="/docs/other-skills/openquok-tiktok-slideshow" />
 <LinkCard title="openquok-directory-launch" description="Product profiles, directory variants, listing readiness, and cached directory SEO via directory:* CLI or MCP directory tools" href="/docs/other-skills/openquok-directory-launch" />
+<LinkCard title="openquok-documentary-animation-documentary-studio" description="Faceless YouTube with 51 Remotion styles, Design DNA, and chunked long render — optional openquok-core to schedule after approval" href="/docs/other-skills/openquok-documentary-animation-documentary-studio" />
 </CardGrid>
 
 ## Related Section(s)

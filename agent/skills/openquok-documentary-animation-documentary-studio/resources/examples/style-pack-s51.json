@@ -1,0 +1,20 @@
+{
+  "catalogKey": "s51",
+  "bookNumber": 51,
+  "nameEn": "Night Explainer",
+  "fit": "everyday science questions, global economics through objects, home-safety myths, travel and energy",
+  "designDna": {
+    "exampleChannel": "One Question a Night",
+    "exampleNiche": "calm nightly explainers on everyday objects",
+    "command": "bun <skill-folder>/scripts/design-dna.ts \"One Question a Night\" \"calm nightly explainers on everyday objects\" --style 51"
+  },
+  "channelStarter": "../../references/NIGHT-CHANNEL.md",
+  "recommendedFormats": [2, 3, 6, 8],
+  "coverSystem": "Built-in two-series 9:16 covers — first frame equals cover; 180 px legibility check",
+  "sampleEpisode": {
+    "title": "Why streetlights look orange from space",
+    "formatNumber": 2,
+    "mainPicture": "single hero object under amber practical lights"
+  },
+  "warning": "Do not copy demo channel name or headlines verbatim — build the human's own niche mix from the template."
+}

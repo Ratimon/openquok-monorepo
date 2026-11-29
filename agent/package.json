@@ -23,6 +23,9 @@
     "publish:clawhub:tiktok-slideshow:manual": "clawhub skill publish ./skills/openquok-tiktok-slideshow --slug openquok-tiktok-slideshow --name \"OpenQuok TikTok Slideshow\"",
     "publish:clawhub:directory-launch:dry-run": "clawhub skill publish ./skills/openquok-directory-launch --slug openquok-directory-launch --name \"OpenQuok Directory Launch\" --dry-run",
     "publish:clawhub:directory-launch:manual": "clawhub skill publish ./skills/openquok-directory-launch --slug openquok-directory-launch --name \"OpenQuok Directory Launch\"",
+    "publish:clawhub:documentary-animation-studio:dry-run": "clawhub skill publish ./skills/openquok-documentary-animation-documentary-studio --slug openquok-documentary-animation-documentary-studio --name \"OpenQuok Documentary Animation Studio\" --dry-run",
+    "publish:clawhub:documentary-animation-studio:manual": "clawhub skill publish ./skills/openquok-documentary-animation-documentary-studio --slug openquok-documentary-animation-documentary-studio --name \"OpenQuok Documentary Animation Studio\"",
+    "typecheck:documentary-animation-scripts": "tsc -p skills/openquok-documentary-animation-documentary-studio/scripts/tsconfig.json",
     "prepublishOnly": "pnpm run build"
   },
   "publishConfig": {
@@ -82,6 +85,7 @@
   "devDependencies": {
     "@faker-js/faker": "^10.3.0",
     "@types/node": "^25.6.0",
+    "bun-types": "^1.2.23",
     "@types/yargs": "^17.0.33",
     "tsup": "^8.5.1",
     "tsx": "^4.20.5",

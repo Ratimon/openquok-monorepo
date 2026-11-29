@@ -129,6 +129,8 @@
     "publish:clawhub:tiktok-slideshow:manual": "pnpm --filter ./agent run publish:clawhub:tiktok-slideshow:manual",
     "publish:clawhub:directory-launch:dry-run": "pnpm --filter ./agent run publish:clawhub:directory-launch:dry-run",
     "publish:clawhub:directory-launch:manual": "pnpm --filter ./agent run publish:clawhub:directory-launch:manual",
+    "publish:clawhub:documentary-animation-studio:dry-run": "pnpm --filter ./agent run publish:clawhub:documentary-animation-studio:dry-run",
+    "publish:clawhub:documentary-animation-studio:manual": "pnpm --filter ./agent run publish:clawhub:documentary-animation-studio:manual",
     "release:notes": "node scripts/release-notes.mjs"
   },
   "keywords": [],

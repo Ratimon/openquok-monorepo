@@ -102,7 +102,7 @@ pnpm backend:db:backfill-listings-playbooks -- --dry-run --slug viral-tiktok-car
 
 ### Verify in the app
 
-With the web and API dev servers running, open <a href="/building-blocks">Building Blocks</a> and <code>/building-blocks/openquok-core</code>, then <a href="/playbooks">Playbooks</a> and <code>/playbooks/viral-tiktok-carousel</code>. Confirm cards, publish state, tags, and playbook stack members match the JSON catalogs.
+With the web and API dev servers running, open <a href="/building-blocks">Building Blocks</a> and <a href="/creators/openquok/building-blocks/openquok-core">OpenQuok Core</a> (detail URLs are `/creators/{owner}/building-blocks/{slug}`), then <a href="/playbooks">Playbooks</a> and <a href="/creators/openquok/playbooks/viral-tiktok-carousel">Viral TikTok Carousel</a>. Confirm cards, publish state, tags, and playbook stack members match the JSON catalogs.
 
 <Callout type="note">
 <p>If <Badge text="CACHE_ENABLED" variant="envBackend" /> is <code>true</code> but Redis is not running, listing API responses can hang until cache read times out. Use a running Redis instance or disable cache in <Badge text="backend/.env.development.local" variant="envBackend" /> while verifying locally.</p>

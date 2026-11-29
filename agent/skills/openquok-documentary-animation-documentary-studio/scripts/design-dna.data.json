@@ -1,0 +1,1632 @@
+{
+ "generated": "openquok-documentary-animation-documentary-studio/scripts/design-dna.data.json",
+ "roleUse": {
+  "bg": "background of every scene",
+  "surface": "cards, panels, caption boxes",
+  "ink": "text and outlines on bg / surface",
+  "primary": "main subject, side A, current item",
+  "accent": "second subject, side B, arrows",
+  "highlight": "keyword marker, the one thing to look at"
+ },
+ "palettes": [
+  {
+   "id": "lagoon",
+   "nameEn": "Night Lagoon",
+   "dark": true,
+   "colors": {
+    "bg": "#0F2E33",
+    "surface": "#173F45",
+    "ink": "#EAF4F1",
+    "primary": "#2FB9A6",
+    "accent": "#F2C14E",
+    "highlight": "#FF7A8A"
+   }
+  },
+  {
+   "id": "terracotta",
+   "nameEn": "Terracotta",
+   "dark": false,
+   "colors": {
+    "bg": "#F4E8DA",
+    "surface": "#FFF8EE",
+    "ink": "#2A1E17",
+    "primary": "#B5523B",
+    "accent": "#3D6B7A",
+    "highlight": "#F0B429"
+   }
+  },
+  {
+   "id": "plum",
+   "nameEn": "Plum Night",
+   "dark": true,
+   "colors": {
+    "bg": "#241430",
+    "surface": "#33203F",
+    "ink": "#F5EAF7",
+    "primary": "#B576D6",
+    "accent": "#6FD3C1",
+    "highlight": "#FFD166"
+   }
+  },
+  {
+   "id": "sage",
+   "nameEn": "Sage Field",
+   "dark": false,
+   "colors": {
+    "bg": "#E9EEE3",
+    "surface": "#F8FAF5",
+    "ink": "#1F2A22",
+    "primary": "#5E7D5A",
+    "accent": "#C2583E",
+    "highlight": "#E8C547"
+   }
+  },
+  {
+   "id": "cobalt",
+   "nameEn": "Cobalt Paper",
+   "dark": false,
+   "colors": {
+    "bg": "#F2F0EB",
+    "surface": "#FFFFFF",
+    "ink": "#111111",
+    "primary": "#1E4BD2",
+    "accent": "#E94F64",
+    "highlight": "#9BE15D"
+   }
+  },
+  {
+   "id": "moss",
+   "nameEn": "Midnight Moss",
+   "dark": true,
+   "colors": {
+    "bg": "#12160F",
+    "surface": "#1F271A",
+    "ink": "#EDEFE4",
+    "primary": "#9BC53D",
+    "accent": "#E4C1F9",
+    "highlight": "#FDE74C"
+   }
+  },
+  {
+   "id": "roseclay",
+   "nameEn": "Rose Clay",
+   "dark": false,
+   "colors": {
+    "bg": "#F6E3DE",
+    "surface": "#FFF4F1",
+    "ink": "#3A1F24",
+    "primary": "#C44D6A",
+    "accent": "#2F7F79",
+    "highlight": "#F7B538"
+   }
+  },
+  {
+   "id": "ice",
+   "nameEn": "Ice Morning",
+   "dark": false,
+   "colors": {
+    "bg": "#EAF2F8",
+    "surface": "#FFFFFF",
+    "ink": "#0E2235",
+    "primary": "#2C7DA0",
+    "accent": "#D1495B",
+    "highlight": "#FFD23F"
+   }
+  },
+  {
+   "id": "neon",
+   "nameEn": "Charcoal Neon",
+   "dark": true,
+   "colors": {
+    "bg": "#141414",
+    "surface": "#222222",
+    "ink": "#F2F2F2",
+    "primary": "#3DF2FF",
+    "accent": "#FF4FD8",
+    "highlight": "#B6FF3D"
+   }
+  },
+  {
+   "id": "mustard",
+   "nameEn": "Mustard Ink",
+   "dark": false,
+   "colors": {
+    "bg": "#F3E6C4",
+    "surface": "#FBF3DD",
+    "ink": "#1E1B16",
+    "primary": "#2B4C7E",
+    "accent": "#A23E48",
+    "highlight": "#2E8B83"
+   }
+  },
+  {
+   "id": "forest",
+   "nameEn": "Deep Forest",
+   "dark": true,
+   "colors": {
+    "bg": "#10261C",
+    "surface": "#183829",
+    "ink": "#EFF5EE",
+    "primary": "#4FB477",
+    "accent": "#F4A259",
+    "highlight": "#F9E784"
+   }
+  },
+  {
+   "id": "lilac",
+   "nameEn": "Lilac Study",
+   "dark": false,
+   "colors": {
+    "bg": "#EEE8F6",
+    "surface": "#FAF7FD",
+    "ink": "#261C33",
+    "primary": "#6A4C93",
+    "accent": "#1A936F",
+    "highlight": "#FFC857"
+   }
+  },
+  {
+   "id": "sandsea",
+   "nameEn": "Sand & Sea",
+   "dark": false,
+   "colors": {
+    "bg": "#F1E3C8",
+    "surface": "#FAF1DF",
+    "ink": "#1B2B34",
+    "primary": "#1C7C8C",
+    "accent": "#D1495B",
+    "highlight": "#EDAE49"
+   }
+  },
+  {
+   "id": "graphite",
+   "nameEn": "Graphite Lime",
+   "dark": true,
+   "colors": {
+    "bg": "#1C1F24",
+    "surface": "#2A2E35",
+    "ink": "#E8EAED",
+    "primary": "#A3E635",
+    "accent": "#60A5FA",
+    "highlight": "#FACC15"
+   }
+  },
+  {
+   "id": "cocoa",
+   "nameEn": "Cocoa",
+   "dark": true,
+   "colors": {
+    "bg": "#2B1D16",
+    "surface": "#3A2A21",
+    "ink": "#F6EBDD",
+    "primary": "#D9A066",
+    "accent": "#7FB7BE",
+    "highlight": "#F25C54"
+   }
+  },
+  {
+   "id": "mint",
+   "nameEn": "Mint Cream",
+   "dark": false,
+   "colors": {
+    "bg": "#E3F4EC",
+    "surface": "#F7FCF9",
+    "ink": "#13322B",
+    "primary": "#1F8A70",
+    "accent": "#FF6F59",
+    "highlight": "#FFE45E"
+   }
+  },
+  {
+   "id": "wine",
+   "nameEn": "Wine Cellar",
+   "dark": true,
+   "colors": {
+    "bg": "#2A0F1A",
+    "surface": "#3B1726",
+    "ink": "#FBEFF2",
+    "primary": "#E05780",
+    "accent": "#9AD1D4",
+    "highlight": "#F2D16B"
+   }
+  },
+  {
+   "id": "slate",
+   "nameEn": "Slate Blue",
+   "dark": true,
+   "colors": {
+    "bg": "#2E3A59",
+    "surface": "#3B4A6B",
+    "ink": "#F1F4FA",
+    "primary": "#7DA2FF",
+    "accent": "#F7A1C4",
+    "highlight": "#C7F464"
+   }
+  },
+  {
+   "id": "redline",
+   "nameEn": "Red Line Paper",
+   "dark": false,
+   "colors": {
+    "bg": "#FBF7EF",
+    "surface": "#FFFFFF",
+    "ink": "#222222",
+    "primary": "#C1121F",
+    "accent": "#3A6EA5",
+    "highlight": "#8ECAE6"
+   }
+  },
+  {
+   "id": "olive",
+   "nameEn": "Olive & Coral",
+   "dark": false,
+   "colors": {
+    "bg": "#EDEBDD",
+    "surface": "#F9F8F1",
+    "ink": "#2B2A1F",
+    "primary": "#6B705C",
+    "accent": "#E07A5F",
+    "highlight": "#81B29A"
+   }
+  },
+  {
+   "id": "deepsea",
+   "nameEn": "Deep Sea",
+   "dark": true,
+   "colors": {
+    "bg": "#061A2B",
+    "surface": "#0D2A40",
+    "ink": "#E9F5FB",
+    "primary": "#48CAE4",
+    "accent": "#E9F5DB",
+    "highlight": "#FF8FAB"
+   }
+  },
+  {
+   "id": "butter",
+   "nameEn": "Butter Pop",
+   "dark": false,
+   "colors": {
+    "bg": "#FFF3C4",
+    "surface": "#FFFBEA",
+    "ink": "#2D2A26",
+    "primary": "#3A86FF",
+    "accent": "#8338EC",
+    "highlight": "#FF006E"
+   }
+  },
+  {
+   "id": "stone",
+   "nameEn": "Smooth Stone",
+   "dark": false,
+   "colors": {
+    "bg": "#E7E5E0",
+    "surface": "#F5F4F1",
+    "ink": "#1C1C1C",
+    "primary": "#3D405B",
+    "accent": "#81B29A",
+    "highlight": "#F2CC8F"
+   }
+  },
+  {
+   "id": "ember",
+   "nameEn": "Ember Night",
+   "dark": true,
+   "colors": {
+    "bg": "#1A1423",
+    "surface": "#2A2136",
+    "ink": "#F4EDE4",
+    "primary": "#F28482",
+    "accent": "#84A59D",
+    "highlight": "#F6BD60"
+   }
+  }
+ ],
+ "fontPairs": [
+  [
+   "Inter",
+   "Source Sans 3"
+  ],
+  [
+   "Montserrat",
+   "Roboto"
+  ],
+  [
+   "Playfair Display",
+   "Lato"
+  ],
+  [
+   "Oswald",
+   "Open Sans"
+  ],
+  [
+   "Bebas Neue",
+   "Roboto"
+  ],
+  [
+   "Poppins",
+   "Nunito"
+  ],
+  [
+   "Raleway",
+   "Merriweather"
+  ],
+  [
+   "Space Grotesk",
+   "DM Sans"
+  ],
+  [
+   "Work Sans",
+   "Lora"
+  ],
+  [
+   "Archivo",
+   "Inter"
+  ],
+  [
+   "Rubik",
+   "Karla"
+  ],
+  [
+   "Josefin Sans",
+   "Crimson Pro"
+  ],
+  [
+   "Lexend",
+   "Source Serif 4"
+  ],
+  [
+   "Outfit",
+   "IBM Plex Sans"
+  ],
+  [
+   "Sora",
+   "Inter"
+  ],
+  [
+   "Literata",
+   "Inter"
+  ]
+ ],
+ "captions": [
+  {
+   "id": "chip",
+   "en": "rounded chip in the surface colour, ink text"
+  },
+  {
+   "id": "bar",
+   "en": "full-width bar with a primary-colour edge on the left"
+  },
+  {
+   "id": "tape",
+   "en": "paper tape strip, tilted 2-4°"
+  },
+  {
+   "id": "underline",
+   "en": "no box; the keyword gets a highlight underline"
+  },
+  {
+   "id": "outline",
+   "en": "thick outlined text, no box"
+  },
+  {
+   "id": "tag",
+   "en": "typewriter label on a paper tag with a string hole"
+  },
+  {
+   "id": "bubble",
+   "en": "speech bubble with a tail"
+  },
+  {
+   "id": "frame",
+   "en": "thin double-rule frame, museum-label feel"
+  }
+ ],
+ "signatures": [
+  "every keyword gets a highlight swipe, left to right, in 0.2 s",
+  "scene changes open as a circle growing from the thing being discussed",
+  "every number counts up, bounces and gets a primary underline",
+  "a channel badge in the corner turns half a turn at each chapter start",
+  "every new picture drops in tilted 6° and straightens",
+  "key words get a hand-drawn highlight circle",
+  "a diagonal band in the channel colour sweeps across between scenes",
+  "each chapter opens with a title card folding down from the top edge",
+  "before a key fact the frame freezes 0.3 s inside a primary frame",
+  "headlines split into two colour layers that slide together",
+  "at a twist the frame flashes the highlight colour for 2 frames, then a short shake",
+  "a highlight dot travels to whatever is being discussed",
+  "every chapter ends with a one-word stamp summing it up",
+  "every scene opens by pulling back from a small detail",
+  "the year or date rolls like a mechanical counter in a corner",
+  "one guide line keeps drawing itself across every scene"
+ ],
+ "textures": [
+  {
+   "id": "flat",
+   "en": "flat, no texture"
+  },
+  {
+   "id": "grain",
+   "en": "light film grain (overlay 0.10-0.15)"
+  },
+  {
+   "id": "paper",
+   "en": "paper fibres (multiply 0.10)"
+  },
+  {
+   "id": "halftone",
+   "en": "halftone dots on fills (6-8 px)"
+  },
+  {
+   "id": "canvas",
+   "en": "canvas weave (multiply 0.08)"
+  },
+  {
+   "id": "riso",
+   "en": "risograph ink speckle and 3 px misregistration"
+  }
+ ],
+ "motions": [
+  {
+   "id": "stepped",
+   "en": "stepped at 12 fps (stop-motion)"
+  },
+  {
+   "id": "smooth",
+   "en": "smooth ease-in-out, drifting camera"
+  },
+  {
+   "id": "snappy",
+   "en": "snappy springs with a small overshoot"
+  }
+ ],
+ "transitions": [
+  {
+   "id": "cut",
+   "en": "hard cut on the beat"
+  },
+  {
+   "id": "wipe",
+   "en": "paper-sheet wipe"
+  },
+  {
+   "id": "iris",
+   "en": "iris out / iris in"
+  },
+  {
+   "id": "push",
+   "en": "push slide sideways"
+  },
+  {
+   "id": "zoom",
+   "en": "match zoom: dive into one object that becomes the next scene"
+  },
+  {
+   "id": "fold",
+   "en": "fold like a sheet of paper"
+  }
+ ],
+ "niches": [
+  {
+   "re": "history|war|ancient|empire",
+   "ids": [
+    "s02",
+    "s04",
+    "s13",
+    "s21",
+    "s22",
+    "s23",
+    "s28",
+    "s31",
+    "s37",
+    "s40",
+    "s42",
+    "s45",
+    "s47",
+    "s49"
+   ]
+  },
+  {
+   "re": "science|space|nature|animal|body",
+   "ids": [
+    "s01",
+    "s11",
+    "s17",
+    "s18",
+    "s25",
+    "s27",
+    "s30",
+    "s34",
+    "s35",
+    "s38",
+    "s44",
+    "s51"
+   ]
+  },
+  {
+   "re": "mystery|crime|case|unsolved|creepy",
+   "ids": [
+    "s08",
+    "s12",
+    "s20",
+    "s22",
+    "s32",
+    "s49"
+   ]
+  },
+  {
+   "re": "business|money|brand|finance|econom",
+   "ids": [
+    "s10",
+    "s16",
+    "s24",
+    "s30",
+    "s41",
+    "s46",
+    "s51"
+   ]
+  },
+  {
+   "re": "kid|child|family|fable",
+   "ids": [
+    "s14",
+    "s15",
+    "s34",
+    "s42",
+    "s46",
+    "s48",
+    "s50"
+   ]
+  },
+  {
+   "re": "folk|culture|tradition",
+   "ids": [
+    "s14",
+    "s28",
+    "s40",
+    "s45",
+    "s47"
+   ]
+  },
+  {
+   "re": "how ?to|tutorial|tech|app|software",
+   "ids": [
+    "s20",
+    "s27",
+    "s29",
+    "s38",
+    "s39"
+   ]
+  },
+  {
+   "re": "data|stat|rank|number",
+   "ids": [
+    "s16",
+    "s17",
+    "s19",
+    "s24",
+    "s30",
+    "s43"
+   ]
+  },
+  {
+   "re": "language|word|trivia|quiz",
+   "ids": [
+    "s07",
+    "s09",
+    "s19",
+    "s39",
+    "s48"
+   ]
+  },
+  {
+   "re": "travel|place|city|geograph|map",
+   "ids": [
+    "s06",
+    "s26",
+    "s36",
+    "s40",
+    "s43"
+   ]
+  },
+  {
+   "re": "biograph|people|life of",
+   "ids": [
+    "s13",
+    "s15",
+    "s21",
+    "s33",
+    "s43"
+   ]
+  },
+  {
+   "re": "psycholog|self|mind|habit",
+   "ids": [
+    "s05",
+    "s09",
+    "s38",
+    "s39"
+   ]
+  },
+  {
+   "re": "sleep|calm|relax",
+   "ids": [
+    "s18",
+    "s35",
+    "s44",
+    "s51"
+   ]
+  },
+  {
+   "re": "art|museum|artifact",
+   "ids": [
+    "s25",
+    "s28",
+    "s32",
+    "s44",
+    "s45"
+   ]
+  },
+  {
+   "re": "food|cook|snack",
+   "ids": [
+    "s24",
+    "s34",
+    "s36"
+   ]
+  }
+ ],
+ "styles": [
+  {
+   "id": "s01",
+   "no": 1,
+   "nameEn": "Flat-Vector Science Explainer",
+   "fit": "science, space, animals, the human body, what-if questions",
+   "pack": null,
+   "palette": [
+    "#0B1D3A",
+    "#1B2A6B",
+    "#0E5E6F",
+    "#0A3D4A",
+    "#FF7A45",
+    "#FF4F81",
+    "#FFD23F",
+    "#3EC1D3",
+    "#7AE582"
+   ],
+   "fonts": [
+    "Baloo 2"
+   ]
+  },
+  {
+   "id": "s02",
+   "no": 2,
+   "nameEn": "Animated Campaign Map",
+   "fit": "war, battles, sieges, history with troop movements",
+   "pack": null,
+   "palette": [
+    "#D9CBA3",
+    "#9DB4C0",
+    "#6B5B45",
+    "#C0392B",
+    "#2E5EAA",
+    "#8A8A8A"
+   ],
+   "fonts": []
+  },
+  {
+   "id": "s03",
+   "no": 3,
+   "nameEn": "Countryballs",
+   "fit": "international relations, geopolitics with a humorous tone",
+   "pack": null,
+   "palette": [],
+   "fonts": []
+  },
+  {
+   "id": "s04",
+   "no": 4,
+   "nameEn": "Stick-Figure Comedy History",
+   "fit": "comedic history, real events that sound unbelievable",
+   "pack": null,
+   "palette": [
+    "#FAFAF7"
+   ],
+   "fonts": []
+  },
+  {
+   "id": "s05",
+   "no": 5,
+   "nameEn": "Whiteboard Doodle",
+   "fit": "psychology, study techniques, finance, self-improvement",
+   "pack": null,
+   "palette": [
+    "#FFFFFF",
+    "#F7F7F5",
+    "#E53935",
+    "#1E88E5",
+    "#FFEB3B",
+    "#2F3A33",
+    "#F3F3EE"
+   ],
+   "fonts": [
+    "Merriweather",
+    "Literata"
+   ]
+  },
+  {
+   "id": "s06",
+   "no": 6,
+   "nameEn": "Paper-Texture Documentary Map",
+   "fit": "places, history on maps, geopolitics, documentary tone",
+   "pack": null,
+   "palette": [
+    "#EFE6D2",
+    "#E3D5B8",
+    "#B9CED3",
+    "#5A4A3A",
+    "#FFE066",
+    "#D7263D",
+    "#1B998B"
+   ],
+   "fonts": [
+    "Playfair Display",
+    "IBM Plex Serif"
+   ]
+  },
+  {
+   "id": "s07",
+   "no": 7,
+   "nameEn": "Chat / Text-Message Story",
+   "fit": "dramatic events with dialogue, crises told through people on the scene",
+   "pack": null,
+   "palette": [
+    "#0A84FF",
+    "#E9E9EB",
+    "#06C755"
+   ],
+   "fonts": []
+  },
+  {
+   "id": "s08",
+   "no": 8,
+   "nameEn": "Iceberg Tiers",
+   "fit": "dives from what everyone knows toward what few know; works for almost any topic",
+   "pack": null,
+   "palette": [
+    "#BFE6FF",
+    "#EAF6FF",
+    "#0B3D5C",
+    "#020812"
+   ],
+   "fonts": []
+  },
+  {
+   "id": "s09",
+   "no": 9,
+   "nameEn": "Word-by-Word Kinetic Captions",
+   "fit": "short facts, word origins, famous phrases, concise explainers",
+   "pack": null,
+   "palette": [
+    "#FFD60A",
+    "#2EE59D",
+    "#0E0E10"
+   ],
+   "fonts": [
+    "Anton",
+    "Inter"
+   ]
+  },
+  {
+   "id": "s10",
+   "no": 10,
+   "nameEn": "Business-Story Infographic",
+   "fit": "business and brands, company growth, timelines, numbers",
+   "pack": null,
+   "palette": [
+    "#F7F5F0",
+    "#13233F",
+    "#D71920",
+    "#F5B700"
+   ],
+   "fonts": []
+  },
+  {
+   "id": "s11",
+   "no": 11,
+   "nameEn": "Manim-Style Math",
+   "fit": "math, logic puzzles, probability, visual proofs",
+   "pack": null,
+   "palette": [
+    "#111216",
+    "#58C4DD",
+    "#83C167",
+    "#FC6255",
+    "#FFFF00",
+    "#F4D35E",
+    "#5CD0B3",
+    "#F0AC5F"
+   ],
+   "fonts": []
+  },
+  {
+   "id": "s12",
+   "no": 12,
+   "nameEn": "Evidence-Board Mystery",
+   "fit": "unsolved mysteries, cold cases, investigations",
+   "pack": null,
+   "palette": [
+    "#0D0F12",
+    "#6B4F35",
+    "#EDE6D6",
+    "#C8102E",
+    "#F2A541"
+   ],
+   "fonts": [
+    "Courier Prime"
+   ]
+  },
+  {
+   "id": "s13",
+   "no": 13,
+   "nameEn": "Family Tree / Dynasty Chart",
+   "fit": "families, foreign royal houses, lineages, who married whom",
+   "pack": null,
+   "palette": [
+    "#FBFAF7",
+    "#C9A227",
+    "#B22234",
+    "#3A3A3A"
+   ],
+   "fonts": []
+  },
+  {
+   "id": "s14",
+   "no": 14,
+   "nameEn": "Storybook Fable (+ shadow-puppet variant)",
+   "fit": "folk tales, moral stories, children and family content",
+   "pack": null,
+   "palette": [
+    "#FFF8EC",
+    "#E07A5F",
+    "#81B29A",
+    "#F2CC8F",
+    "#3D405B",
+    "#F4A949"
+   ],
+   "fonts": [
+    "Noto Serif",
+    "Lora",
+    "Merriweather",
+    "Literata"
+   ]
+  },
+  {
+   "id": "s15",
+   "no": 15,
+   "nameEn": "Webtoon Vertical Scroll / Motion Comic",
+   "fit": "heartwarming true stories, animals, friendship, loyalty",
+   "pack": null,
+   "palette": [
+    "#C8B79A"
+   ],
+   "fonts": [
+    "Bangers",
+    "Montserrat"
+   ]
+  },
+  {
+   "id": "s16",
+   "no": 16,
+   "nameEn": "Bar-Chart Race / Data Race",
+   "fit": "rankings that change over time, economic comparisons, data-driven narratives",
+   "pack": null,
+   "palette": [],
+   "fonts": []
+  },
+  {
+   "id": "s17",
+   "no": 17,
+   "nameEn": "Scale & Number Zoom",
+   "fit": "big numbers, size comparisons, budgets, distances",
+   "pack": null,
+   "palette": [
+    "#05060A",
+    "#3EC1D3",
+    "#E040FB",
+    "#FFB300"
+   ],
+   "fonts": []
+  },
+  {
+   "id": "s18",
+   "no": 18,
+   "nameEn": "Calm Sleep-Story Ambient",
+   "fit": "bedtime stories, space, nature, slow-paced narration",
+   "pack": null,
+   "palette": [
+    "#070B1A",
+    "#6C6A9E",
+    "#D8C38A"
+   ],
+   "fonts": []
+  },
+  {
+   "id": "s19",
+   "no": 19,
+   "nameEn": "“Every X Explained” Icon Grid",
+   "fit": "complete sets, every item in a category explained, letters, types of things",
+   "pack": null,
+   "palette": [
+    "#F4F1EA",
+    "#3BB273",
+    "#F18F01",
+    "#2E86AB"
+   ],
+   "fonts": []
+  },
+  {
+   "id": "s20",
+   "no": 20,
+   "nameEn": "Analog Broadcast / Signal Intrusion",
+   "fit": "creepy mysteries, media and technology history",
+   "pack": null,
+   "palette": [
+    "#C0C0C0",
+    "#C0C000",
+    "#00C0C0",
+    "#00C000",
+    "#C000C0",
+    "#C00000",
+    "#0000C0"
+   ],
+   "fonts": []
+  },
+  {
+   "id": "s21",
+   "no": 21,
+   "nameEn": "Explainer Collage: Cut-out Archive",
+   "fit": "history with real photos, strange but true events, sports and historical figures",
+   "pack": "Explainer Collage",
+   "palette": [
+    "#1D5B58",
+    "#F1E8D6",
+    "#E2B33C",
+    "#D9573B"
+   ],
+   "fonts": [
+    "Courier Prime",
+    "Anton"
+   ]
+  },
+  {
+   "id": "s22",
+   "no": 22,
+   "nameEn": "Explainer Collage: Highlighted Dossier",
+   "fit": "document-driven stories: secret letters, historical cases, contracts, newly released reports, or news line by line",
+   "pack": "Explainer Collage",
+   "palette": [
+    "#23272B",
+    "#F4EFE3",
+    "#1C1D20",
+    "#6E675A",
+    "#B6F23A",
+    "#C8322B",
+    "#0C0D0E",
+    "#F6FBFF"
+   ],
+   "fonts": [
+    "IBM Plex Sans",
+    "Courier Prime",
+    "Literata"
+   ]
+  },
+  {
+   "id": "s23",
+   "no": 23,
+   "nameEn": "Explainer Collage: Grain Type Essay",
+   "fit": "strange but true history, disasters, famous cases, or stories with few old photos but striking numbers",
+   "pack": "Explainer Collage",
+   "palette": [
+    "#0E0C0A",
+    "#EFE7DA",
+    "#D98E3A",
+    "#F2B460"
+   ],
+   "fonts": [
+    "Playfair Display",
+    "Oswald",
+    "Anton",
+    "Inter"
+   ]
+  },
+  {
+   "id": "s24",
+   "no": 24,
+   "nameEn": "Explainer Collage: Riso Data Print",
+   "fit": "everyday numbers: environment, food, size or quantity comparisons with 5–10 standout figures",
+   "pack": "Explainer Collage",
+   "palette": [
+    "#F5F1E6",
+    "#FF48B0",
+    "#0078BF"
+   ],
+   "fonts": [
+    "IBM Plex Sans",
+    "Archivo Black",
+    "Montserrat"
+   ]
+  },
+  {
+   "id": "s25",
+   "no": 25,
+   "nameEn": "Explainer Collage: Contact Sheet & Loupe",
+   "fit": "behind famous photos, news images in history, who shot what, or picking one image from many",
+   "pack": "Explainer Collage",
+   "palette": [
+    "#EEF2F4",
+    "#FBFCFD",
+    "#CBD4DA",
+    "#131416",
+    "#E9D9A2",
+    "#D8342C",
+    "#4C545B",
+    "#22272B",
+    "#7A0F0F",
+    "#1C0404"
+   ],
+   "fonts": [
+    "Space Mono",
+    "Caveat"
+   ]
+  },
+  {
+   "id": "s26",
+   "no": 26,
+   "nameEn": "Explainer Collage: Annotated Photo & Map Snippets",
+   "fit": "geography, history, engineering, foreign news—pinning points on real photos or maps",
+   "pack": "Explainer Collage",
+   "palette": [
+    "#1B1F4A",
+    "#F3EBDD",
+    "#FFFFFF",
+    "#7FE3B0"
+   ],
+   "fonts": [
+    "Literata"
+   ]
+  },
+  {
+   "id": "s27",
+   "no": 27,
+   "nameEn": "Mechanism Cutaway with Flow Arrows",
+   "fit": "how things work: household objects, engines, devices, the body, or step-by-step internal processes",
+   "pack": null,
+   "palette": [
+    "#F6F5F0",
+    "#DDE3EA",
+    "#CBD3DD",
+    "#4D5B6A",
+    "#E2E6EA",
+    "#D3D9DF",
+    "#9AA3AD",
+    "#5F6B78",
+    "#C9A23A",
+    "#8C6E1F"
+   ],
+   "fonts": [
+    "IBM Plex Sans",
+    "IBM Plex Mono"
+   ]
+  },
+  {
+   "id": "s28",
+   "no": 28,
+   "nameEn": "Mural Story Wall",
+   "fit": "legends, folk tales, origins of customs, literature, and multi-scene premodern stories",
+   "pack": null,
+   "palette": [
+    "#5A1E14",
+    "#1F3B2C",
+    "#14261D",
+    "#2A0D08",
+    "#1A3833",
+    "#CFE2D4",
+    "#3D6A4B",
+    "#F1E6CF",
+    "#C9A13B",
+    "#F3DC8E"
+   ],
+   "fonts": [
+    "Playfair Display",
+    "Lora"
+   ]
+  },
+  {
+   "id": "s29",
+   "no": 29,
+   "nameEn": "Screen-Recording Tutorial (code-drawn)",
+   "fit": "app or web how-tos, online safety, computer tips, click-by-click walkthroughs",
+   "pack": null,
+   "palette": [
+    "#D3D9E2",
+    "#C3CAD6",
+    "#EDEFF2",
+    "#FFFFFF",
+    "#D6DBE2",
+    "#1B1F27",
+    "#5E6776",
+    "#6D4AFF",
+    "#EFEBFF",
+    "#E5484D"
+   ],
+   "fonts": [
+    "IBM Plex Sans",
+    "IBM Plex Mono",
+    "Inter"
+   ]
+  },
+  {
+   "id": "s30",
+   "no": 30,
+   "nameEn": "Annotated Line-Chart Story",
+   "fit": "numbers over time: prices, population, temperature, sports stats, long-run science data",
+   "pack": null,
+   "palette": [
+    "#FAF8F3",
+    "#9A958C",
+    "#E6E1D6",
+    "#6B665D",
+    "#1C1C1C",
+    "#EFEADF",
+    "#C2185B",
+    "#D3CEC4"
+   ],
+   "fonts": [
+    "Fraunces",
+    "Inter"
+   ]
+  },
+  {
+   "id": "s31",
+   "no": 31,
+   "nameEn": "Spinning Newspaper Timeline",
+   "fit": "chronological stories, plot twists, historical events, famous cases, or gradual change",
+   "pack": null,
+   "palette": [
+    "#1A1A1C",
+    "#ECE6D6",
+    "#3A3836",
+    "#B9B2A3",
+    "#2A2928",
+    "#D8D1C0",
+    "#1E1E1F",
+    "#8C877D",
+    "#B3261E"
+   ],
+   "fonts": [
+    "UnifrakturMaguntia",
+    "Courier Prime",
+    "Oswald",
+    "Anton"
+   ]
+  },
+  {
+   "id": "s32",
+   "no": 32,
+   "nameEn": "Museum Vitrine & Object Label",
+   "fit": "single-object stories: artifacts, inventions, fossils, collectibles, or objects with rich history",
+   "pack": null,
+   "palette": [
+    "#121416",
+    "#1B1E20",
+    "#F4F1EA",
+    "#1E1F1C",
+    "#4E6B55",
+    "#8A7A4E",
+    "#E9E4D8",
+    "#9DB3A4",
+    "#D8C690",
+    "#59D8E6"
+   ],
+   "fonts": [
+    "Merriweather",
+    "Cinzel"
+   ]
+  },
+  {
+   "id": "s33",
+   "no": 33,
+   "nameEn": "Pop-Art Comic Page",
+   "fit": "scandals, famous cases, odd exploits, biographies with sharp turning points",
+   "pack": null,
+   "palette": [
+    "#FFFDF5",
+    "#111111",
+    "#00A6D6",
+    "#E5007E",
+    "#FFE500",
+    "#FFF4EC"
+   ],
+   "fonts": [
+    "Bangers"
+   ]
+  },
+  {
+   "id": "s34",
+   "no": 34,
+   "nameEn": "Claymation Look",
+   "fit": "animals, nature, the body, approachable science—warm and easy for all ages",
+   "pack": null,
+   "palette": [
+    "#FFD696",
+    "#6E8B3D",
+    "#9B6A43",
+    "#8EC5D6",
+    "#F2E6CF",
+    "#E0A848",
+    "#6A4428",
+    "#3A2516"
+   ],
+   "fonts": [
+    "Baloo 2",
+    "Nunito"
+   ]
+  },
+  {
+   "id": "s35",
+   "no": 35,
+   "nameEn": "Duotone Silhouette Multiplane",
+   "fit": "nature, volcanoes, the sea, travel, coastal history, sounds or waves that travel far",
+   "pack": null,
+   "palette": [
+    "#050505",
+    "#0E7C86",
+    "#D6336C",
+    "#3B1C6E",
+    "#F6A96B",
+    "#1A1446",
+    "#4FC1C9",
+    "#1F4FBF",
+    "#FF8FB1",
+    "#4A1942"
+   ],
+   "fonts": [
+    "Oswald",
+    "Inter"
+   ]
+  },
+  {
+   "id": "s36",
+   "no": 36,
+   "nameEn": "Isometric Diorama",
+   "fit": "events in fixed places, transport and logistics, construction, cities, factories, stepwise processes",
+   "pack": null,
+   "palette": [
+    "#F5EFE3",
+    "#E3EEEA",
+    "#E9D3A5",
+    "#3FA7A3",
+    "#A4CF8E",
+    "#C9A77A",
+    "#D8C29A",
+    "#A7865F",
+    "#8F7254",
+    "#F2A7A0"
+   ],
+   "fonts": [
+    "Montserrat"
+   ]
+  },
+  {
+   "id": "s37",
+   "no": 37,
+   "nameEn": "Silent Newsreel & Intertitles",
+   "fit": "history, origins of inventions, legends to fact-check, events ca. 1880–1930",
+   "pack": null,
+   "palette": [
+    "#090807",
+    "#EFE7D8",
+    "#D9CFBD",
+    "#958C7E"
+   ],
+   "fonts": [
+    "Playfair Display",
+    "Limelight",
+    "Inter"
+   ]
+  },
+  {
+   "id": "s38",
+   "no": 38,
+   "nameEn": "Neon Lightboard",
+   "fit": "science, math, mechanisms, or “why” questions answered with simple diagrams step by step",
+   "pack": null,
+   "palette": [
+    "#05070A",
+    "#0B1016",
+    "#FF4FD8",
+    "#3DF2FF",
+    "#B6FF3D",
+    "#EEF4FF",
+    "#FF4F5E",
+    "#FFA23D",
+    "#A970FF"
+   ],
+   "fonts": [
+    "Bebas Neue",
+    "Caveat"
+   ]
+  },
+  {
+   "id": "s39",
+   "no": 39,
+   "nameEn": "Swiss Grid Type Poster",
+   "fit": "words, numbers, years, names, symbols, design history, origins of everyday small things",
+   "pack": null,
+   "palette": [
+    "#F2F0EB",
+    "#121212",
+    "#1E4BD2",
+    "#8C877C",
+    "#E2DED4"
+   ],
+   "fonts": [
+    "Inter"
+   ]
+  },
+  {
+   "id": "s40",
+   "no": 40,
+   "nameEn": "Then / Now Split Slider",
+   "fit": "then-and-now at the same place: streets, neighborhoods, buildings, tools, or lifestyles across eras",
+   "pack": null,
+   "palette": [
+    "#E8DCC2",
+    "#5A4632",
+    "#F5F5F2",
+    "#2A9D8F",
+    "#264653",
+    "#E76F51"
+   ],
+   "fonts": [
+    "Source Sans 3",
+    "Crimson Pro"
+   ]
+  },
+  {
+   "id": "s41",
+   "no": 41,
+   "nameEn": "Receipt Paper Trail",
+   "fit": "prices, costs, legendary numbers, fact-checking, trade history, stories hinged on one document",
+   "pack": null,
+   "palette": [
+    "#BFE8D5",
+    "#E6EAE7",
+    "#262B2B",
+    "#FBFBF7",
+    "#34383A",
+    "#8E9496",
+    "#2340A8",
+    "#F7F4EA",
+    "#2A3030"
+   ],
+   "fonts": [
+    "Space Mono",
+    "VT323"
+   ]
+  },
+  {
+   "id": "s42",
+   "no": 42,
+   "nameEn": "Pixel RPG History",
+   "fit": "journeys, exploration, war, or quests with a start, losses along the way, and countable survivors",
+   "pack": null,
+   "palette": [
+    "#0D0B14",
+    "#1A1530",
+    "#15507A",
+    "#1F6FA3",
+    "#3C97C4",
+    "#A8E3EF",
+    "#5BAB45",
+    "#2E6B39",
+    "#E3CF8A",
+    "#8C7A63"
+   ],
+   "fonts": [
+    "Press Start 2P",
+    "Montserrat"
+   ]
+  },
+  {
+   "id": "s43",
+   "no": 43,
+   "nameEn": "Metro-Line Timeline",
+   "fit": "biographies, career arcs, company histories, or clear timelines where people or threads converge",
+   "pack": null,
+   "palette": [
+    "#FFFFFF",
+    "#F1F0F5",
+    "#CFCBDA",
+    "#7A3FCF",
+    "#11A79B",
+    "#E8A400",
+    "#1C1A24",
+    "#9A97A6"
+   ],
+   "fonts": [
+    "Inter"
+   ]
+  },
+  {
+   "id": "s44",
+   "no": 44,
+   "nameEn": "Stained-Glass Story",
+   "fit": "history, astronomy, legends with real records, symbol-rich narratives",
+   "pack": null,
+   "palette": [
+    "#0E0E12",
+    "#1B1B1F",
+    "#1C3F95",
+    "#10245C",
+    "#A3182F",
+    "#E0A021",
+    "#1E7B4E",
+    "#D9E6F2",
+    "#18181E",
+    "#F6F1E2"
+   ],
+   "fonts": [
+    "Cinzel"
+   ]
+  },
+  {
+   "id": "s45",
+   "no": 45,
+   "nameEn": "Embroidered Linen",
+   "fit": "history, myth, craft, textiles and fashion, folk stories, or warm handmade feel",
+   "pack": null,
+   "palette": [
+    "#E8DFCC",
+    "#F2EBDB",
+    "#D3C6AA",
+    "#B5523B",
+    "#C99A3B",
+    "#7F9067",
+    "#3D4E7A",
+    "#4A3527"
+   ],
+   "fonts": [
+    "Fraunces"
+   ]
+  },
+  {
+   "id": "s46",
+   "no": 46,
+   "nameEn": "Board-Game Story",
+   "fit": "stories as rules or steps: game history, simple economics, processes, short timelines",
+   "pack": null,
+   "palette": [
+    "#B07C4F",
+    "#FFF4DE",
+    "#8FD3B6",
+    "#F28B82",
+    "#F6D776",
+    "#8EC9F2",
+    "#5FB592",
+    "#D9665D",
+    "#D9B44A",
+    "#5EA6D6"
+   ],
+   "fonts": [
+    "Nunito"
+   ]
+  },
+  {
+   "id": "s47",
+   "no": 47,
+   "nameEn": "Linocut Relief Print",
+   "fit": "history, past natural hazards, myth, folk tales, origins of books or old inventions",
+   "pack": null,
+   "palette": [
+    "#EFE6D1",
+    "#17130F",
+    "#C8892B"
+   ],
+   "fonts": [
+    "Rye"
+   ]
+  },
+  {
+   "id": "s48",
+   "no": 48,
+   "nameEn": "Quiz-Show Stage",
+   "fit": "general knowledge, science, history, or topics that break into 3–7 short questions",
+   "pack": null,
+   "palette": [
+    "#1A1440",
+    "#241B5C",
+    "#9B8CFF",
+    "#5FE0FF",
+    "#FF7AC8",
+    "#FFF1C2",
+    "#2D2280",
+    "#150E44",
+    "#FF78AE",
+    "#C42F7B"
+   ],
+   "fonts": [
+    "Poppins",
+    "Montserrat"
+   ]
+  },
+  {
+   "id": "s49",
+   "no": 49,
+   "nameEn": "Film Noir",
+   "fit": "famous crimes, heists, historical puzzles, spy stories, twist endings",
+   "pack": null,
+   "palette": [
+    "#0A0A0A",
+    "#F2F2F2",
+    "#151515",
+    "#222222",
+    "#3A3A3A",
+    "#6E6E6E",
+    "#A9A9A9",
+    "#DCDCDA"
+   ],
+   "fonts": [
+    "Special Elite",
+    "Limelight",
+    "Oswald"
+   ]
+  },
+  {
+   "id": "s50",
+   "no": 50,
+   "nameEn": "Origami Fold",
+   "fit": "science and engineering with folding, unfolding, or shape change; design; short family-friendly tales",
+   "pack": null,
+   "palette": [
+    "#F3E9DF",
+    "#E2D0BF",
+    "#2E8C8C",
+    "#E9806E",
+    "#F3D27A",
+    "#44517E",
+    "#5BB2AC",
+    "#1D6464",
+    "#2D3659"
+   ],
+   "fonts": [
+    "Karla",
+    "Nunito"
+   ]
+  },
+  {
+   "id": "s51",
+   "no": 51,
+   "nameEn": "Night Explainer",
+   "fit": "everyday science questions, global economics through objects, home-safety myths, travel and energy",
+   "pack": null,
+   "palette": [
+    "#050F18",
+    "#0A1A28",
+    "#133042",
+    "#1B4651",
+    "#091823",
+    "#10283A",
+    "#FFB04A",
+    "#FF8A2A",
+    "#FFD27E",
+    "#F5E7C9"
+   ],
+   "fonts": [
+    "Poppins",
+    "Montserrat"
+   ]
+  }
+ ]
+}

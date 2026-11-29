@@ -1,0 +1,22 @@
+{
+  "_note": "Payload when the human picks book style 5 (Whiteboard Doodle). Run design-dna from the Remotion project root after Copy install.",
+  "catalogKey": "s05",
+  "bookNumber": 5,
+  "nameEn": "Whiteboard Doodle",
+  "fit": "psychology, study techniques, finance, self-improvement",
+  "designDna": {
+    "command": "bun <skill-folder>/scripts/design-dna.ts \"Study Sketch Lab\" \"psychology and study skills for adults\" --style 5",
+    "alternates": [
+      "bun <skill-folder>/scripts/design-dna.ts \"Study Sketch Lab\" \"psychology and study skills for adults\" --style s05"
+    ],
+    "check": "bun <skill-folder>/scripts/design-dna.ts --check STYLE-CARD.md"
+  },
+  "humanMustPasteStyleSpec": true,
+  "styleSpecSource": "e-book page for style 5 — paste the full STYLE SPEC block before writing kit scenes",
+  "recommendedFormats": [2, 3, 5],
+  "sampleHooks": [
+    "Why your brain forgets the first page you re-read",
+    "The spacing effect is not a study hack — it is how memory is built"
+  ],
+  "briefExample": "./brief-7-slot-default.json"
+}

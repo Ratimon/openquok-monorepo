@@ -1,0 +1,28 @@
+{
+  "_note": "Schedule the long-form MP4 after human approval. Requires openquok-core: upload final MP4 + thumbnail first (Rule 2), then posts:create --json.",
+  "scheduledAt": "2026-01-15T18:00:00.000Z",
+  "status": "scheduled",
+  "body": "Chapters:\n0:00 Hook — why this question matters\n0:30 Layer one — what most people know\n2:00 Layer two — the first hidden cost\n4:00 Mid-roll CTA\n5:30 The mechanism\n7:00 The turn\n8:30 Answer in three points\n\nSources and photo credits are listed below.",
+  "integrationIds": ["<integration-id>"],
+  "media": [
+    {
+      "id": "<media-id>",
+      "path": "https://cdn.example.com/episodes/ep01/ep01-final.mp4"
+    }
+  ],
+  "providerSettingsByIntegrationId": {
+    "<integration-id>": {
+      "title": "What really happens before your coffee reaches the cup",
+      "type": "public",
+      "selfDeclaredMadeForKids": "no",
+      "tags": [
+        { "value": "documentary", "label": "documentary" },
+        { "value": "explainer", "label": "explainer" },
+        { "value": "coffee", "label": "coffee" }
+      ],
+      "thumbnail": {
+        "path": "https://cdn.example.com/episodes/ep01/thumb-a.jpg"
+      }
+    }
+  }
+}

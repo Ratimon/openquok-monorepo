@@ -1,0 +1,18 @@
+{
+  "catalogKey": "s08",
+  "bookNumber": 8,
+  "nameEn": "Iceberg Tiers",
+  "fit": "dives from what everyone knows toward what few know; works for almost any topic",
+  "designDna": {
+    "exampleChannel": "Below the Surface",
+    "exampleNiche": "general knowledge with sourced deep layers",
+    "command": "bun <skill-folder>/scripts/design-dna.ts \"Below the Surface\" \"general knowledge with sourced deep layers\" --style 8"
+  },
+  "recommendedFormats": [9],
+  "sampleEpisode": {
+    "title": "The iceberg under everyday coffee",
+    "formatNumber": 9,
+    "mainPicture": "tiered iceberg with depth gauge"
+  },
+  "seeAlso": ["./brief-style-s08-iceberg.json", "./story-format-02-why-explainer.json"]
+}

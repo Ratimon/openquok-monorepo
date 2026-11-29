@@ -1,0 +1,57 @@
+{
+  "_note": "Filled brief example: format 9 (Iceberg) + style 8 (s08). Use as a template when the human picks iceberg storytelling.",
+  "workingTitle": "The iceberg under everyday coffee",
+  "slots": {
+    "1_topicAndAngle": {
+      "topic": "Global coffee supply chain",
+      "viewerQuestion": "What actually happens between the bag at the store and the cup in your hand?",
+      "paradoxOrTwist": "Most people know beans and brewing; almost nobody can name the six layers of risk under 'fair trade' labels."
+    },
+    "2_formatAndLength": {
+      "formatNumber": 9,
+      "formatName": "Iceberg",
+      "reason": "Topic has clear surface facts and obscure but sourced layers (logistics, futures, climate).",
+      "length": "10 min long + 3 Shorts (45–60 s each, native 9:16)"
+    },
+    "3_narratorAndTone": {
+      "narrator": "second person",
+      "tone": "documentary, dry wit on the surface layer only",
+      "language": "en",
+      "politeParticle": null
+    },
+    "4_lookAndHost": {
+      "styleCard": "STYLE-CARD.md",
+      "bookStyleNumber": 8,
+      "catalogKey": "s08",
+      "hostOrHero": "depth gauge + tier labels",
+      "roleInStory": "Camera dives tier by tier as narration unlocks each layer."
+    },
+    "5_mainPicture": {
+      "type": "iceberg tiers",
+      "description": "Five to seven depth tiers with a progress gauge; each tier swaps palette temperature.",
+      "eraOrPlace": "present day, global",
+      "mood": "curious, slightly eerie in the deep tier",
+      "needsNewKitPiece": false
+    },
+    "6_signatureMoments": [
+      {
+        "visual": "Surface tier 'myth' cracks and sinks as a sourced stat replaces it",
+        "spokenWord": "actually"
+      },
+      {
+        "visual": "Deepest tier reveals a single primary-source document with red underline",
+        "spokenWord": "record"
+      }
+    ],
+    "closingImage": "Gauge returns to surface with one-line answer to the cold-open question",
+    "7_offLimits": [
+      "no dunking on farmers or countries",
+      "no price claims without two sources",
+      "no brand logos"
+    ]
+  },
+  "sourcesToVerifyInStep2": [
+    "ICO annual production statistics",
+    "Peer-reviewed paper on coffee leaf rust and yield"
+  ]
+}

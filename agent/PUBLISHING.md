@@ -183,6 +183,10 @@ pnpm publish:clawhub:tiktok-slideshow:manual
 # openquok-directory-launch (sibling; directory:* CLI + MCP workflows)
 pnpm publish:clawhub:directory-launch:dry-run
 pnpm publish:clawhub:directory-launch:manual
+
+# openquok-documentary-animation-documentary-studio (sibling; local Remotion studio; optional core for publish)
+pnpm publish:clawhub:documentary-animation-studio:dry-run
+pnpm publish:clawhub:documentary-animation-studio:manual
 ```
 
 Consumer install after publish:
@@ -191,6 +195,7 @@ Consumer install after publish:
 clawhub install openquok-core
 clawhub install openquok-tiktok-slideshow
 clawhub install openquok-directory-launch
+clawhub install openquok-documentary-animation-documentary-studio
 ```
 
 Skills that ship `scripts/` should be installed with Copy / `--copy` so script files are real on disk.

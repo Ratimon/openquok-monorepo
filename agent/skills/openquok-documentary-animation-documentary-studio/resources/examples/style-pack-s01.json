@@ -1,0 +1,18 @@
+{
+  "catalogKey": "s01",
+  "bookNumber": 1,
+  "nameEn": "Flat-Vector Science Explainer",
+  "fit": "science, space, animals, the human body, what-if questions",
+  "designDna": {
+    "exampleChannel": "Orbit Basics",
+    "exampleNiche": "space science for curious adults",
+    "command": "bun <skill-folder>/scripts/design-dna.ts \"Orbit Basics\" \"space science for curious adults\" --style 1"
+  },
+  "recommendedFormats": [2, 6, 8],
+  "sampleEpisode": {
+    "title": "Why Venus spins backwards",
+    "formatNumber": 2,
+    "mainPicture": "layered flat planets with slow parallax"
+  },
+  "seeAlso": ["../styles-catalog.md", "./brief-7-slot-default.json"]
+}
