@@ -1,0 +1,58 @@
+{
+  "_note": "Seven-slot map episode brief (AGENTS.md §12 step 1). Copy to episodes/epNN/brief.json or merge into brief.md after the human confirms.",
+  "workingTitle": "<working title>",
+  "slots": {
+    "1_topicAndAngle": {
+      "topic": "<specific place, route, or map question>",
+      "viewerQuestion": "<one why-question or paradox with a real place, date, or number>",
+      "paradoxOrTwist": "<most people think X; verified sources show Y>"
+    },
+    "2_formatAndLength": {
+      "formatNumber": 1,
+      "formatName": "Why X even though Y",
+      "reason": "<why this format fits the map story>",
+      "length": "80 s Short 9:16",
+      "alsoLongForm": false
+    },
+    "3_lengthAndVoice": {
+      "targetSecondsOrMinutes": 80,
+      "aspect": "9:16",
+      "tone": "curious, calm, no hype",
+      "language": "en",
+      "politeParticle": null
+    },
+    "4_heroOnTheMap": {
+      "placeRouteOrGroup": "<where the camera follows>",
+      "guideMascot": "<from STYLE-CARD.md or none>",
+      "tokens": "<side colours / pins / none>",
+      "lonLatNotes": "<optional anchors for research step>"
+    },
+    "5_lookAndData": {
+      "styleCard": "STYLE-CARD.md",
+      "bookStyleNumber": 2,
+      "catalogKey": "m02",
+      "datasets": [
+        {
+          "name": "<e.g. Natural Earth, OSM, GIBS>",
+          "year": 2024,
+          "creditLine": "<on-screen credit>"
+        }
+      ],
+      "newSceneRequired": false
+    },
+    "6_mapMoment": {
+      "description": "<the one picture viewers will remember>",
+      "targetSecond": 48,
+      "captionKeyword": "<number, place, or turn word>"
+    },
+    "7_offLimits": [
+      "no settled-looking disputed borders",
+      "no single-source numbers in the hook",
+      "no glorifying war or disaster",
+      "no copying another channel's devices"
+    ]
+  },
+  "sourcesToVerifyInStep2": [
+    "<claim needing two independent sources with dates>"
+  ]
+}

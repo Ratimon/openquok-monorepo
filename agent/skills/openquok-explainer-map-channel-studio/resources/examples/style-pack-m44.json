@@ -1,0 +1,20 @@
+{
+  "catalogKey": "m44",
+  "bookNumber": 44,
+  "nameEn": "Field Notebook Map",
+  "kit": "satellite",
+  "fit": "city, canal, and road stories with Wikimedia photos pinned on real coordinates",
+  "designDna": {
+    "exampleChannel": "Field Notes Map",
+    "exampleNiche": "calm documentary map essays with sourced photos",
+    "command": "bun <skill-folder>/scripts/design-dna.ts \"Field Notes Map\" \"calm documentary map essays with sourced photos\" --style 44"
+  },
+  "recommendedFormats": [6, 7],
+  "dataNotes": "Landsat under cream notebook; OSM ink lines; commons.ts credits; ATTRIBUTION.md",
+  "sampleEpisode": {
+    "title": "The canal that vanished between these two survey years",
+    "formatNumber": 7,
+    "mapMoment": "Commons photo pin drops on the canal bend at second 22"
+  },
+  "seeAlso": ["../../scripts/commons.ts", "../styles-catalog.md"]
+}

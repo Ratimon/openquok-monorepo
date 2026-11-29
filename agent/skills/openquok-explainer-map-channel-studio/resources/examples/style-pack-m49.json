@@ -1,0 +1,22 @@
+{
+  "catalogKey": "m49",
+  "bookNumber": 49,
+  "nameEn": "Cinematic Real-Terrain 3D",
+  "kit": "cinema3d",
+  "fit": "battles and geography where straits, bays, and passes shape the story",
+  "designDna": {
+    "exampleChannel": "Terrain Cinema",
+    "exampleNiche": "historical geography with 3D terrain flights",
+    "command": "bun <skill-folder>/scripts/design-dna.ts \"Terrain Cinema\" \"historical geography with 3D terrain flights\" --style 49"
+  },
+  "recommendedFormats": [3, 4],
+  "dataNotes": "Copernicus GLO-30; sun angle for story date; tag reconstructions as illustration",
+  "cinema3dExample": "../../scripts/cinema3d/examples/kochang.json",
+  "renderHint": "cd scripts/cinema3d && bun install && bun run <documented still/render from AGENTS §7.7>",
+  "sampleEpisode": {
+    "title": "Naval lines off the island — terrain shaped the battle",
+    "formatNumber": 3,
+    "mapMoment": "continuous low flight through the strait at second 15"
+  },
+  "seeAlso": ["../../scripts/cinema3d/examples/salamis.json"]
+}

@@ -1,0 +1,20 @@
+{
+  "catalogKey": "m01",
+  "bookNumber": 1,
+  "nameEn": "3D Relief Zoom",
+  "kit": "core",
+  "fit": "mountains, tectonic plates, why a range exists where it does",
+  "designDna": {
+    "exampleChannel": "Relief Lines",
+    "exampleNiche": "geography and plate tectonics explainers",
+    "command": "bun <skill-folder>/scripts/design-dna.ts \"Relief Lines\" \"geography and plate tectonics explainers\" --style 1"
+  },
+  "recommendedFormats": [1],
+  "dataNotes": "Terrain Tiles DEM relief; amber accent for arrows and peaks",
+  "sampleEpisode": {
+    "title": "Why this mountain range rose where it did",
+    "formatNumber": 1,
+    "mapMoment": "tilted fly-in with one glowing peak at second 12"
+  },
+  "seeAlso": ["./brief-7-slot-default.json", "../styles-catalog.md"]
+}

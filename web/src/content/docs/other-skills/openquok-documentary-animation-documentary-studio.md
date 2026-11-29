@@ -60,24 +60,77 @@ Open the full file on GitHub: <DocsExternalLink href="https://github.com/Ratimon
 | <Badge text="designDna.command" variant="param" /> | Command your agent runs from the Remotion project root. Replace <Badge text="&lt;skill-folder&gt;" variant="param" /> with the copied skill path. |
 | <Badge text="recommendedFormats" variant="param" /> | Story formats from AGENTS §5.4 (not the style number). |
 
-<Callout type="tip" title="You usually paste prompts, not shell commands">
-<p>You pick niche, style, and format in chat. Your agent reads <Badge text="AGENTS.md" variant="path" /> and runs Design DNA, renders, and checks. Use the commands below only when you run the terminal yourself.</p>
+<Callout type="tip" title="One brief per episode">
+<p>Paste <strong>one</strong> filled-in brief in plain language, then the <strong>STYLE SPEC</strong> block for your book style (from your 51-style guide). The agent turns that into <Badge text="brief.md" variant="path" />, confirms with you, then researches. Use the terminal commands below only for Design DNA or when you run shells yourself.</p>
 </Callout>
-
-### Prompts you can paste (style 1 example)
 
 Work in your **channel project folder** after you install the skill with **Copy**.
 
-| Step | Paste in the agent chat |
-| --- | --- |
-| First session | `Read AGENTS.md in full, then start environment setup.` |
-| After setup | `Reply ok to your defaults, or change niche, style, voice, and story formats.` (The agent sends one batched message with 6 choices — AGENTS §2.) |
-| Lock style 1 | `Use catalog style 1 (s01 flat-vector science). Channel name Orbit Basics. Niche: space science for curious adults. Run Design DNA, then --check STYLE-CARD.md.` |
-| Use the JSON pack | `Open style-pack-s01.json from the skill examples on GitHub and run its designDna steps for my channel project.` |
-| Loose idea only | `I want a faceless YouTube channel about [your topic]. Turn it into the 7-slot brief and suggest a catalog style before you build anything.` |
-| Resume later | `Read PROJECT.md and the latest episode status.md, then continue the next unchecked pipeline step.` |
+### First time in the project
 
-Change channel name, niche, and style number for your channel. For Iceberg (style 8), point the agent at <DocsExternalLink href="https://github.com/Ratimon/openquok-monorepo/blob/main/agent/skills/openquok-documentary-animation-documentary-studio/resources/examples/style-pack-s08.json"><Badge text="style-pack-s08.json" variant="path" /></DocsExternalLink> instead.
+> Read AGENTS.md in full, then set up the environment. When you send defaults for niche and style, I will reply ok or change them once.
+
+### New episode (fill in brackets, one message)
+
+Copy the **episode brief** from your 51-style book page for any style **N**. The agent echoes the full brief and waits for your **OK** before research (same as the book’s “send the full brief back for confirmation” line).
+
+**Generic template** (any book style **N**):
+
+> Topic and angle: [your story] Most people think [ ] but the truth is [ ] (niche hints that fit this style: [e.g. science, space, what-if])
+> Story format and length: [Format **2** Why / **6** What-if / …] Length [long **8:30–12 min** + **3** Shorts **45–60 s** / Short only **45–60 s**]
+> Narrator and voice: [locked channel voice] or tell [ ] tone [ ] language [ ]
+> Look, lead, and host: Style **[N]** ([catalog name]) Run Design DNA for [channel name]. Lead [mascot / object / none]
+> Main picture for the episode: [central visual in this style] era or setting [ ] mood [ ]
+> Signature shots: [2–3 beats every **20–40 s**] on the words [ ]
+> Off-limits: Do not reuse the book sample clip’s script, visuals, or title. [what this channel avoids]
+>
+> Append the **STYLE SPEC** block for style **[N]** from your book page. **Send the full brief back for my OK before you research.**
+
+**Filled example** — style **1** (Flat-Vector Science Explainer), from the book’s style **1** page:
+
+> Topic and angle: Why doesn’t the Moon fall into Earth? Most people think gravity only pulls “down,” but orbit is continuous sideways fall with enough speed to miss the ground.
+> Story format and length: Format **2** (Why). One long **10 min** **16:9** plus **3** Shorts **50 s** **9:16** cut from signature beats.
+> Narrator and voice: Calm, second person. English TTS. Warm, no hype.
+> Look, lead, and host: Style **1** Flat-Vector Science Explainer. Design DNA locked for **Orbit Basics**. Dot-eyed guide mascot appears only on chapter opens.
+> Main picture for the episode: Layered Earth–Moon scale strip with one tangent vector highlighted; mood curious, not cartoon chaos.
+> Signature shots: (1) Moon scale next to Earth at the hook word **“fall”**; (2) tangent arrow at **“sideways”**; (3) closing loop back to the opening orbit glyph.
+> Off-limits: No book-demo title (“The Animal That Survived Space…”). No unsourced numbers in the hook.
+>
+> Append the **STYLE SPEC — style 1** block below. **Send the full brief back for my OK before you research.**
+
+Other book styles use the same slots; change the style number, main picture, signature shots, and STYLE SPEC. For Iceberg (style **8**), swap the example row and use <DocsExternalLink href="https://github.com/Ratimon/openquok-monorepo/blob/main/agent/skills/openquok-documentary-animation-documentary-studio/resources/examples/style-pack-s08.json"><Badge text="style-pack-s08.json" variant="path" /></DocsExternalLink>.
+
+### Resume a project
+
+> Read PROJECT.md and the latest episode status.md, then continue the next unchecked pipeline step.
+
+### STYLE SPEC — style 1 (Flat-Vector Science Explainer)
+
+Paste this block **verbatim** after your brief for book style **1** (same body as the 51-style book **s01** style block). After Design DNA, fonts may shift to your <Badge text="STYLE-CARD.md" variant="path" /> pair (e.g. Nunito / Baloo 2) while keeping palette and motion rules.
+
+```text
+STYLE SPEC: Follow this look strictly
+- Background. Deep vertical gradient (#0B1D3A → #1B2A6B) with a soft radial glow behind
+  the subject. Biology scenes use teal (#0E5E6F → #0A3D4A); space scenes add seeded star specks.
+- Palette. Saturated flat fills, no outlines: orange #FF7A45, pink #FF4F81, yellow #FFD23F, cyan
+  #3EC1D3, mint #7AE582.
+  - Shading uses two tones: a shadow of the same hue at −12% lightness, plus a 4 px lighter rim on
+  the top edge.
+- Shapes. Everything is built from circles, rounded rects (corner radius 24) and bezier blobs.
+  Creatures and objects are geometric mascots with dot eyes that blink every 3–5 s.
+- Composition. One centred subject plus 2–3 parallax layers (background ×0.3, middle ×0.6,
+  foreground ×1.0) that always drift at 2–6 px/s, so a frame is never fully static.
+- Motion.
+  - Every object has a secondary loop, e.g. a ±6 px sine bob over 2 s.
+  - Entrances spring in from scale 0 to 1 (Remotion spring, damping ≈ 12, mass ≈ 0.6) with a 2–4
+  frame stagger between siblings.
+  - Exits scale to 0.9 while fading out over 8 frames.
+- Transitions. Either a camera push-in (scale 1 → 1.15 over 20 frames) into a detail, or a match-
+  cut through a shape morph (e.g. circle → cell → planet, using flubber path interpolation).
+- Type. Minimal. Rounded bold sans (Nunito / Baloo 2) for labels; numbers big and isolated.
+```
+
+Other styles: paste the full **STYLE SPEC** from that style’s book page when you change the catalog number.
 
 ### Commands (when you run the terminal)
 

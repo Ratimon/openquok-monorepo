@@ -1,0 +1,28 @@
+{
+  "_note": "Schedule the long-form 16:9 MP4 after human approval. Requires openquok-core: upload final MP4 + thumbnail first (Rule 2), then posts:create --json.",
+  "scheduledAt": "2026-01-15T18:00:00.000Z",
+  "status": "scheduled",
+  "body": "Chapters:\n0:00 Cold open — map moment from the episode\n0:30 Chapter 1 — anchor place and date\n2:15 Chapter 2 — stakes on the map\n4:00 Mid-roll comment question (episode-specific)\n6:30 The turn\n8:45 Payoff\n10:00 Sources, dataset credits, and photo attributions\n\nMap data credits are in the video and listed below.",
+  "integrationIds": ["<integration-id>"],
+  "media": [
+    {
+      "id": "<media-id>",
+      "path": "https://cdn.example.com/episodes/ep01/ep01-final.mp4"
+    }
+  ],
+  "providerSettingsByIntegrationId": {
+    "<integration-id>": {
+      "title": "Why the front line bent here — three chapters on one map",
+      "type": "public",
+      "selfDeclaredMadeForKids": "no",
+      "tags": [
+        { "value": "map", "label": "map" },
+        { "value": "history", "label": "history" },
+        { "value": "explainer", "label": "explainer" }
+      ],
+      "thumbnail": {
+        "path": "https://cdn.example.com/episodes/ep01/thumb-cover.jpg"
+      }
+    }
+  }
+}

@@ -25,6 +25,8 @@
     "publish:clawhub:directory-launch:manual": "clawhub skill publish ./skills/openquok-directory-launch --slug openquok-directory-launch --name \"OpenQuok Directory Launch\"",
     "publish:clawhub:documentary-animation-studio:dry-run": "clawhub skill publish ./skills/openquok-documentary-animation-documentary-studio --slug openquok-documentary-animation-documentary-studio --name \"OpenQuok Documentary Animation Studio\" --dry-run",
     "publish:clawhub:documentary-animation-studio:manual": "clawhub skill publish ./skills/openquok-documentary-animation-documentary-studio --slug openquok-documentary-animation-documentary-studio --name \"OpenQuok Documentary Animation Studio\"",
+    "publish:clawhub:explainer-map-studio:dry-run": "clawhub skill publish ./skills/openquok-explainer-map-channel-studio --slug openquok-explainer-map-channel-studio --name \"OpenQuok Explainer Map Channel Studio\" --dry-run",
+    "publish:clawhub:explainer-map-studio:manual": "clawhub skill publish ./skills/openquok-explainer-map-channel-studio --slug openquok-explainer-map-channel-studio --name \"OpenQuok Explainer Map Channel Studio\"",
     "typecheck:documentary-animation-scripts": "tsc -p skills/openquok-documentary-animation-documentary-studio/scripts/tsconfig.json",
     "prepublishOnly": "pnpm run build"
   },

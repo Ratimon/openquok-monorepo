@@ -187,6 +187,10 @@ pnpm publish:clawhub:directory-launch:manual
 # openquok-documentary-animation-documentary-studio (sibling; local Remotion studio; optional core for publish)
 pnpm publish:clawhub:documentary-animation-studio:dry-run
 pnpm publish:clawhub:documentary-animation-studio:manual
+
+# openquok-explainer-map-channel-studio (sibling; map Remotion studio + nested cinema3d/history kits; optional core for publish)
+pnpm publish:clawhub:explainer-map-studio:dry-run
+pnpm publish:clawhub:explainer-map-studio:manual
 ```
 
 Consumer install after publish:
@@ -196,6 +200,7 @@ clawhub install openquok-core
 clawhub install openquok-tiktok-slideshow
 clawhub install openquok-directory-launch
 clawhub install openquok-documentary-animation-documentary-studio
+clawhub install openquok-explainer-map-channel-studio
 ```
 
 Skills that ship `scripts/` should be installed with Copy / `--copy` so script files are real on disk.

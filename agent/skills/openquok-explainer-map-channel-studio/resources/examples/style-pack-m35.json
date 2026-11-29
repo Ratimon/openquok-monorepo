@@ -1,0 +1,20 @@
+{
+  "catalogKey": "m35",
+  "bookNumber": 35,
+  "nameEn": "Satellite Why Explainer",
+  "kit": "satellite",
+  "fit": "geography, nature, everyday why-questions with numbered reasons on the map",
+  "designDna": {
+    "exampleChannel": "Why on the Ground",
+    "exampleNiche": "why-questions about weather, terrain, and daily life",
+    "command": "bun <skill-folder>/scripts/design-dna.ts \"Why on the Ground\" \"why-questions about weather terrain and daily life\" --style 35"
+  },
+  "recommendedFormats": [1],
+  "dataNotes": "guide mascot from STYLE-CARD; violet hexagon reasons 1-2-3; turn near 55%",
+  "sampleEpisode": {
+    "title": "Why the rainy season starts here before anywhere else",
+    "formatNumber": 1,
+    "mapMoment": "reason badges 1-2-3 placed on ridge and coast at second 40"
+  },
+  "seeAlso": ["./brief-7-slot-default.json"]
+}

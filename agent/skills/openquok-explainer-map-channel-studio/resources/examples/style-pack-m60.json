@@ -1,0 +1,26 @@
+{
+  "catalogKey": "m60",
+  "bookNumber": 60,
+  "nameEn": "History HUD Map",
+  "kit": "history",
+  "fit": "10–15 min chaptered campaigns with HUD, era counter, and chibi inset stage",
+  "designDna": {
+    "exampleChannel": "HUD Chronicles",
+    "exampleNiche": "chaptered war and campaign long videos",
+    "command": "bun <skill-folder>/scripts/design-dna.ts \"HUD Chronicles\" \"chaptered war and campaign long videos\" --style 60"
+  },
+  "recommendedFormats": [3],
+  "dataNotes": "30 s chunked long render; lacquer HUD; brush-edged arrows; inset chibi stage",
+  "historyKit": "../../scripts/history/",
+  "longForm": {
+    "targetMinutes": 12,
+    "chapters": 7,
+    "rehookEverySeconds": "60-90"
+  },
+  "sampleEpisode": {
+    "title": "Three fronts — one campaign told chapter by chapter",
+    "formatNumber": 3,
+    "mapMoment": "chapter seal + era counter tick at chapter 2 open"
+  },
+  "seeAlso": ["../../scripts/long/", "./youtube-after-render.json"]
+}

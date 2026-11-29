@@ -1,0 +1,20 @@
+{
+  "catalogKey": "m33",
+  "bookNumber": 33,
+  "nameEn": "Satellite Province Countdown",
+  "kit": "satellite",
+  "fit": "province rankings from one official table, smallest to largest",
+  "designDna": {
+    "exampleChannel": "Rank the Map",
+    "exampleNiche": "official provincial statistics on satellite",
+    "command": "bun <skill-folder>/scripts/design-dna.ts \"Rank the Map\" \"official provincial statistics on satellite\" --style 33"
+  },
+  "recommendedFormats": [2],
+  "dataNotes": "GIBS or Landsat basemap; one table, one year, one source for all ranks",
+  "sampleEpisode": {
+    "title": "Which province has the most farmland — not the one you expect",
+    "formatNumber": 2,
+    "mapMoment": "rank-1 hex column rises with count-up at second 58"
+  },
+  "seeAlso": ["../styles-catalog.md"]
+}

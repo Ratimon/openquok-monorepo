@@ -1,0 +1,20 @@
+{
+  "catalogKey": "m04",
+  "bookNumber": 4,
+  "nameEn": "Border Timelapse",
+  "kit": "core",
+  "fit": "empires, wars, how borders changed century by century",
+  "designDna": {
+    "exampleChannel": "Border Years",
+    "exampleNiche": "historical border changes with sourced timelines",
+    "command": "bun <skill-folder>/scripts/design-dna.ts \"Border Years\" \"historical border changes with sourced timelines\" --style 4"
+  },
+  "recommendedFormats": [7, 3],
+  "dataNotes": "historical-basemaps (approximate); big year counter; states flash in and out",
+  "sampleEpisode": {
+    "title": "How this region's map looked in 1900 vs today",
+    "formatNumber": 7,
+    "mapMoment": "year odometer landing on the treaty year at second 42"
+  },
+  "seeAlso": ["../styles-catalog.md"]
+}

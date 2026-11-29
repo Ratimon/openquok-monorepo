@@ -1,0 +1,21 @@
+{
+  "catalogKey": "m51",
+  "bookNumber": 51,
+  "nameEn": "Frontline Every Day",
+  "kit": "history",
+  "fit": "battles day by day or hour by hour; silent-autoplay war Shorts",
+  "designDna": {
+    "exampleChannel": "Frontline Clock",
+    "exampleNiche": "day-by-day military history on the map",
+    "command": "bun <skill-folder>/scripts/design-dna.ts \"Frontline Clock\" \"day-by-day military history on the map\" --style 51"
+  },
+  "recommendedFormats": [3, 4],
+  "dataNotes": "war-room map; red attacker / blue defender; story clock; approximate routes labelled",
+  "historyKit": "../../scripts/history/",
+  "sampleEpisode": {
+    "title": "Day 3 — the front moved before anyone reported it",
+    "formatNumber": 3,
+    "mapMoment": "morphing front line at the spoken verb around second 35"
+  },
+  "seeAlso": ["../styles-catalog.md"]
+}

@@ -1,0 +1,437 @@
+{
+  "id": "Salamis",
+  "title": "Battle of Salamis",
+  "era": "480 BCE",
+  "chip": "Salamis · 480 BCE",
+  "seconds": 15,
+  "origin": [
+    23.6,
+    37.95
+  ],
+  "close": {
+    "bbox": [
+      23.2,
+      37.62,
+      23.99,
+      38.25
+    ],
+    "seaSeeds": [
+      [
+        23.55,
+        37.8
+      ],
+      [
+        23.5,
+        38.02
+      ],
+      [
+        23.575,
+        37.952
+      ],
+      [
+        23.67,
+        37.925
+      ],
+      [
+        23.3,
+        37.7
+      ],
+      [
+        23.9,
+        37.7
+      ]
+    ],
+    "openM": 45
+  },
+  "wide": {
+    "bbox": [
+      17.5,
+      33.5,
+      31.5,
+      43.0
+    ]
+  },
+  "sun": {
+    "az": 102,
+    "el": 9
+  },
+  "look": {
+    "preset": "ancient"
+  },
+  "trees": {
+    "within": [
+      23.43,
+      37.895,
+      23.72,
+      38.03
+    ]
+  },
+  "sides": [
+    {
+      "id": "gr",
+      "name": "Greek fleet",
+      "color": "#2F6DA3",
+      "paint": [
+        "#0A1530",
+        "#5A3010",
+        "#0B0907"
+      ]
+    },
+    {
+      "id": "pe",
+      "name": "Persian fleet",
+      "color": "#74407F",
+      "paint": [
+        "#3A0A08",
+        "#2A0A2A",
+        "#9C9384"
+      ],
+      "stripe": "#5C1A30"
+    }
+  ],
+  "units": [
+    {
+      "side": "gr",
+      "kind": "trireme",
+      "name": "greek",
+      "line": [
+        [
+          23.5465,
+          37.9605
+        ],
+        [
+          23.5605,
+          37.9475
+        ]
+      ],
+      "count": 300,
+      "ranks": 6,
+      "spacing": 30,
+      "speed": 0,
+      "sails": 0.5
+    },
+    {
+      "side": "gr",
+      "kind": "trireme",
+      "at": [
+        23.5395,
+        37.9505
+      ],
+      "count": 80,
+      "ranks": 5,
+      "heading": 70,
+      "spacing": 30
+    },
+    {
+      "side": "pe",
+      "kind": "trireme",
+      "name": "persian",
+      "line": [
+        [
+          23.5905,
+          37.9488
+        ],
+        [
+          23.5655,
+          37.9615
+        ]
+      ],
+      "count": 300,
+      "ranks": 3,
+      "spacing": 30,
+      "speed": 1.6,
+      "sails": 0.5
+    },
+    {
+      "side": "pe",
+      "kind": "trireme",
+      "path": [
+        [
+          23.7,
+          37.913
+        ],
+        [
+          23.676,
+          37.917
+        ],
+        [
+          23.652,
+          37.92
+        ],
+        [
+          23.628,
+          37.926
+        ],
+        [
+          23.611,
+          37.934
+        ],
+        [
+          23.6,
+          37.9425
+        ],
+        [
+          23.591,
+          37.9495
+        ]
+      ],
+      "count": 320,
+      "ranks": 4,
+      "spacing": 30,
+      "speed": 3.2
+    },
+    {
+      "side": "pe",
+      "kind": "trireme",
+      "path": [
+        [
+          23.612,
+          37.922
+        ],
+        [
+          23.596,
+          37.928
+        ],
+        [
+          23.582,
+          37.936
+        ],
+        [
+          23.574,
+          37.9435
+        ],
+        [
+          23.566,
+          37.9495
+        ]
+      ],
+      "count": 160,
+      "ranks": 3,
+      "spacing": 30,
+      "speed": 3.2
+    }
+  ],
+  "camera": [
+    {
+      "t": 0,
+      "lon": 24.25,
+      "lat": 38.35,
+      "dist": 1250,
+      "heading": 8,
+      "pitch": 60,
+      "fov": 30,
+      "p": {
+        "dist": 1750,
+        "pitch": 68,
+        "fov": 34
+      }
+    },
+    {
+      "t": 3.4,
+      "lon": 23.85,
+      "lat": 38.05,
+      "dist": 480,
+      "heading": 14,
+      "pitch": 54,
+      "fov": 30,
+      "p": {
+        "dist": 700,
+        "pitch": 60,
+        "fov": 34
+      }
+    },
+    {
+      "t": 6.2,
+      "lon": 23.62,
+      "lat": 37.958,
+      "dist": 60,
+      "heading": 40,
+      "pitch": 38,
+      "fov": 32,
+      "p": {
+        "dist": 95,
+        "fov": 38
+      }
+    },
+    {
+      "t": 8.8,
+      "lon": 23.585,
+      "lat": 37.952,
+      "dist": 8.5,
+      "heading": 72,
+      "pitch": 20,
+      "fov": 34,
+      "p": {
+        "dist": 12,
+        "fov": 42
+      }
+    },
+    {
+      "t": 11.8,
+      "lon": 23.578,
+      "lat": 37.9505,
+      "dist": 1.7,
+      "heading": 78,
+      "pitch": 8,
+      "fov": 36,
+      "p": {
+        "dist": 2.3,
+        "fov": 46
+      }
+    },
+    {
+      "t": 15,
+      "lon": 23.592,
+      "lat": 37.9475,
+      "dist": 0.95,
+      "heading": 84,
+      "pitch": 4.5,
+      "fov": 38,
+      "p": {
+        "dist": 1.25,
+        "fov": 50
+      }
+    }
+  ],
+  "labels": [
+    {
+      "type": "route",
+      "path": [
+        [
+          23.7,
+          37.913
+        ],
+        [
+          23.676,
+          37.917
+        ],
+        [
+          23.652,
+          37.92
+        ],
+        [
+          23.628,
+          37.926
+        ],
+        [
+          23.611,
+          37.934
+        ],
+        [
+          23.6,
+          37.9425
+        ],
+        [
+          23.591,
+          37.9495
+        ],
+        [
+          23.58,
+          37.9545
+        ],
+        [
+          23.569,
+          37.958
+        ]
+      ],
+      "side": "pe",
+      "t0": "@b3",
+      "t1": "@b4+0.6"
+    },
+    {
+      "type": "place",
+      "at": [
+        23.47,
+        37.925
+      ],
+      "text": "Salamis island",
+      "t0": "@b2+0.9",
+      "t1": "@b3.end"
+    },
+    {
+      "type": "pin",
+      "at": [
+        23.7262,
+        37.9715
+      ],
+      "text": "Athens",
+      "t0": 0.3,
+      "t1": 8.4,
+      "side": 1,
+      "stem": 110,
+      "stemP": 120
+    },
+    {
+      "type": "tag",
+      "unit": "persian",
+      "text": "Persian fleet",
+      "sub": "Illustration · positions approximate",
+      "side": "pe",
+      "t0": "@b3+0.4",
+      "t1": 16,
+      "d": [
+        0.05,
+        0.08
+      ],
+      "dP": [
+        0.06,
+        0.1
+      ]
+    },
+    {
+      "type": "tag",
+      "unit": "greek",
+      "text": "Greek fleet",
+      "sub": "Illustration · positions approximate",
+      "side": "gr",
+      "t0": "@b2+0.2",
+      "t1": 16,
+      "d": [
+        -0.06,
+        -0.09
+      ],
+      "dP": [
+        -0.05,
+        -0.2
+      ]
+    }
+  ],
+  "narration": {
+    "voice": "Charon",
+    "style": "Calm low documentary voice, brisk read ~15 characters per second.",
+    "lines": [
+      {
+        "id": "b1",
+        "at": 0.2,
+        "cap": "[480 BCE] Persian forces take Athens",
+        "tts": "480 BCE. Persian forces take Athens."
+      },
+      {
+        "id": "b2",
+        "at": 4.3,
+        "cap": "The Greek fleet falls back to [Salamis]",
+        "tts": "The Greek fleet falls back to Salamis."
+      },
+      {
+        "id": "b3",
+        "at": 7.0,
+        "cap": "At dawn, Persian ships [hundreds strong] row into the strait",
+        "tts": "At dawn, hundreds of Persian ships row into the strait."
+      },
+      {
+        "id": "b4",
+        "at": 10.5,
+        "cap": "In the narrow water, greater numbers [become a weakness]",
+        "tts": "In the narrow water, greater numbers become a weakness."
+      }
+    ]
+  },
+  "sound": {
+    "oars": true,
+    "drone": "minor"
+  },
+  "credits": [
+    "Code-rendered scene; ship positions are illustrative · AI narration"
+  ],
+  "creditsAt": 12.2
+}

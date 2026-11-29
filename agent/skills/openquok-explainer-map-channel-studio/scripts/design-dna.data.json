@@ -1,0 +1,1275 @@
+{
+ "generated": "openquok-explainer-map-channel-studio/scripts/design-dna.data.json",
+ "skins": [
+  {
+   "id": "fact",
+   "grade": "natural",
+   "gradeA": "#000000",
+   "gradeB": "#FFFFFF",
+   "dark": 1,
+   "colors": {
+    "a1": "#8B5CF6",
+    "a2": "#22CBEE",
+    "a3": "#F0468E",
+    "a4": "#A6E03A",
+    "muted": "#94A3B8",
+    "key": "#6EF2D0",
+    "keyText": "#05201B",
+    "ink": "#070B10",
+    "glass": "rgba(7,11,16,0.66)",
+    "text": "#F7FAFC"
+   },
+   "font": {
+    "label": "Barlow Condensed",
+    "cap": "IBM Plex Sans"
+   },
+   "badge": "hex",
+   "caption": "glass",
+   "sticker": {
+    "border": "#FFFFFF",
+    "width": 1,
+    "shadow": true
+   },
+   "mascot": "pin",
+   "round": 1,
+   "nameEn": "Satellite Fact",
+   "descEn": "True-color satellite imagery with purple, cyan, and pink accents, dark glass labels, and mint keyword highlights."
+  },
+  {
+   "id": "midnight",
+   "grade": "night",
+   "gradeA": "#02040A",
+   "gradeB": "#7F9CCB",
+   "dark": 1,
+   "colors": {
+    "a1": "#E9A8FF",
+    "a2": "#7DD3FC",
+    "a3": "#FB8DB3",
+    "a4": "#C6F08A",
+    "muted": "#64748B",
+    "key": "#A5F3FC",
+    "keyText": "#082F49",
+    "ink": "#02040A",
+    "glass": "rgba(6,10,24,0.72)",
+    "text": "#F1F5F9"
+   },
+   "font": {
+    "label": "Barlow",
+    "cap": "Source Sans 3"
+   },
+   "badge": "circle",
+   "caption": "underline",
+   "sticker": {
+    "border": "#E2E8F0",
+    "width": 0.8,
+    "shadow": false
+   },
+   "mascot": "sat",
+   "round": 1.3,
+   "nameEn": "Midnight Atlas",
+   "descEn": "Satellite graded to a night-blue tone, bright pastel fills, icy-cyan underlined keywords; suited to quiet, mysterious, or historical stories."
+  },
+  {
+   "id": "paper",
+   "grade": "paper",
+   "gradeA": "#4A3B2A",
+   "gradeB": "#F4EBD8",
+   "dark": 1,
+   "colors": {
+    "a1": "#2F5D8C",
+    "a2": "#2F7F72",
+    "a3": "#6D5BD0",
+    "a4": "#6E7F26",
+    "muted": "#A8A29E",
+    "key": "#F2C14E",
+    "keyText": "#2B2118",
+    "ink": "#2B2118",
+    "glass": "rgba(43,33,24,0.78)",
+    "text": "#FFF8EC"
+   },
+   "font": {
+    "label": "IBM Plex Sans",
+    "cap": "Source Sans 3"
+   },
+   "badge": "shield",
+   "caption": "tape",
+   "sticker": {
+    "border": "#FFFDF6",
+    "width": 1,
+    "shadow": true
+   },
+   "mascot": "compass",
+   "round": 0.6,
+   "nameEn": "Paper Atlas",
+   "descEn": "Faded satellite on warm paper tones, indigo and teal ink, serif type, shield badges, captions on tape; history and documentary."
+  },
+  {
+   "id": "duoteal",
+   "grade": "duotone",
+   "gradeA": "#06222A",
+   "gradeB": "#9FE6D8",
+   "dark": 1,
+   "colors": {
+    "a1": "#FF5DA2",
+    "a2": "#F8FAFC",
+    "a3": "#FDBA74",
+    "a4": "#C4F1BE",
+    "muted": "#5E8B86",
+    "key": "#FF5DA2",
+    "keyText": "#FFFFFF",
+    "ink": "#06222A",
+    "glass": "rgba(6,34,42,0.82)",
+    "text": "#F8FAFC"
+   },
+   "font": {
+    "label": "Inter",
+    "cap": "Inter"
+   },
+   "badge": "diamond",
+   "caption": "bar",
+   "sticker": {
+    "border": "#06222A",
+    "width": 0.9,
+    "shadow": false
+   },
+   "mascot": "drop",
+   "round": 0.4,
+   "nameEn": "Teal Duotone",
+   "descEn": "Dual-tone deep-teal satellite, hot-pink accents, diamond badges, solid caption bars, dark sticker borders; crisp infographic feel."
+  },
+  {
+   "id": "mono",
+   "grade": "mono",
+   "gradeA": "#0B0B0C",
+   "gradeB": "#E7E7E7",
+   "dark": 1,
+   "colors": {
+    "a1": "#C6FF3D",
+    "a2": "#FFFFFF",
+    "a3": "#C6FF3D",
+    "a4": "#9CA3AF",
+    "muted": "#6B7280",
+    "key": "#C6FF3D",
+    "keyText": "#0B0B0C",
+    "ink": "#0B0B0C",
+    "glass": "rgba(10,10,10,0.8)",
+    "text": "#FFFFFF"
+   },
+   "font": {
+    "label": "Oswald",
+    "cap": "Oswald"
+   },
+   "badge": "square",
+   "caption": "outline",
+   "sticker": {
+    "border": "#0B0B0C",
+    "width": 1,
+    "shadow": false
+   },
+   "mascot": "doi",
+   "round": 0.3,
+   "nameEn": "Mono Signal",
+   "descEn": "Grayscale satellite with a single lime accent on every key point, black-outlined text without boxes, square badges; bold and mobile-readable."
+  },
+  {
+   "id": "vivid",
+   "grade": "relief",
+   "gradeA": "#000000",
+   "gradeB": "#FFFFFF",
+   "dark": 1,
+   "colors": {
+    "a1": "#1D4ED8",
+    "a2": "#DB2777",
+    "a3": "#7C3AED",
+    "a4": "#10B981",
+    "muted": "#CBD5E1",
+    "key": "#1D4ED8",
+    "keyText": "#FFFFFF",
+    "ink": "#0F172A",
+    "glass": "rgba(15,23,42,0.78)",
+    "text": "#F8FAFC"
+   },
+   "font": {
+    "label": "Inter",
+    "cap": "Inter"
+   },
+   "badge": "ticket",
+   "caption": "bubble",
+   "sticker": {
+    "border": "#FFFFFF",
+    "width": 1.3,
+    "shadow": true
+   },
+   "mascot": "grain",
+   "round": 1.4,
+   "nameEn": "Vivid Relief",
+   "descEn": "Sharpened satellite emphasizing relief, deep blue and lavender fills with emerald accents, speech-bubble captions, ticket badges; kids and family."
+  },
+  {
+   "id": "neon",
+   "grade": "night",
+   "gradeA": "#05010D",
+   "gradeB": "#5B4A9B",
+   "dark": 1,
+   "colors": {
+    "a1": "#00F5D4",
+    "a2": "#F15BB5",
+    "a3": "#9B5DE5",
+    "a4": "#00BBF9",
+    "muted": "#475569",
+    "key": "#F15BB5",
+    "keyText": "#FFFFFF",
+    "ink": "#05010D",
+    "glass": "rgba(10,4,24,0.8)",
+    "text": "#F5F3FF"
+   },
+   "font": {
+    "label": "Barlow Condensed",
+    "cap": "Barlow"
+   },
+   "badge": "circle",
+   "caption": "bar",
+   "sticker": {
+    "border": "#00F5D4",
+    "width": 0.6,
+    "shadow": false
+   },
+   "mascot": "sat",
+   "round": 0.8,
+   "nameEn": "Neon Data",
+   "descEn": "Dark purple satellite, mint and neon-pink glowing numbers and lines, circle badges, solid caption bars; rankings and data clips."
+  },
+  {
+   "id": "newsroom",
+   "grade": "mono",
+   "gradeA": "#111418",
+   "gradeB": "#D9DDE2",
+   "dark": 1,
+   "colors": {
+    "a1": "#2563EB",
+    "a2": "#0EA5E9",
+    "a3": "#9333EA",
+    "a4": "#16A34A",
+    "muted": "#9CA3AF",
+    "key": "#FFFFFF",
+    "keyText": "#111418",
+    "ink": "#111418",
+    "glass": "rgba(17,20,24,0.85)",
+    "text": "#FFFFFF"
+   },
+   "font": {
+    "label": "Source Sans 3",
+    "cap": "Source Sans 3"
+   },
+   "badge": "square",
+   "caption": "bar",
+   "sticker": {
+    "border": "#FFFFFF",
+    "width": 0.7,
+    "shadow": true
+   },
+   "mascot": "compass",
+   "round": 0.5,
+   "nameEn": "Newsroom Grey",
+   "descEn": "Soft grayscale satellite, news-graphic blues, heavy headline sans, square badges, solid bars; trustworthy news and statistics."
+  },
+  {
+   "id": "sunprint",
+   "grade": "duotone",
+   "gradeA": "#1B1035",
+   "gradeB": "#F2C6A8",
+   "dark": 1,
+   "colors": {
+    "a1": "#3A0CA3",
+    "a2": "#4CC9F0",
+    "a3": "#F72585",
+    "a4": "#B8F2E6",
+    "muted": "#8D99AE",
+    "key": "#4CC9F0",
+    "keyText": "#0B0B1F",
+    "ink": "#1B1035",
+    "glass": "rgba(27,16,53,0.8)",
+    "text": "#FFF7F0"
+   },
+   "font": {
+    "label": "Inter",
+    "cap": "Work Sans"
+   },
+   "badge": "diamond",
+   "caption": "underline",
+   "sticker": {
+    "border": "#FFFFFF",
+    "width": 1,
+    "shadow": true
+   },
+   "mascot": "pin",
+   "round": 1,
+   "nameEn": "Sun Print",
+   "descEn": "Deep-purple and peach duotone satellite, bright cyan and lavender accents, diamond badges, underlined keywords; poster-like."
+  },
+  {
+   "id": "exam",
+   "grade": "paper",
+   "gradeA": "#3D4B5C",
+   "gradeB": "#EEF2F6",
+   "dark": 1,
+   "colors": {
+    "a1": "#1E40AF",
+    "a2": "#0F766E",
+    "a3": "#BE185D",
+    "a4": "#65A30D",
+    "muted": "#94A3B8",
+    "key": "#BFDBFE",
+    "keyText": "#1E3A8A",
+    "ink": "#1E293B",
+    "glass": "rgba(30,41,59,0.8)",
+    "text": "#F8FAFC"
+   },
+   "font": {
+    "label": "Montserrat",
+    "cap": "Montserrat"
+   },
+   "badge": "circle",
+   "caption": "tape",
+   "sticker": {
+    "border": "#FFFFFF",
+    "width": 1.2,
+    "shadow": true
+   },
+   "mascot": "drop",
+   "round": 1.2,
+   "nameEn": "Exam Sheet",
+   "descEn": "Faded satellite on blue-gray exam paper, handwritten-style caps, blue-pen greens and lavenders, tape captions, circle badges; study and knowledge."
+  },
+  {
+   "id": "forest",
+   "grade": "duotone",
+   "gradeA": "#0B2213",
+   "gradeB": "#D8E9C9",
+   "dark": 1,
+   "colors": {
+    "a1": "#D946EF",
+    "a2": "#38BDF8",
+    "a3": "#FB7185",
+    "a4": "#FFFFFF",
+    "muted": "#6B8F71",
+    "key": "#D946EF",
+    "keyText": "#FFFFFF",
+    "ink": "#0B2213",
+    "glass": "rgba(11,34,19,0.8)",
+    "text": "#F7FBF3"
+   },
+   "font": {
+    "label": "DM Sans",
+    "cap": "DM Sans"
+   },
+   "badge": "shield",
+   "caption": "glass",
+   "sticker": {
+    "border": "#F7F3E8",
+    "width": 1,
+    "shadow": true
+   },
+   "mascot": "doi",
+   "round": 1.1,
+   "nameEn": "Forest Duotone",
+   "descEn": "Deep forest and fog-green duotone satellite, lavender and sky accents, shield badges, rounded type; nature, travel, and mountains."
+  },
+  {
+   "id": "harvest",
+   "grade": "paper",
+   "gradeA": "#3B2F1E",
+   "gradeB": "#F7EBCF",
+   "dark": 1,
+   "colors": {
+    "a1": "#15803D",
+    "a2": "#0284C7",
+    "a3": "#C026D3",
+    "a4": "#A16207",
+    "muted": "#A8A29E",
+    "key": "#86EFAC",
+    "keyText": "#052E16",
+    "ink": "#2A2116",
+    "glass": "rgba(42,33,22,0.8)",
+    "text": "#FFFBF0"
+   },
+   "font": {
+    "label": "Nunito",
+    "cap": "Source Sans 3"
+   },
+   "badge": "ticket",
+   "caption": "bubble",
+   "sticker": {
+    "border": "#FFFFFF",
+    "width": 1.1,
+    "shadow": true
+   },
+   "mascot": "grain",
+   "round": 1.3,
+   "nameEn": "Harvest Paper",
+   "descEn": "Warm-paper satellite, rice green and sky blue with lavender accents, script-style caps, bubble captions, ticket badges; food, culture, and agriculture."
+  }
+ ],
+ "looks": [
+  {
+   "grade": "natural",
+   "gradeA": "#000000",
+   "gradeB": "#FFFFFF",
+   "dark": 1,
+   "id": "look-pastel",
+   "avoids": "Catalog looks that repeat vintage classroom paper (half-tone, misregistered print) or flat grid infographics.",
+   "base": "pastel",
+   "region": "pastel",
+   "chip": "pill",
+   "arrow": "dash",
+   "vignette": 0,
+   "map": {
+    "land": "#FAF1DD",
+    "land2": "#E6D3AE",
+    "sea": "#C4E2F5",
+    "sea2": "#8DBFE3",
+    "edge": "#FFFFFF",
+    "ink": "#5B6B7F",
+    "space": "#E7F0F8"
+   },
+   "colors": {
+    "a1": "#A78BFA",
+    "a2": "#7DD3FC",
+    "a3": "#F9A8D4",
+    "a4": "#86EFAC",
+    "muted": "#CBD5E1",
+    "key": "#FDE2A7",
+    "keyText": "#3B2F1E",
+    "ink": "#E7F0F8",
+    "glass": "rgba(255,255,255,0.92)",
+    "text": "#273444"
+   },
+   "font": {
+    "label": "DM Sans",
+    "cap": "Montserrat"
+   },
+   "badge": "circle",
+   "caption": "bubble",
+   "sticker": {
+    "border": "#FFFFFF",
+    "width": 1.2,
+    "shadow": true
+   },
+   "mascot": "drop",
+   "round": 1.6,
+   "nameEn": "Pastel Flat",
+   "descEn": "Cream land, pastel sea, white coastlines, provinces as solid pastel pills; soft and kid-friendly knowledge channels."
+  },
+  {
+   "grade": "natural",
+   "gradeA": "#000000",
+   "gradeB": "#FFFFFF",
+   "dark": 1,
+   "id": "look-flag",
+   "avoids": "Flag-fill night maps without satellite texture and the default Satellite Fact skin used by styles m28–m32.",
+   "base": "vivid",
+   "region": "flag",
+   "chip": "sticker",
+   "arrow": "bold",
+   "vignette": 0.4,
+   "map": {
+    "land": "#6B8E3A",
+    "land2": "#8A7F5A",
+    "sea": "#14B7F2",
+    "sea2": "#0A3DBF",
+    "edge": "#FFFFFF",
+    "ink": "#04122A",
+    "space": "#020A18"
+   },
+   "colors": {
+    "a1": "#FF3D6E",
+    "a2": "#1E5BFF",
+    "a3": "#FF8A00",
+    "a4": "#00C389",
+    "muted": "#94A3B8",
+    "key": "#9BF6FF",
+    "keyText": "#00131A",
+    "ink": "#04122A",
+    "glass": "rgba(4,18,42,0.78)",
+    "text": "#FFFFFF"
+   },
+   "font": {
+    "label": "Inter",
+    "cap": "Inter"
+   },
+   "badge": "square",
+   "caption": "outline",
+   "sticker": {
+    "border": "#FFFFFF",
+    "width": 1,
+    "shadow": true
+   },
+   "mascot": "pin",
+   "round": 0.7,
+   "nameEn": "Vivid Flag-Fill",
+   "descEn": "Boosted satellite colors, vivid sea and white snow, countries filled with their flags semi-transparent, thick white-bordered arrows; news and cross-border stories."
+  },
+  {
+   "grade": "natural",
+   "gradeA": "#000000",
+   "gradeB": "#FFFFFF",
+   "dark": 1,
+   "id": "look-clay",
+   "avoids": "Paper-cut height dioramas and isometric country blocks from the core catalog.",
+   "base": "clay",
+   "region": "clay",
+   "chip": "pill",
+   "arrow": "dash",
+   "vignette": 0,
+   "map": {
+    "land": "#F0D6BE",
+    "land2": "#D2A47E",
+    "sea": "#A9D3E6",
+    "sea2": "#6FA8C9",
+    "edge": "#FFF9F0",
+    "ink": "#6B5B4B",
+    "space": "#EADBCB"
+   },
+   "colors": {
+    "a1": "#F59EBB",
+    "a2": "#8EC5FF",
+    "a3": "#FFB86B",
+    "a4": "#9BE3B1",
+    "muted": "#D6D3D1",
+    "key": "#FFC98B",
+    "keyText": "#3B2F2F",
+    "ink": "#EDE4D8",
+    "glass": "rgba(255,250,244,0.93)",
+    "text": "#3B2F2F"
+   },
+   "font": {
+    "label": "Inter",
+    "cap": "Inter"
+   },
+   "badge": "circle",
+   "caption": "bubble",
+   "sticker": {
+    "border": "#FFFFFF",
+    "width": 1.3,
+    "shadow": true
+   },
+   "mascot": "grain",
+   "round": 1.8,
+   "nameEn": "Pastel Clay 3D",
+   "descEn": "Land modeled like clay with soft drop shadows, provinces as thick pastel blocks; friendly family data explainers."
+  },
+  {
+   "grade": "natural",
+   "gradeA": "#000000",
+   "gradeB": "#FFFFFF",
+   "dark": 1,
+   "id": "look-kawaii",
+   "avoids": "Bright country-paint infographics and game-show gradient quiz maps.",
+   "base": "kawaii",
+   "region": "sticker",
+   "chip": "sticker",
+   "arrow": "dash",
+   "vignette": 0,
+   "map": {
+    "land": "#FFE3CC",
+    "land2": "#FFC7A6",
+    "sea": "#DCD2FF",
+    "sea2": "#AFA0FF",
+    "edge": "#FFFFFF",
+    "ink": "#4A2E5C",
+    "space": "#E6DEFF"
+   },
+   "colors": {
+    "a1": "#FF7FAF",
+    "a2": "#3FD1A9",
+    "a3": "#A98BFF",
+    "a4": "#FFB45C",
+    "muted": "#D8CDE8",
+    "key": "#3FD1A9",
+    "keyText": "#FFFFFF",
+    "ink": "#E6DEFF",
+    "glass": "rgba(255,255,255,0.97)",
+    "text": "#4A2E5C"
+   },
+   "font": {
+    "label": "Nunito",
+    "cap": "Nunito"
+   },
+   "badge": "circle",
+   "caption": "bubble",
+   "sticker": {
+    "border": "#FFFFFF",
+    "width": 1.6,
+    "shadow": true
+   },
+   "mascot": "drop",
+   "round": 1.8,
+   "nameEn": "Kawaii Sticker",
+   "descEn": "Peach land with candy speckles, lavender dotted sea, die-cut mint-pink-purple province stickers; cute travel and kids."
+  },
+  {
+   "grade": "natural",
+   "gradeA": "#000000",
+   "gradeB": "#FFFFFF",
+   "dark": 1,
+   "id": "look-crayon",
+   "avoids": "Green chalkboard bases and watercolor-bleed paper looks.",
+   "base": "crayon",
+   "region": "crayon",
+   "chip": "paper",
+   "arrow": "hand",
+   "vignette": 0,
+   "map": {
+    "land": "#F2D49E",
+    "land2": "#C99E62",
+    "sea": "#8CC6E6",
+    "sea2": "#4E8CBC",
+    "edge": "#3B3B3B",
+    "ink": "#3B3B3B",
+    "space": "#F6F0E2"
+   },
+   "colors": {
+    "a1": "#E4572E",
+    "a2": "#2E86AB",
+    "a3": "#A23B72",
+    "a4": "#3BB273",
+    "muted": "#9CA3AF",
+    "key": "#8FD3F0",
+    "keyText": "#14303F",
+    "ink": "#F6F0E2",
+    "glass": "rgba(255,253,246,0.95)",
+    "text": "#2B2B2B"
+   },
+   "font": {
+    "label": "Nunito",
+    "cap": "Roboto"
+   },
+   "badge": "circle",
+   "caption": "tape",
+   "sticker": {
+    "border": "#FFFDF6",
+    "width": 1,
+    "shadow": true
+   },
+   "mascot": "compass",
+   "round": 1,
+   "nameEn": "Crayon Hand-Drawn",
+   "descEn": "Crayon fills on paper, wobbly pencil coastlines, hatched province shadows, note-paper badges; relaxed storytelling and teachers."
+  },
+  {
+   "grade": "natural",
+   "gradeA": "#000000",
+   "gradeB": "#FFFFFF",
+   "dark": 1,
+   "id": "look-lowpoly",
+   "avoids": "Low-poly facet terrain that mirrors style m06 isometric blocks.",
+   "base": "lowpoly",
+   "region": "facet",
+   "chip": "glass",
+   "arrow": "dash",
+   "vignette": 0.6,
+   "map": {
+    "land": "#2E8B6E",
+    "land2": "#B07D62",
+    "sea": "#2A7FB8",
+    "sea2": "#0D2C4F",
+    "edge": "#E6F7FF",
+    "ink": "#0B1220",
+    "space": "#0B1220"
+   },
+   "colors": {
+    "a1": "#6C5CE7",
+    "a2": "#00CEC9",
+    "a3": "#FD79A8",
+    "a4": "#FDCB6E",
+    "muted": "#636E72",
+    "key": "#00CEC9",
+    "keyText": "#002B2A",
+    "ink": "#0B1220",
+    "glass": "rgba(11,18,32,0.8)",
+    "text": "#F5F6FA"
+   },
+   "font": {
+    "label": "Barlow Condensed",
+    "cap": "Barlow"
+   },
+   "badge": "diamond",
+   "caption": "bar",
+   "sticker": {
+    "border": "#FFFFFF",
+    "width": 0.8,
+    "shadow": true
+   },
+   "mascot": "sat",
+   "round": 0.2,
+   "nameEn": "Low-Poly Facets",
+   "descEn": "Land triangulated with height-based hues, flat shading and thin edges, diamond badges; modern tech and geography."
+  },
+  {
+   "grade": "natural",
+   "gradeA": "#000000",
+   "gradeB": "#FFFFFF",
+   "dark": 1,
+   "id": "look-pixel",
+   "avoids": "Retro arcade palettes that duplicate the pixel quiz style pairing.",
+   "base": "pixel",
+   "region": "pixel",
+   "chip": "pixel",
+   "arrow": "pixel",
+   "vignette": 0,
+   "map": {
+    "land": "#6CC24A",
+    "land2": "#3D8B3D",
+    "sea": "#3FA2E8",
+    "sea2": "#1D4E9E",
+    "edge": "#F2F2F2",
+    "ink": "#141530",
+    "space": "#141530"
+   },
+   "colors": {
+    "a1": "#FF4F9A",
+    "a2": "#3FB8FF",
+    "a3": "#FF9E2C",
+    "a4": "#3DDC6B",
+    "muted": "#6B6680",
+    "key": "#3DDC6B",
+    "keyText": "#0A0A12",
+    "ink": "#141530",
+    "glass": "rgba(20,21,48,0.92)",
+    "text": "#FFF6E8"
+   },
+   "font": {
+    "label": "Barlow Condensed",
+    "cap": "Barlow Condensed"
+   },
+   "badge": "square",
+   "caption": "bar",
+   "sticker": {
+    "border": "#FFF6E8",
+    "width": 0.8,
+    "shadow": false
+   },
+   "mascot": "sat",
+   "round": 0,
+   "nameEn": "Pixel 8-bit",
+   "descEn": "8-bit pixel map, tiered sea and beach band, flat biome colors, hard-shadow square badges; games, quizzes, and teens."
+  },
+  {
+   "grade": "natural",
+   "gradeA": "#000000",
+   "gradeB": "#FFFFFF",
+   "dark": 1,
+   "id": "look-comic",
+   "avoids": "Pop-art panels that repeat the comic ranking short format.",
+   "base": "comic",
+   "region": "comic",
+   "chip": "comic",
+   "arrow": "bold",
+   "vignette": 0,
+   "map": {
+    "land": "#FFF1D0",
+    "land2": "#F7C7A3",
+    "sea": "#A6DFFF",
+    "sea2": "#1BA3F0",
+    "edge": "#FFFFFF",
+    "ink": "#111111",
+    "space": "#FFFDF5"
+   },
+   "colors": {
+    "a1": "#FF2E88",
+    "a2": "#00A6FB",
+    "a3": "#7B2CBF",
+    "a4": "#2EC4B6",
+    "muted": "#9CA3AF",
+    "key": "#00A6FB",
+    "keyText": "#FFFFFF",
+    "ink": "#111111",
+    "glass": "rgba(255,255,255,0.97)",
+    "text": "#111111"
+   },
+   "font": {
+    "label": "Inter",
+    "cap": "Inter"
+   },
+   "badge": "circle",
+   "caption": "bubble",
+   "sticker": {
+    "border": "#111111",
+    "width": 0.7,
+    "shadow": false
+   },
+   "mascot": "pin",
+   "round": 0.5,
+   "nameEn": "Pop-Art Comic",
+   "descEn": "Comic-book flat blocks, pop-art halftone shadows, thick black outlines, speech-bubble captions; fun and odd-news tone."
+  },
+  {
+   "grade": "natural",
+   "gradeA": "#000000",
+   "gradeB": "#FFFFFF",
+   "dark": 1,
+   "id": "look-glass",
+   "avoids": "HUD overlays that copy the dark dashboard history look.",
+   "base": "glass",
+   "region": "glass",
+   "chip": "frost",
+   "arrow": "dash",
+   "vignette": 0.5,
+   "map": {
+    "land": "#141C2B",
+    "land2": "#222D42",
+    "sea": "#080C15",
+    "sea2": "#04070D",
+    "edge": "#7DE3F0",
+    "ink": "#04070D",
+    "space": "#04070D"
+   },
+   "colors": {
+    "a1": "#7C9CFF",
+    "a2": "#5EEAD4",
+    "a3": "#F472B6",
+    "a4": "#A3E635",
+    "muted": "#475569",
+    "key": "#5EEAD4",
+    "keyText": "#04201C",
+    "ink": "#04070D",
+    "glass": "rgba(255,255,255,0.1)",
+    "text": "#EEF2FF"
+   },
+   "font": {
+    "label": "Barlow",
+    "cap": "IBM Plex Sans"
+   },
+   "badge": "square",
+   "caption": "glass",
+   "sticker": {
+    "border": "#E2E8F0",
+    "width": 0.6,
+    "shadow": false
+   },
+   "mascot": "sat",
+   "round": 0.9,
+   "nameEn": "Dark Glass Dashboard",
+   "descEn": "Dark map with faint grid, glowing coast, frosted-glass cards; data, economics, and technology."
+  },
+  {
+   "grade": "natural",
+   "gradeA": "#000000",
+   "gradeB": "#FFFFFF",
+   "dark": 1,
+   "id": "look-cloud",
+   "avoids": "Pure cloud timelapses without a drawn or satellite basemap anchor.",
+   "base": "cloud",
+   "region": "glow",
+   "chip": "frost",
+   "arrow": "dash",
+   "vignette": 0.7,
+   "map": {
+    "land": "#4A6B3A",
+    "land2": "#7A6B4F",
+    "sea": "#1C5D7A",
+    "sea2": "#0E2E47",
+    "edge": "#DDEBFF",
+    "ink": "#071019",
+    "space": "#071019"
+   },
+   "colors": {
+    "a1": "#FF7A59",
+    "a2": "#4CC9F0",
+    "a3": "#B5179E",
+    "a4": "#80ED99",
+    "muted": "#94A3B8",
+    "key": "#FFFFFF",
+    "keyText": "#0B1320",
+    "ink": "#071019",
+    "glass": "rgba(255,255,255,0.16)",
+    "text": "#FFFFFF"
+   },
+   "font": {
+    "label": "Inter",
+    "cap": "Source Sans 3"
+   },
+   "badge": "circle",
+   "caption": "underline",
+   "sticker": {
+    "border": "#FFFFFF",
+    "width": 1,
+    "shadow": true
+   },
+   "mascot": "doi",
+   "round": 1.1,
+   "nameEn": "Cloud Flyover",
+   "descEn": "True-color satellite with emphasized relief, drifting clouds and horizon haze, frosted badges; flyover immersion."
+  },
+  {
+   "grade": "natural",
+   "gradeA": "#000000",
+   "gradeB": "#FFFFFF",
+   "dark": 1,
+   "id": "look-felt",
+   "avoids": "Craft sticker maps that repeat the kawaii die-cut pairing.",
+   "base": "felt",
+   "region": "felt",
+   "chip": "felt",
+   "arrow": "dash",
+   "vignette": 0.3,
+   "map": {
+    "land": "#8DB580",
+    "land2": "#5E8C61",
+    "sea": "#4F9DC6",
+    "sea2": "#2C6E99",
+    "edge": "#FFF4D6",
+    "ink": "#2E2A26",
+    "space": "#3A2F2A"
+   },
+   "colors": {
+    "a1": "#D1495B",
+    "a2": "#00798C",
+    "a3": "#EDAE49",
+    "a4": "#66A182",
+    "muted": "#8D99AE",
+    "key": "#9AD1D4",
+    "keyText": "#12343B",
+    "ink": "#3A2F2A",
+    "glass": "rgba(250,243,230,0.96)",
+    "text": "#2E2A26"
+   },
+   "font": {
+    "label": "Oswald",
+    "cap": "Oswald"
+   },
+   "badge": "circle",
+   "caption": "tape",
+   "sticker": {
+    "border": "#FFF4D6",
+    "width": 1,
+    "shadow": true
+   },
+   "mascot": "doi",
+   "round": 1.2,
+   "nameEn": "Felt Craft",
+   "descEn": "Felt-cut layers with fabric grain, fuzzy edges, dashed stitch lines, fabric tags; crafts, kids, and warm stories."
+  },
+  {
+   "grade": "natural",
+   "gradeA": "#000000",
+   "gradeB": "#FFFFFF",
+   "dark": 1,
+   "id": "look-contour",
+   "avoids": "Catalog style m20 Minimal Swiss (type-led single river line, no relief) and m18 Chinese ink scroll.",
+   "base": "contour",
+   "region": "line",
+   "chip": "line",
+   "arrow": "dash",
+   "vignette": 0,
+   "map": {
+    "land": "#FBF9F4",
+    "land2": "#F1EDE3",
+    "sea": "#E3ECEC",
+    "sea2": "#C9D9DA",
+    "edge": "#1F3A3D",
+    "ink": "#1F3A3D",
+    "space": "#F4F1EA"
+   },
+   "colors": {
+    "a1": "#E4572E",
+    "a2": "#1F3A3D",
+    "a3": "#E4572E",
+    "a4": "#1F3A3D",
+    "muted": "#9AA5A6",
+    "key": "#E4572E",
+    "keyText": "#FFFFFF",
+    "ink": "#F4F1EA",
+    "glass": "rgba(250,248,242,0.95)",
+    "text": "#1F3A3D"
+   },
+   "font": {
+    "label": "DM Sans",
+    "cap": "IBM Plex Sans"
+   },
+   "badge": "circle",
+   "caption": "underline",
+   "sticker": {
+    "border": "#FBF9F4",
+    "width": 0.8,
+    "shadow": false
+   },
+   "mascot": "compass",
+   "round": 0.4,
+   "nameEn": "Minimal Contour Line",
+   "descEn": "Soft white ground, 200 m contour lines, parallel wave lines at sea, single deep-green ink and one coral accent; calm documentary and outdoors."
+  }
+ ],
+ "families": {
+  "story": {
+   "skins": [
+    "fact",
+    "midnight",
+    "paper",
+    "duoteal",
+    "mono",
+    "vivid"
+   ],
+   "nameEn": "Satellite story"
+  },
+  "data": {
+   "skins": [
+    "fact",
+    "neon",
+    "newsroom",
+    "sunprint",
+    "exam",
+    "duoteal"
+   ],
+   "nameEn": "Province data"
+  },
+  "guide": {
+   "skins": [
+    "fact",
+    "neon",
+    "paper",
+    "exam",
+    "forest",
+    "harvest"
+   ],
+   "nameEn": "Mascot guide"
+  }
+ },
+ "styles": [
+  {
+   "id": "m28",
+   "family": "story",
+   "nameEn": "Satellite Date Event"
+  },
+  {
+   "id": "m29",
+   "family": "story",
+   "nameEn": "Satellite Two-Side Conflict (full Reel)"
+  },
+  {
+   "id": "m30",
+   "family": "story",
+   "nameEn": "Satellite Distance + Clock"
+  },
+  {
+   "id": "m31",
+   "family": "story",
+   "nameEn": "Satellite Then vs Now Borders"
+  },
+  {
+   "id": "m32",
+   "family": "story",
+   "nameEn": "Satellite People Tokens"
+  },
+  {
+   "id": "m33",
+   "family": "data",
+   "nameEn": "Satellite Province Countdown"
+  },
+  {
+   "id": "m34",
+   "family": "data",
+   "nameEn": "Satellite Heat-Glow Rank"
+  },
+  {
+   "id": "m35",
+   "family": "guide",
+   "nameEn": "Satellite \"Why\" Explainer"
+  },
+  {
+   "id": "m36",
+   "family": "data",
+   "nameEn": "Satellite Province Duel"
+  },
+  {
+   "id": "m37",
+   "family": "story",
+   "nameEn": "Satellite Globe Lift-and-Drop"
+  },
+  {
+   "id": "m38",
+   "family": "story",
+   "nameEn": "Satellite Route Timer"
+  },
+  {
+   "id": "m39",
+   "family": "story",
+   "nameEn": "Satellite Before/After Swipe"
+  },
+  {
+   "id": "m40",
+   "family": "story",
+   "nameEn": "Satellite Capital Hop"
+  },
+  {
+   "id": "m41",
+   "family": "data",
+   "nameEn": "Satellite Guess-the-Province"
+  },
+  {
+   "id": "m42",
+   "family": "guide",
+   "nameEn": "Satellite Region Passport"
+  },
+  {
+   "id": "m43",
+   "family": "data",
+   "nameEn": "Satellite Data Bubbles"
+  },
+  {
+   "id": "m44",
+   "family": "story",
+   "nameEn": "Field Notebook Map"
+  }
+ ],
+ "mascots": [
+  {
+   "id": "pin",
+   "body": "#8B5CF6",
+   "trim": "#6EF2D0",
+   "legs": "#334155",
+   "nameEn": "Pin",
+   "descEn": "Mint map-pin head with a pin hole, purple hoodie, mint zipper."
+  },
+  {
+   "id": "compass",
+   "body": "#0F766E",
+   "trim": "#FDE7C8",
+   "legs": "#1E293B",
+   "nameEn": "Compass",
+   "descEn": "Cream compass-dial head, copper rim, red-white needle cap, teal jacket."
+  },
+  {
+   "id": "sat",
+   "body": "#2563EB",
+   "trim": "#CBD5E1",
+   "legs": "#334155",
+   "nameEn": "Sat-bot",
+   "descEn": "Silver rounded satellite head with a face, solar-panel ears and antenna, blue body."
+  },
+  {
+   "id": "drop",
+   "body": "#84CC16",
+   "trim": "#38BDF8",
+   "legs": "#334155",
+   "nameEn": "Droplet",
+   "descEn": "Clear blue water-drop head with a white glint, lime raincoat."
+  },
+  {
+   "id": "grain",
+   "body": "#B45309",
+   "trim": "#F0468E",
+   "legs": "#44403C",
+   "nameEn": "Rice Grain",
+   "descEn": "Cream rice-grain head with a green sprout, pink scarf, light brown body."
+  },
+  {
+   "id": "doi",
+   "body": "#C2410C",
+   "trim": "#F1F5F9",
+   "legs": "#1C1917",
+   "nameEn": "Hill",
+   "descEn": "Green mountain head with white fog on the peak, brick-orange hoodie."
+  }
+ ],
+ "fontPairs": [
+  [
+   "DM Sans",
+   "DM Sans"
+  ],
+  [
+   "Space Grotesk",
+   "Inter"
+  ],
+  [
+   "Outfit",
+   "Source Sans 3"
+  ],
+  [
+   "Barlow Condensed",
+   "Barlow"
+  ],
+  [
+   "Roboto Condensed",
+   "Roboto"
+  ],
+  [
+   "Oswald",
+   "Open Sans"
+  ],
+  [
+   "Bebas Neue",
+   "Work Sans"
+  ],
+  [
+   "Montserrat",
+   "Lato"
+  ],
+  [
+   "Poppins",
+   "Nunito"
+  ],
+  [
+   "Archivo",
+   "Archivo"
+  ],
+  [
+   "IBM Plex Sans",
+   "IBM Plex Sans"
+  ],
+  [
+   "Lexend",
+   "Lexend"
+  ]
+ ],
+ "fontPairsLatin": [
+  [
+   "DM Sans",
+   "DM Sans"
+  ],
+  [
+   "Space Grotesk",
+   "Inter"
+  ],
+  [
+   "Outfit",
+   "Source Sans 3"
+  ],
+  [
+   "Barlow Condensed",
+   "Barlow"
+  ],
+  [
+   "Roboto Condensed",
+   "Roboto"
+  ],
+  [
+   "Oswald",
+   "Open Sans"
+  ],
+  [
+   "Bebas Neue",
+   "Work Sans"
+  ],
+  [
+   "Montserrat",
+   "Lato"
+  ],
+  [
+   "Poppins",
+   "Nunito"
+  ],
+  [
+   "Archivo",
+   "Archivo"
+  ],
+  [
+   "IBM Plex Sans",
+   "IBM Plex Sans"
+  ],
+  [
+   "Lexend",
+   "Lexend"
+  ]
+ ]
+}

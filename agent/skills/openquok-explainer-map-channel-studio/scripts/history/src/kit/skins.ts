@@ -1,0 +1,312 @@
+// The skin library for the satellite family (m28-m43) and which 6 skins each style offers. One scene x 6 skins = 6
+// different channels. Every skin is ours: no channel's palette, logo or mascot; no red fills with a yellow keyword, no
+// orange on navy. The parent skill's design-dna.data.json holds the exported skins and looks for Design DNA.
+import { DEFAULT_SKIN, type Skin } from "./skin";
+
+export const SKINS: Skin[] = [
+  DEFAULT_SKIN,
+  {
+    id: "midnight",
+    nameEn: "Midnight Atlas",
+    grade: "night",
+    gradeA: "#02040A",
+    gradeB: "#7F9CCB",
+    dark: 1,
+    colors: { a1: "#E9A8FF", a2: "#7DD3FC", a3: "#FB8DB3", a4: "#C6F08A", muted: "#64748B", key: "#A5F3FC", keyText: "#082F49", ink: "#02040A", glass: "rgba(6,10,24,0.72)", text: "#F1F5F9" },
+    font: { label: "Barlow", cap: "Source Sans 3" },
+    badge: "circle",
+    caption: "underline",
+    sticker: { border: "#E2E8F0", width: 0.8, shadow: false },
+    mascot: "sat",
+    round: 1.3,
+  },
+  {
+    id: "paper",
+    nameEn: "Paper Atlas",
+    grade: "paper",
+    gradeA: "#4A3B2A",
+    gradeB: "#F4EBD8",
+    dark: 1,
+    colors: { a1: "#2F5D8C", a2: "#2F7F72", a3: "#6D5BD0", a4: "#6E7F26", muted: "#A8A29E", key: "#F2C14E", keyText: "#2B2118", ink: "#2B2118", glass: "rgba(43,33,24,0.78)", text: "#FFF8EC" },
+    font: { label: "IBM Plex Sans", cap: "Source Sans 3" },
+    badge: "shield",
+    caption: "tape",
+    sticker: { border: "#FFFDF6", width: 1, shadow: true },
+    mascot: "compass",
+    round: 0.6,
+  },
+  {
+    id: "duoteal",
+    nameEn: "Teal Duotone",
+    grade: "duotone",
+    gradeA: "#06222A",
+    gradeB: "#9FE6D8",
+    dark: 1,
+    colors: { a1: "#FF5DA2", a2: "#F8FAFC", a3: "#FDBA74", a4: "#C4F1BE", muted: "#5E8B86", key: "#FF5DA2", keyText: "#FFFFFF", ink: "#06222A", glass: "rgba(6,34,42,0.82)", text: "#F8FAFC" },
+    font: { label: "Space Grotesk", cap: "Inter" },
+    badge: "diamond",
+    caption: "bar",
+    sticker: { border: "#06222A", width: 0.9, shadow: false },
+    mascot: "drop",
+    round: 0.4,
+  },
+  {
+    id: "mono",
+    nameEn: "Mono Signal",
+    grade: "mono",
+    gradeA: "#0B0B0C",
+    gradeB: "#E7E7E7",
+    dark: 1,
+    colors: { a1: "#C6FF3D", a2: "#FFFFFF", a3: "#C6FF3D", a4: "#9CA3AF", muted: "#6B7280", key: "#C6FF3D", keyText: "#0B0B0C", ink: "#0B0B0C", glass: "rgba(10,10,10,0.8)", text: "#FFFFFF" },
+    font: { label: "Oswald", cap: "Oswald" },
+    badge: "square",
+    caption: "outline",
+    sticker: { border: "#0B0B0C", width: 1, shadow: false },
+    mascot: "doi",
+    round: 0.3,
+  },
+  {
+    id: "vivid",
+    nameEn: "Vivid Relief",
+    grade: "relief",
+    gradeA: "#000000",
+    gradeB: "#FFFFFF",
+    dark: 1,
+    colors: { a1: "#1D4ED8", a2: "#DB2777", a3: "#7C3AED", a4: "#10B981", muted: "#CBD5E1", key: "#1D4ED8", keyText: "#FFFFFF", ink: "#0F172A", glass: "rgba(15,23,42,0.78)", text: "#F8FAFC" },
+    font: { label: "Outfit", cap: "Outfit" },
+    badge: "ticket",
+    caption: "bubble",
+    sticker: { border: "#FFFFFF", width: 1.3, shadow: true },
+    mascot: "grain",
+    round: 1.4,
+  },
+  {
+    id: "neon",
+    nameEn: "Neon Data",
+    grade: "night",
+    gradeA: "#05010D",
+    gradeB: "#5B4A9B",
+    dark: 1,
+    colors: { a1: "#00F5D4", a2: "#F15BB5", a3: "#9B5DE5", a4: "#00BBF9", muted: "#475569", key: "#F15BB5", keyText: "#FFFFFF", ink: "#05010D", glass: "rgba(10,4,24,0.8)", text: "#F5F3FF" },
+    font: { label: "Barlow Condensed", cap: "Barlow" },
+    badge: "circle",
+    caption: "bar",
+    sticker: { border: "#00F5D4", width: 0.6, shadow: false },
+    mascot: "sat",
+    round: 0.8,
+  },
+  {
+    id: "newsroom",
+    nameEn: "Newsroom Grey",
+    grade: "mono",
+    gradeA: "#111418",
+    gradeB: "#D9DDE2",
+    dark: 1,
+    colors: { a1: "#2563EB", a2: "#0EA5E9", a3: "#9333EA", a4: "#16A34A", muted: "#9CA3AF", key: "#FFFFFF", keyText: "#111418", ink: "#111418", glass: "rgba(17,20,24,0.85)", text: "#FFFFFF" },
+    font: { label: "Roboto Condensed", cap: "Roboto" },
+    badge: "square",
+    caption: "bar",
+    sticker: { border: "#FFFFFF", width: 0.7, shadow: true },
+    mascot: "compass",
+    round: 0.5,
+  },
+  {
+    id: "sunprint",
+    nameEn: "Sun Print",
+    grade: "duotone",
+    gradeA: "#1B1035",
+    gradeB: "#F2C6A8",
+    dark: 1,
+    colors: { a1: "#3A0CA3", a2: "#4CC9F0", a3: "#F72585", a4: "#B8F2E6", muted: "#8D99AE", key: "#4CC9F0", keyText: "#0B0B1F", ink: "#1B1035", glass: "rgba(27,16,53,0.8)", text: "#FFF7F0" },
+    font: { label: "Poppins", cap: "Nunito" },
+    badge: "diamond",
+    caption: "underline",
+    sticker: { border: "#FFFFFF", width: 1, shadow: true },
+    mascot: "pin",
+    round: 1,
+  },
+  {
+    id: "exam",
+    nameEn: "Exam Sheet",
+    grade: "paper",
+    gradeA: "#3D4B5C",
+    gradeB: "#EEF2F6",
+    dark: 1,
+    colors: { a1: "#1E40AF", a2: "#0F766E", a3: "#BE185D", a4: "#65A30D", muted: "#94A3B8", key: "#BFDBFE", keyText: "#1E3A8A", ink: "#1E293B", glass: "rgba(30,41,59,0.8)", text: "#F8FAFC" },
+    font: { label: "Montserrat", cap: "Lato" },
+    badge: "circle",
+    caption: "tape",
+    sticker: { border: "#FFFFFF", width: 1.2, shadow: true },
+    mascot: "drop",
+    round: 1.2,
+  },
+  {
+    id: "forest",
+    nameEn: "Forest Duotone",
+    grade: "duotone",
+    gradeA: "#0B2213",
+    gradeB: "#D8E9C9",
+    dark: 1,
+    colors: { a1: "#D946EF", a2: "#38BDF8", a3: "#FB7185", a4: "#FFFFFF", muted: "#6B8F71", key: "#D946EF", keyText: "#FFFFFF", ink: "#0B2213", glass: "rgba(11,34,19,0.8)", text: "#F7FBF3" },
+    font: { label: "DM Sans", cap: "DM Sans" },
+    badge: "shield",
+    caption: "glass",
+    sticker: { border: "#F7F3E8", width: 1, shadow: true },
+    mascot: "doi",
+    round: 1.1,
+  },
+  {
+    id: "harvest",
+    nameEn: "Harvest Paper",
+    grade: "paper",
+    gradeA: "#3B2F1E",
+    gradeB: "#F7EBCF",
+    dark: 1,
+    colors: { a1: "#15803D", a2: "#0284C7", a3: "#C026D3", a4: "#A16207", muted: "#A8A29E", key: "#86EFAC", keyText: "#052E16", ink: "#2A2116", glass: "rgba(42,33,22,0.8)", text: "#FFFBF0" },
+    font: { label: "Lexend", cap: "Open Sans" },
+    badge: "ticket",
+    caption: "bubble",
+    sticker: { border: "#FFFFFF", width: 1.1, shadow: true },
+    mascot: "grain",
+    round: 1.3,
+  },
+];
+
+export const SKIN = (id: string): Skin => {
+  const s = SKINS.find((x) => x.id === id) ?? LOOKS.find((x) => x.id === id) ?? (id === NOTEBOOK.id ? NOTEBOOK : undefined);
+  if (!s) throw new Error(`no skin ${id}`);
+  return s;
+};
+
+/** Style families and the 6 skins each family offers (the first is the style's default look). */
+export const FAMILIES = {
+  story: { nameEn: "Satellite story", skins: ["fact", "midnight", "paper", "duoteal", "mono", "vivid"] },
+  data: { nameEn: "Province data", skins: ["fact", "neon", "newsroom", "sunprint", "exam", "duoteal"] },
+  guide: { nameEn: "Mascot guide", skins: ["fact", "neon", "paper", "exam", "forest", "harvest"] },
+} as const;
+export type Family = keyof typeof FAMILIES;
+
+/** Satellite-family style -> its skin family. */
+export const STYLE_FAMILY: Record<string, Family> = {
+  m28: "story", m29: "story", m30: "story", m31: "story", m32: "story",
+  m33: "data", m34: "data", m35: "guide",
+  m36: "data", m37: "story", m38: "story", m39: "story", m40: "story", m41: "data", m42: "guide", m43: "data", m44: "story",
+};
+
+// ---------------------------------------------------------------- map looks
+/**
+ * Map looks: a second axis next to the satellite skins. Each one draws the basemap differently in the globe shader
+ * (from the same baked land / elevation / depth rasters) and brings its own fills, chips, arrows and type, so every
+ * satellite-family story (m28-m43) can be told in it. `avoids` names the catalog style it must not repeat.
+ */
+type Look = Skin & { avoids: string };
+const look = (l: Omit<Look, "grade" | "gradeA" | "gradeB" | "dark"> & Partial<Pick<Skin, "dark">>): Look => ({ grade: "natural", gradeA: "#000000", gradeB: "#FFFFFF", dark: 1, ...l });
+
+export const LOOKS: Look[] = [
+  look({
+    id: "look-pastel", nameEn: "Pastel Flat",
+    avoids: "Catalog looks that repeat vintage classroom paper (half-tone, misregistered print) or flat grid infographics.",
+    base: "pastel", region: "pastel", chip: "pill", arrow: "dash", vignette: 0,
+    map: { land: "#FAF1DD", land2: "#E6D3AE", sea: "#C4E2F5", sea2: "#8DBFE3", edge: "#FFFFFF", ink: "#5B6B7F", space: "#E7F0F8" },
+    colors: { a1: "#A78BFA", a2: "#7DD3FC", a3: "#F9A8D4", a4: "#86EFAC", muted: "#CBD5E1", key: "#FDE2A7", keyText: "#3B2F1E", ink: "#E7F0F8", glass: "rgba(255,255,255,0.92)", text: "#273444" },
+    font: { label: "DM Sans", cap: "Montserrat" }, badge: "circle", caption: "bubble", sticker: { border: "#FFFFFF", width: 1.2, shadow: true }, mascot: "drop", round: 1.6,
+  }),
+  look({
+    id: "look-flag", nameEn: "Vivid Flag-Fill",
+    avoids: "Flag-fill night maps without satellite texture and the default Satellite Fact skin used by styles m28–m32.",
+    base: "vivid", region: "flag", chip: "sticker", arrow: "bold", vignette: 0.4,
+    map: { land: "#6B8E3A", land2: "#8A7F5A", sea: "#14B7F2", sea2: "#0A3DBF", edge: "#FFFFFF", ink: "#04122A", space: "#020A18" },
+    colors: { a1: "#FF3D6E", a2: "#1E5BFF", a3: "#FF8A00", a4: "#00C389", muted: "#94A3B8", key: "#9BF6FF", keyText: "#00131A", ink: "#04122A", glass: "rgba(4,18,42,0.78)", text: "#FFFFFF" },
+    font: { label: "Inter", cap: "Inter" }, badge: "square", caption: "outline", sticker: { border: "#FFFFFF", width: 1, shadow: true }, mascot: "pin", round: 0.7,
+  }),
+  look({
+    id: "look-clay", nameEn: "Pastel Clay 3D",
+    avoids: "Paper-cut height dioramas and isometric country blocks from the core catalog.",
+    base: "clay", region: "clay", chip: "pill", arrow: "dash", vignette: 0,
+    map: { land: "#F0D6BE", land2: "#D2A47E", sea: "#A9D3E6", sea2: "#6FA8C9", edge: "#FFF9F0", ink: "#6B5B4B", space: "#EADBCB" },
+    colors: { a1: "#F59EBB", a2: "#8EC5FF", a3: "#FFB86B", a4: "#9BE3B1", muted: "#D6D3D1", key: "#FFC98B", keyText: "#3B2F2F", ink: "#EDE4D8", glass: "rgba(255,250,244,0.93)", text: "#3B2F2F" },
+    font: { label: "Outfit", cap: "Outfit" }, badge: "circle", caption: "bubble", sticker: { border: "#FFFFFF", width: 1.3, shadow: true }, mascot: "grain", round: 1.8,
+  }),
+  look({
+    id: "look-kawaii", nameEn: "Kawaii Sticker",
+    avoids: "Bright country-paint infographics and game-show gradient quiz maps.",
+    base: "kawaii", region: "sticker", chip: "sticker", arrow: "dash", vignette: 0,
+    map: { land: "#FFE3CC", land2: "#FFC7A6", sea: "#DCD2FF", sea2: "#AFA0FF", edge: "#FFFFFF", ink: "#4A2E5C", space: "#E6DEFF" },
+    colors: { a1: "#FF7FAF", a2: "#3FD1A9", a3: "#A98BFF", a4: "#FFB45C", muted: "#D8CDE8", key: "#3FD1A9", keyText: "#FFFFFF", ink: "#E6DEFF", glass: "rgba(255,255,255,0.97)", text: "#4A2E5C" },
+    font: { label: "Nunito", cap: "Nunito" }, badge: "circle", caption: "bubble", sticker: { border: "#FFFFFF", width: 1.6, shadow: true }, mascot: "drop", round: 1.8,
+  }),
+  look({
+    id: "look-crayon", nameEn: "Crayon Hand-Drawn",
+    avoids: "Green chalkboard bases and watercolor-bleed paper looks.",
+    base: "crayon", region: "crayon", chip: "paper", arrow: "hand", vignette: 0,
+    map: { land: "#F2D49E", land2: "#C99E62", sea: "#8CC6E6", sea2: "#4E8CBC", edge: "#3B3B3B", ink: "#3B3B3B", space: "#F6F0E2" },
+    colors: { a1: "#E4572E", a2: "#2E86AB", a3: "#A23B72", a4: "#3BB273", muted: "#9CA3AF", key: "#8FD3F0", keyText: "#14303F", ink: "#F6F0E2", glass: "rgba(255,253,246,0.95)", text: "#2B2B2B" },
+    font: { label: "Nunito", cap: "Roboto" }, badge: "circle", caption: "tape", sticker: { border: "#FFFDF6", width: 1, shadow: true }, mascot: "compass", round: 1,
+  }),
+  look({
+    id: "look-lowpoly", nameEn: "Low-Poly Facets",
+    avoids: "Low-poly facet terrain that mirrors style m06 isometric blocks.",
+    base: "lowpoly", region: "facet", chip: "glass", arrow: "dash", vignette: 0.6,
+    map: { land: "#2E8B6E", land2: "#B07D62", sea: "#2A7FB8", sea2: "#0D2C4F", edge: "#E6F7FF", ink: "#0B1220", space: "#0B1220" },
+    colors: { a1: "#6C5CE7", a2: "#00CEC9", a3: "#FD79A8", a4: "#FDCB6E", muted: "#636E72", key: "#00CEC9", keyText: "#002B2A", ink: "#0B1220", glass: "rgba(11,18,32,0.8)", text: "#F5F6FA" },
+    font: { label: "Barlow Condensed", cap: "Barlow" }, badge: "diamond", caption: "bar", sticker: { border: "#FFFFFF", width: 0.8, shadow: true }, mascot: "sat", round: 0.2,
+  }),
+  look({
+    id: "look-pixel", nameEn: "Pixel 8-bit",
+    avoids: "Retro arcade palettes that duplicate the pixel quiz style pairing.",
+    base: "pixel", region: "pixel", chip: "pixel", arrow: "pixel", vignette: 0,
+    map: { land: "#6CC24A", land2: "#3D8B3D", sea: "#3FA2E8", sea2: "#1D4E9E", edge: "#F2F2F2", ink: "#141530", space: "#141530" },
+    colors: { a1: "#FF4F9A", a2: "#3FB8FF", a3: "#FF9E2C", a4: "#3DDC6B", muted: "#6B6680", key: "#3DDC6B", keyText: "#0A0A12", ink: "#141530", glass: "rgba(20,21,48,0.92)", text: "#FFF6E8" },
+    font: { label: "Barlow Condensed", cap: "Barlow Condensed" }, badge: "square", caption: "bar", sticker: { border: "#FFF6E8", width: 0.8, shadow: false }, mascot: "sat", round: 0,
+  }),
+  look({
+    id: "look-comic", nameEn: "Pop-Art Comic",
+    avoids: "Pop-art panels that repeat the comic ranking short format.",
+    base: "comic", region: "comic", chip: "comic", arrow: "bold", vignette: 0,
+    map: { land: "#FFF1D0", land2: "#F7C7A3", sea: "#A6DFFF", sea2: "#1BA3F0", edge: "#FFFFFF", ink: "#111111", space: "#FFFDF5" },
+    colors: { a1: "#FF2E88", a2: "#00A6FB", a3: "#7B2CBF", a4: "#2EC4B6", muted: "#9CA3AF", key: "#00A6FB", keyText: "#FFFFFF", ink: "#111111", glass: "rgba(255,255,255,0.97)", text: "#111111" },
+    font: { label: "Inter", cap: "Inter" }, badge: "circle", caption: "bubble", sticker: { border: "#111111", width: 0.7, shadow: false }, mascot: "pin", round: 0.5,
+  }),
+  look({
+    id: "look-glass", nameEn: "Dark Glass Dashboard",
+    avoids: "HUD overlays that copy the dark dashboard history look.",
+    base: "glass", region: "glass", chip: "frost", arrow: "dash", vignette: 0.5,
+    map: { land: "#141C2B", land2: "#222D42", sea: "#080C15", sea2: "#04070D", edge: "#7DE3F0", ink: "#04070D", space: "#04070D" },
+    colors: { a1: "#7C9CFF", a2: "#5EEAD4", a3: "#F472B6", a4: "#A3E635", muted: "#475569", key: "#5EEAD4", keyText: "#04201C", ink: "#04070D", glass: "rgba(255,255,255,0.1)", text: "#EEF2FF" },
+    font: { label: "Lexend", cap: "IBM Plex Sans" }, badge: "square", caption: "glass", sticker: { border: "#E2E8F0", width: 0.6, shadow: false }, mascot: "sat", round: 0.9,
+  }),
+  look({
+    id: "look-cloud", nameEn: "Cloud Flyover",
+    avoids: "Pure cloud timelapses without a drawn or satellite basemap anchor.",
+    base: "cloud", region: "glow", chip: "frost", arrow: "dash", vignette: 0.7,
+    map: { land: "#4A6B3A", land2: "#7A6B4F", sea: "#1C5D7A", sea2: "#0E2E47", edge: "#DDEBFF", ink: "#071019", space: "#071019" },
+    colors: { a1: "#FF7A59", a2: "#4CC9F0", a3: "#B5179E", a4: "#80ED99", muted: "#94A3B8", key: "#FFFFFF", keyText: "#0B1320", ink: "#071019", glass: "rgba(255,255,255,0.16)", text: "#FFFFFF" },
+    font: { label: "Inter", cap: "Source Sans 3" }, badge: "circle", caption: "underline", sticker: { border: "#FFFFFF", width: 1, shadow: true }, mascot: "doi", round: 1.1,
+  }),
+  look({
+    id: "look-felt", nameEn: "Felt Craft",
+    avoids: "Craft sticker maps that repeat the kawaii die-cut pairing.",
+    base: "felt", region: "felt", chip: "felt", arrow: "dash", vignette: 0.3,
+    map: { land: "#8DB580", land2: "#5E8C61", sea: "#4F9DC6", sea2: "#2C6E99", edge: "#FFF4D6", ink: "#2E2A26", space: "#3A2F2A" },
+    colors: { a1: "#D1495B", a2: "#00798C", a3: "#EDAE49", a4: "#66A182", muted: "#8D99AE", key: "#9AD1D4", keyText: "#12343B", ink: "#3A2F2A", glass: "rgba(250,243,230,0.96)", text: "#2E2A26" },
+    font: { label: "Oswald", cap: "Oswald" }, badge: "circle", caption: "tape", sticker: { border: "#FFF4D6", width: 1, shadow: true }, mascot: "doi", round: 1.2,
+  }),
+  look({
+    id: "look-contour", nameEn: "Minimal Contour Line",
+    avoids: "Catalog style m20 Minimal Swiss (type-led single river line, no relief) and m18 Chinese ink scroll.",
+    base: "contour", region: "line", chip: "line", arrow: "dash", vignette: 0,
+    map: { land: "#FBF9F4", land2: "#F1EDE3", sea: "#E3ECEC", sea2: "#C9D9DA", edge: "#1F3A3D", ink: "#1F3A3D", space: "#F4F1EA" },
+    colors: { a1: "#E4572E", a2: "#1F3A3D", a3: "#E4572E", a4: "#1F3A3D", muted: "#9AA5A6", key: "#E4572E", keyText: "#FFFFFF", ink: "#F4F1EA", glass: "rgba(250,248,242,0.95)", text: "#1F3A3D" },
+    font: { label: "DM Sans", cap: "IBM Plex Sans" }, badge: "circle", caption: "underline", sticker: { border: "#FBF9F4", width: 0.8, shadow: false }, mascot: "compass", round: 0.4,
+  }),
+];
+
+/** The field-notebook look of style m44 (not one of the 12 public looks): archival paper, notebook grid, ink pins. */
+export const NOTEBOOK: Skin = look({
+  id: "notebook", nameEn: "Field Notebook",
+  avoids: "Catalog style m03 vintage classroom map and m08 antique explorer paper map.",
+  base: "notebook", region: "line", chip: "paper", arrow: "hand", vignette: 0,
+  map: { land: "#F1E8D4", land2: "#DCCDAE", sea: "#BCD1CC", sea2: "#8FAFAA", edge: "#6E6253", ink: "#3D5A80", space: "#E9E1CF" },
+  colors: { a1: "#3D5A80", a2: "#2A7F72", a3: "#B4533A", a4: "#7A8C3A", muted: "#A8A08F", key: "#9AD0C2", keyText: "#173A33", ink: "#E9E1CF", glass: "rgba(255,253,246,0.95)", text: "#2C2A26" },
+  font: { label: "Barlow", cap: "Source Sans 3" }, badge: "circle", caption: "tape", sticker: { border: "#FFFDF6", width: 1, shadow: true }, mascot: "compass", round: 0.6,
+});

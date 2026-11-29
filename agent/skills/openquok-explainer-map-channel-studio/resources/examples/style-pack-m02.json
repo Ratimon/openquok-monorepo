@@ -1,0 +1,20 @@
+{
+  "catalogKey": "m02",
+  "bookNumber": 2,
+  "nameEn": "Marker on Paper Map",
+  "kit": "core",
+  "fit": "news explainers, chokepoints, investigations on a hand-held atlas",
+  "designDna": {
+    "exampleChannel": "Paper Pin Atlas",
+    "exampleNiche": "geopolitics and chokepoint news",
+    "command": "bun <skill-folder>/scripts/design-dna.ts \"Paper Pin Atlas\" \"geopolitics and chokepoint news\" --style 2"
+  },
+  "recommendedFormats": [1, 9],
+  "dataNotes": "Paper atlas from DEM + Natural Earth; marker arrows, circles, sticky notes",
+  "sampleEpisode": {
+    "title": "Why this strait matters to global shipping",
+    "formatNumber": 9,
+    "mapMoment": "red marker circle tightening on the chokepoint at second 8"
+  },
+  "seeAlso": ["./brief-7-slot-default.json"]
+}

@@ -25,6 +25,7 @@ They **never replace** openquok-core. Install core + the CLI first, then add the
 <LinkCard title="openquok-tiktok-slideshow" description="Research a niche, lock a consistent character, generate portrait slides, overlay text, and draft a TikTok photo carousel via openquok-core" href="/docs/other-skills/openquok-tiktok-slideshow" />
 <LinkCard title="openquok-directory-launch" description="Product profiles, directory variants, listing readiness, and cached directory SEO via directory:* CLI or MCP directory tools" href="/docs/other-skills/openquok-directory-launch" />
 <LinkCard title="openquok-documentary-animation-documentary-studio" description="Faceless YouTube with 51 Remotion styles, Design DNA, and chunked long render — optional openquok-core to schedule after approval" href="/docs/other-skills/openquok-documentary-animation-documentary-studio" />
+<LinkCard title="openquok-explainer-map-channel-studio" description="Faceless map explainer YouTube with 56 styles, open-data bakes, cinema 3D and history kits — optional openquok-core after approval" href="/docs/other-skills/openquok-explainer-map-channel-studio" />
 </CardGrid>
 
 ## Related Section(s)

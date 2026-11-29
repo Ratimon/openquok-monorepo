@@ -1,0 +1,25 @@
+{
+  "_note": "Native 9:16 Short from the map Shorts skeleton (60–95 s) — not a center crop of the long video. Upload the Short MP4 via openquok upload before scheduling.",
+  "scheduledAt": "2026-01-16T12:00:00.000Z",
+  "status": "scheduled",
+  "body": "One map moment from the episode — hook, reasons, turn, loop line.\n\nFull video: <link or handle>\n\nDataset credits: <one line>",
+  "integrationIds": ["<integration-id>"],
+  "media": [
+    {
+      "id": "<short-media-id>",
+      "path": "https://cdn.example.com/episodes/ep01/shorts/sh01-vertical.mp4"
+    }
+  ],
+  "providerSettingsByIntegrationId": {
+    "<integration-id>": {
+      "title": "Why this province ranks #1 — not the one you guessed",
+      "type": "public",
+      "selfDeclaredMadeForKids": "no",
+      "tags": [
+        { "value": "shorts", "label": "shorts" },
+        { "value": "map", "label": "map" },
+        { "value": "geography", "label": "geography" }
+      ]
+    }
+  }
+}

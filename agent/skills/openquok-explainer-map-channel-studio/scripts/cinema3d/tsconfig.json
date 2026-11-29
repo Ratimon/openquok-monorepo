@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "module": "ESNext", "moduleResolution": "bundler", "jsx": "react-jsx",
+    "strict": false, "skipLibCheck": true, "resolveJsonModule": true, "noEmit": true, "esModuleInterop": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"], "types": ["bun"]
+  },
+  "include": ["src", "cinema3d", "examples/**/*.json"],
+  "exclude": ["node_modules", "tools"]
+}

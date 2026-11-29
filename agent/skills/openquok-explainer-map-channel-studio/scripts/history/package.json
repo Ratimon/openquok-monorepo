@@ -1,0 +1,28 @@
+{
+  "name": "history-map-kit",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p tools/tsconfig.json"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.527",
+    "@remotion/cli": "4.0.527",
+    "@remotion/google-fonts": "4.0.527",
+    "@remotion/renderer": "4.0.527",
+    "d3-contour": "4.0.2",
+    "d3-geo": "3.1.1",
+    "pngjs": "7.0.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "remotion": "4.0.527"
+  },
+  "devDependencies": {
+    "@types/d3-contour": "3.0.6",
+    "@types/d3-geo": "3.1.1",
+    "@types/pngjs": "6.0.5",
+    "@types/react": "19.3.0",
+    "typescript": "5.9.3"
+  }
+}
