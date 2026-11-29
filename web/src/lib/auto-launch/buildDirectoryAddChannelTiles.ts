@@ -7,7 +7,7 @@ import { resolveLinkDirectorySiteLogoDisplayUrl } from '$lib/link-directory/util
 export { directorySiteKeyFromProviderSlug };
 
 /** Static logos under `web/static/icons/link-directory/{slug}.svg` (dev + prod). */
-const BUNDLED_DIRECTORY_LOGO_SLUGS = new Set<string>([
+export const BUNDLED_DIRECTORY_LOGO_SLUGS = new Set<string>([
 	'peerpush',
 	'uneed',
 	'open-launch',

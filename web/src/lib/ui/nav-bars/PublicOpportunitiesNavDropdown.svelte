@@ -6,11 +6,12 @@
 	import { getRootPathPublicPlaybooks } from '$lib/area-public/constants/getRootPathPublicPlaybooks';
 	import { getRootPathPublicSkillBuilder } from '$lib/area-public/constants/getRootPathPublicTools';
 	import {
+		PUBLIC_OPPORTUNITIES_NAV_MAX_LISTINGS_PER_GROUP,
 		PUBLIC_OPPORTUNITIES_NAV_SECTIONS,
-		type PublicOpportunitiesNavCategoryCatalogItem,
 		type PublicOpportunitiesNavGroupCatalog,
 		type PublicOpportunitiesNavLinkCatalogItem,
-		type PublicOpportunitiesNavLinkKey
+		type PublicOpportunitiesNavLinkKey,
+		type PublicOpportunitiesNavListingItem
 	} from '$lib/content/constants/publicOpportunitiesNavCatalog';
 	import {
 		OPEN_PUBLIC_OPPORTUNITIES_NAV_EVENT,
@@ -83,6 +84,10 @@
 		onAfterNavigate?.();
 	}
 
+	function closePanel() {
+		open = false;
+	}
+
 	function splitIntoColumns<T>(items: readonly T[], columnCount: number): T[][] {
 		if (columnCount <= 0 || items.length === 0) return [];
 		const size = Math.ceil(items.length / columnCount);
@@ -90,6 +95,48 @@
 			items.slice(index * size, (index + 1) * size)
 		).filter((column) => column.length > 0);
 	}
+
+	function groupListingsForMenu(group: PublicOpportunitiesNavGroupCatalog): {
+		items: readonly PublicOpportunitiesNavListingItem[];
+		showSeeMore: boolean;
+	} {
+		if (group.items.length <= PUBLIC_OPPORTUNITIES_NAV_MAX_LISTINGS_PER_GROUP) {
+			return { items: group.items, showSeeMore: false };
+		}
+		return {
+			items: group.items.slice(0, PUBLIC_OPPORTUNITIES_NAV_MAX_LISTINGS_PER_GROUP),
+			showSeeMore: true
+		};
+	}
+
+	type NavGroupLayout = {
+		columnCount: number;
+		gridClass: string;
+		wrapLabels: boolean;
+	};
+
+	const catalogNavWideLayout: NavGroupLayout = {
+		columnCount: 2,
+		gridClass: 'grid grid-cols-1 gap-x-10 gap-y-1.5 sm:grid-cols-2',
+		wrapLabels: true
+	};
+
+	function layoutForSection(sectionId: PublicOpportunitiesNavTab): NavGroupLayout {
+		if (sectionId === 'building-blocks' || sectionId === 'playbook') {
+			return catalogNavWideLayout;
+		}
+		return {
+			columnCount: 3,
+			gridClass: 'grid grid-cols-2 gap-x-6 gap-y-1 sm:grid-cols-3',
+			wrapLabels: false
+		};
+	}
+
+	let opportunitiesPanelClass = $derived(
+		selectedTabId === 'building-blocks' || selectedTabId === 'playbook'
+			? '!min-w-[min(100vw-2rem,50rem)] !max-w-[min(100vw-2rem,50rem)] !rounded-xl !border-base-content/10 !bg-base-200 !p-4'
+			: '!min-w-[min(100vw-2rem,42rem)] !max-w-[min(100vw-2rem,42rem)] !rounded-xl !border-base-content/10 !bg-base-200 !p-4'
+	);
 
 	function isValidOpportunitiesTab(tab: unknown): tab is PublicOpportunitiesNavTab {
 		return tab === 'backlinks' || tab === 'playbook' || tab === 'building-blocks';
@@ -110,58 +157,98 @@
 	});
 </script>
 
-{#snippet categoryLink(item: PublicOpportunitiesNavCategoryCatalogItem)}
+{#snippet listingLink(item: PublicOpportunitiesNavListingItem, wrapLabel = false)}
 	{@const marketing = hostedMarketingAnchorAttrs(item.pathname, page.url.origin)}
 	<a
 		href={marketing.href}
 		target={marketing.target}
 		rel={marketing.rel}
 		onclick={handleNavigate}
-		class="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-base-content transition-colors hover:bg-base-100/80 hover:text-primary"
+		class="flex items-start gap-2.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-base-content transition-colors hover:bg-base-100/80 hover:text-primary"
 	>
 		<span
-			class="grid size-7 shrink-0 place-items-center rounded-md border border-white/10 bg-base-100/80 text-sm leading-none"
+			class="grid size-7 shrink-0 place-items-center overflow-hidden rounded-md border border-white/10 bg-base-100/80 text-xs font-bold leading-none text-base-content/80"
 			aria-hidden="true"
 		>
-			{#if item.glyph}
-				<span class="select-none">{item.glyph}</span>
-			{:else if item.navIconKey}
+			{#if item.logoSrc}
+				<img src={item.logoSrc} alt="" width="28" height="28" class="size-7 object-cover" loading="lazy" />
+			{:else if item.iconName}
 				<AbstractIcon
-					name={footerLinkIcons[item.navIconKey]}
+					name={item.iconName}
 					width="16"
 					height="16"
 					class="size-4"
 					focusable="false"
 				/>
 			{:else}
-				<AbstractIcon
-					name={icons.FolderInput.name}
-					width="16"
-					height="16"
-					class="size-4"
-					focusable="false"
-				/>
+				<span class="select-none">{item.label.slice(0, 1).toUpperCase()}</span>
 			{/if}
 		</span>
-		<span class="truncate">{item.label}</span>
+		<span
+			class={wrapLabel
+				? 'min-w-0 flex-1 text-pretty break-words leading-snug'
+				: 'min-w-0 truncate'}
+			title={item.label}
+		>
+			{item.label}
+		</span>
 	</a>
 {/snippet}
 
-{#snippet navGroup(group: PublicOpportunitiesNavGroupCatalog, isFirst: boolean)}
-	{@const columns = splitIntoColumns(group.items, 3)}
-	<div class={isFirst ? '' : 'mt-3 border-t border-base-content/10 pt-3'}>
-		<p class="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-base-content/50">
-			{group.heading}
-		</p>
-		<div
-			class="grid grid-cols-2 gap-x-6 gap-y-1 sm:grid-cols-3"
-			aria-label={group.heading}
+{#snippet seeMoreLink(pathname: string, contextLabel: string)}
+	{@const marketing = hostedMarketingAnchorAttrs(pathname, page.url.origin)}
+	<a
+		href={marketing.href}
+		target={marketing.target}
+		rel={marketing.rel}
+		onclick={handleNavigate}
+		class="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-base-content/80 transition-colors hover:bg-base-100/80 hover:text-primary"
+		aria-label="See more in {contextLabel}"
+	>
+		<span
+			class="grid size-7 shrink-0 place-items-center rounded-md border border-dashed border-base-content/20 bg-base-100/50"
+			aria-hidden="true"
 		>
-			{#each columns as column (column.map((item) => item.slug).join('-'))}
+			<AbstractIcon
+				name={icons.ChevronRight.name}
+				width="16"
+				height="16"
+				class="size-4 opacity-80"
+				focusable="false"
+			/>
+		</span>
+		<span class="truncate">See more</span>
+	</a>
+{/snippet}
+
+{#snippet navGroup(
+	group: PublicOpportunitiesNavGroupCatalog,
+	isFirst: boolean,
+	layout: NavGroupLayout
+)}
+	{@const menu = groupListingsForMenu(group)}
+	{@const columns = splitIntoColumns(menu.items, layout.columnCount)}
+	{@const showSeeMore = menu.showSeeMore || group.seeMoreAlways === true}
+	{@const headingMarketing = hostedMarketingAnchorAttrs(group.headingPathname, page.url.origin)}
+	<div class={isFirst ? '' : 'mt-3 border-t border-base-content/10 pt-3'}>
+		<a
+			href={headingMarketing.href}
+			target={headingMarketing.target}
+			rel={headingMarketing.rel}
+			onclick={handleNavigate}
+			class="mb-1 block rounded-md px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-base-content/50 transition-colors hover:bg-base-100/80 hover:text-primary"
+		>
+			{group.heading}
+		</a>
+		<div class={layout.gridClass} aria-label={group.heading}>
+			{#each columns as column, columnIndex (column.map((item) => item.slug).join('-'))}
 				<div class="flex min-w-0 flex-col gap-0.5">
 					{#each column as item (item.slug)}
-						{@render categoryLink(item)}
+						{@render listingLink(item, layout.wrapLabels)}
 					{/each}
+					{#if showSeeMore && columnIndex === columns.length - 1}
+						{@render seeMoreLink(group.headingPathname, group.heading)}
+					{/if}
 				</div>
 			{/each}
 		</div>
@@ -193,21 +280,34 @@
 	</a>
 {/snippet}
 
-{#snippet sectionNavContent(sectionId: PublicOpportunitiesNavTab)}
+{#snippet sectionNavContent(sectionId: PublicOpportunitiesNavTab, scrollable: boolean)}
 	{@const section =
 		PUBLIC_OPPORTUNITIES_NAV_SECTIONS.find((item) => item.id === sectionId) ?? activeSection}
+	{@const layout = layoutForSection(sectionId)}
 	{#if section}
-		{#each section.groups as group, index (group.heading)}
-			{@render navGroup(group, index === 0)}
-		{/each}
-		<div class="mt-2 border-t border-base-content/10 pt-2">
+		<div
+			class={scrollable
+				? 'flex max-h-[min(70vh,calc(100dvh-7rem))] flex-col'
+				: 'flex flex-col'}
+		>
 			<div
-				class="grid grid-cols-1 gap-x-6 gap-y-0.5 sm:grid-cols-2"
-				aria-label="{section.label} hub links"
+				class={scrollable
+					? 'min-h-0 flex-1 overflow-y-auto overscroll-y-contain pr-0.5 [-webkit-overflow-scrolling:touch]'
+					: ''}
 			>
-				{#each section.footerLinks as link (link.key)}
-					{@render footerLink(link)}
+				{#each section.groups as group, index (group.heading)}
+					{@render navGroup(group, index === 0, layout)}
 				{/each}
+			</div>
+			<div class="mt-2 shrink-0 border-t border-base-content/10 bg-base-200 pt-2">
+				<div
+					class="grid grid-cols-1 gap-x-6 gap-y-0.5 sm:grid-cols-2"
+					aria-label="{section.label} hub links"
+				>
+					{#each section.footerLinks as link (link.key)}
+						{@render footerLink(link)}
+					{/each}
+				</div>
 			</div>
 		</div>
 	{/if}
@@ -220,7 +320,7 @@
 				<p class="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-base-content/50">
 					{section.label}
 				</p>
-				{@render sectionNavContent(section.id)}
+				{@render sectionNavContent(section.id, true)}
 			</div>
 		{/each}
 	</div>
@@ -234,6 +334,7 @@
 		{whenUnselected}
 		{isActive}
 		contentClass="max-w-2xl"
+		showCloseButton
 	>
 		{@render inlineContent()}
 	</PublicNavCollapsibleSection>
@@ -243,7 +344,8 @@
 		bind:selectedTabId
 		{tabs}
 		panelAlign="start"
-		panelClass="!min-w-[min(100vw-2rem,42rem)] !max-w-[min(100vw-2rem,42rem)] !rounded-xl !border-base-content/10 !bg-base-200 !p-4"
+		panelClass={opportunitiesPanelClass}
+		onClose={closePanel}
 	>
 		{#snippet trigger({ toggle, expanded })}
 			<button
@@ -269,6 +371,6 @@
 			</button>
 		{/snippet}
 
-		{@render sectionNavContent(selectedTabId)}
+		{@render sectionNavContent(selectedTabId, true)}
 	</ShiftingTabDropdown>
 {/if}

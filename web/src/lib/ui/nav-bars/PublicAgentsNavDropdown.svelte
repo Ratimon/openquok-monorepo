@@ -243,6 +243,7 @@
 		{whenSelected}
 		{whenUnselected}
 		{isActive}
+		showCloseButton
 	>
 		{@render agentsNavContent()}
 	</PublicNavCollapsibleSection>

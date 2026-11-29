@@ -158,6 +158,7 @@
 		{whenSelected}
 		{whenUnselected}
 		{isActive}
+		showCloseButton
 	>
 		{@render channelsNavContent()}
 	</PublicNavCollapsibleSection>
