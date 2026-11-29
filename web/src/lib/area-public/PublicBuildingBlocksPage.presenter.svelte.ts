@@ -25,6 +25,7 @@ export class PublicBuildingBlocksPagePresenter {
 	public filtersVm: ExtensionsHubFilters = $state({ type: 'all', sort: 'newest' });
 	public filteredBuildingBlocksVm: ExtensionCardViewModel[] = $state([]);
 	public statsVm: ExtensionsHubStatsViewModel = $state({
+		total: 0,
 		official: 0,
 		community: 0,
 		categories: 0

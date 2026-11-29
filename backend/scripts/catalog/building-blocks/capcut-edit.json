@@ -1,0 +1,167 @@
+{
+	"listing": {
+		"id": "e832ef2a-9d31-4985-bcf2-1d051e7eb020",
+		"title": "Capcut Edit",
+		"slug": "capcut-edit",
+		"excerpt": "Edit CapCut / JianYing video projects — read and write subtitles, timing, speed, volume, templates, animations (fade/ken-burns), and cut long-form to shorts. Us",
+		"description": "Edit CapCut / JianYing video projects — read and write subtitles, timing, speed, volume, templates, animations (fade/ken-burns), and cut long-form to shorts. Use when the user mentions capcut, jianying, subtitles, video editing, draft_content.json, draft_info.json, or cutting videos.",
+		"description_skills": "Edit CapCut / JianYing video projects — read and write subtitles, timing, speed, volume, templates, animations (fade/ken-burns), and cut long-form to shorts. Use when the user mentions capcut, jianying, subtitles, video editing, draft_content.json, draft_info.json, or cutting videos.",
+		"description_mcp": null,
+		"content": "# capcut-edit\n\nCLI for editing CapCut / JianYing drafts through a version-aware store. v0.11 detects and synchronizes readable timelines across `draft_content.json`, `draft_info.json`, `draft_meta_info.json`, and `template-2.tmp`.\n\n## Project locations\n\n- **macOS**: `~/Movies/CapCut/User Data/Projects/com.lveditor.draft/<project>/`\n- **Windows**: `%LOCALAPPDATA%\\CapCut\\User Data\\Projects\\com.lveditor.draft\\<project>\\`\n\n## Core principle — deterministic scripts\n\nAny recipe involving more than one `capcut` call, any arithmetic, or any branching ships as a parameterised shell script in `scripts/`. Claude invokes the script with inputs; the script runs a fixed sequence. If a recipe can be a script, it **must** be a script — not a narrative in `references/`.\n\n`references/workflows.md` documents *which script to call and why*, never a reconstructable sequence.\n\n## Progressive disclosure\n\nStart broad, drill into what you need. Never dump full project JSON.\n\n```bash\ncapcut info <project> -H           # overview\ncapcut doctor -H                   # installed media/transcription capabilities\ncapcut diagnose <project> -H       # canonical files, divergence, editor safety\ncapcut tracks <project> -H         # all tracks\ncapcut materials <project> -H      # material summary\ncapcut segments <project> -H       # segments with timing\ncapcut segment <project> <id>      # one item, full detail\n```\n\n## Output modes\n\n- **JSON** (default): pipe to `jq`, feed to scripts.\n- **`-H`**: human-readable tables.\n- **`-q`**: quiet, exit code only — for write commands in scripts.\n\n## Batch writes\n\n```bash\necho '{\"cmd\":\"set-text\",\"id\":\"a1b2c3\",\"text\":\"Fixed\"}\n{\"cmd\":\"volume\",\"id\":\"d4e5f6\",\"volume\":0.5}' | capcut batch <project>\n```\n\nOperations: `set-text`, `shift`, `shift-all`, `speed`, `volume`, `opacity`, `trim`.\n\nBatch is transactional: one failing operation writes nothing. Use `--continue-on-error` only when the user explicitly accepts a partial commit; it still exits non-zero.\n\n## Where to look\n\n- **`references/api-reference.md`** — every command, every flag, every value format (time, percentages, degrees), the ID-prefix rule, the `.bak` invariant.\n- **`../../docs/command-reference.md`** — generated command-contract v2 with typed positionals/options, mutability, prerequisites, output form, and exit codes.\n- **`references/workflows.md`** — recipes = which `scripts/X.sh` to run and why.\n- **`references/pitfalls.md`** — close-project-first, `.bak`, `clip=null` on audio, `source_timerange` math with `speed`, alpha-keyframes-don't-render-use-animation-materials, etc.\n- **Enum discovery** — call `capcut enums --<category>` (or `-H` for a table) to list every CapCut slug. Categories: `--transitions`, `--masks`, `--image-intros`, `--image-outros`, `--image-combos`, `--text-intros`, `--text-outros`, `--text-loop-anims`, `--scene-effects`, `--character-effects`, `--audio-effects`, `--fonts`. Add `--jianying` to switch namespace. The `enums.json` bundle is generated once via `python3 scripts/extract-enums.py`; runtime is Python-free.\n- **`scripts/`** — the client library. Current:\n  - `anim.sh` — attach any of 9 CapCut intro/outro animations; `fade-in.sh` and `fade-out.sh` are thin wrappers.\n  - `ken-burns.sh` — scale + pan keyframes via `capcut keyframe --batch` (motion properties render; alpha does not — use `anim.sh fade-in` instead).\n  - `long-to-short.sh` — cut a range, stamp title + CTA text.\n  - `stamp-cta.sh` — apply a saved text template (see `assets/examples/subscribe-cta.json`).\n  - `_test.sh` — run every wrapper against the fixture; run after any change here.\n- **`assets/examples/`** — raw JSON snippets for hand-editing.\n\n## Invariants\n\n- Close the project in CapCut before editing; reopen after.\n- Every write is conflict-checked, prepared atomically, and synchronized to every readable timeline target. Every target receives `.bak` and rolling history snapshots.\n- Never pass `--force-write` unless the user explicitly accepts overwriting changed-on-disk state or an open editor.\n- `clip` is `null` on audio segments (no opacity/scale).\n- `capcut cut` writes to `--out`, never modifies the source.\n- IDs: first 6+ chars of the UUID match as a prefix.\n- Time formats: `1.5s`, `500ms`, `+0.5s`, `-1s`, `1:30`, `0:05.5`, bare number = seconds.\n\n## v0.11 high-value paths\n\n- Whole draft: `capcut compile spec.json --check`, then `capcut compile spec.json --out <dir>`. Specs support refs, transforms, decorators, templates, captions, keyframes, and fades.\n- Karaoke: `capcut caption <project> --audio <path> --whisper-engine <openai|whisper-cpp|faster-whisper> --karaoke`.\n- Proxy: `capcut render <project> --all-video-tracks --burn-captions`; run `doctor` first for FFmpeg capability flags.\n- Automation: `capcut serve --workers N --retries N --timeout MS`; give jobs stable `id` fields and let the runner serialize writes per project.\n- Agent schema: `capcut describe` is the source of truth. Do not scrape help text or invent flags.",
+		"content_skills": "# capcut-edit\n\nCLI for editing CapCut / JianYing drafts through a version-aware store. v0.11 detects and synchronizes readable timelines across `draft_content.json`, `draft_info.json`, `draft_meta_info.json`, and `template-2.tmp`.\n\n## Project locations\n\n- **macOS**: `~/Movies/CapCut/User Data/Projects/com.lveditor.draft/<project>/`\n- **Windows**: `%LOCALAPPDATA%\\CapCut\\User Data\\Projects\\com.lveditor.draft\\<project>\\`\n\n## Core principle — deterministic scripts\n\nAny recipe involving more than one `capcut` call, any arithmetic, or any branching ships as a parameterised shell script in `scripts/`. Claude invokes the script with inputs; the script runs a fixed sequence. If a recipe can be a script, it **must** be a script — not a narrative in `references/`.\n\n`references/workflows.md` documents *which script to call and why*, never a reconstructable sequence.\n\n## Progressive disclosure\n\nStart broad, drill into what you need. Never dump full project JSON.\n\n```bash\ncapcut info <project> -H           # overview\ncapcut doctor -H                   # installed media/transcription capabilities\ncapcut diagnose <project> -H       # canonical files, divergence, editor safety\ncapcut tracks <project> -H         # all tracks\ncapcut materials <project> -H      # material summary\ncapcut segments <project> -H       # segments with timing\ncapcut segment <project> <id>      # one item, full detail\n```\n\n## Output modes\n\n- **JSON** (default): pipe to `jq`, feed to scripts.\n- **`-H`**: human-readable tables.\n- **`-q`**: quiet, exit code only — for write commands in scripts.\n\n## Batch writes\n\n```bash\necho '{\"cmd\":\"set-text\",\"id\":\"a1b2c3\",\"text\":\"Fixed\"}\n{\"cmd\":\"volume\",\"id\":\"d4e5f6\",\"volume\":0.5}' | capcut batch <project>\n```\n\nOperations: `set-text`, `shift`, `shift-all`, `speed`, `volume`, `opacity`, `trim`.\n\nBatch is transactional: one failing operation writes nothing. Use `--continue-on-error` only when the user explicitly accepts a partial commit; it still exits non-zero.\n\n## Where to look\n\n- **`references/api-reference.md`** — every command, every flag, every value format (time, percentages, degrees), the ID-prefix rule, the `.bak` invariant.\n- **`../../docs/command-reference.md`** — generated command-contract v2 with typed positionals/options, mutability, prerequisites, output form, and exit codes.\n- **`references/workflows.md`** — recipes = which `scripts/X.sh` to run and why.\n- **`references/pitfalls.md`** — close-project-first, `.bak`, `clip=null` on audio, `source_timerange` math with `speed`, alpha-keyframes-don't-render-use-animation-materials, etc.\n- **Enum discovery** — call `capcut enums --<category>` (or `-H` for a table) to list every CapCut slug. Categories: `--transitions`, `--masks`, `--image-intros`, `--image-outros`, `--image-combos`, `--text-intros`, `--text-outros`, `--text-loop-anims`, `--scene-effects`, `--character-effects`, `--audio-effects`, `--fonts`. Add `--jianying` to switch namespace. The `enums.json` bundle is generated once via `python3 scripts/extract-enums.py`; runtime is Python-free.\n- **`scripts/`** — the client library. Current:\n  - `anim.sh` — attach any of 9 CapCut intro/outro animations; `fade-in.sh` and `fade-out.sh` are thin wrappers.\n  - `ken-burns.sh` — scale + pan keyframes via `capcut keyframe --batch` (motion properties render; alpha does not — use `anim.sh fade-in` instead).\n  - `long-to-short.sh` — cut a range, stamp title + CTA text.\n  - `stamp-cta.sh` — apply a saved text template (see `assets/examples/subscribe-cta.json`).\n  - `_test.sh` — run every wrapper against the fixture; run after any change here.\n- **`assets/examples/`** — raw JSON snippets for hand-editing.\n\n## Invariants\n\n- Close the project in CapCut before editing; reopen after.\n- Every write is conflict-checked, prepared atomically, and synchronized to every readable timeline target. Every target receives `.bak` and rolling history snapshots.\n- Never pass `--force-write` unless the user explicitly accepts overwriting changed-on-disk state or an open editor.\n- `clip` is `null` on audio segments (no opacity/scale).\n- `capcut cut` writes to `--out`, never modifies the source.\n- IDs: first 6+ chars of the UUID match as a prefix.\n- Time formats: `1.5s`, `500ms`, `+0.5s`, `-1s`, `1:30`, `0:05.5`, bare number = seconds.\n\n## v0.11 high-value paths\n\n- Whole draft: `capcut compile spec.json --check`, then `capcut compile spec.json --out <dir>`. Specs support refs, transforms, decorators, templates, captions, keyframes, and fades.\n- Karaoke: `capcut caption <project> --audio <path> --whisper-engine <openai|whisper-cpp|faster-whisper> --karaoke`.\n- Proxy: `capcut render <project> --all-video-tracks --burn-captions`; run `doctor` first for FFmpeg capability flags.\n- Automation: `capcut serve --workers N --retries N --timeout MS`; give jobs stable `id` fields and let the runner serialize writes per project.\n- Agent schema: `capcut describe` is the source of truth. Do not scrape help text or invent flags.",
+		"content_mcp": null,
+		"click_url": null,
+		"click_url_skills": null,
+		"click_url_mcp": null,
+		"listing_kind": "extension",
+		"extension_type": "skills",
+		"install_command_skills": "npx skills add https://github.com/renezander030/capcut-cli --skill capcut-edit -y",
+		"install_command_mcp": null,
+		"is_official": false,
+		"source_repo_url": "https://github.com/renezander030/capcut-cli",
+		"skill_source_url": "https://raw.githubusercontent.com/renezander030/capcut-cli/master/skills/capcut-edit/SKILL.md",
+		"skill_name": "capcut-edit",
+		"skill_metadata": null,
+		"source_synced_at": null,
+		"source_content_hash": null,
+		"license": null,
+		"version": null,
+		"mcp_tools": [],
+		"skill_commands": [
+			{
+				"kind": "cli",
+				"name": "doctor",
+				"description": "Verify Node, FFmpeg, Whisper, and CapCut draft directories before editing.",
+				"example_prompt": "Check whether CapCut draft dirs and optional tools (FFmpeg, Whisper) are available.",
+				"command_template": "capcut doctor -H"
+			},
+			{
+				"kind": "cli",
+				"name": "quickstart",
+				"description": "Create a draft, add a video input, and lint — prints the open-in-CapCut step.",
+				"example_prompt": "Create a new CapCut draft from clip.mp4 and prepare it for review in CapCut.",
+				"command_template": "capcut quickstart my-first --video clip.mp4"
+			},
+			{
+				"kind": "cli",
+				"name": "info",
+				"description": "Inspect a draft overview (tracks, materials, duration).",
+				"example_prompt": "Summarize the CapCut project tracks and duration without dumping full JSON.",
+				"command_template": "capcut info ./my-project/ -H"
+			},
+			{
+				"kind": "cli",
+				"name": "lint",
+				"description": "Validate the draft against a version-aware schema; optional --fix for safe repairs.",
+				"example_prompt": "Lint the CapCut draft and report schema or media issues.",
+				"command_template": "capcut lint ./my-project/ -H"
+			},
+			{
+				"kind": "cli",
+				"name": "caption",
+				"description": "Generate captions (optional Whisper engines; karaoke mode available).",
+				"example_prompt": "Add captions to the CapCut draft from the voice-over audio.",
+				"command_template": "capcut caption ./my-project/ --audio voice.wav --whisper-engine openai"
+			},
+			{
+				"kind": "cli",
+				"name": "cut",
+				"description": "Cut a time range from long-form into a new short draft (writes --out; never mutates source).",
+				"example_prompt": "Cut a 45-second short from the long-form CapCut project starting at 12s.",
+				"command_template": "capcut cut ./long-form/ --start 12s --duration 45s --out ./short-01/"
+			},
+			{
+				"kind": "cli",
+				"name": "compile",
+				"description": "Build a draft from a JSON spec (refs, transforms, captions, keyframes, fades).",
+				"example_prompt": "Validate then compile a CapCut draft from the given JSON spec.",
+				"command_template": "capcut compile spec.json --check && capcut compile spec.json --out ./compiled/"
+			},
+			{
+				"kind": "cli",
+				"name": "long-to-short",
+				"description": "Skill script: cut a range and stamp title + CTA text onto a short.",
+				"example_prompt": "Turn a long-form clip into a short with a title and CTA overlay.",
+				"command_template": "bash scripts/long-to-short.sh <project> <start> <duration> <out> \"Title\" \"CTA\""
+			},
+			{
+				"kind": "cli",
+				"name": "anim",
+				"description": "Skill script: attach CapCut intro/outro animations (fade wrappers available).",
+				"example_prompt": "Add a fade-in animation to the first video segment.",
+				"command_template": "bash scripts/anim.sh <project> <segment-id> <animation-slug>"
+			},
+			{
+				"kind": "cli",
+				"name": "ken-burns",
+				"description": "Skill script: scale + pan keyframes for a Ken Burns-style still motion.",
+				"example_prompt": "Apply a Ken Burns pan/zoom to the still image segment.",
+				"command_template": "bash scripts/ken-burns.sh <project> <segment-id>"
+			},
+			{
+				"kind": "cli",
+				"name": "stamp-cta",
+				"description": "Skill script: apply a saved text-style CTA template onto the timeline.",
+				"example_prompt": "Stamp the subscribe CTA text template onto the CapCut draft.",
+				"command_template": "bash scripts/stamp-cta.sh <project> <template.json>"
+			},
+			{
+				"kind": "cli",
+				"name": "serve",
+				"description": "Stateless JSONL job runner for automation (n8n / Make / Coze-style queues).",
+				"example_prompt": "Run CapCut CLI as a JSONL queue worker for batch draft edits.",
+				"command_template": "capcut serve --workers 2 --retries 1"
+			}
+		],
+		"stack_blueprint": null,
+		"mcp_transport": null,
+		"mcp_server_config": null,
+		"is_user_published": true,
+		"is_admin_published": true,
+		"schema_type": "CreativeWork",
+		"schema_json": null,
+		"default_image_url": null,
+		"logo_image_url": null,
+		"listing_image_urls": null,
+		"faq": [
+			{
+				"answer": "No. capcut-cli is an independent MIT community project. CapCut and JianYing are trademarks of ByteDance; the CLI is unofficial and used only for local draft interoperability.",
+				"question": "Is this affiliated with CapCut or ByteDance?"
+			},
+			{
+				"answer": "No. The skill drives the local capcut CLI (JSON in/out). There is no MCP daemon.",
+				"question": "Do I need an MCP server?"
+			},
+			{
+				"answer": "The skill ships shell scripts under scripts/. --copy makes them real files so agents can execute multi-step recipes reliably.",
+				"question": "Why install with --copy?"
+			},
+			{
+				"answer": "No. Edit and preview locally, open CapCut for the final render, then publish (or use openquok-core to schedule after a human review).",
+				"question": "Can agents publish to TikTok automatically?"
+			},
+			{
+				"answer": "Prefer capcut commands. Text materials store styles in a JSON-encoded content string with UTF-16 byte ranges — hand edits often break drafts.",
+				"question": "Should I hand-edit draft_content.json?"
+			}
+		],
+		"category_slug": "creative-media",
+		"owner_username": "openquok",
+		"tag_slugs": [
+			"amp",
+			"antigravity-cli",
+			"claude-cowork",
+			"codex",
+			"cursor",
+			"devin-desktop",
+			"hermes",
+			"instagram",
+			"openclaw",
+			"tiktok",
+			"vscode-copilot",
+			"warp",
+			"youtube"
+		]
+	},
+	"stack_members": []
+}

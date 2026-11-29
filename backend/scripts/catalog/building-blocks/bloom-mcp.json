@@ -1,0 +1,98 @@
+{
+	"listing": {
+		"id": "d5f7b000-0000-4000-a000-000000000102",
+		"title": "Bloom MCP",
+		"slug": "bloom-mcp",
+		"excerpt": "Onboard your brand once, then generate and edit on-brand images from any MCP client — website or Instagram URL in, campaign-ready assets out.",
+		"description": "Bloom MCP is the brand layer for agents — onboard a brand from a website or Instagram handle, then generate, edit, resize, and adapt on-brand images from chat in Cursor, Claude, Codex, OpenClaw, Hermes, and other MCP clients.",
+		"description_skills": null,
+		"description_mcp": "Connect Bloom over HTTP MCP to onboard brands and produce on-brand images without re-describing colors, fonts, and tone every session. OAuth sign-in or an API key; async generations return inline in supported clients.",
+		"content": "## Overview\n\nBloom turns your brand into a working system that agents can call over the Model Context Protocol. Onboard from a **website** or **Instagram @handle** — Bloom pulls colors, fonts, logo, and visual tone — then every generation stays on-brand.\n\nUse Bloom when your social workflow needs **campaign heroes, lifestyle shots, quote cards, or platform-specific sizes** before you schedule with OpenQuok.\n\n## Connect in three steps\n\n1. **Open your MCP client** — Claude (custom connector), Cursor, ChatGPT, Claude Code, VS Code, Codex, OpenClaw, or Hermes Agent.\n2. **Add the Bloom server URL** — `https://www.trybloom.ai/api/mcp`\n3. **Sign in with Bloom** — OAuth in the browser on first connect, or configure an API key for headless hosts.\n\nFull client-specific steps: [Bloom MCP setup](https://www.trybloom.ai/docs/mcp/getting-started).\n\n## What you can do\n\n- **Onboard a brand** — `Onboard pagecraft.com as a brand in Bloom.` or point at an Instagram profile.\n- **Generate images** — describe the shot; Bloom uses your brand profile for palette and tone.\n- **Edit and adapt** — brighten backgrounds, add details, remove backgrounds, or vectorize logos.\n- **Resize for channels** — recompose one hero into Story, feed, and banner aspect ratios (pairs well with OpenQuok scheduling).\n- **Batch campaigns** — request many variants in one message; Bloom queues parallel generations.\n\nPrefer REST? The same brand layer is available at [Bloom API](https://www.trybloom.ai/docs/api) with `x-api-key` or OAuth bearer tokens.\n\n## Example prompts\n\n```text\nOnboard acme.com as a brand in Bloom.\n```\n\n```text\nUsing my Acme brand, generate a 16:9 launch hero — clean, confident, spring palette.\n```\n\n```text\nResize the latest hero for an IG Story and a YouTube banner.\n```\n\n## MCP configuration\n\nHTTP transport. Most clients add a custom connector or remote MCP entry pointing at:\n\n```json\n{\n  \"url\": \"https://www.trybloom.ai/api/mcp\",\n  \"name\": \"bloom\",\n  \"transport\": \"http\"\n}\n```\n\nOAuth is the default path for interactive clients; use a Bloom API key when OAuth is unavailable.\n",
+		"content_skills": null,
+		"content_mcp": "## Overview\n\nBloom turns your brand into a working system that agents can call over the Model Context Protocol. Onboard from a **website** or **Instagram @handle** — Bloom pulls colors, fonts, logo, and visual tone — then every generation stays on-brand.\n\nUse Bloom when your social workflow needs **campaign heroes, lifestyle shots, quote cards, or platform-specific sizes** before you schedule with OpenQuok.\n\n## Connect in three steps\n\n1. **Open your MCP client** — Claude (custom connector), Cursor, ChatGPT, Claude Code, VS Code, Codex, OpenClaw, or Hermes Agent.\n2. **Add the Bloom server URL** — `https://www.trybloom.ai/api/mcp`\n3. **Sign in with Bloom** — OAuth in the browser on first connect, or configure an API key for headless hosts.\n\nFull client-specific steps: [Bloom MCP setup](https://www.trybloom.ai/docs/mcp/getting-started).\n\n## What you can do\n\n- **Onboard a brand** — `Onboard pagecraft.com as a brand in Bloom.` or point at an Instagram profile.\n- **Generate images** — describe the shot; Bloom uses your brand profile for palette and tone.\n- **Edit and adapt** — brighten backgrounds, add details, remove backgrounds, or vectorize logos.\n- **Resize for channels** — recompose one hero into Story, feed, and banner aspect ratios (pairs well with OpenQuok scheduling).\n- **Batch campaigns** — request many variants in one message; Bloom queues parallel generations.\n\nPrefer REST? The same brand layer is available at [Bloom API](https://www.trybloom.ai/docs/api) with `x-api-key` or OAuth bearer tokens.\n\n## Example prompts\n\n```text\nOnboard acme.com as a brand in Bloom.\n```\n\n```text\nUsing my Acme brand, generate a 16:9 launch hero — clean, confident, spring palette.\n```\n\n```text\nResize the latest hero for an IG Story and a YouTube banner.\n```\n\n## MCP configuration\n\nHTTP transport. Most clients add a custom connector or remote MCP entry pointing at:\n\n```json\n{\n  \"url\": \"https://www.trybloom.ai/api/mcp\",\n  \"name\": \"bloom\",\n  \"transport\": \"http\"\n}\n```\n\nOAuth is the default path for interactive clients; use a Bloom API key when OAuth is unavailable.\n",
+		"click_url": "https://www.trybloom.ai/docs/mcp/getting-started",
+		"click_url_skills": null,
+		"click_url_mcp": "https://www.trybloom.ai/docs/mcp/getting-started",
+		"listing_kind": "extension",
+		"extension_type": "mcp",
+		"install_command_skills": null,
+		"install_command_mcp": null,
+		"is_official": false,
+		"source_repo_url": null,
+		"skill_source_url": null,
+		"skill_name": null,
+		"skill_metadata": null,
+		"source_synced_at": null,
+		"source_content_hash": null,
+		"license": null,
+		"version": "1.0.0",
+		"mcp_tools": [
+			{
+				"name": "bloom_onboard_brand",
+				"description": "Onboard a brand from a website or Instagram URL — pulls logo, colors, fonts, and visual tone into a workspace."
+			},
+			{
+				"name": "bloom_generate_image",
+				"description": "Generate on-brand images from a prompt scoped to a brand session."
+			},
+			{
+				"name": "bloom_edit_image",
+				"description": "Edit an existing Bloom image while keeping brand consistency."
+			},
+			{
+				"name": "bloom_resize_image",
+				"description": "Recompose an image to a new aspect ratio for another channel placement."
+			},
+			{
+				"name": "bloom_list_brands",
+				"description": "List brands available in the connected Bloom workspace."
+			}
+		],
+		"skill_commands": null,
+		"stack_blueprint": null,
+		"mcp_transport": "http",
+		"mcp_server_config": {
+			"url": "https://www.trybloom.ai/api/mcp",
+			"name": "bloom",
+			"version": "1.0.0",
+			"transport": "http"
+		},
+		"is_user_published": true,
+		"is_admin_published": true,
+		"schema_type": "SoftwareApplication",
+		"schema_json": null,
+		"default_image_url": null,
+		"logo_image_url": null,
+		"listing_image_urls": null,
+		"faq": [
+			{
+				"answer": "No for most clients — Bloom MCP supports OAuth sign-in on first connect. Use a Bloom API key when your agent runs headless or your client cannot open a browser for OAuth.",
+				"question": "Do I need an API key to use Bloom MCP?"
+			},
+			{
+				"answer": "Both expose the same brand layer. MCP lets you drive onboarding and generations in natural language from Cursor, Claude, or Codex. The REST API suits server-side automations and custom pipelines.",
+				"question": "How is Bloom MCP different from the REST API?"
+			},
+			{
+				"answer": "Yes. Point Bloom at your website or an Instagram @handle during onboarding. Visual DNA analysis runs in the background while you start generating.",
+				"question": "Can I onboard from Instagram?"
+			},
+			{
+				"answer": "Bloom queues images asynchronously. Most complete within a minute or two; your agent receives the finished asset inline in supported MCP clients.",
+				"question": "How long do generations take?"
+			}
+		],
+		"category_slug": "creative-media",
+		"owner_username": "openquok",
+		"tag_slugs": [
+			"claude-code",
+			"codex",
+			"cursor",
+			"hermes",
+			"instagram",
+			"openclaw",
+			"vscode-copilot"
+		]
+	},
+	"stack_members": []
+}

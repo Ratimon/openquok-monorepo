@@ -35,7 +35,7 @@ You need Bun, ffmpeg, Node, and about **50 GB+** free disk for terrain and satel
 <p>The agent must run shell commands in your channel project folder. A browser-only chat without a project path cannot install scripts, bake tiles, or render video.</p>
 </Callout>
 
-## Example: start with style 2 (paper marker)
+## Example: Paper marker
 
 Style packs tie one catalog row to a sample channel, kit, and Design DNA command.
 
@@ -68,11 +68,11 @@ Full file on GitHub: <DocsExternalLink href="https://github.com/Ratimon/openquok
 
 Work in your **channel project folder** after **Copy** install.
 
-### First time in the project
+### First time
 
 > Read AGENTS.md in full, set up the environment, and run the short globe render test. When you send defaults for niche and style, I will reply or change them once.
 
-### New episode (fill in brackets, one message)
+### New episode
 
 Copy the **seven-slot** template from your 56-style book page for any style number. The agent should echo the full brief back and wait for your **OK** before research (same flow as the style book).
 
@@ -102,11 +102,11 @@ Copy the **seven-slot** template from your 56-style book page for any style numb
 
 Style **2** (paper marker) and other rows use the same seven slots; only the style number, hero, money shot, and STYLE SPEC change. Example packs: <DocsExternalLink href="https://github.com/Ratimon/openquok-monorepo/blob/main/agent/skills/openquok-explainer-map-channel-studio/resources/examples/style-pack-m02.json"><Badge text="style-pack-m02.json" variant="path" /></DocsExternalLink>, <DocsExternalLink href="https://github.com/Ratimon/openquok-monorepo/blob/main/agent/skills/openquok-explainer-map-channel-studio/resources/examples/style-pack-m04.json"><Badge text="style-pack-m04.json" variant="path" /></DocsExternalLink>, <DocsExternalLink href="https://github.com/Ratimon/openquok-monorepo/blob/main/agent/skills/openquok-explainer-map-channel-studio/resources/examples/style-pack-m35.json"><Badge text="style-pack-m35.json" variant="path" /></DocsExternalLink>.
 
-### Resume a project
+### Resume
 
 > Read PROJECT.md and the latest episode status.md, then continue the next unchecked pipeline step.
 
-### STYLE SPEC — style 30 (Satellite Distance + Clock)
+### STYLE SPEC — style 30
 
 Paste this block **verbatim** after your brief when you use book style **30** (same text as the 56-style book **m30** page). Run Design DNA first: swap **label and caption fonts** for the Latin pair on your <Badge text="STYLE-CARD.md" variant="path" />; keep layout, chips, tokens, and colours unless the card deliberately shifts them.
 
@@ -150,7 +150,7 @@ STORY
 
 For any other catalog row, paste the **STYLE SPEC** from that style’s book page (not a shortened summary). Example packs for other numbers: style **2**, **4**, **35** JSON files linked above.
 
-### Commands (when you run the terminal)
+### Commands
 
 `<skill-folder>` is where Copy installed the skill. `--style 2` and `--style m02` are the same style.
 
@@ -208,7 +208,7 @@ ffmpeg -version
 <p>Use licensed open map sources only — no Google, Mapbox, or Esri tiles. Every episode writes <Badge text="DATA.md" variant="path" /> with bake sources and on-screen credits. Photos come from Wikimedia Commons via <Badge text="scripts/commons.ts" variant="path" /> with attribution lines (AGENTS §5, §15).</p>
 </Callout>
 
-## Pick a look and lock it
+## Lock a style
 
 The skill lists **56 catalog styles** (book numbers **m01–m44**, then **m49–m60**; there is **no m45–m48**). Tell the agent a **book number** or pass <Badge text="--style N" variant="param" /> / <Badge text="--style mNN" variant="param" />. Design DNA picks skin, look, mascot, fonts, and motion from **channel name + niche**.
 
@@ -225,7 +225,7 @@ Machine-readable table: <DocsExternalLink href="https://github.com/Ratimon/openq
 
 Do **not** merge nested kit <Badge text="package.json" variant="path" /> files into the channel root.
 
-### Catalog styles (56 rows)
+### Catalog
 
 | # | Key | Name | Good for | Kit |
 | ---: | --- | --- | --- | --- |
@@ -321,7 +321,7 @@ bun <skill-folder>/scripts/design-dna.ts --check STYLE-CARD.md
 
 Fix or re-run if the check fails.
 
-### Paste STYLE SPEC and wire the kit
+### STYLE SPEC + kit
 
 The human pastes the **STYLE SPEC** for that book page from their style guide. The agent keeps timing from the guide and applies colours and fonts from the card. For **m49** or **m50–m60**, copy the nested kit folder and install its own dependencies (AGENTS §7.7–§7.8).
 

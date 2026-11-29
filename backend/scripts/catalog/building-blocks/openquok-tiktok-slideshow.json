@@ -1,0 +1,102 @@
+{
+	"listing": {
+		"id": "d5f7b000-0000-4000-a000-000000000105",
+		"title": "OpenQuok TikTok Slideshow",
+		"slug": "openquok-tiktok-slideshow",
+		"excerpt": "Research a channel, lock a character, generate portrait slides, overlay text, and post via openquok-core. Install with --copy so scripts/ are real files.",
+		"description": "Generate TikTok photo-carousel slideshows with a locked character (AI images + text overlays) and post via the openquok CLI. Research any niche, lock face/body reference images, generate portrait frames, overlay text, then draft or schedule through openquok-core.",
+		"description_skills": "Generate TikTok photo-carousel slideshows with a locked character (AI images + text overlays) and post via the openquok CLI. Research any niche, lock face/body reference images, generate portrait frames, overlay text, then draft or schedule through openquok-core.",
+		"description_mcp": null,
+		"content": "## Overview\n\nLightweight creator tooling: **research channel → lock character → generate → overlay → post via openquok**.\n\nThis skill **never replaces openquok-core**. It assumes `openquok` is on PATH, uses core media Rule 2 (`upload` → `{id,path}`), and TikTok photo-carousel / private-draft recipes from openquok-core.\n\n| Property | Value |\n|----------|-------|\n| **name** | openquok-tiktok-slideshow |\n| **requires** | openquok-core (CLI), Node 18+, canvas (overlays), image provider key |\n| **allowed-tools** | Bash(openquok:*), Bash(node:*) |\n\n## Install (Copy required)\n\nScripts must land as **real files** (not agent-dir symlinks only):\n\n```bash\nnpx skills add https://github.com/Ratimon/openquok-monorepo/tree/main/agent --skill openquok-tiktok-slideshow --copy -y\n```\n\n## Prerequisites\n\n| Need | Notes |\n|------|-------|\n| **openquok-core** + global CLI | Auth, `upload`, `posts:create` |\n| **Node.js 18+** | All scripts under `scripts/` |\n| **canvas** | Text overlays (`add-text-overlay.js`) |\n| **Image provider** | Prefer OpenAI `gpt-image-1.5`; or Stability / Replicate / local images |\n| **TikTok (or other) integration** | Connected in the OpenQuok workspace; UUID from `openquok integrations:list` |\n\n## Pipeline\n\n1. **Channel intent** — niche, audience pain, handle ideas, platforms.\n2. **Research** — accounts, hooks, formats, gaps → `channel-research.json`.\n3. **Lock character** — `character-profile.json` (`LOCKED` + `VARIATIONS`) plus face/body lock images under `refs/`.\n4. **OpenQuok channel** — `integrations:list` → store integration UUID; prefer `SELF_ONLY` draft.\n5. **Generate → overlay → post** — `generate-slides.js` → `add-text-overlay.js` → `post-via-openquok.js`.\n\nDefault posting: `SELF_ONLY` + `DIRECT_POST` so a human can add trending audio before going public.\n",
+		"content_skills": "## Overview\n\nLightweight creator tooling: **research channel → lock character → generate → overlay → post via openquok**.\n\nThis skill **never replaces openquok-core**. It assumes `openquok` is on PATH, uses core media Rule 2 (`upload` → `{id,path}`), and TikTok photo-carousel / private-draft recipes from openquok-core.\n\n| Property | Value |\n|----------|-------|\n| **name** | openquok-tiktok-slideshow |\n| **requires** | openquok-core (CLI), Node 18+, canvas (overlays), image provider key |\n| **allowed-tools** | Bash(openquok:*), Bash(node:*) |\n\n## Install (Copy required)\n\nScripts must land as **real files** (not agent-dir symlinks only):\n\n```bash\nnpx skills add https://github.com/Ratimon/openquok-monorepo/tree/main/agent --skill openquok-tiktok-slideshow --copy -y\n```\n\n## Prerequisites\n\n| Need | Notes |\n|------|-------|\n| **openquok-core** + global CLI | Auth, `upload`, `posts:create` |\n| **Node.js 18+** | All scripts under `scripts/` |\n| **canvas** | Text overlays (`add-text-overlay.js`) |\n| **Image provider** | Prefer OpenAI `gpt-image-1.5`; or Stability / Replicate / local images |\n| **TikTok (or other) integration** | Connected in the OpenQuok workspace; UUID from `openquok integrations:list` |\n\n## Pipeline\n\n1. **Channel intent** — niche, audience pain, handle ideas, platforms.\n2. **Research** — accounts, hooks, formats, gaps → `channel-research.json`.\n3. **Lock character** — `character-profile.json` (`LOCKED` + `VARIATIONS`) plus face/body lock images under `refs/`.\n4. **OpenQuok channel** — `integrations:list` → store integration UUID; prefer `SELF_ONLY` draft.\n5. **Generate → overlay → post** — `generate-slides.js` → `add-text-overlay.js` → `post-via-openquok.js`.\n\nDefault posting: `SELF_ONLY` + `DIRECT_POST` so a human can add trending audio before going public.\n",
+		"content_mcp": null,
+		"click_url": "https://www.openquok.com/docs/other-skills/openquok-tiktok-slideshow",
+		"click_url_skills": "https://www.openquok.com/docs/other-skills/openquok-tiktok-slideshow",
+		"click_url_mcp": null,
+		"listing_kind": "extension",
+		"extension_type": "skills",
+		"install_command_skills": "npx skills add https://github.com/Ratimon/openquok-monorepo/tree/main/agent --skill openquok-tiktok-slideshow --copy -y",
+		"install_command_mcp": null,
+		"is_official": true,
+		"source_repo_url": "https://github.com/Ratimon/openquok-monorepo",
+		"skill_source_url": "https://raw.githubusercontent.com/Ratimon/openquok-monorepo/main/agent/skills/openquok-tiktok-slideshow/SKILL.md",
+		"skill_name": "openquok-tiktok-slideshow",
+		"skill_metadata": null,
+		"source_synced_at": null,
+		"source_content_hash": null,
+		"license": "MIT",
+		"version": "1.0.0",
+		"mcp_tools": null,
+		"skill_commands": [
+			{
+				"kind": "cli",
+				"name": "onboarding",
+				"description": "Scaffold or validate a channel + character workspace (posts/, refs/, config, empty character profile).",
+				"example_prompt": "Initialize a TikTok slideshow workspace and validate the config after the user fills channel and character fields.",
+				"command_template": "node scripts/onboarding.js --init --dir tiktok-marketing/"
+			},
+			{
+				"kind": "cli",
+				"name": "competitor-research",
+				"description": "Save and query channel research findings (accounts, hooks, gaps) in channel-research.json.",
+				"example_prompt": "Summarize saved niche research and list gap opportunities before locking the character.",
+				"command_template": "node scripts/competitor-research.js --dir tiktok-marketing/ --summary"
+			},
+			{
+				"kind": "cli",
+				"name": "generate-slides",
+				"description": "Generate six portrait (1024×1536) slideshow frames from the locked character profile and per-slide variations.",
+				"example_prompt": "Generate six portrait slides using the locked character profile and today's variation prompts.",
+				"command_template": "node scripts/generate-slides.js --config tiktok-marketing/config.json --output tiktok-marketing/posts/YYYY-MM-DD-HHmm/ --prompts prompts.json"
+			},
+			{
+				"kind": "cli",
+				"name": "add-text-overlay",
+				"description": "Add white-fill / black-outline text overlays to raw slide images (requires node-canvas).",
+				"example_prompt": "Overlay Hook → Problem → Discovery → Transform → CTA text on the six raw slides.",
+				"command_template": "node scripts/add-text-overlay.js --input tiktok-marketing/posts/YYYY-MM-DD-HHmm/ --texts texts.json"
+			},
+			{
+				"kind": "cli",
+				"name": "post-via-openquok",
+				"description": "Upload finished slides via openquok and create a TikTok photo carousel (prefers SELF_ONLY draft).",
+				"example_prompt": "Upload the finished slides and schedule a private TikTok photo carousel draft for human review.",
+				"command_template": "node scripts/post-via-openquok.js --config tiktok-marketing/config.json --dir tiktok-marketing/posts/YYYY-MM-DD-HHmm/ --caption \"…\" --title \"Short title\""
+			}
+		],
+		"stack_blueprint": null,
+		"mcp_transport": null,
+		"mcp_server_config": null,
+		"is_user_published": true,
+		"is_admin_published": true,
+		"schema_type": "SoftwareApplication",
+		"schema_json": null,
+		"default_image_url": null,
+		"logo_image_url": null,
+		"listing_image_urls": null,
+		"faq": [
+			{
+				"answer": "No. openquok-tiktok-slideshow requires the openquok CLI from openquok-core for auth, upload, and posts:create. Install both; use --copy when installing this skill so scripts/ are real files.",
+				"question": "Does this replace openquok-core?"
+			},
+			{
+				"answer": "The pipeline scripts under scripts/ must be real files on disk. Symlink-only installs omit or break node script execution on many agent hosts.",
+				"question": "Why install with --copy?"
+			},
+			{
+				"answer": "LOCKED traits (identity, face, body, signature) plus face_lock and body_lock reference images stay fixed after approval. Only VARIATIONS (outfit, pose, setting, etc.) change per post.",
+				"question": "What is a locked character?"
+			},
+			{
+				"answer": "Prefer privacy_level SELF_ONLY with DIRECT_POST so the carousel lands as a private draft. Add trending audio in TikTok, then publish.",
+				"question": "Should I post publicly right away?"
+			}
+		],
+		"category_slug": "social-publishing",
+		"owner_username": "openquok",
+		"tag_slugs": [
+			"tiktok"
+		]
+	},
+	"stack_members": []
+}

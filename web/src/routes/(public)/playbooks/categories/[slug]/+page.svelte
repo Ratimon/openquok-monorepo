@@ -99,7 +99,7 @@
 		<p class="mx-auto max-w-3xl text-base font-medium leading-relaxed text-pretty text-base-content/70 sm:text-lg">
 			{heroDescription}
 		</p>
-		<PublicCatalogHubNav active="playbooks" class="pt-1" />
+		<PublicCatalogHubNav counts={data.catalogHubNavCounts} active="playbooks" class="pt-1" />
 		<div class="flex justify-center pt-2">
 			<PublicCatalogHubStats statsVm={statsVm} />
 		</div>

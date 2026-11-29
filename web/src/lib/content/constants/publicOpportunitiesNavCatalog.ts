@@ -2,16 +2,19 @@ import type { PublicOpportunitiesNavTab } from '$lib/config/constants/config';
 import {
 	getRootPathPublicBuildBacklinks,
 	getRootPathPublicBuildBacklinksCategories,
+	getRootPathPublicBuildBacklinksCategory,
 	getRootPathPublicBuildBacklinksTags
 } from '$lib/area-public/constants/getRootPathPublicBuildBacklinks';
 import {
 	getRootPathPublicBuildingBlocks,
 	getRootPathPublicBuildingBlocksCategories,
+	getRootPathPublicBuildingBlocksCategory,
 	getRootPathPublicBuildingBlocksTags
 } from '$lib/area-public/constants/getRootPathPublicBuildingBlocks';
 import {
 	getRootPathPublicPlaybooks,
 	getRootPathPublicPlaybooksCategories,
+	getRootPathPublicPlaybooksCategory,
 	getRootPathPublicPlaybooksTags
 } from '$lib/area-public/constants/getRootPathPublicPlaybooks';
 import { getRootPathPublicSkillBuilder } from '$lib/area-public/constants/getRootPathPublicTools';
@@ -35,14 +38,82 @@ export type PublicOpportunitiesNavLinkCatalogItem = {
 	description: string;
 };
 
+export type PublicOpportunitiesNavCategoryCatalogItem = {
+	label: string;
+	slug: string;
+	pathname: string;
+	/** Shown inside the compact nav icon slot (emoji or single character). */
+	glyph?: string;
+	/** Footer-style icon when `glyph` is omitted (e.g. building-block type filters). */
+	navIconKey?: PublicOpportunitiesNavLinkKey;
+};
+
+export type PublicOpportunitiesNavGroupCatalog = {
+	heading: string;
+	items: readonly PublicOpportunitiesNavCategoryCatalogItem[];
+};
+
 export type PublicOpportunitiesNavSectionCatalog = {
 	id: PublicOpportunitiesNavTab;
 	label: string;
 	blurb: string;
-	links: readonly PublicOpportunitiesNavLinkCatalogItem[];
+	groups: readonly PublicOpportunitiesNavGroupCatalog[];
+	footerLinks: readonly PublicOpportunitiesNavLinkCatalogItem[];
 };
 
 const buildingBlocksHub = route(getRootPathPublicBuildingBlocks());
+
+/** Listing hub categories (aligned with `listing_categories` seed). */
+const LISTING_HUB_CATEGORY_NAV: readonly Pick<
+	PublicOpportunitiesNavCategoryCatalogItem,
+	'label' | 'slug' | 'glyph'
+>[] = [
+	{ label: 'Creative & media', slug: 'creative-media', glyph: '🎨' },
+	{ label: 'Analytics & metrics', slug: 'analytics-metrics', glyph: '📊' },
+	{ label: 'Research & trends', slug: 'research-trends', glyph: '🔍' },
+	{ label: 'Developer & releases', slug: 'developer-releases', glyph: '🚀' },
+	{ label: 'Productivity & ops', slug: 'productivity-ops', glyph: '⚡' },
+	{ label: 'Social publishing', slug: 'social-publishing', glyph: '📣' },
+	{ label: 'Social growth', slug: 'social-growth', glyph: '📈' }
+];
+
+function listingHubCategoriesForPlaybooks(): PublicOpportunitiesNavCategoryCatalogItem[] {
+	return LISTING_HUB_CATEGORY_NAV.map((item) => ({
+		...item,
+		pathname: route(getRootPathPublicPlaybooksCategory(item.slug))
+	}));
+}
+
+function listingHubCategoriesForBuildingBlocks(): PublicOpportunitiesNavCategoryCatalogItem[] {
+	return LISTING_HUB_CATEGORY_NAV.map((item) => ({
+		...item,
+		pathname: route(getRootPathPublicBuildingBlocksCategory(item.slug))
+	}));
+}
+
+/** Backlink directory categories (aligned with `link_directory_categories` seed). */
+const BACKLINK_CATEGORY_NAV: PublicOpportunitiesNavCategoryCatalogItem[] = [
+	{
+		label: 'Social platforms',
+		slug: 'social-platforms',
+		pathname: route(getRootPathPublicBuildBacklinksCategory('social-platforms'))
+	},
+	{
+		label: 'Launch platforms',
+		slug: 'launch-platforms',
+		pathname: route(getRootPathPublicBuildBacklinksCategory('launch-platforms'))
+	},
+	{
+		label: 'Maker and dev directories',
+		slug: 'maker-dev-directory',
+		pathname: route(getRootPathPublicBuildBacklinksCategory('maker-dev-directory'))
+	},
+	{
+		label: 'AI tool directories',
+		slug: 'ai-tool-directory',
+		pathname: route(getRootPathPublicBuildBacklinksCategory('ai-tool-directory'))
+	}
+];
 
 /** Source of truth for Opportunities mega-menu links (UI + JSON-LD). */
 export const PUBLIC_OPPORTUNITIES_NAV_SECTIONS: readonly PublicOpportunitiesNavSectionCatalog[] = [
@@ -50,7 +121,13 @@ export const PUBLIC_OPPORTUNITIES_NAV_SECTIONS: readonly PublicOpportunitiesNavS
 		id: 'backlinks',
 		label: 'Backlinks',
 		blurb: 'Discover sites and link-building tactics for your stack.',
-		links: [
+		groups: [
+			{
+				heading: 'Categories',
+				items: BACKLINK_CATEGORY_NAV
+			}
+		],
+		footerLinks: [
 			{
 				key: 'see-all',
 				label: 'See All',
@@ -75,7 +152,13 @@ export const PUBLIC_OPPORTUNITIES_NAV_SECTIONS: readonly PublicOpportunitiesNavS
 		id: 'playbook',
 		label: 'Playbooks',
 		blurb: 'Browse playbooks, categories, or jump into the Skill Builder.',
-		links: [
+		groups: [
+			{
+				heading: 'Categories',
+				items: listingHubCategoriesForPlaybooks()
+			}
+		],
+		footerLinks: [
 			{
 				key: 'see-all',
 				label: 'See All',
@@ -106,7 +189,42 @@ export const PUBLIC_OPPORTUNITIES_NAV_SECTIONS: readonly PublicOpportunitiesNavS
 		id: 'building-blocks',
 		label: 'Building Blocks (Skills & MCPs)',
 		blurb: 'Explore skills, MCP servers, and combo listings for your agents.',
-		links: [
+		groups: [
+			{
+				heading: 'Categories',
+				items: listingHubCategoriesForBuildingBlocks()
+			},
+			{
+				heading: 'Browse by type',
+				items: [
+					{
+						label: 'OpenQuok Core',
+						slug: 'official',
+						pathname: `${buildingBlocksHub}?type=official`,
+						navIconKey: 'openquok-core'
+					},
+					{
+						label: 'Skills',
+						slug: 'skills',
+						pathname: `${buildingBlocksHub}?type=skills`,
+						navIconKey: 'skills'
+					},
+					{
+						label: 'MCP',
+						slug: 'mcp',
+						pathname: `${buildingBlocksHub}?type=mcp`,
+						navIconKey: 'mcp'
+					},
+					{
+						label: 'Both',
+						slug: 'both',
+						pathname: `${buildingBlocksHub}?type=both`,
+						navIconKey: 'both'
+					}
+				]
+			}
+		],
+		footerLinks: [
 			{
 				key: 'see-all',
 				label: 'See All',
@@ -124,31 +242,25 @@ export const PUBLIC_OPPORTUNITIES_NAV_SECTIONS: readonly PublicOpportunitiesNavS
 				label: 'Tags',
 				pathname: route(getRootPathPublicBuildingBlocksTags()),
 				description: 'Filter building blocks by tag.'
-			},
-			{
-				key: 'openquok-core',
-				label: 'OpenQuok Core',
-				pathname: `${buildingBlocksHub}?type=official`,
-				description: 'First-party building blocks from OpenQuok.'
-			},
-			{
-				key: 'skills',
-				label: 'Skills',
-				pathname: `${buildingBlocksHub}?type=skills`,
-				description: 'Browse skills-only building blocks.'
-			},
-			{
-				key: 'mcp',
-				label: 'MCP',
-				pathname: `${buildingBlocksHub}?type=mcp`,
-				description: 'Browse MCP-only building blocks.'
-			},
-			{
-				key: 'both',
-				label: 'Both',
-				pathname: `${buildingBlocksHub}?type=both`,
-				description: 'Listings that ship skills and MCP together.'
 			}
 		]
 	}
 ];
+
+/** Flat link list for JSON-LD and other consumers. */
+export function listPublicOpportunitiesNavLinksForSection(
+	section: PublicOpportunitiesNavSectionCatalog
+): { name: string; pathname: string; description?: string }[] {
+	const categoryLinks = section.groups.flatMap((group) =>
+		group.items.map((item) => ({
+			name: item.label,
+			pathname: item.pathname
+		}))
+	);
+	const footerLinks = section.footerLinks.map((link) => ({
+		name: link.label,
+		pathname: link.pathname,
+		description: link.description
+	}));
+	return [...categoryLinks, ...footerLinks];
+}

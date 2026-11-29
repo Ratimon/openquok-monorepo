@@ -33,9 +33,9 @@ You need Bun, ffmpeg, Node, and about 50 GB of free disk. You do not need OpenQu
 <p>The agent must run shell commands in your channel project folder. A browser-only chat without a project path cannot install scripts or render video.</p>
 </Callout>
 
-## Example: start with style 1
+## Example: Flat-vector science
 
-The repo ships small JSON **style packs**. Each pack ties one catalog row to a sample channel, niche, and Design DNA command.
+Style packs tie one catalog row to a sample channel, niche, and Design DNA command.
 
 Open the full file on GitHub: <DocsExternalLink href="https://github.com/Ratimon/openquok-monorepo/blob/main/agent/skills/openquok-documentary-animation-documentary-studio/resources/examples/style-pack-s01.json"><Badge text="style-pack-s01.json" variant="path" /></DocsExternalLink>.
 
@@ -66,11 +66,11 @@ Open the full file on GitHub: <DocsExternalLink href="https://github.com/Ratimon
 
 Work in your **channel project folder** after you install the skill with **Copy**.
 
-### First time in the project
+### First time
 
 > Read AGENTS.md in full, then set up the environment. When you send defaults for niche and style, I will reply ok or change them once.
 
-### New episode (fill in brackets, one message)
+### New episode
 
 Copy the **episode brief** from your 51-style book page for any style **N**. The agent echoes the full brief and waits for your **OK** before research (same as the book’s “send the full brief back for confirmation” line).
 
@@ -100,11 +100,11 @@ Copy the **episode brief** from your 51-style book page for any style **N**. The
 
 Other book styles use the same slots; change the style number, main picture, signature shots, and STYLE SPEC. For Iceberg (style **8**), swap the example row and use <DocsExternalLink href="https://github.com/Ratimon/openquok-monorepo/blob/main/agent/skills/openquok-documentary-animation-documentary-studio/resources/examples/style-pack-s08.json"><Badge text="style-pack-s08.json" variant="path" /></DocsExternalLink>.
 
-### Resume a project
+### Resume
 
 > Read PROJECT.md and the latest episode status.md, then continue the next unchecked pipeline step.
 
-### STYLE SPEC — style 1 (Flat-Vector Science Explainer)
+### STYLE SPEC — style 1
 
 Paste this block **verbatim** after your brief for book style **1** (same body as the 51-style book **s01** style block). After Design DNA, fonts may shift to your <Badge text="STYLE-CARD.md" variant="path" /> pair (e.g. Nunito / Baloo 2) while keeping palette and motion rules.
 
@@ -132,7 +132,7 @@ STYLE SPEC: Follow this look strictly
 
 Other styles: paste the full **STYLE SPEC** from that style’s book page when you change the catalog number.
 
-### Commands (when you run the terminal)
+### Commands
 
 `<skill-folder>` is where Copy installed the skill (host-dependent). `--style 1` and `--style s01` are the same style.
 
@@ -194,13 +194,13 @@ bun --version
 ffmpeg -version
 ```
 
-## Pick a look and lock it
+## Lock a style
 
 The skill lists **51 styles**. Book number and catalog key always match (style **8** = <Badge text="s08" variant="default" />, style **34** = Claymation = <Badge text="s34" variant="default" />). Tell the agent a **book number** or pass <Badge text="--style N" variant="param" /> / <Badge text="--style sNN" variant="param" />. Design DNA then picks palette, fonts, captions, texture, motion, and a signature move from your **channel name + niche**.
 
 Machine-readable copy of this table: <DocsExternalLink href="https://github.com/Ratimon/openquok-monorepo/blob/main/agent/skills/openquok-documentary-animation-documentary-studio/resources/styles-catalog.md"><Badge text="styles-catalog.md" variant="path" /></DocsExternalLink>. Full look specs live in the style book and AGENTS §7.5.
 
-### Catalog styles (1–51)
+### Catalog
 
 | # | Key | Name | Good for |
 | ---: | --- | --- | --- |
@@ -287,7 +287,7 @@ bun <skill-folder>/scripts/design-dna.ts --check STYLE-CARD.md
 
 Fix or re-run if the check fails. Re-check after you edit the card.
 
-### Paste STYLE SPEC and wire the kit
+### STYLE SPEC + kit
 
 The human pastes the **STYLE SPEC** for that book page (layout, beats, captions). The agent keeps timing from the book and applies colours and fonts from the card. See AGENTS §5.3 and §7.4.
 

@@ -50,7 +50,7 @@
 					<Button variant="outline" href={buildingBlocksHubHref}>View all building blocks</Button>
 				</div>
 
-				<PublicCatalogHubNav active="building-blocks" class="mb-6" />
+				<PublicCatalogHubNav counts={data.catalogHubNavCounts} active="building-blocks" class="mb-6" />
 
 				{#if !categories.length}
 					<p class="text-base-content/70">No building block categories available yet.</p>

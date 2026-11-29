@@ -1,0 +1,112 @@
+{
+	"listing": {
+		"id": "78c157f1-a5d0-4c31-baf4-4096ea940dd7",
+		"title": "ChatGPT Video Edit & Publish",
+		"slug": "chatgpt-video-edit-publish",
+		"excerpt": "Brief in ChatGPT, edit video with CapCut CLI or Sora, then schedule via OpenQuok MCP — you approve before anything goes live.",
+		"description": "Use ChatGPT as the editor agent: connect OpenQuok MCP, draft scripts and shot lists, generate or refine video (Sora and/or CapCut CLI), then upload and schedule posts while you review on the calendar or kanban. Requires openquok-core (MCP) plus CapCut CLI when you edit local CapCut drafts.",
+		"description_skills": null,
+		"description_mcp": null,
+		"content": "## ChatGPT Video Edit & Publish\n\nRepeatable loop for editors who live in **ChatGPT** and publish through **OpenQuok**.\n\n### Prerequisites\n\n1. **ChatGPT** (Plus / Pro / Business / Enterprise / Education) with Developer mode / custom connectors enabled.\n2. **openquok-core** — add the OpenQuok MCP connector in ChatGPT ([setup guide](https://www.openquok.com/docs/mcp-setup-guides/chatgpt)).\n3. **CapCut CLI** (`capcut-edit`) — optional but recommended when you edit CapCut / JianYing drafts locally (`npm install -g capcut-cli@latest`, then install the skill with `--copy`).\n4. Connected social channels in OpenQuok (TikTok, YouTube, etc.).\n\n### AI models (ChatGPT / OpenAI)\n\n| Use case | Model |\n|----------|--------|\n| Chat & agent orchestration | GPT-5.5 (`gpt-5.5`) |\n| Image frames / stills | GPT Image 2 (`gpt-image-2`) |\n| Video generation | Sora 2 (`sora-2`) for drafts; Sora 2 Pro (`sora-2-pro`) for higher fidelity |\n| Captions / spoken notes | GPT-4o Audio (`gpt-4o-audio`) when needed |\n\n### Workflow\n\n1. **Connect** — OpenQuok MCP URL + token in ChatGPT Connectors.\n2. **Brief** — niche, hook, length, aspect ratio, CTA; ask GPT-5.5 for a shot list.\n3. **Make the video** — generate with Sora, *or* edit a CapCut draft with CapCut CLI (`doctor` → `quickstart` / `compile` / `caption` / `cut`).\n4. **List channels** — `integrationList` / `integrations:list` → pick TikTok or YouTube UUID.\n5. **Upload & schedule** — `schedulePostTool` / `posts:create` with media; prefer private/draft when the platform supports it.\n6. **Approve** — review on OpenQuok calendar or kanban, then go live.",
+		"content_skills": null,
+		"content_mcp": null,
+		"click_url": null,
+		"click_url_skills": null,
+		"click_url_mcp": null,
+		"listing_kind": "stack",
+		"extension_type": null,
+		"install_command_skills": null,
+		"install_command_mcp": null,
+		"is_official": false,
+		"source_repo_url": null,
+		"skill_source_url": null,
+		"skill_name": null,
+		"skill_metadata": null,
+		"source_synced_at": null,
+		"source_content_hash": null,
+		"license": null,
+		"version": null,
+		"mcp_tools": null,
+		"skill_commands": null,
+		"stack_blueprint": {
+			"model_bindings": [
+				{
+					"model": "gpt-5.5",
+					"provider": "openai",
+					"use_case": "chat"
+				},
+				{
+					"model": "gpt-image-2",
+					"provider": "openai",
+					"use_case": "image_generation"
+				},
+				{
+					"model": "gpt-image-2",
+					"provider": "openai",
+					"use_case": "image_editing"
+				},
+				{
+					"model": "sora-2",
+					"provider": "openai",
+					"use_case": "video_generation"
+				},
+				{
+					"model": "sora-2-pro",
+					"provider": "openai",
+					"use_case": "video_generation"
+				},
+				{
+					"model": "gpt-4o-audio",
+					"provider": "openai",
+					"use_case": "speech_to_text"
+				}
+			],
+			"workflow_steps": [],
+			"reference_assets": []
+		},
+		"mcp_transport": null,
+		"mcp_server_config": null,
+		"is_user_published": true,
+		"is_admin_published": true,
+		"schema_type": "CreativeWork",
+		"schema_json": null,
+		"default_image_url": null,
+		"logo_image_url": null,
+		"listing_image_urls": null,
+		"faq": [
+			{
+				"answer": "CapCut CLI runs on your machine. ChatGPT plans the edits; you (or a local agent host) run capcut commands. Sora generates clips inside the OpenAI/ChatGPT stack.",
+				"question": "Does ChatGPT run CapCut CLI itself?"
+			},
+			{
+				"answer": "Use Sora 2 for fast drafts; Sora 2 Pro when you need higher fidelity before upload.",
+				"question": "Which Sora model?"
+			},
+			{
+				"answer": "Yes. Generate with Sora (or upload finished files), then schedule with OpenQuok MCP. CapCut CLI is for CapCut/JianYing draft editing.",
+				"question": "Can I post without CapCut?"
+			}
+		],
+		"category_slug": "creative-media",
+		"owner_username": "openquok",
+		"tag_slugs": [
+			"chatgpt",
+			"codex",
+			"instagram",
+			"tiktok",
+			"youtube"
+		]
+	},
+	"stack_members": [
+		{
+			"member_listing_slug": "capcut-edit",
+			"member_role": "skills",
+			"sort_order": 0
+		},
+		{
+			"member_listing_slug": "openquok-core",
+			"member_role": "skills",
+			"sort_order": 1
+		}
+	]
+}

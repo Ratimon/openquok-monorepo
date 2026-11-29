@@ -3,6 +3,7 @@ import type { MetaTagsProps } from 'svelte-meta-tags';
 import {
 	getRootPathPublicBuildingBlocksCategories
 } from '$lib/area-public/constants/getRootPathPublicBuildingBlocks';
+import { loadCatalogHubNavCountsPeerPlaybooks } from '$lib/area-public/server/loadCatalogHubNavCounts.server';
 import { publicBuildingBlocksPagePresenter } from '$lib/area-public/index';
 import {
 	CONFIG_SCHEMA_COMPANY,
@@ -53,6 +54,7 @@ export async function load({ url, fetch, cookies, parent }) {
 	});
 
 	const hub = await publicBuildingBlocksPagePresenter.loadBuildingBlocksHubStateless({ fetch, limit: 50 });
+	const catalogHubNavCounts = await loadCatalogHubNavCountsPeerPlaybooks(fetch, hub.extensions.length);
 	const categoryDetails = await listingRepository.getActiveCategories(fetch);
 	const categories = getListingPresenter.buildExtensionCategoriesOverviewVm(
 		hub.extensions,
@@ -96,6 +98,7 @@ export async function load({ url, fetch, cookies, parent }) {
 		isLoggedIn,
 		categories,
 		schemaData,
-		listingsBreadcrumb
+		listingsBreadcrumb,
+		catalogHubNavCounts
 	};
 }

@@ -7,6 +7,9 @@
 	import { getRootPathPublicSkillBuilder } from '$lib/area-public/constants/getRootPathPublicTools';
 	import {
 		PUBLIC_OPPORTUNITIES_NAV_SECTIONS,
+		type PublicOpportunitiesNavCategoryCatalogItem,
+		type PublicOpportunitiesNavGroupCatalog,
+		type PublicOpportunitiesNavLinkCatalogItem,
 		type PublicOpportunitiesNavLinkKey
 	} from '$lib/content/constants/publicOpportunitiesNavCatalog';
 	import {
@@ -15,7 +18,7 @@
 		type PublicOpportunitiesNavTab
 	} from '$lib/config/constants/config';
 	import { hostedMarketingAnchorAttrs } from '$lib/utils/hostedMarketingHref';
-	import { isParentRoute, route, url } from '$lib/utils/path';
+	import { isParentRoute, route } from '$lib/utils/path';
 
 	import { ShiftingTabDropdown } from '$lib/ui/dropdown-shifting';
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
@@ -31,18 +34,11 @@
 		onAfterNavigate?: () => void;
 	};
 
-	type NavEntry = {
-		label: string;
-		href: string;
-		description: string;
-		icon: string;
-	};
-
 	const playbooksHubPath = route(getRootPathPublicPlaybooks());
 	const buildingBlocksHubPath = route(getRootPathPublicBuildingBlocks());
 	const skillBuilderPath = route(getRootPathPublicSkillBuilder());
 
-	const linkIcons: Record<PublicOpportunitiesNavLinkKey, string> = {
+	const footerLinkIcons: Record<PublicOpportunitiesNavLinkKey, string> = {
 		'see-all': icons.Grid3x3.name,
 		categories: icons.FolderInput.name,
 		tags: icons.Tags.name,
@@ -57,17 +53,6 @@
 		id: section.id,
 		label: section.label
 	}));
-
-	function catalogEntries(sectionId: PublicOpportunitiesNavTab): NavEntry[] {
-		const section = PUBLIC_OPPORTUNITIES_NAV_SECTIONS.find((item) => item.id === sectionId);
-		if (!section) return [];
-		return section.links.map((link) => ({
-			label: link.label,
-			href: url(link.pathname),
-			description: link.description,
-			icon: linkIcons[link.key]
-		}));
-	}
 
 	let {
 		title,
@@ -89,8 +74,8 @@
 			isParentRoute(page.url.pathname, skillBuilderPath)
 	);
 
-	let tabBlurb = $derived(
-		PUBLIC_OPPORTUNITIES_NAV_SECTIONS.find((section) => section.id === selectedTabId)?.blurb ?? ''
+	let activeSection = $derived(
+		PUBLIC_OPPORTUNITIES_NAV_SECTIONS.find((section) => section.id === selectedTabId)
 	);
 
 	function handleNavigate() {
@@ -98,13 +83,12 @@
 		onAfterNavigate?.();
 	}
 
-	function sectionEntries(tabId: PublicOpportunitiesNavTab): NavEntry[] {
-		return catalogEntries(tabId);
-	}
-
-	function entriesAriaLabel(tabId: PublicOpportunitiesNavTab): string {
-		const section = PUBLIC_OPPORTUNITIES_NAV_SECTIONS.find((item) => item.id === tabId);
-		return section ? `${section.label} links` : 'Opportunities links';
+	function splitIntoColumns<T>(items: readonly T[], columnCount: number): T[][] {
+		if (columnCount <= 0 || items.length === 0) return [];
+		const size = Math.ceil(items.length / columnCount);
+		return Array.from({ length: columnCount }, (_, index) =>
+			items.slice(index * size, (index + 1) * size)
+		).filter((column) => column.length > 0);
 	}
 
 	function isValidOpportunitiesTab(tab: unknown): tab is PublicOpportunitiesNavTab {
@@ -126,57 +110,119 @@
 	});
 </script>
 
-{#snippet navEntryList(entries: NavEntry[], ariaLabel: string)}
-	<div
-		class="grid gap-2 {entries.length > 2 ? 'sm:grid-cols-2' : 'grid-cols-1'}"
-		aria-label={ariaLabel}
+{#snippet categoryLink(item: PublicOpportunitiesNavCategoryCatalogItem)}
+	{@const marketing = hostedMarketingAnchorAttrs(item.pathname, page.url.origin)}
+	<a
+		href={marketing.href}
+		target={marketing.target}
+		rel={marketing.rel}
+		onclick={handleNavigate}
+		class="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-base-content transition-colors hover:bg-base-100/80 hover:text-primary"
 	>
-		{#each entries as entry (entry.href)}
-			{@const marketing = hostedMarketingAnchorAttrs(entry.href, page.url.origin)}
-			<a
-				href={marketing.href}
-				target={marketing.target}
-				rel={marketing.rel}
-				onclick={handleNavigate}
-				class="flex min-w-0 items-start gap-3 rounded-xl border border-base-content/10 bg-base-100/75 px-3 py-3 transition-colors hover:border-primary/30 hover:bg-base-100"
-			>
-				<span
-					class="grid size-9 shrink-0 place-items-center rounded-lg border border-white/10 bg-base-200"
-					aria-hidden="true"
-				>
-					<AbstractIcon name={entry.icon} width="18" height="18" class="size-4.5" focusable="false" />
-				</span>
-				<span class="min-w-0">
-					<span class="block truncate text-sm font-semibold text-base-content">{entry.label}</span>
-					<span class="mt-1 block text-xs leading-relaxed text-base-content/60">
-						{entry.description}
-					</span>
-				</span>
-			</a>
-		{/each}
+		<span
+			class="grid size-7 shrink-0 place-items-center rounded-md border border-white/10 bg-base-100/80 text-sm leading-none"
+			aria-hidden="true"
+		>
+			{#if item.glyph}
+				<span class="select-none">{item.glyph}</span>
+			{:else if item.navIconKey}
+				<AbstractIcon
+					name={footerLinkIcons[item.navIconKey]}
+					width="16"
+					height="16"
+					class="size-4"
+					focusable="false"
+				/>
+			{:else}
+				<AbstractIcon
+					name={icons.FolderInput.name}
+					width="16"
+					height="16"
+					class="size-4"
+					focusable="false"
+				/>
+			{/if}
+		</span>
+		<span class="truncate">{item.label}</span>
+	</a>
+{/snippet}
+
+{#snippet navGroup(group: PublicOpportunitiesNavGroupCatalog, isFirst: boolean)}
+	{@const columns = splitIntoColumns(group.items, 3)}
+	<div class={isFirst ? '' : 'mt-3 border-t border-base-content/10 pt-3'}>
+		<p class="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-base-content/50">
+			{group.heading}
+		</p>
+		<div
+			class="grid grid-cols-2 gap-x-6 gap-y-1 sm:grid-cols-3"
+			aria-label={group.heading}
+		>
+			{#each columns as column (column.map((item) => item.slug).join('-'))}
+				<div class="flex min-w-0 flex-col gap-0.5">
+					{#each column as item (item.slug)}
+						{@render categoryLink(item)}
+					{/each}
+				</div>
+			{/each}
+		</div>
 	</div>
+{/snippet}
+
+{#snippet footerLink(link: PublicOpportunitiesNavLinkCatalogItem)}
+	{@const marketing = hostedMarketingAnchorAttrs(link.pathname, page.url.origin)}
+	<a
+		href={marketing.href}
+		target={marketing.target}
+		rel={marketing.rel}
+		onclick={handleNavigate}
+		class="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-base-content transition-colors hover:bg-base-100/80 hover:text-primary"
+	>
+		<span
+			class="grid size-7 shrink-0 place-items-center rounded-md border border-white/10 bg-base-100/80"
+			aria-hidden="true"
+		>
+			<AbstractIcon
+				name={footerLinkIcons[link.key]}
+				width="16"
+				height="16"
+				class="size-4"
+				focusable="false"
+			/>
+		</span>
+		<span class="truncate">{link.label}</span>
+	</a>
+{/snippet}
+
+{#snippet sectionNavContent(sectionId: PublicOpportunitiesNavTab)}
+	{@const section =
+		PUBLIC_OPPORTUNITIES_NAV_SECTIONS.find((item) => item.id === sectionId) ?? activeSection}
+	{#if section}
+		{#each section.groups as group, index (group.heading)}
+			{@render navGroup(group, index === 0)}
+		{/each}
+		<div class="mt-2 border-t border-base-content/10 pt-2">
+			<div
+				class="grid grid-cols-1 gap-x-6 gap-y-0.5 sm:grid-cols-2"
+				aria-label="{section.label} hub links"
+			>
+				{#each section.footerLinks as link (link.key)}
+					{@render footerLink(link)}
+				{/each}
+			</div>
+		</div>
+	{/if}
 {/snippet}
 
 {#snippet inlineContent()}
 	<div class="space-y-4">
-		<div>
-			<p class="px-1 pb-2 text-xs font-semibold uppercase tracking-wide text-base-content/50">
-				Backlinks
-			</p>
-			{@render navEntryList(catalogEntries('backlinks'), 'Backlinks links')}
-		</div>
-		<div class="border-t border-base-content/10 pt-4">
-			<p class="px-1 pb-2 text-xs font-semibold uppercase tracking-wide text-base-content/50">
-				Playbooks
-			</p>
-			{@render navEntryList(catalogEntries('playbook'), 'Playbooks links')}
-		</div>
-		<div class="border-t border-base-content/10 pt-4">
-			<p class="px-1 pb-2 text-xs font-semibold uppercase tracking-wide text-base-content/50">
-				Building Blocks (Skills & MCPs)
-			</p>
-			{@render navEntryList(catalogEntries('building-blocks'), 'Building blocks links')}
-		</div>
+		{#each PUBLIC_OPPORTUNITIES_NAV_SECTIONS as section (section.id)}
+			<div class={section.id === 'backlinks' ? '' : 'border-t border-base-content/10 pt-4'}>
+				<p class="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-base-content/50">
+					{section.label}
+				</p>
+				{@render sectionNavContent(section.id)}
+			</div>
+		{/each}
 	</div>
 {/snippet}
 
@@ -187,7 +233,7 @@
 		{whenSelected}
 		{whenUnselected}
 		{isActive}
-		contentClass="max-w-xl"
+		contentClass="max-w-2xl"
 	>
 		{@render inlineContent()}
 	</PublicNavCollapsibleSection>
@@ -197,7 +243,7 @@
 		bind:selectedTabId
 		{tabs}
 		panelAlign="start"
-		panelClass="!min-w-[min(100vw-2rem,26rem)] !max-w-[min(100vw-2rem,34rem)] !rounded-2xl !border-base-content/10 !bg-base-200 !p-4"
+		panelClass="!min-w-[min(100vw-2rem,42rem)] !max-w-[min(100vw-2rem,42rem)] !rounded-xl !border-base-content/10 !bg-base-200 !p-4"
 	>
 		{#snippet trigger({ toggle, expanded })}
 			<button
@@ -223,9 +269,6 @@
 			</button>
 		{/snippet}
 
-		<div class="space-y-3">
-			<p class="px-1 text-xs font-medium text-base-content/60">{tabBlurb}</p>
-			{@render navEntryList(sectionEntries(selectedTabId), entriesAriaLabel(selectedTabId))}
-		</div>
+		{@render sectionNavContent(selectedTabId)}
 	</ShiftingTabDropdown>
 {/if}

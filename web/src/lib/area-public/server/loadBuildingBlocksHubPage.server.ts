@@ -23,6 +23,7 @@ import { createMetaData } from '$lib/seo/createMetaData';
 import { buildCanonicalUrl, withCanonicalMetaTags } from '$lib/seo/buildCanonicalUrl';
 import { createBreadcrumbListSchema } from '$lib/seo/buildPublicLandingBreadcrumbJsonLd';
 import { createJsonLdGraph, filterNonEmptyJsonLdNodes } from '$lib/seo/jsonLdSchema';
+import { loadCatalogHubNavCountsPeerPlaybooks } from '$lib/area-public/server/loadCatalogHubNavCounts.server';
 import {
 	HUB_LIST_FETCH_LIMIT,
 	parseHubListPagination,
@@ -99,6 +100,11 @@ export async function loadBuildingBlocksHubPage(
 	const paginatedBuildingBlocks = paginateHubList(filteredBuildingBlocks, page, itemsPerPage);
 
 	const statsVm = getListingPresenter.computeHubStats(hub.extensions, hub.categories);
+
+	const catalogHubNavCounts = await loadCatalogHubNavCountsPeerPlaybooks(
+		fetch,
+		hub.extensions.length
+	);
 
 	const customTitle = heroTitle ?? PUBLIC_BUILDING_BLOCKS_HUB.title;
 	const customDescription = heroDescription ?? PUBLIC_BUILDING_BLOCKS_HUB.description;
@@ -224,6 +230,7 @@ export async function loadBuildingBlocksHubPage(
 		heroTitle: customTitle,
 		heroDescription: customDescription,
 		heroSubtitle: PUBLIC_BUILDING_BLOCKS_HUB.subtitle,
-		listingsBreadcrumb
+		listingsBreadcrumb,
+		catalogHubNavCounts
 	};
 }

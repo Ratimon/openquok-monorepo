@@ -5,7 +5,10 @@ import { getRootPathPublicChannel } from '$lib/area-public/constants/getRootPath
 import { listPublicAgentsForHub } from '$lib/content/constants/agents';
 import { listPublicChannelsForHub } from '$lib/content/constants/channels';
 import { listPublicMcpLandingPages } from '$lib/content/constants/mcps';
-import { PUBLIC_OPPORTUNITIES_NAV_SECTIONS } from '$lib/content/constants/publicOpportunitiesNavCatalog';
+import {
+	listPublicOpportunitiesNavLinksForSection,
+	PUBLIC_OPPORTUNITIES_NAV_SECTIONS
+} from '$lib/content/constants/publicOpportunitiesNavCatalog';
 import { PUBLIC_NAVBAR_LINKS } from '$lib/config/constants/config';
 import { createJsonLdGraph, type JsonLdGraphSchema } from '$lib/seo/jsonLdSchema';
 import { route } from '$lib/utils/path';
@@ -40,9 +43,9 @@ function opportunitiesNavigation(origin: string, hubPathname: string): SiteNavig
 			name: section.label,
 			url: hubUrl,
 			description: section.blurb,
-			hasPart: section.links.map((link) =>
+			hasPart: listPublicOpportunitiesNavLinksForSection(section).map((link) =>
 				navigationElement({
-					name: `${section.label} — ${link.label}`,
+					name: `${section.label} — ${link.name}`,
 					url: absoluteUrl(origin, link.pathname),
 					description: link.description
 				})

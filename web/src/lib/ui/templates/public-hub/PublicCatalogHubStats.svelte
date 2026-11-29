@@ -10,7 +10,12 @@
 
 	let { statsVm, class: className = '' }: Props = $props();
 
+	const totalCount = $derived(
+		statsVm.total ?? statsVm.official + statsVm.community
+	);
+
 	const items = $derived([
+		{ label: 'Total', value: totalCount, valueClass: 'text-base-content' },
 		{ label: 'Official', value: statsVm.official, valueClass: 'text-emerald-400' },
 		{ label: 'Community', value: statsVm.community, valueClass: 'text-sky-400' },
 		{ label: 'Categories', value: statsVm.categories, valueClass: 'text-violet-400' }

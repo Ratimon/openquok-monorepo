@@ -143,7 +143,9 @@
 	{/if}
 
 	<div class="flex flex-wrap gap-2">
-		<Button href={detailHref} variant="primary" size="sm">View details</Button>
+		<Button href={detailHref} variant="primary" size="sm">
+			More Details + Full Prompt
+		</Button>
 		{#if docButton}
 			{@const docAttrs = externalLinkAnchorAttrs(docButton.href)}
 			<Button

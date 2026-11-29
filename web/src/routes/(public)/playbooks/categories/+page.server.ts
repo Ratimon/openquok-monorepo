@@ -1,6 +1,7 @@
 import type { MetaTagsProps } from 'svelte-meta-tags';
 
 import { getRootPathPublicPlaybooksCategories } from '$lib/area-public/constants/getRootPathPublicPlaybooks';
+import { loadCatalogHubNavCountsPeerBuildingBlocks } from '$lib/area-public/server/loadCatalogHubNavCounts.server';
 import { publicPlaybooksPagePresenter } from '$lib/area-public/index';
 import {
 	CONFIG_SCHEMA_COMPANY,
@@ -51,6 +52,7 @@ export async function load({ url, fetch, cookies, parent }) {
 	});
 
 	const hub = await publicPlaybooksPagePresenter.loadPlaybooksHubStateless({ fetch, limit: 50 });
+	const catalogHubNavCounts = await loadCatalogHubNavCountsPeerBuildingBlocks(fetch, hub.stacks.length);
 	const categoryDetails = await listingRepository.getActiveCategories(fetch);
 	const categories = getListingPresenter.buildStackCategoriesOverviewVm(
 		hub.stacks,
@@ -94,6 +96,7 @@ export async function load({ url, fetch, cookies, parent }) {
 		isLoggedIn,
 		categories,
 		schemaData,
-		listingsBreadcrumb
+		listingsBreadcrumb,
+		catalogHubNavCounts
 	};
 }

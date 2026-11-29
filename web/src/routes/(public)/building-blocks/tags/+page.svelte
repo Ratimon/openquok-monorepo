@@ -62,7 +62,7 @@
 					<Button variant="outline" href={buildingBlocksHubHref}>View all building blocks</Button>
 				</div>
 
-				<PublicCatalogHubNav active="building-blocks" class="mb-6" />
+				<PublicCatalogHubNav counts={data.catalogHubNavCounts} active="building-blocks" class="mb-6" />
 
 				{#if tagFilterVm.groups.length > 0}
 					<div class="mb-10">

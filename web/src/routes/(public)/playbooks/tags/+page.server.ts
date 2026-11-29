@@ -6,6 +6,7 @@ import {
 	CONFIG_SCHEMA_COMPANY,
 	CONFIG_SCHEMA_MARKETING
 } from '$lib/config/constants/config';
+import { loadCatalogHubNavCountsPeerBuildingBlocks } from '$lib/area-public/server/loadCatalogHubNavCounts.server';
 import { getListingPresenter } from '$lib/listings/index';
 import {
 	createCollectionPageSchema,
@@ -52,6 +53,7 @@ export async function load({ url, fetch, cookies, parent }) {
 	});
 
 	const hub = await publicPlaybooksPagePresenter.loadPlaybooksHubStateless({ fetch, limit: 50 });
+	const catalogHubNavCounts = await loadCatalogHubNavCountsPeerBuildingBlocks(fetch, hub.stacks.length);
 	const tagsCatalog = await getListingPresenter.loadAllTagsVm(fetch);
 	const tagFilterVm = getListingPresenter.buildStacksTagFilterVm({
 		tagsCatalog,
@@ -101,6 +103,7 @@ export async function load({ url, fetch, cookies, parent }) {
 		isLoggedIn,
 		tagFilterVm,
 		schemaData,
-		listingsBreadcrumb
+		listingsBreadcrumb,
+		catalogHubNavCounts
 	};
 }

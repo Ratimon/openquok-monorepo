@@ -385,6 +385,7 @@ export interface ExtensionCategoryViewModel {
 
 /** Stats summary for extensions hub header. */
 export interface ExtensionsHubStatsViewModel {
+	total: number;
 	official: number;
 	community: number;
 	categories: number;
@@ -789,9 +790,12 @@ export class GetListingPresenter {
 		extensions: ExtensionCardViewModel[],
 		categories: ExtensionCategoryViewModel[]
 	): ExtensionsHubStatsViewModel {
+		const official = extensions.filter((row) => row.isOfficial).length;
+		const community = extensions.filter((row) => !row.isOfficial).length;
 		return {
-			official: extensions.filter((row) => row.isOfficial).length,
-			community: extensions.filter((row) => !row.isOfficial).length,
+			total: extensions.length,
+			official,
+			community,
 			categories: categories.length
 		};
 	}
@@ -800,9 +804,12 @@ export class GetListingPresenter {
 		stacks: StackCardViewModel[],
 		categories: ExtensionCategoryViewModel[]
 	): ExtensionsHubStatsViewModel {
+		const official = stacks.filter((row) => row.isOfficial).length;
+		const community = stacks.filter((row) => !row.isOfficial).length;
 		return {
-			official: stacks.filter((row) => row.isOfficial).length,
-			community: stacks.filter((row) => !row.isOfficial).length,
+			total: stacks.length,
+			official,
+			community,
 			categories: categories.length
 		};
 	}

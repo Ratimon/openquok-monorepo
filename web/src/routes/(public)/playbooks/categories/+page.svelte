@@ -55,7 +55,7 @@
 					<Button variant="outline" href={playbooksHubHref}>View all playbooks</Button>
 				</div>
 
-				<PublicCatalogHubNav active="playbooks" class="mb-6" />
+				<PublicCatalogHubNav counts={data.catalogHubNavCounts} active="playbooks" class="mb-6" />
 
 				{#if !categories.length}
 					<p class="text-base-content/70">No playbook categories available yet.</p>

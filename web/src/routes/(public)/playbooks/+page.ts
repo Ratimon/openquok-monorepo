@@ -51,6 +51,10 @@ export const load: PageLoad = async ({ parent, data }) => {
 				categorySlug: string | null;
 				tagLabel: string | null;
 			};
+			catalogHubNavCounts: {
+				playbooks: number;
+				buildingBlocks: number;
+			};
 		};
 
 		return {
@@ -75,7 +79,8 @@ export const load: PageLoad = async ({ parent, data }) => {
 			heroTitle: serverData.heroTitle,
 			heroDescription: serverData.heroDescription,
 			heroSubtitle: serverData.heroSubtitle,
-			listingsBreadcrumb: serverData.listingsBreadcrumb
+			listingsBreadcrumb: serverData.listingsBreadcrumb,
+			catalogHubNavCounts: serverData.catalogHubNavCounts
 		};
 	}
 
