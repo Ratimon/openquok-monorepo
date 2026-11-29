@@ -118,6 +118,7 @@ Upload limits (file size and format) are separate from per-network rules. See <a
 OpenQuok stores your pitch, shows **listing readiness**, and the **browser extension** autofills the directory form. **You** review the page and click submit on the directory site.
 
 <p class="not-prose flex flex-wrap items-center gap-3">
+<!-- sync:readme-directory-channels:icons:start -->
 <a href="/channels/peerpush" title="PeerPush"><img src="/icons/link-directory/peerpush.svg" alt="PeerPush" width="32" height="32" /></a>
 <a href="/channels/uneed" title="Uneed"><img src="/icons/link-directory/uneed.svg" alt="Uneed" width="32" height="32" /></a>
 <a href="/channels/open-launch" title="Open Launch"><img src="/icons/link-directory/open-launch.svg" alt="Open Launch" width="32" height="32" /></a>
@@ -126,6 +127,10 @@ OpenQuok stores your pitch, shows **listing readiness**, and the **browser exten
 <a href="/channels/devhunt" title="DevHunt"><img src="/icons/link-directory/devhunt.svg" alt="DevHunt" width="32" height="32" /></a>
 <a href="/channels/nick-launches" title="Nick Launches"><img src="/icons/link-directory/nick-launches.svg" alt="Nick Launches" width="32" height="32" /></a>
 <a href="/channels/indiehub" title="IndieHub"><img src="/icons/link-directory/indiehub.svg" alt="IndieHub" width="32" height="32" /></a>
+<a href="/channels/alternativeto" title="AlternativeTo"><img src="/icons/link-directory/alternativeto.svg" alt="AlternativeTo" width="32" height="32" /></a>
+<a href="/channels/startupinspire" title="StartupInspire"><img src="/icons/link-directory/startupinspire.svg" alt="StartupInspire" width="32" height="32" /></a>
+<a href="/channels/trustpilot" title="Trustpilot"><img src="/icons/link-directory/trustpilot.svg" alt="Trustpilot" width="32" height="32" /></a>
+<!-- sync:readme-directory-channels:icons:end -->
 </p>
 
 | Topic | Social posting | Directory launch |

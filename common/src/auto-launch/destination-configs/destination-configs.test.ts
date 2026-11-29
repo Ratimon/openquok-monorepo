@@ -46,6 +46,10 @@ const SYNC_DIRECTORY_LAUNCH_EXAMPLE_DOCS_SCRIPT = join(
 	REPO_ROOT,
 	'backend/scripts/sync-directory-launch-example-docs.mjs'
 );
+const SYNC_README_DIRECTORY_CHANNELS_SCRIPT = join(
+	REPO_ROOT,
+	'backend/scripts/sync-readme-directory-channels.mjs'
+);
 const COMMON_DIST_INDEX = join(REPO_ROOT, 'common/dist/index.js');
 
 /** Mirrors `pageMatchesConfig` / `wildcardToRegExp` in the extension step rail. */
@@ -206,6 +210,21 @@ describe('DIRECTORY_EXTENSION_CONFIG_FIXTURES', () => {
 			const message = error instanceof Error ? error.message : String(error);
 			throw new Error(
 				`directory launch example docs out of date. From repo root run: pnpm sync:directory-launch-example-docs\n${message}`
+			);
+		}
+	});
+
+	it('README and docs directory icon strips match landing-directory-platforms (sync --check)', () => {
+		try {
+			execFileSync(process.execPath, [SYNC_README_DIRECTORY_CHANNELS_SCRIPT, '--check'], {
+				cwd: REPO_ROOT,
+				encoding: 'utf8',
+				stdio: ['ignore', 'pipe', 'pipe'],
+			});
+		} catch (error) {
+			const message = error instanceof Error ? error.message : String(error);
+			throw new Error(
+				`directory channel README/docs strips out of date. From repo root run: pnpm sync:readme-directory-channels\n${message}`
 			);
 		}
 	});

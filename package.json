@@ -14,6 +14,8 @@
     "sync:auto-launch-destinations:check": "pnpm common:build && node backend/scripts/sync-auto-launch-destination-seeds.mjs --check",
     "sync:directory-launch-example-docs": "pnpm common:build && node backend/scripts/sync-directory-launch-example-docs.mjs",
     "sync:directory-launch-example-docs:check": "pnpm common:build && node backend/scripts/sync-directory-launch-example-docs.mjs --check",
+    "sync:readme-directory-channels": "node backend/scripts/sync-readme-directory-channels.mjs",
+    "sync:readme-directory-channels:check": "node backend/scripts/sync-readme-directory-channels.mjs --check",
     "web:dev": "pnpm --filter ./web dev",
     "web:check": "pnpm --filter ./web check",
     "web:test:pseo-registry": "pnpm --filter ./web run test:pseo-registry",

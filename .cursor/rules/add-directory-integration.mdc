@@ -69,6 +69,20 @@ The extension side panel loads `chrome.runtime.getURL('icons/link-directory/{sit
 
 After edits: `pnpm --filter @openquok/browser-extension build` and confirm `dist/icons/link-directory/{slug}.svg` exists. See also `buildDirectoryAddChannelTiles.test.ts` for web tile logo URLs.
 
+### README + docs icon strips (synced)
+
+**Source of truth for icon order and labels:** append the site to `FEATURES_GRID_DIRECTORY_PLATFORMS` in `web/src/data/landing-directory-platforms.ts` (same order as `FEATURES_GRID_DIRECTORY_ROWS` / home hero). Slugs must stay identical to `BUNDLED_DIRECTORY_LOGO_SLUGS`.
+
+Do **not** hand-edit the marked regions in:
+
+| File | Markers |
+| --- | --- |
+| `README.md` | `sync:readme-directory-channels:icons` + `prose` |
+| `web/src/content/docs/getting-started/index.md` | `sync:readme-directory-channels:icons` |
+| `web/src/content/docs/platforms/index.md` | `sync:readme-directory-channels:icons` |
+
+After landing grid changes, run **`pnpm sync:readme-directory-channels`** (regenerates icon rows + README name list). CI: **`pnpm sync:readme-directory-channels:check`** via `destination-configs.test.ts`.
+
 ## Files to add or modify
 
 ### Database (seeds)
@@ -188,7 +202,7 @@ No **public-api-surface-sync** unless new `/api/v1/public/*` routes.
 | Edit | `web/src/data/landing-directory-platforms.ts` — hero + directory grids |
 | Edit | `web/src/data/landing-home-features-grid.ts` — home grid `platformIds` |
 | Edit | `web/src/lib/ui/templates/landing-page/landingHeroTheme.ts` — append the public **platform label** to `LANDING_HERO_TITLE_HIGHLIGHT_WORDS` (directory block near `Open Launch`, `PeerPush`, …) so `/channels/{slug}` and marketing heroes highlight the name |
-| Edit | `web/src/content/docs/getting-started/index.md`, `platforms/index.md`, `README.md` — icon + `/channels/{slug}` |
+| Run | `pnpm sync:readme-directory-channels` — after updating `landing-directory-platforms.ts` + `BUNDLED_DIRECTORY_LOGO_SLUGS` (regenerates `README.md`, `getting-started/index.md`, `platforms/index.md` icon strips; do not edit between sync markers) |
 | Edit | `web/src/data/landing-social-platforms.test.ts` when grid ids change |
 | Optional | `web/src/lib/landing/landingAddChannelDialogMock.ts` |
 
@@ -240,12 +254,12 @@ No **public-api-surface-sync** unless new `/api/v1/public/*` routes.
 - [ ] `cli-examples/{site-slug}.md`, `mcp-examples/{site-slug}.md`, and matching rows on `cli-examples/index.md` + `mcp-examples/index.md`
 - [ ] `SITE_CURATED` entry + `pnpm sync:directory-launch-example-docs` (field/path sections; CI via `destination-configs.test.ts`)
 - [ ] `contribution-opportunities/add-directory.md` — **Reference implementations** `LinkCard` (and pattern table when the site is a new reference shape)
-- [ ] Landing/README/docs icon rows when channel is public
+- [ ] `landing-directory-platforms.ts` + `pnpm sync:readme-directory-channels` (README + docs icon strips; CI via `destination-configs.test.ts`)
 - [ ] `landingHeroTheme.ts` — `LANDING_HERO_TITLE_HIGHLIGHT_WORDS` includes the platform’s marketing label (match `platformLabel` on the channel page, e.g. `TinyLaunch`, `Fazier`)
 
 **Verification**
 
-- [ ] `pnpm --filter openquok-common test:unit` (includes `sync:auto-launch-configs:check` and `sync:directory-launch-example-docs:check`)
+- [ ] `pnpm --filter openquok-common test:unit` (includes `sync:auto-launch-configs:check`, `sync:directory-launch-example-docs:check`, and `sync:readme-directory-channels:check`)
 - [ ] Manual smoke per **extension-ui-patterns.md** (update destination count if needed)
 
 ## Do not
@@ -259,3 +273,4 @@ No **public-api-surface-sync** unless new `/api/v1/public/*` routes.
 - Add `backend/integrations/providers/*` or social composer tiles for directory-only launches
 - Add site-specific DOM, hostnames, or upload/read logic to `extension/src/directory/directory-launch/fillEngine.ts` — use `siteMedia/` adapters and field config instead
 - Add or extend compare/alternatives competitor tests (e.g. `web/src/lib/content/constants/competitors/submission/*.compareProduct.test.ts`) — use **add-competitors.mdc** instead
+- Hand-edit `README.md` / `getting-started/index.md` / `platforms/index.md` between `sync:readme-directory-channels:*` markers — run `pnpm sync:readme-directory-channels` after `landing-directory-platforms.ts` changes instead

@@ -96,6 +96,7 @@ Posting formats, follow-up comments, and social analytics vary by network. Some 
 ### Directory launch destinations
 
 <p>
+<!-- sync:readme-directory-channels:icons:start -->
   <a href="https://www.openquok.com/channels/peerpush"><img src="./web/static/icons/link-directory/peerpush.svg" alt="PeerPush" width="32" height="32"></a>
   <a href="https://www.openquok.com/channels/uneed"><img src="./web/static/icons/link-directory/uneed.svg" alt="Uneed" width="32" height="32"></a>
   <a href="https://www.openquok.com/channels/open-launch"><img src="./web/static/icons/link-directory/open-launch.svg" alt="Open Launch" width="32" height="32"></a>
@@ -104,9 +105,15 @@ Posting formats, follow-up comments, and social analytics vary by network. Some 
   <a href="https://www.openquok.com/channels/devhunt"><img src="./web/static/icons/link-directory/devhunt.svg" alt="DevHunt" width="32" height="32"></a>
   <a href="https://www.openquok.com/channels/nick-launches"><img src="./web/static/icons/link-directory/nick-launches.svg" alt="Nick Launches" width="32" height="32"></a>
   <a href="https://www.openquok.com/channels/indiehub"><img src="./web/static/icons/link-directory/indiehub.svg" alt="IndieHub" width="32" height="32"></a>
+  <a href="https://www.openquok.com/channels/alternativeto"><img src="./web/static/icons/link-directory/alternativeto.svg" alt="AlternativeTo" width="32" height="32"></a>
+  <a href="https://www.openquok.com/channels/startupinspire"><img src="./web/static/icons/link-directory/startupinspire.svg" alt="StartupInspire" width="32" height="32"></a>
+  <a href="https://www.openquok.com/channels/trustpilot"><img src="./web/static/icons/link-directory/trustpilot.svg" alt="Trustpilot" width="32" height="32"></a>
+<!-- sync:readme-directory-channels:icons:end -->
 </p>
 
-**PeerPush**, **Uneed**, **Open Launch**, **TinyLaunch**, **Fazier**, **DevHunt**, **Nick Launches**, and **IndieHub** use a product profile on [My Products](https://www.openquok.com/account/products) and the same [browser extension](https://www.openquok.com/browser-extension) ([Chrome Web Store](https://chromewebstore.google.com/detail/openquok/diloknijkhhggpfhenpoccnjbcjdoedn)) as Skool — for directory autofill, not OAuth to the directory site. You submit on the directory site yourself.
+<!-- sync:readme-directory-channels:prose:start -->
+**PeerPush**, **Uneed**, **Open Launch**, **TinyLaunch**, **Fazier**, **DevHunt**, **Nick Launches**, **IndieHub**, **AlternativeTo**, **StartupInspire**, and **Trustpilot** use a product profile on [My Products](https://www.openquok.com/account/products) and the same [browser extension](https://www.openquok.com/browser-extension) ([Chrome Web Store](https://chromewebstore.google.com/detail/openquok/diloknijkhhggpfhenpoccnjbcjdoedn)) as Skool — for directory autofill, not OAuth to the directory site. You submit on the directory site yourself.
+<!-- sync:readme-directory-channels:prose:end -->
 
 Directory site keys, variants, and extension handoff are in [Directory integration](https://www.openquok.com/docs/directory-integration) and [Connect rules → Directory launch](https://www.openquok.com/docs/platforms/connect-rules#directory-launch-platforms).
 
