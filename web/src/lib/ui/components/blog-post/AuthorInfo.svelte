@@ -18,10 +18,12 @@
 
 	type Props = {
 		author: BlogPostAuthorVm | null | undefined;
+		/** Bottom sidebar: name + avatar only. */
+		compact?: boolean;
 		class?: string;
 	};
 
-	let { author, class: className = '' }: Props = $props();
+	let { author, compact = false, class: className = '' }: Props = $props();
 
 	let displayName = $derived(author?.fullName || author?.username || 'Anonymous');
 	let authorProfileHref = $derived(
@@ -33,10 +35,10 @@
 	<div
 		aria-labelledby="author-info-heading"
 		data-testid="blog-post-author"
-		class={cn('relative pb-8', className)}
+		class={cn('relative', compact ? 'pb-0' : 'pb-8', className)}
 	>
 		<span id="author-info-heading" class="sr-only">Author</span>
-		<div class="grid space-y-4">
+		<div class={cn('grid', compact ? 'gap-2' : 'space-y-4')}>
 			<Avatar.Root class="size-12 shrink-0 rounded-full">
 				<SupabaseUserAvatar
 					url={author.avatarUrl}
@@ -57,9 +59,11 @@
 					<span>{displayName}</span>
 				{/if}
 			</p>
-			<p class="text-sm text-base-content/70">
-				{author.tagLine ?? ''}
-			</p>
+			{#if !compact && author.tagLine}
+				<p class="text-sm text-base-content/70">
+					{author.tagLine}
+				</p>
+			{/if}
 		</div>
 	</div>
 {/if}

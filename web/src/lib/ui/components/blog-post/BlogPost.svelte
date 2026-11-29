@@ -14,6 +14,7 @@
 	import { isBlogAudienceCardComplete } from '$lib/blogs/utils/blogAudienceCard';
 
 	import AuthorInfo from '$lib/ui/components/blog-post/AuthorInfo.svelte';
+	import BlogPostSidebarCtaBanner from '$lib/ui/components/blog-post/BlogPostSidebarCtaBanner.svelte';
 	import BlogPostAudienceCard from '$lib/ui/components/blog-post/BlogPostAudienceCard.svelte';
 	import { Badge } from '$lib/ui/badge';
 	import BlogLikeButton from '$lib/ui/components/blog-post/BlogLikeButton.svelte';
@@ -224,10 +225,17 @@
 				</article>
 			</div>
 
-			<div class="hidden shrink-0 md:block md:w-44 lg:w-48">
-				<div class="sticky flex h-fit w-full flex-col md:top-[180px]">
-					<AuthorInfo author={post.author} />
-					<div class="flex flex-col gap-4">
+			<div class="hidden shrink-0 self-stretch md:flex md:w-52 md:flex-col lg:w-60">
+				<div class="sticky top-[180px] z-10 w-full shrink-0">
+					<BlogPostSidebarCtaBanner />
+				</div>
+
+				<div class="mt-auto w-full pt-6">
+					<div
+						class="sticky bottom-28 flex w-full flex-col gap-3 pb-1"
+						data-testid="blog-post-sidebar-actions"
+					>
+						<AuthorInfo author={post.author} compact />
 						<BlogLikeButton
 							postId={post.id}
 							initialLikeCount={post.likeCount ?? 0}
