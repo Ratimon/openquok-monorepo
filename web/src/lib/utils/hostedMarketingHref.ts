@@ -111,6 +111,15 @@ export function isOpenquokHostedOrigin(origin: string): boolean {
 export function isHostedMarketingPath(path: string): boolean {
 	if (!path.trim()) return false;
 	try {
+		const trimmed = path.trim();
+		if (isAbsoluteHttpUrl(trimmed)) {
+			const host = new URL(trimmed).hostname.replace(/^www\./, '').toLowerCase();
+			const isOpenquok =
+				host === 'openquok.com' || host.endsWith('.openquok.com');
+			if (!isOpenquok) {
+				return false;
+			}
+		}
 		const pathname = splitHref(path).pathname;
 		return HOSTED_MARKETING_PATH_PREFIXES.some(
 			(prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)

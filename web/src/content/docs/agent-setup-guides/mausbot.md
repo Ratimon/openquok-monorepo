@@ -98,6 +98,22 @@ You should see connected channels for your workspace.
 
 </Steps>
 
+## Copy-paste prompts
+
+Paste into your host chat after setup. Start a **new** session when your product requires it.
+
+**Install skill** (skip if you already imported openquok-core):
+
+<blockquote><p>Install the openquok-core skill from the official SKILL.md and confirm openquok auth:status works.</p></blockquote>
+
+**List channels:**
+
+<blockquote><p>List my connected channels</p></blockquote>
+
+**Draft for review:**
+
+<blockquote><p>Draft a TikTok post for tomorrow at 10am — do not publish until I approve on OpenQuok.</p></blockquote>
+
 ## Multi-bot scheduling
 
 Run a specialist bot for briefs or SEO, then message your scheduling bot to queue drafts with openquok-core. Use automations when you want weekday runs. You approve on OpenQuok before anything goes live.
@@ -109,12 +125,6 @@ MausBot can reach many suites through connected apps. OpenQuok social scheduling
 <Callout type="note" title="Not Grok Bot">
 <p><a href="/agents/grok-bot">Grok Bot</a> is xAI’s managed cloud teammate. MausBot is separate open-source desktop software you run locally. Pick the guide that matches your product.</p>
 </Callout>
-
-## Verify from chat
-
-Ask your scheduling bot something like:
-
-> Schedule a post to LinkedIn for tomorrow at 9am: We connected MausBot to OpenQuok — review before publish.
 
 ## Related
 

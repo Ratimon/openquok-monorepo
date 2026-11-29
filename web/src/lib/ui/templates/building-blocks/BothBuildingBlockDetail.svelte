@@ -30,6 +30,7 @@
 	import ListingDetailTagBadges from '$lib/ui/components/listings/ListingDetailTagBadges.svelte';
 	import ListingDetailTypeBadges from '$lib/ui/components/listings/ListingDetailTypeBadges.svelte';
 	import SubjectRating from '$lib/ui/components/community/SubjectRating.svelte';
+	import BuildingBlockCopyPastePrompts from '$lib/ui/components/building-blocks/BuildingBlockCopyPastePrompts.svelte';
 	import BuildingBlockSkillCommandsTable from '$lib/ui/components/building-blocks/BuildingBlockSkillCommandsTable.svelte';
 	import BuildingBlockMcpToolsTable from '$lib/ui/components/building-blocks/BuildingBlockMcpToolsTable.svelte';
 	import BuildingBlockContentTabs from '$lib/ui/templates/building-blocks/BuildingBlockContentTabs.svelte';
@@ -297,6 +298,8 @@
 					</div>
 				</div>
 			{/if}
+
+			<BuildingBlockCopyPastePrompts prompts={extensionVm.copyPastePrompts} />
 
 			{#if extensionVm.skillCommands.length > 0}
 				<div>

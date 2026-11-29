@@ -79,11 +79,19 @@ Click <Badge text="OK" variant="default" />. Android Studio saves the file and a
 
 Open Gemini chat in Android Studio. Type <Badge text="/mcp" variant="default" /> to list tools, then ask your agent:
 
-> List my connected social media accounts
+Paste the prompts under **Copy-paste prompts** below.
 
 You should see OpenQuok return your connected channels.
 
 </Steps>
+
+## Copy-paste prompts
+
+Start a **new** chat after the client shows <Badge text="openquok" variant="default" /> as connected, then paste:
+
+<blockquote><p>List my connected social media accounts</p></blockquote>
+
+<blockquote><p>Draft a TikTok post for tomorrow at 10am for my connected channel — do not schedule until I approve on OpenQuok.</p></blockquote>
 
 ## Related
 

@@ -92,13 +92,19 @@ On some Cursor versions, editing <Badge text="mcp.json" variant="path" /> alone 
 
 ### Verify the connection
 
-Ask your agent:
-
-> List my connected social media accounts
+Paste the prompts under **Copy-paste prompts** below.
 
 The agent should call <Badge text="integrationList" variant="default" /> and return channel names and IDs from your workspace.
 
 </Steps>
+
+## Copy-paste prompts
+
+Start a **new** chat after the client shows <Badge text="openquok" variant="default" /> as connected, then paste:
+
+<blockquote><p>List my connected social media accounts</p></blockquote>
+
+<blockquote><p>Draft a TikTok post for tomorrow at 10am for my connected channel — do not schedule until I approve on OpenQuok.</p></blockquote>
 
 ## Self-hosted API
 

@@ -75,7 +75,7 @@ Save organization settings. Cowork members may need to start a **new session** b
 
 In a Cowork chat, ask:
 
-> List my connected social media accounts
+Paste the prompts under **Copy-paste prompts** below.
 
 The agent should call <Badge text="integrationList" variant="default" /> for the workspace tied to the token.
 
@@ -84,6 +84,14 @@ The agent should call <Badge text="integrationList" variant="default" /> for the
 <Callout type="warning" title="Workspace scope">
 <p>Each <Badge text="opo_" variant="default" /> token is bound to one OpenQuok workspace. Use separate tokens or connectors if different teams need isolated channel lists.</p>
 </Callout>
+
+## Copy-paste prompts
+
+Start a **new** chat after the client shows <Badge text="openquok" variant="default" /> as connected, then paste:
+
+<blockquote><p>List my connected social media accounts</p></blockquote>
+
+<blockquote><p>Draft a TikTok post for tomorrow at 10am for my connected channel — do not schedule until I approve on OpenQuok.</p></blockquote>
 
 ## Self-hosted API
 

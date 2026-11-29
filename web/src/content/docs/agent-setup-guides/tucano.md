@@ -93,6 +93,22 @@ You should see connected channels for your workspace.
 
 </Steps>
 
+## Copy-paste prompts
+
+Paste into your host chat after setup. Start a **new** session when your product requires it.
+
+**Install skill** (skip if you already imported openquok-core):
+
+<blockquote><p>Install the openquok-core skill from the official SKILL.md and confirm openquok auth:status works.</p></blockquote>
+
+**List channels:**
+
+<blockquote><p>List my connected channels</p></blockquote>
+
+**Draft for review:**
+
+<blockquote><p>Draft a TikTok post for tomorrow at 10am — do not publish until I approve on OpenQuok.</p></blockquote>
+
 ## Multi-agent scheduling
 
 Run specialists in channels for briefs or launch copy, then message your scheduling agent to queue drafts with openquok-core. Use routines when you want weekday social runs. You approve on OpenQuok before anything goes live.
@@ -100,12 +116,6 @@ Run specialists in channels for briefs or launch copy, then message your schedul
 <Callout type="note" title="Not MausBot">
 <p><a href="/agents/mausbot">MausBot</a> is a separate open-source multi-bot desktop chat. Tucano emphasizes channel-based teams, routines, and per-agent harness choice. Pick the guide that matches your product.</p>
 </Callout>
-
-## Verify from chat
-
-Ask your scheduling agent something like:
-
-> Schedule a post to LinkedIn for tomorrow at 9am: We connected Tucano to OpenQuok — review before publish.
 
 ## Related
 

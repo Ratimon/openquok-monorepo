@@ -69,7 +69,7 @@ Name the connector something recognizable (for example <Badge text="OpenQuok" va
 
 In a new ChatGPT conversation with the OpenQuok connector enabled, ask:
 
-> List my connected social media accounts
+Paste the prompts under **Copy-paste prompts** below.
 
 ChatGPT should call <Badge text="integrationList" variant="default" /> and return channels from the workspace tied to the token.
 
@@ -82,6 +82,14 @@ ChatGPT should call <Badge text="integrationList" variant="default" /> and retur
 <Callout type="note" title="Workspace scope">
 <p>Each <Badge text="opo_" variant="default" /> token is bound to one OpenQuok workspace. Use a separate connector (and token) per brand or team when channel lists must stay isolated.</p>
 </Callout>
+
+## Copy-paste prompts
+
+Start a **new** chat after the client shows <Badge text="openquok" variant="default" /> as connected, then paste:
+
+<blockquote><p>List my connected social media accounts</p></blockquote>
+
+<blockquote><p>Draft a TikTok post for tomorrow at 10am for my connected channel — do not schedule until I approve on OpenQuok.</p></blockquote>
 
 ## Self-hosted API
 

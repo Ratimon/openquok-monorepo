@@ -61,9 +61,7 @@ You should see <Badge text="openquok" variant="default" /> with HTTP transport p
 
 ### Start a new session and verify
 
-Open a fresh Claude Code session, then ask:
-
-> List my connected social media accounts
+Open a fresh Claude Code session, then paste the prompts under **Copy-paste prompts** below.
 
 Claude should call <Badge text="integrationList" variant="default" /> and return your workspace channels.
 
@@ -78,6 +76,14 @@ claude mcp remove openquok
 ```
 
 Then run the <Badge text="claude mcp add" variant="default" /> command again with the updated token or method.
+
+## Copy-paste prompts
+
+Start a **new** chat after the client shows <Badge text="openquok" variant="default" /> as connected, then paste:
+
+<blockquote><p>List my connected social media accounts</p></blockquote>
+
+<blockquote><p>Draft a TikTok post for tomorrow at 10am for my connected channel — do not schedule until I approve on OpenQuok.</p></blockquote>
 
 ## Self-hosted API
 

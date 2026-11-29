@@ -9,7 +9,6 @@ lastUpdated: 2026-10-01
 import { Badge, Callout, CardGrid, DocsExternalLink, LinkCard, Steps, TabItem, Tabs } from '$lib/ui/components/docs/mdx/index.js';
 </script>
 
-
 ## Prerequisites
 
 - An eligible ChatGPT plan with Dots: **Pro** (18+, not in the EEA, Switzerland, or UK) or **Business Premium**; **Enterprise / Edu / Healthcare** only when a workspace admin enables the beta. **Plus, Go, and Free** do not include Dots. See <DocsExternalLink href="https://help.openai.com/en/articles/20001530-getting-started-with-your-dot">Getting started with your dot</DocsExternalLink> and the <DocsExternalLink href="https://chatgpt.com/pricing/">ChatGPT pricing</DocsExternalLink> feature table.
@@ -106,13 +105,21 @@ openquok integrations:list
 
 </Steps>
 
-## Verify in chat
+## Copy-paste prompts
 
-Ask your dot something like:
+Paste into your host chat after setup. Start a **new** session when your product requires it.
 
-<blockquote><p>List my connected channels, then draft a LinkedIn post for tomorrow at 10am — do not publish until I approve on OpenQuok.</p></blockquote>
+**Install skill** (skip if you already imported openquok-core):
 
-Posts should land as drafts or scheduled items in your OpenQuok workspace. Review on the calendar or kanban before anything goes live.
+<blockquote><p>Install the openquok-core skill from the official SKILL.md and confirm openquok auth:status works.</p></blockquote>
+
+**List channels:**
+
+<blockquote><p>List my connected channels</p></blockquote>
+
+**Draft for review:**
+
+<blockquote><p>Draft a TikTok post for tomorrow at 10am — do not publish until I approve on OpenQuok.</p></blockquote>
 
 ## Dots + OpenQuok notes
 

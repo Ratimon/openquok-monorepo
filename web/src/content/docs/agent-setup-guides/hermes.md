@@ -9,7 +9,6 @@ lastUpdated: 2026-06-24
 import { Badge, Callout, CardGrid, DocsExternalLink, LinkCard, Steps, TabItem, Tabs } from '$lib/ui/components/docs/mdx/index.js';
 </script>
 
-
 ## Prerequisites
 
 - Shell access on the host where Hermes runs terminal commands (local machine, Docker, SSH, Daytona, or Modal).
@@ -133,6 +132,22 @@ openquok integrations:list
 ```
 
 </Steps>
+
+## Copy-paste prompts
+
+Paste into your host chat after setup. Start a **new** session when your product requires it.
+
+**Install skill** (skip if you already imported openquok-core):
+
+<blockquote><p>Install the openquok-core skill from the official SKILL.md and confirm openquok auth:status works.</p></blockquote>
+
+**List channels:**
+
+<blockquote><p>List my connected channels</p></blockquote>
+
+**Draft for review:**
+
+<blockquote><p>Draft a TikTok post for tomorrow at 10am — do not publish until I approve on OpenQuok.</p></blockquote>
 
 ## Hermes + messaging notes
 

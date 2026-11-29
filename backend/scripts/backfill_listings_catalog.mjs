@@ -6,6 +6,8 @@
  *   pnpm backend:db:backfill-listings-building-blocks
  *   pnpm backend:db:backfill-listings-playbooks
  *
+ * Copy-paste prompts on hub detail: `listing.skill_metadata.copy_paste_prompts` in the shard JSON.
+ *
  * Options:
  *   --env-file <path>     Relative to backend/ (default: .env.development.local)
  *   --catalog <path>      Catalog hub dir or <slug>.json (required)

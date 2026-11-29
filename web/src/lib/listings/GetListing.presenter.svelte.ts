@@ -27,6 +27,8 @@ import type { ListingFaqItemProgrammerModel, StackBlueprintProgrammerModel } fro
 import { goto } from '$app/navigation';
 
 import { getAccountSavedHubPath, getRootPathAccount } from '$lib/area-protected/getRootPathProtectedArea';
+import type { ListingCopyPastePrompt } from '$lib/listings/utils/listingCopyPastePrompts';
+import { parseListingCopyPastePrompts } from '$lib/listings/utils/listingCopyPastePrompts';
 import { stringToSlug } from '$lib/ui/helpers/common';
 import { toast } from '$lib/ui/sonner';
 import { route, url } from '$lib/utils/path';
@@ -246,6 +248,7 @@ export interface ListingDetailPublicViewModel {
 	skillSourceUrl: string | null;
 	skillName: string | null;
 	skillMetadata: Record<string, unknown> | null;
+	copyPastePrompts: ListingCopyPastePrompt[];
 	sourceSyncedAt: string | null;
 	sourceContentHash: string | null;
 	license: string | null;
@@ -960,6 +963,7 @@ export class GetListingPresenter {
 			skillSourceUrl: listing.skillSourceUrl,
 			skillName: listing.skillName,
 			skillMetadata: listing.skillMetadata,
+			copyPastePrompts: parseListingCopyPastePrompts(listing.skillMetadata),
 			sourceSyncedAt: listing.sourceSyncedAt,
 			sourceContentHash: listing.sourceContentHash,
 			license: listing.license,

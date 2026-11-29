@@ -71,11 +71,19 @@ Warp expects a top-level JSON object keyed by server name. Use <Badge text="open
 
 Save the server entry. In Warp AI, ask:
 
-> List my connected social media accounts
+Paste the prompts under **Copy-paste prompts** below.
 
 Warp should call <Badge text="integrationList" variant="default" /> and list your channels.
 
 </Steps>
+
+## Copy-paste prompts
+
+Start a **new** chat after the client shows <Badge text="openquok" variant="default" /> as connected, then paste:
+
+<blockquote><p>List my connected social media accounts</p></blockquote>
+
+<blockquote><p>Draft a TikTok post for tomorrow at 10am for my connected channel — do not schedule until I approve on OpenQuok.</p></blockquote>
 
 ## Self-hosted API
 

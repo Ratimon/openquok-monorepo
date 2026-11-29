@@ -108,7 +108,30 @@
 				"question": "Will the agent auto-publish to YouTube?",
 				"answer": "No. The skill forbids upload, publish, or schedule without explicit human approval of the final MP4, thumbnail, and metadata."
 			}
-		]
+		],
+		"skill_metadata": {
+			"copy_paste_prompts": [
+				{
+					"label": "First time in the project",
+					"description": "After Copy install, in your channel project folder.",
+					"text": "Read AGENTS.md in full, then set up the environment. When you send defaults for niche and style, I will reply ok or change them once."
+				},
+				{
+					"label": "New episode — generic 7-slot brief",
+					"description": "Fill brackets, one chat message. Append STYLE SPEC from your 51-style book page for style N.",
+					"text": "Topic and angle: [your story] Most people think [ ] but the truth is [ ] (niche hints that fit this style: [e.g. science, space, what-if])\nStory format and length: [Format 2 Why / 6 What-if / …] Length [long 8:30–12 min + 3 Shorts 45–60 s / Short only 45–60 s]\nNarrator and voice: [locked channel voice] or tell [ ] tone [ ] language [ ]\nLook, lead, and host: Style [N] ([catalog name]) Run Design DNA for [channel name]. Lead [mascot / object / none]\nMain picture for the episode: [central visual in this style] era or setting [ ] mood [ ]\nSignature shots: [2–3 beats every 20–40 s] on the words [ ]\nOff-limits: Do not reuse the book sample clip's script, visuals, or title. [what this channel avoids]\n\nAppend the STYLE SPEC block for style [N] from your book page. Send the full brief back for my OK before you research."
+				},
+				{
+					"label": "New episode — example (style 1, Moon orbit)",
+					"description": "Append STYLE SPEC — style 1 from the setup doc or your book page after this message.",
+					"text": "Topic and angle: Why doesn't the Moon fall into Earth? Most people think gravity only pulls \"down,\" but orbit is continuous sideways fall with enough speed to miss the ground.\nStory format and length: Format 2 (Why). One long 10 min 16:9 plus 3 Shorts 50 s 9:16 cut from signature beats.\nNarrator and voice: Calm, second person. English TTS. Warm, no hype.\nLook, lead, and host: Style 1 Flat-Vector Science Explainer. Design DNA locked for Orbit Basics. Dot-eyed guide mascot appears only on chapter opens.\nMain picture for the episode: Layered Earth–Moon scale strip with one tangent vector highlighted; mood curious, not cartoon chaos.\nSignature shots: (1) Moon scale next to Earth at the hook word \"fall\"; (2) tangent arrow at \"sideways\"; (3) closing loop back to the opening orbit glyph.\nOff-limits: No book-demo title (\"The Animal That Survived Space…\"). No unsourced numbers in the hook.\n\nAppend the STYLE SPEC — style 1 block from the setup doc. Send the full brief back for my OK before you research."
+				},
+				{
+					"label": "Resume a project",
+					"text": "Read PROJECT.md and the latest episode status.md, then continue the next unchecked pipeline step."
+				}
+			]
+		}
 	},
 	"stack_members": []
 }

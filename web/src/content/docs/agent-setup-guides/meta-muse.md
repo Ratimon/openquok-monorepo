@@ -94,17 +94,19 @@ openquok auth:status
 </TabItem>
 </Tabs>
 
-### Verify before you schedule
+<p>After the connector or CLI is ready, paste the prompts under **Copy-paste prompts** below.</p>
 
-<p>After the connector or CLI is ready, ask Muse:</p>
+</Steps>
+
+## Copy-paste prompts
+
+After the custom connector is saved, paste in order:
+
+<blockquote><p>Create a custom connector for OpenQuok using https://www.openquok.com/api/v1/openapi.json. Do not publish anything yet. First list my connected social accounts and the available scheduling operations.</p></blockquote>
 
 <blockquote><p>List my connected OpenQuok channels and tell me which destinations support this post format before drafting anything.</p></blockquote>
 
-<p>Then draft with explicit approval:</p>
-
 <blockquote><p>Turn these notes into platform-specific drafts for my connected accounts, validate every target, and keep the result as drafts for review on OpenQuok.</p></blockquote>
-
-</Steps>
 
 ## Meta Muse + OpenQuok notes
 
@@ -118,6 +120,7 @@ openquok auth:status
 <p>If you installed <Badge text="@openquok/auto-cli" variant="experimental" /> on your laptop for <strong>Muse Code</strong>, you still need consumer Muse steps above for the personal agent. Muse Code MCP config does not replace a Meta Muse custom connector.</p>
 </Callout>
 
+## Related
 ## Related
 
 <CardGrid>

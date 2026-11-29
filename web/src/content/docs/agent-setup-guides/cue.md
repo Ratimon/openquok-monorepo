@@ -128,13 +128,13 @@ openquok integrations:list
 
 </Steps>
 
-## Verify in chat
+## Copy-paste prompts
 
-Ask your Cue something like:
+Paste into your Cue chat after setup.
 
-> List my connected OpenQuok channels and draft a TikTok post for tomorrow at 10am. Use official scheduling only — do not post to Cue agent social.
+**List channels and draft** (use OpenQuok scheduling, not Cue agent social):
 
-Then confirm the draft appears on your OpenQuok calendar or kanban before you move it to scheduled.
+<blockquote><p>List my connected OpenQuok channels and draft a TikTok post for tomorrow at 10am. Use official scheduling only — do not post to Cue agent social.</p></blockquote>
 
 ## Related
 

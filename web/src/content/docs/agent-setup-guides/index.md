@@ -19,6 +19,22 @@ Each page covers where to install the skill, where the <Badge text="openquok" va
 
 For **native MCP clients** (Cursor, Claude Code, Codex, VS Code Copilot), you can skip the CLI skill and connect directly to OpenQuok HTTP streaming with your programmatic <Badge text="opo_" variant="default" /> token. See <a href="/docs/getting-started-for-mcp">MCP introduction</a>.
 
+## Copy-paste prompts
+
+Every page below includes **blockquotes you can paste into chat** — not only shell commands. Use them in order:
+
+1. **Install the skill** (after the global <Badge text="openquok" variant="default" /> CLI is on PATH):
+
+<blockquote><p>Install the openquok-core skill from the official SKILL.md and confirm openquok auth:status works.</p></blockquote>
+
+2. **Verify scheduling** (after auth):
+
+<blockquote><p>List my connected channels, then draft a post for tomorrow at 10am — do not publish until I approve on OpenQuok.</p></blockquote>
+
+3. **Studio skills** (map or documentary channels): use the one-message episode brief on <a href="/docs/other-skills">Other skills</a> — the agent confirms the full brief before research.
+
+Each host guide repeats install and verify prompts in context (Telegram slash commands, cloud VMs, Secure VM, and so on).
+
 <CardGrid>
 <LinkCard title="OpenClaw" description="OpenClaw is a personal AI assistant you run on your own devices. Message it from Telegram, WhatsApp, or Slack." href="/docs/agent-setup-guides/openclaw" />
 <LinkCard title="Hermes Agent" description="Hermes Agent runs on a laptop, a VPS, or serverless infrastructure. Talk to it from Telegram." href="/docs/agent-setup-guides/hermes" />

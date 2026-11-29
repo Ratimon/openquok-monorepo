@@ -58,6 +58,19 @@ describe('isHostedMarketingPath', () => {
 		expect(isHostedMarketingPath('/documentation')).toBe(false);
 	});
 
+	it('does not treat third-party /docs paths as OpenQuok marketing', () => {
+		expect(isHostedMarketingPath('https://www.revenuecat.com/docs/tools/mcp/setup')).toBe(
+			false
+		);
+		expect(isHostedMarketingPath('https://docs.github.com/en/actions')).toBe(false);
+	});
+
+	it('matches absolute openquok.com marketing URLs', () => {
+		expect(isHostedMarketingPath('https://www.openquok.com/docs/getting-started-for-cli')).toBe(
+			true
+		);
+	});
+
 	it('matches compare and alternatives detail paths', () => {
 		expect(isHostedMarketingPath('/compare/openquok/hootsuite')).toBe(true);
 		expect(isHostedMarketingPath('/alternatives/hootsuite')).toBe(true);
@@ -141,6 +154,19 @@ describe('hostedMarketingAnchorAttrs', () => {
 			hostedMarketingAnchorAttrs('https://discord.gg/example', SELF_HOST_ORIGIN, { isDev: false })
 		).toEqual({
 			href: 'https://discord.gg/example',
+			external: false
+		});
+	});
+
+	it('preserves third-party docs URLs that share a /docs prefix', () => {
+		expect(
+			hostedMarketingAnchorAttrs(
+				'https://www.revenuecat.com/docs/tools/mcp/setup',
+				HOSTED_ORIGIN,
+				{ isDev: false }
+			)
+		).toEqual({
+			href: 'https://www.revenuecat.com/docs/tools/mcp/setup',
 			external: false
 		});
 	});

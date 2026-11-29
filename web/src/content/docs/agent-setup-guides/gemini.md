@@ -80,16 +80,19 @@ openquok integrations:list
 </TabItem>
 </Tabs>
 
-### Verify before you schedule
-
-<p>In a Task thread, ask Gemini:</p>
-
-<blockquote><p>Use OpenQuok to list my connected social integrations and publishing rules. Do not schedule anything yet.</p></blockquote>
-
-<p>Then assign drafting work and keep posts in <Badge text="draft" variant="default" /> or scheduled state until you approve on OpenQuok. Supervise custom MCP tools closely — Google does not control third-party servers.</p>
+<p>Paste the prompts under **Copy-paste prompts** below in a Task thread after the Connected App is authorized. Keep posts in <Badge text="draft" variant="default" /> until you approve on OpenQuok. Supervise custom MCP tools closely — Google does not control third-party servers.</p>
 
 </Steps>
 
+## Copy-paste prompts
+
+After the Connected App is authorized and the task thread is open, paste in order:
+
+<blockquote><p>Use OpenQuok to list my connected social integrations and publishing rules. Do not schedule anything yet.</p></blockquote>
+
+<blockquote><p>@openquok-scheduling List my connected channels with integrationList, then draft LinkedIn and X posts for tomorrow at 10:00 — queue as drafts only.</p></blockquote>
+
+## Related
 ## Related
 
 <CardGrid>

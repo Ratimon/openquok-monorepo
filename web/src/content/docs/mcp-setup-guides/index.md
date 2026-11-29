@@ -42,6 +42,18 @@ For **agent hosts** that run the CLI skill (OpenClaw, Hermes Agent, Grok Bot, Ra
 <p>Every JSON config uses <Badge text="openquok" variant="default" /> as the MCP server key. Keep that name when merging with existing servers.</p>
 </Callout>
 
+## Copy-paste prompts
+
+After the client shows <Badge text="openquok" variant="default" /> as connected, start a **new** chat and paste:
+
+<blockquote><p>List my connected social media accounts</p></blockquote>
+
+Then try a draft-only workflow:
+
+<blockquote><p>Draft a TikTok post for tomorrow at 10am for my connected channel — do not schedule until I approve on OpenQuok.</p></blockquote>
+
+Client-specific install steps stay on each page below; tool schemas live in <a href="/docs/mcp-references/tools">MCP tools reference</a>.
+
 ## Related Section(s)
 
 <CardGrid>

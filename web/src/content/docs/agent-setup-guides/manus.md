@@ -125,13 +125,11 @@ openquok integrations:list
 
 </Steps>
 
-## Verify in chat
+## Copy-paste prompts
 
-Ask Manus something like:
+Paste into Manus chat after the skill is imported and the CLI is authenticated.
 
-> List my connected OpenQuok channels and draft a post to X for tomorrow at 10am. Do not schedule until I approve on OpenQuok.
-
-Then confirm the draft appears on your OpenQuok calendar or kanban before you move it to scheduled.
+<blockquote><p>List my connected OpenQuok channels and draft a post to X for tomorrow at 10am. Do not schedule until I approve on OpenQuok.</p></blockquote>
 
 ## Related
 

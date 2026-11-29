@@ -85,7 +85,7 @@ Start a **new Muse Code session** (<Badge text="muse" variant="default" />) so s
 
 Ask:
 
-> List my connected social media accounts
+Paste the prompts under **Copy-paste prompts** below.
 
 Muse Code should call <Badge text="integrationList" variant="default" /> and return workspace channels.
 
@@ -94,6 +94,14 @@ Muse Code should call <Badge text="integrationList" variant="default" /> and ret
 <Callout type="warning" title="Trust MCP servers">
 <p>Only connect servers you trust. Muse Code MCP tools are not sandboxed — the agent can call remote tools outside the filesystem sandbox. Use <Badge text="mode" variant="param" /> <Badge text="optional" variant="default" /> if you want Muse Code to continue when OpenQuok is temporarily unreachable.</p>
 </Callout>
+
+## Copy-paste prompts
+
+Start a **new** chat after the client shows <Badge text="openquok" variant="default" /> as connected, then paste:
+
+<blockquote><p>List my connected social media accounts</p></blockquote>
+
+<blockquote><p>Draft a TikTok post for tomorrow at 10am for my connected channel — do not schedule until I approve on OpenQuok.</p></blockquote>
 
 ## Self-hosted API
 

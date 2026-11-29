@@ -9,7 +9,6 @@ lastUpdated: 2026-08-14
 import { Badge, Callout, CardGrid, DocsExternalLink, LinkCard, Steps, TabItem, Tabs } from '$lib/ui/components/docs/mdx/index.js';
 </script>
 
-
 ## Prerequisites
 
 - An eligible plan: **Cursor Pro, Pro+, Ultra**, or **self-serve Cursor Teams** (sign in with the same Cursor account), or a linked **SuperGrok**, **SuperGrok Plus**, **SuperGrok Heavy**, or **X Premium+** account, or a **self-serve Grok Business** seat. See <DocsExternalLink href="https://cursor.com/help/grok-bot/plans">Cursor Grok Bot plans and billing</DocsExternalLink>.
@@ -102,13 +101,21 @@ openquok integrations:list
 
 </Steps>
 
-## Verify in chat
+## Copy-paste prompts
 
-Ask your Bot something like:
+Paste into your host chat after setup. Start a **new** session when your product requires it.
 
-<blockquote><p>List my connected channels, then draft a TikTok post for tomorrow at 10am — do not publish until I approve on OpenQuok.</p></blockquote>
+**Install skill** (skip if you already imported openquok-core):
 
-Posts should land as drafts or scheduled items in your OpenQuok workspace. Review on the calendar or kanban before anything goes live.
+<blockquote><p>Install the openquok-core skill from the official SKILL.md and confirm openquok auth:status works.</p></blockquote>
+
+**List channels:**
+
+<blockquote><p>List my connected channels</p></blockquote>
+
+**Draft for review:**
+
+<blockquote><p>Draft a TikTok post for tomorrow at 10am — do not publish until I approve on OpenQuok.</p></blockquote>
 
 ## Grok Bot + OpenQuok notes
 

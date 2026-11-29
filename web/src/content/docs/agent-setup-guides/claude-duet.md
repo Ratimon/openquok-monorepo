@@ -78,13 +78,17 @@ export OPENQUOK_API_KEY=opo_your_programmatic_token
 openquok auth:status
 ```
 
-### Verify before you schedule
-
-<blockquote><p>List my connected OpenQuok integrations, then draft a LinkedIn post for tomorrow at 10:00 — queue as a draft only.</p></blockquote>
-
-<p>Confirm Duet calls OpenQuok (for example <Badge text="integrations:list" variant="default" /> or MCP tools), not caption-only text. Approve publishes on the OpenQuok calendar or kanban.</p>
+<p>Confirm Duet calls OpenQuok (for example <Badge text="integrations:list" variant="default" /> or MCP tools), not caption-only text. Paste the prompts under **Copy-paste prompts** below. Approve publishes on the OpenQuok calendar or kanban.</p>
 
 </Steps>
+
+## Copy-paste prompts
+
+Paste into Duet chat on the virtual machine after setup.
+
+<blockquote><p>Install the openquok-core skill from the official SKILL.md on your virtual machine and confirm openquok auth:status works.</p></blockquote>
+
+<blockquote><p>List my connected OpenQuok integrations, then draft a LinkedIn post for tomorrow at 10:00 — queue as a draft only.</p></blockquote>
 
 ## Related
 

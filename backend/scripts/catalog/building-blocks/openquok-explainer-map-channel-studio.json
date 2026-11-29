@@ -132,7 +132,30 @@
 				"question": "Can I use this in the same folder as Documentary Animation Studio?",
 				"answer": "Use a dedicated map project folder. Do not overwrite a documentary-studio AGENTS.md in the same tree — the sibling skill is openquok-documentary-animation-documentary-studio for 2D animation styles."
 			}
-		]
+		],
+		"skill_metadata": {
+			"copy_paste_prompts": [
+				{
+					"label": "First time in the project",
+					"description": "After Copy install, in your channel project folder.",
+					"text": "Read AGENTS.md in full, set up the environment, and run the short globe render test. When you send defaults for niche and style, I will reply or change them once."
+				},
+				{
+					"label": "New episode — generic 7-slot brief",
+					"description": "Fill brackets, one chat message. Append STYLE SPEC from your 56-style book page for style N.",
+					"text": "Topic and angle: [your place, route, or map question] Most people think [ ] but the truth is [ ]\nStory format: [Format 1–9 from AGENTS — e.g. 6 route journey or 5 compare-to-see]\nLength and voice: [Short 60–95 s / long 8:30–12 min] Aspect [9:16 / 16:9 / both] Delivery [ ] Voice [ ] Language [ ] Sign-off [ ]\nHero on the map: [place, route, or group the camera follows] Guide [channel mascot / none] Tokens [plane, ship, pin, …]\nMap look and data: Style [N] ([name from the catalog]) [default look / locked STYLE-CARD] Basemap [e.g. NASA GIBS Blue Marble, Natural Earth] Story data from [sources + years you will credit on screen]\nMoney shot: [one frame viewers will remember] around [ ] seconds\nOff-limits: Do not reuse demo coordinates, script, or numbers from the book sample clip. [what this channel avoids]\n\nAppend the STYLE SPEC block for style [N] from your book page. Send the full brief back for my OK before you research."
+				},
+				{
+					"label": "New episode — example (style 30, Bangkok → New York)",
+					"description": "Append STYLE SPEC — style 30 from the setup doc or your book page after this message.",
+					"text": "Topic and angle: Bangkok to New York — most people think jets follow the straight line on a flat map, but the great-circle path is about 12,800 km and scheduled flights often curve toward the Arctic (title angle: why the route bends north).\nStory format: Format 6 (route journey); Format 5 (comparison) works mid-clip if you contrast flight time vs driving.\nLength and voice: Short 75 s, 9:16, also cut 16:9 from the same scene keys. Calm, curious narration. English. No channel sign-off.\nHero on the map: Great-circle arc Bangkok → New York. Guide: none. Tokens: plane on the mint dashed line.\nMap look and data: Style 30 (Satellite Distance + Clock). Locked STYLE-CARD after Design DNA. Basemap NASA Blue Marble via NASA GIBS; countries Natural Earth 10 m Admin 0. Distances: great-circle formula on screen; cruise speed stated explicitly (e.g. ~900 km/h) with source in credits.\nMoney shot: Pull back so the full great circle through A and B shows % of Earth's circumference, then one caption on how real airline routes differ from the straight globe line — around ~55 s.\nOff-limits: Do not copy the book demo's London/Bangkok km figures or demo script. No Mapbox/Google/Esri tiles.\n\nAppend the STYLE SPEC — style 30 block from the setup doc. Send the full brief back for my OK before you research."
+				},
+				{
+					"label": "Resume a project",
+					"text": "Read PROJECT.md and the latest episode status.md, then continue the next unchecked pipeline step."
+				}
+			]
+		}
 	},
 	"stack_members": []
 }

@@ -99,13 +99,19 @@ You can also run <Badge text="/mcps" variant="default" /> inside OpenCode and co
 
 ### Start a new session and verify
 
-In a fresh session, ask:
-
-> List my connected social media accounts
+Paste the prompts under **Copy-paste prompts** below.
 
 OpenCode should call OpenQuok tools and return your workspace channels.
 
 </Steps>
+
+## Copy-paste prompts
+
+Start a **new** chat after the client shows <Badge text="openquok" variant="default" /> as connected, then paste:
+
+<blockquote><p>List my connected social media accounts</p></blockquote>
+
+<blockquote><p>Draft a TikTok post for tomorrow at 10am for my connected channel — do not schedule until I approve on OpenQuok.</p></blockquote>
 
 ## Self-hosted API
 

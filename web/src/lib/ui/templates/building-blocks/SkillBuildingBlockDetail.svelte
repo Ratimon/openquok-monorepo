@@ -26,6 +26,7 @@
 	import ListingDetailTagBadges from '$lib/ui/components/listings/ListingDetailTagBadges.svelte';
 	import ListingDetailTypeBadges from '$lib/ui/components/listings/ListingDetailTypeBadges.svelte';
 	import SubjectRating from '$lib/ui/components/community/SubjectRating.svelte';
+	import BuildingBlockCopyPastePrompts from '$lib/ui/components/building-blocks/BuildingBlockCopyPastePrompts.svelte';
 	import BuildingBlockSkillCommandsTable from '$lib/ui/components/building-blocks/BuildingBlockSkillCommandsTable.svelte';
 	import BuildingBlockContentTabs from '$lib/ui/templates/building-blocks/BuildingBlockContentTabs.svelte';
 	import Stargazers from '$lib/ui/icons/Stargazers.svelte';
@@ -249,6 +250,8 @@
 		</div>
 	</section>
 {/if}
+
+<BuildingBlockCopyPastePrompts prompts={extensionVm.copyPastePrompts} />
 
 {#if extensionVm.skillCommands.length > 0}
 	<section class="border-b border-base-content/10 py-8">

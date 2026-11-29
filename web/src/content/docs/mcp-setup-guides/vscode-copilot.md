@@ -75,7 +75,7 @@ Reload VS Code or reopen the folder so Copilot picks up the new server. Check th
 
 Ask Copilot Chat:
 
-> List my connected social media accounts
+Paste the prompts under **Copy-paste prompts** below.
 
 Copilot should call <Badge text="integrationList" variant="default" /> and list your channels.
 
@@ -84,6 +84,14 @@ Copilot should call <Badge text="integrationList" variant="default" /> and list 
 <Callout type="note" title="Merge with existing servers">
 <p>If you already have other MCP entries, add <Badge text="openquok" variant="default" /> alongside them inside <Badge text="servers" variant="param" /> — do not replace the whole file unless you intend to.</p>
 </Callout>
+
+## Copy-paste prompts
+
+Start a **new** chat after the client shows <Badge text="openquok" variant="default" /> as connected, then paste:
+
+<blockquote><p>List my connected social media accounts</p></blockquote>
+
+<blockquote><p>Draft a TikTok post for tomorrow at 10am for my connected channel — do not schedule until I approve on OpenQuok.</p></blockquote>
 
 ## Self-hosted API
 

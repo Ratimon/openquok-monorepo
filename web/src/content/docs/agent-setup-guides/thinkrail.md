@@ -9,7 +9,6 @@ lastUpdated: 2026-08-29
 import { Badge, Callout, CardGrid, DocsExternalLink, LinkCard, Steps, TabItem, Tabs } from '$lib/ui/components/docs/mdx/index.js';
 </script>
 
-
 ## Prerequisites
 
 - <DocsExternalLink href="https://thinkrail.ai/">ThinkRail</DocsExternalLink> installed (CLI or desktop). You need <Badge text="git" variant="default" /> on PATH and an authenticated pi provider.
@@ -115,13 +114,21 @@ openquok integrations:list
 
 </Steps>
 
-## Verify in chat
+## Copy-paste prompts
 
-Ask the agent something like:
+Paste into your host chat after setup. Start a **new** session when your product requires it.
 
-> List my connected channels, then draft a TikTok post for tomorrow at 10am — do not publish until I approve on OpenQuok.
+**Install skill** (skip if you already imported openquok-core):
 
-Posts should land as drafts or scheduled items in your OpenQuok workspace. Review on the calendar or kanban before anything goes live.
+<blockquote><p>Install the openquok-core skill from the official SKILL.md and confirm openquok auth:status works.</p></blockquote>
+
+**List channels:**
+
+<blockquote><p>List my connected channels</p></blockquote>
+
+**Draft for review:**
+
+<blockquote><p>Draft a TikTok post for tomorrow at 10am — do not publish until I approve on OpenQuok.</p></blockquote>
 
 ## ThinkRail + OpenQuok notes
 

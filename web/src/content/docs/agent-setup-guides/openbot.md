@@ -98,6 +98,22 @@ You should see connected channels for your workspace.
 
 </Steps>
 
+## Copy-paste prompts
+
+Paste into your host chat after setup. Start a **new** session when your product requires it.
+
+**Install skill** (skip if you already imported openquok-core):
+
+<blockquote><p>Install the openquok-core skill from the official SKILL.md and confirm openquok auth:status works.</p></blockquote>
+
+**List channels:**
+
+<blockquote><p>List my connected channels</p></blockquote>
+
+**Draft for review:**
+
+<blockquote><p>Draft a TikTok post for tomorrow at 10am — do not publish until I approve on OpenQuok.</p></blockquote>
+
 ## Multi-agent scheduling
 
 Use a shared channel when you want QA, SecOps, and Dev agents to brainstorm a launch first. Then message the agent that carries openquok-core to draft and queue posts. You approve on OpenQuok before anything goes live.
@@ -113,12 +129,6 @@ You can author or install a skill that calls OpenQuok’s hosted MCP tools when 
 <Callout type="note" title="License and team hosting">
 <p>Personal noncommercial use is free under PolyForm Noncommercial 1.0.0. Read the license before commercial use. OpenBot for Teams uses vendor-managed servers only — personal OpenBot still runs on your computer.</p>
 </Callout>
-
-## Verify from chat
-
-Ask your scheduling agent something like:
-
-> Schedule a post to LinkedIn for tomorrow at 9am: We connected OpenBot to OpenQuok — review before publish.
 
 ## Related
 
