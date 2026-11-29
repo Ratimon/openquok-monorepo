@@ -8,13 +8,12 @@
 	import { enhanceBlogBlockquotesForCopy, syncBlogHeadingIds } from '$lib/blogs/utils';
 	import { buildBlogInlineImageSrc } from '$lib/blogs/utils/blogImages';
 	import { getRootPathPublicBlog } from '$lib/area-public/constants/getRootPathPublicBlog';
-	import { getBlogAuthorProfilePath } from '$lib/blogs/utils/blogAuthorPaths';
 	import { url } from '$lib/utils/path';
 
 	import { isBlogAudienceCardComplete } from '$lib/blogs/utils/blogAudienceCard';
 
 	import AuthorInfo from '$lib/ui/components/blog-post/AuthorInfo.svelte';
-	import BlogPostSidebarCtaBanner from '$lib/ui/components/blog-post/BlogPostSidebarCtaBanner.svelte';
+	import SidebarCtaBanner from '$lib/ui/templates/banners/SidebarCtaBanner.svelte';
 	import BlogPostAudienceCard from '$lib/ui/components/blog-post/BlogPostAudienceCard.svelte';
 	import { Badge } from '$lib/ui/badge';
 	import BlogLikeButton from '$lib/ui/components/blog-post/BlogLikeButton.svelte';
@@ -61,14 +60,8 @@
 	let minutes = $derived(post.readingTimeMinutes ?? 0);
 	let readingLabel = $derived(`${minutes} min read`);
 
-	let authorDisplay = $derived(post.author?.fullName ?? post.author?.username ?? 'Anonymous');
-
 	let topicPageHref = $derived(
 		post.topic ? url(`${publicBlogPath}/topic/${post.topic.slug}`) : ''
-	);
-
-	let authorProfileHref = $derived(
-		post.author ? url(`/${getBlogAuthorProfilePath(post.author)}`) : null
 	);
 
 	let heroImageSrc = $derived(
@@ -135,6 +128,28 @@
 					{post.title}
 				</h1>
 
+				<div
+					class="flex w-full max-w-sm flex-col items-center gap-4 pt-1"
+					data-testid="blog-post-hero-actions"
+				>
+					<AuthorInfo author={post.author} compact centered class="pb-0" />
+					<div class="flex flex-wrap items-center justify-center gap-4">
+						<BlogLikeButton
+							postId={post.id}
+							initialLikeCount={post.likeCount ?? 0}
+							{trackBlogLike}
+							{submittingLike}
+						/>
+						<BlogShare
+							postId={post.id}
+							title={post.title}
+							slug={post.slug}
+							{trackBlogShare}
+							{submittingShare}
+						/>
+					</div>
+				</div>
+
 				<div class="flex flex-wrap items-center justify-center gap-4 text-sm text-base-content/70">
 					<span class="flex flex-wrap items-center justify-center gap-4">
 						<FormattedISODate date={publishedAt} class="text-inherit" />
@@ -149,12 +164,6 @@
 
 				<div class="flex flex-wrap items-center justify-center gap-4 text-sm text-base-content/70">
 					<span>{readingLabel}</span>
-					{#if post.author && authorProfileHref}
-						<span aria-hidden="true">•</span>
-						<a href={authorProfileHref} class="underline underline-offset-2 hover:text-primary">
-							{authorDisplay}
-						</a>
-					{/if}
 				</div>
 			</div>
 		</div>
@@ -168,22 +177,6 @@
 			</div>
 
 			<div class="flex w-full min-w-0 flex-1 flex-col">
-				<div class="mb-4 flex items-center justify-center gap-4 md:hidden">
-					<BlogLikeButton
-						postId={post.id}
-						initialLikeCount={post.likeCount ?? 0}
-						{trackBlogLike}
-						{submittingLike}
-					/>
-					<BlogShare
-						postId={post.id}
-						title={post.title}
-						slug={post.slug}
-						{trackBlogShare}
-						{submittingShare}
-					/>
-				</div>
-
 				<article
 					aria-labelledby="blog-post-content-label"
 					data-testid="blog-post-content"
@@ -225,31 +218,9 @@
 				</article>
 			</div>
 
-			<div class="hidden shrink-0 self-stretch md:flex md:w-52 md:flex-col lg:w-60">
-				<div class="sticky top-[180px] z-10 w-full shrink-0">
-					<BlogPostSidebarCtaBanner />
-				</div>
-
-				<div class="mt-auto w-full pt-6">
-					<div
-						class="sticky bottom-28 flex w-full flex-col gap-3 pb-1"
-						data-testid="blog-post-sidebar-actions"
-					>
-						<AuthorInfo author={post.author} compact />
-						<BlogLikeButton
-							postId={post.id}
-							initialLikeCount={post.likeCount ?? 0}
-							{trackBlogLike}
-							{submittingLike}
-						/>
-						<BlogShare
-							postId={post.id}
-							title={post.title}
-							slug={post.slug}
-							{trackBlogShare}
-							{submittingShare}
-						/>
-					</div>
+			<div class="hidden shrink-0 md:block md:w-52 lg:w-60">
+				<div class="sticky top-[180px] z-10 w-full">
+					<SidebarCtaBanner />
 				</div>
 			</div>
 		</div>

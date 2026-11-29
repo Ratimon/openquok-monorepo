@@ -18,12 +18,14 @@
 
 	type Props = {
 		author: BlogPostAuthorVm | null | undefined;
-		/** Bottom sidebar: name + avatar only. */
+		/** Name + avatar only (no tagline). */
 		compact?: boolean;
+		/** Center avatar and name (hero band). */
+		centered?: boolean;
 		class?: string;
 	};
 
-	let { author, compact = false, class: className = '' }: Props = $props();
+	let { author, compact = false, centered = false, class: className = '' }: Props = $props();
 
 	let displayName = $derived(author?.fullName || author?.username || 'Anonymous');
 	let authorProfileHref = $derived(
@@ -38,7 +40,13 @@
 		class={cn('relative', compact ? 'pb-0' : 'pb-8', className)}
 	>
 		<span id="author-info-heading" class="sr-only">Author</span>
-		<div class={cn('grid', compact ? 'gap-2' : 'space-y-4')}>
+		<div
+			class={cn(
+				compact
+					? cn('flex flex-col gap-2', centered && 'items-center text-center')
+					: cn('grid space-y-4', centered && 'justify-items-center text-center')
+			)}
+		>
 			<Avatar.Root class="size-12 shrink-0 rounded-full">
 				<SupabaseUserAvatar
 					url={author.avatarUrl}

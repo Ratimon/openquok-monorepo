@@ -24,8 +24,8 @@
 
 <aside
 	class={cn('w-full', className)}
-	aria-labelledby="blog-sidebar-cta-heading"
-	data-testid="blog-post-sidebar-cta"
+	aria-labelledby="sidebar-cta-heading"
+	data-testid="sidebar-cta-banner"
 >
 	<div
 		class="flex w-full flex-col items-center gap-3 rounded-2xl border border-primary/30 bg-primary px-3 py-4 text-center text-primary-content shadow-md"
@@ -42,7 +42,7 @@
 			/>
 		</div>
 
-		<h2 id="blog-sidebar-cta-heading" class="text-sm leading-snug font-bold">
+		<h2 id="sidebar-cta-heading" class="text-sm leading-snug font-bold">
 			{BLOG_POST_SIDEBAR_CTA_HEADLINE}
 		</h2>
 
