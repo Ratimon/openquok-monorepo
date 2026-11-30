@@ -53,6 +53,7 @@ When a workspace links channels to business profiles (stored as API **customers*
 
 <CardGrid>
 <LinkCard title="Public API" description="Entry point for the programmatic API surface and OpenAPI playground" href="/docs/getting-started-for-public-api" />
+<LinkCard title="Provider settings" description="Per-network providerSettingsByIntegrationId field reference and copy-paste examples" href="/docs/public-api-providers" />
 <LinkCard title="Posts APIs" description="Schedule, update, and delete post groups against the connected channels you list here" href="/docs/apis-posts" />
 <LinkCard title="Uploads APIs" description="Upload media to attach to scheduled posts" href="/docs/apis-uploads" />
 <LinkCard title="CLI — integrations" description="openquok integrations:list, integrations:groups, and provider tools" href="/docs/cli-usages/integrations" />

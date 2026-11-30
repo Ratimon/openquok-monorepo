@@ -243,7 +243,7 @@ export const PUBLIC_FAQ_ITEMS: readonly PublicFaqItem[] = [
 		id: 'too-many-channels',
 		title: 'I have connnected too many channels, what should I do?',
 		description:
-			`Link channels to business profiles by client or brand, or disable ones you do not need. See ${faqLink(publicFaqHref.docsChannelGroups, 'Business profiles')} and ${faqLink(publicFaqHref.docsManageChannels, 'Manage channels')}. API: ${faqLink(publicFaqHref.channelGroups, 'List business profiles')}.`
+			`Link channels to business profiles by client or brand, or disable ones you do not need. See ${faqLink(publicFaqHref.docsBusinessProfiles, 'Business profiles')} and ${faqLink(publicFaqHref.docsManageChannels, 'Manage channels')}. API: ${faqLink(publicFaqHref.channelGroups, 'List business profiles')}.`
 	},
 	{
 		id: 'openquok-social-media-management',

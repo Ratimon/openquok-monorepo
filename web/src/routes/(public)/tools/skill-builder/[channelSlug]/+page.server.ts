@@ -1,6 +1,6 @@
 import type { MetaTagsProps } from 'svelte-meta-tags';
 
-import { error } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
 
 import { publicSkillBuilderPagePresenter } from '$lib/area-public';
 import {
@@ -9,10 +9,13 @@ import {
 } from '$lib/area-public/constants/getRootPathPublicTools';
 import { CONFIG_SCHEMA_COMPANY } from '$lib/config/constants/config';
 import { buildSkillBuilderFaqSection } from '$lib/content/constants/channels/tools/skill-builder/faq';
+import { isPublicDirectoryChannelSlug } from '$lib/content/constants/channels/catalog/directory-channel-slugs';
+import { getRootPathPublicChannel } from '$lib/area-public/constants/getRootPathPublicChannels';
 import {
 	getSkillBuilderChannelBySlug,
 	listSkillBuilderChannelsForHub
 } from '$lib/content/constants/channels/tools/skill-builder/general';
+import { route } from '$lib/utils/path';
 import { getBuildingBlockSlugsQueryParam } from '$lib/skill-builder/utils/parseBuilderQuery';
 import { buildToolsLandingBreadcrumbItems } from '$lib/content/utils/buildPublicLandingBreadcrumbItems';
 import { createMetaData } from '$lib/seo/createMetaData';
@@ -25,6 +28,11 @@ export const ssr = true;
 
 export async function load({ url, params, cookies, fetch, parent }) {
 	const channelSlug = params.channelSlug?.trim().toLowerCase() ?? '';
+
+	if (isPublicDirectoryChannelSlug(channelSlug)) {
+		throw redirect(308, route(getRootPathPublicChannel(channelSlug)));
+	}
+
 	const channelConfig = getSkillBuilderChannelBySlug(channelSlug);
 
 	if (!channelConfig) {

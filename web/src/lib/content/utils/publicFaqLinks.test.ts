@@ -64,8 +64,7 @@ describe('publicFaqLinks', () => {
 		expect(publicFaqHref.docsSchedulingRepeat).toBe(
 			'/docs/creating-posts/scheduling#repeating-a-post'
 		);
-		expect(publicFaqHref.docsBusinessProfiles).toBe('/docs/channels/business-profiles');
-		expect(publicFaqHref.docsChannelGroups).toBe('/docs/channels/business-profiles');
+		expect(publicFaqHref.docsBusinessProfiles).toBe('/docs/channels/channel-groups');
 		expect(publicFaqHref.channels).toBe('/channels');
 		expect(publicFaqHref.cliGettingStarted).toBe('/docs/getting-started-for-cli');
 		expect(publicFaqHref.cliPeerpush).toBe('/docs/cli-examples/peerpush');

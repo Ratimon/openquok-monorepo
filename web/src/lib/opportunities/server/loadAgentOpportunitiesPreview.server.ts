@@ -10,10 +10,7 @@ import {
 	resolveBuildBacklinksPreviewSeeAllPath,
 	resolveFeaturedBacklinkSiteSlugForPreview
 } from '$lib/opportunities/utils/resolveBuildBacklinksPreviewSeeAllPath';
-import {
-	getRootPathPublicSkillBuilder,
-	getRootPathPublicSkillBuilderChannel
-} from '$lib/area-public/constants/getRootPathPublicTools';
+import { resolveSkillBuilderPreviewPath } from '$lib/opportunities/utils/resolveSkillBuilderPreviewPath';
 import { withOptionalCmsFallback } from '$lib/core/HttpGateway';
 import { linkDirectoryRepository } from '$lib/link-directory/index';
 import { getListingPresenter } from '$lib/listings/index';
@@ -142,9 +139,7 @@ export async function loadAgentOpportunitiesPreviewStateless(params: {
 		featuredBacklinkSiteSlug: params.featuredBacklinkSiteSlug,
 		channelSlug
 	});
-	const skillBuilderPath = channelSlug
-		? route(getRootPathPublicSkillBuilderChannel(channelSlug))
-		: route(getRootPathPublicSkillBuilder());
+	const skillBuilderPath = resolveSkillBuilderPreviewPath(channelSlug);
 	const previewCopy = params.previewSection;
 
 	return {

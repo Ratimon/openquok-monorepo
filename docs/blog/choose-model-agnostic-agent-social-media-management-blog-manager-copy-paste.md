@@ -34,7 +34,7 @@ How to Choose Your Own AI Agent Harness for Social Media Management
 ## slug
 
 ```
-choose-model-agnostic-agent-social-media-management
+how-to-choose-your-own-ai-agent-harness-for-social-media-management
 ```
 
 ## description
@@ -537,8 +537,8 @@ Paste into **Content → HTML source**. The block below matches the **published*
 ## Publish checklist
 
 - [ ] Topic: **Buyer Decision Frameworks**
-- [ ] Cover image uploaded (e.g. `choose-model-agnostic-agent-social-media-management-blog-cover.jpg`)
+- [ ] Cover image uploaded (e.g. `how-to-choose-your-own-ai-agent-harness-for-social-media-management-blog-cover.jpg`)
 - [ ] FAQ / HowTo / Audience in form fields only
 - [ ] User published + **Admin approved**
-- [ ] Smoke: `/blog/choose-model-agnostic-agent-social-media-management`, internal links, table renders
+- [ ] Smoke: `/blog/how-to-choose-your-own-ai-agent-harness-for-social-media-management`, internal links, table renders
 - [ ] Smoke host + channel links: `/agents/openbot/facebook`, `/agents/mausbot/instagram`, `/agents/tucano/linkedin`, `/agents/openclaw/threads`
