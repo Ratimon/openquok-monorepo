@@ -43,7 +43,7 @@ claude-faceless-youtube-mini-documentary-explainers-animation
 ## description
 
 ```
-Claude faceless YouTube across mini docs, explainers, and animation. You approve each episode. OpenQuok schedules YouTube, Facebook, and TikTok.
+How to run a faceless YouTube channel on a weekly loop with Claude Code. Format and niche tables, render on your machine, you approve each episode, then OpenQuok drafts YouTube, Facebook, and TikTok.
 ```
 
 ## topic
@@ -139,7 +139,7 @@ Lock the look and send one brief
 ### howto_step 2 text
 
 ```html
-<p>Run Design DNA once for the channel. Keep the style card. For each episode, send one brief in plain language. Ask Claude to repeat the brief and wait. Say OK before research starts. Use <a href="/docs/other-skills/openquok-documentary-animation-documentary-studio">Documentary Animation Studio</a> for non-map stories. Use <a href="/docs/other-skills/openquok-explainer-map-channel-studio">Explainer Map Channel Studio</a> when the hero is a place or a route.</p>
+<p>Run Design DNA once for the channel. Keep the style card. In <a href="/agents/claude-code">Claude Code</a>, use <strong>Claude Sonnet</strong> for the brief and research turn. For each episode, send one brief in plain language. Ask Claude to repeat the brief and wait. Say OK before research starts. Switch to <strong>Claude Opus 5.5</strong> only when you edit the spoken script you will ship or change the Remotion project. Use <a href="/docs/other-skills/openquok-documentary-animation-documentary-studio">Documentary Animation Studio</a> for non-map stories. Use <a href="/docs/other-skills/openquok-explainer-map-channel-studio">Explainer Map Channel Studio</a> when the hero is a place or a route.</p>
 ```
 
 ### howto_step 3 name
@@ -151,7 +151,7 @@ Research with sources and render locally
 ### howto_step 3 text
 
 ```html
-<p>Give Claude two dated sources for every number. Cut any line that has no source. Render with Remotion on your computer. Watch the file. Fix wrong facts before you export. The studio does not upload by itself.</p>
+<p>On <strong>Claude Sonnet</strong>, give Claude two dated sources for every number. Cut any line that has no source. Render with Remotion on your computer. Switch to <strong>Claude Opus 5.5</strong> when you edit scenes, labels, and timing in the project. Watch the file. Fix wrong facts before you export. The studio does not upload by itself.</p>
 ```
 
 ### howto_step 4 name
@@ -304,6 +304,7 @@ Does an aged YouTube channel get more algorithm push?
 <p>An automated channel uses the same steps every week. You pick one format. You lock one visual system. Claude fills the research, a draft you rewrite, the voice plan, and the render. You write the script. You watch the cut. OpenQuok holds the calendar on official APIs. After publish, you read YouTube Studio and send the next brief from those numbers. That analytics loop is part of the week, not a side task.</p>
 <p>In other words, Claude is your assistance. It is not the publisher and not YouTube Studio. You use it as an automated layer to create your channel system at scale.</p>
 <img class="mx-auto block h-auto w-auto max-h-[min(70vh,26rem)] max-w-full rounded-md border border-base-300" src="https://abkydcstowozoggfxaei.supabase.co/storage/v1/object/public/blog_images/aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.1895105392089207.png" alt="Schedule in Claude Code Editor" data-storage-path="aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.1895105392089207.png">
+<p>In <a href="/agents/claude-code">Claude Code</a>, use a cheaper model for most turns and reserve <strong>Claude Opus 5.5</strong> for editing. Use <strong>Claude Sonnet</strong> for Monday research, Tuesday briefs, and first script drafts. Use <strong>Claude Haiku</strong> for short caption and metadata passes on Thursday and Friday when you want the lowest cost. Switch to Opus 5.5 when you rewrite the spoken script you will ship, when you change Remotion scenes, and when you apply watch notes before export. Do not leave Opus on for the full week. For Remotion detail, read <a href="/blog/how-to-make-motion-videos-with-claude-opus-55-and-schedule-social-posts-with-openquok">How to make motion videos with Claude and schedule them in OpenQuok</a>.</p>
 <p>OpenQuok is the scheduler. You connect YouTube, Facebook, and TikTok once through each network's official API. Later you send a draft with a time. One workspace can hold many channels without a browser login bot. The long episode lives on YouTube. Short cuts can ride Facebook and TikTok. The same facts stay. The first three seconds change. After the posts go live, you still open analytics on each network. A skip or a finish on YouTube, Facebook, or TikTok tells you what to keep or cut next week.</p>
 <p>Treat automation as relief from repeat clicks. Keep the choices that a viewer can judge: the angle, the sources, the look, and the decision to publish. Then close an analytics loop. Publish is not the last step. You read impressions, click-through, and average view duration in YouTube Studio. You change the next brief, thumbnail, or opening from those numbers. Claude can draft. The loop still needs your read of the data. The Sunday row in the week table, and the section on trust score and implicit signals, is that loop in writing.</p>
 <h2>Four formats, not one faceless bucket</h2>
@@ -461,7 +462,7 @@ Does an aged YouTube channel get more algorithm push?
 <p>Read the project file and the latest episode status. Continue the next unchecked step. Stop before upload.</p></blockquote>
 
 <h2>Script, thumbnail, and voice</h2>
-<p><strong>Tuesday and Thursday in the week table.</strong> Claude can draft. You still write the script that ships. Two tools help the outline step. <a href="https://subscribr.ai/" rel="noopener noreferrer nofollow" target="_blank">Subscribr</a> is a YouTube research and outline workspace. Use it to study titles and packaging in your niche, then bring the outline back and write the lines yourself. You can skip that product and stay in Claude or ChatGPT with a Hero's Journey prompt. The journey is a shape, not a license to invent facts.</p>
+<p><strong>Tuesday and Thursday in the week table.</strong> Claude can draft on Sonnet. You still write the script that ships. Move to Opus 5.5 when you edit lines you keep or fix Remotion after a watch pass. Two tools help the outline step. <a href="https://subscribr.ai/" rel="noopener noreferrer nofollow" target="_blank">Subscribr</a> is a YouTube research and outline workspace. Use it to study titles and packaging in your niche, then bring the outline back and write the lines yourself. You can skip that product and stay in Claude or ChatGPT with a Hero's Journey prompt. The journey is a shape, not a license to invent facts.</p>
 <img class="mx-auto block h-auto w-auto max-h-[min(70vh,26rem)] max-w-full rounded-md border border-base-300" src="https://abkydcstowozoggfxaei.supabase.co/storage/v1/object/public/blog_images/aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.38214134638571096.png" alt="Subscribr - Write Script with AI agants" data-storage-path="aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.38214134638571096.png">
 <p>On Tuesday, after your sources and your one-sentence answer, paste this for the <strong>spoken script</strong> (not the brief-only prompt in the format sections below):</p>
 <blockquote>
@@ -473,7 +474,7 @@ Does an aged YouTube channel get more algorithm push?
 <p><a href="https://paxalabs.com/" rel="noopener noreferrer nofollow" target="_blank">Paxalabs</a> as another AI voice path when you want a second tool to compare tone.</p></li></ul>
 
 <img class="mx-auto block h-auto w-auto max-h-[min(70vh,26rem)] max-w-full rounded-md border border-base-300" src="https://abkydcstowozoggfxaei.supabase.co/storage/v1/object/public/blog_images/aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.017924690910806396.png" alt="Elevenlabs: Voice over for youtube" data-storage-path="aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.017924690910806396.png">
-<p>Export a dry read. Do not add music that you do not own. Sync the Remotion scenes to that file. If the voice sounds machine-stiff, rewrite the script in shorter spoken clauses before you change the model. Caption text can still go through the <a href="/tools/humanizer">Humanizer</a>. The spoken track should already sound like you.</p>
+<p>Export a dry read. Do not add music that you do not own. Sync the Remotion scenes to that file. If the voice sounds machine-stiff, rewrite the script in shorter spoken clauses on Opus 5.5. Use Haiku or Sonnet for caption variants only. Caption text can still go through the <a href="/tools/humanizer">Humanizer</a>. The spoken track should already sound like you.</p>
 <p><strong>Thursday:</strong> the thumbnail is the click. It is an implicit-signal machine. Five checks:</p>
 <ol><li>
 <p>Optimized real estate. Put the subject in the left or center third. Leave a clean edge for the mobile crop. One idea, not four labels.</p></li><li>

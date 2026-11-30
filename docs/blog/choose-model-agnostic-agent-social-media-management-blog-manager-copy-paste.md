@@ -1,7 +1,9 @@
 # Bring your own model — choose an agent harness for social media (secret-admin copy & paste)
 
+**Live:** [How to Choose Your Own AI Agent Harness for Social Media Management](https://www.openquok.com/blog/how-to-choose-your-own-ai-agent-harness-for-social-media-management).  
 **Workflow:** secret-admin → **blog-manager** → **posts/new**.  
 **Topic:** [Buyer Decision Frameworks](https://www.openquok.com/blog/topic/buyerdecisionframeworks) (pick in admin; subtopic *When to Choose X vs Y* is `d5f7a000-0000-4000-a000-000000000403` if needed).  
+**Inline images (5):** Grok alternatives `…6453889541315309.jpg`, Cursor MCP `…6248772751700832.png`, OpenClaw phone `…2911206859647567.png`, ecosystem `…04986858596092969.jpg`, cloud auth `…8485235199119804.png` — keep in `content` when you paste.  
 **Rule:** FAQ, HowTo, Product, and **Audience card** live in **form fields only** — do not duplicate in `content` HTML ([web-seo-blog](../.cursor/rules/web-seo-blog.mdc)).  
 **No external URLs** in `content` or structured FAQ/HowTo — use `/agents/*` and `/docs/*` only.
 
@@ -12,7 +14,7 @@
 | [ChatGPT / Codex MCP](/agents/chatgpt) | **Partial** | ChatGPT plan; MCP to OpenQuok |
 | [Cursor](/agents/cursor) | **Conditional** | Third-party models: legacy **Other Models** pool vs prepaid API on Premium |
 | [OpenClaw](/agents/openclaw), [Hermes](/agents/hermes) | **Yes** | Self-hosted gateways; your provider keys |
-| [OpenBot](/agents/openbot) | **Yes** | BYO subscriptions, custom routers, local models; multi-agent rooms |
+| [OpenBot](/agents/openbot) | **Yes** | BYO subscriptions, custom routers, local models; multi-agent rooms — admins may paste Gemini API keys; read key-ban risk in body |
 | [MausBot](/agents/mausbot) | **Yes** | Per-bot engine + native CLIs (Claude Code, Codex, Grok, …) on your machine |
 | [Tucano](/agents/tucano) | **Yes** | Per-agent harness (Claude Code, Codex, Cursor, Grok, Pi, …) |
 | [Rakazo](/agents/rakazo) | **Yes** | Self-hosted sandboxes; your API keys |
@@ -263,16 +265,30 @@ Where should I read more comparisons?
 <p>Read <a href="/blog/best-grok-bot-alternatives-in-2026-for-openquok-social-scheduling">Grok Bot alternatives for OpenQuok</a>, <a href="/blog/pick-your-openquok-harness-openai-claude-microsoft-or-google">harness by ecosystem</a>, and <a href="/blog/grok-bot-vs-openclaw-pick-your-openquok-social-scheduler-agent">Grok Bot vs OpenClaw</a>. Then open the matching page on the <a href="/agents">Agents hub</a>.</p>
 ```
 
+### FAQ 7 question
+
+```
+Can OpenBot with a Gemini API key get my Google account banned?
+```
+
+### FAQ 7 answer
+
+```html
+<p>Social posts still go out through OpenQuok on each network’s official APIs. The risk is on the <strong>LLM</strong> side. When an admin pastes a Google or Gemini API key into <a href="/agents/openbot">OpenBot</a> (or into a custom router), agent loops can look like high-volume programmatic API use. Google may throttle, revoke keys, or restrict the project if use breaks current Google AI or Cloud terms. <a href="/agents/cursor">Cursor</a> and <a href="/agents/gemini">Gemini Task</a> usually route Gemini inside the vendor product—you do not manage the same raw key surface for those paths. Prefer first-party Google surfaces for Gemini-heavy teams, or Claude and ChatGPT subscriptions on OpenBot when you accept key stewardship. Read the live terms before production.</p>
+```
+
 ---
 
 ## content (HTML source)
 
-Paste into **Content → HTML source**. The block below matches the **published** post body (Nov 2026). The blog editor may re-wrap tables (`blog-content-table`, `<p>` inside cells)—that is fine; meaning and links stay the same.
+Paste into **Content → HTML source**. The block below matches the **published** post body (Nov 2026) plus harness key-risk notes and all five inline images. The blog editor may re-wrap tables (`blog-content-table`, `<p>` inside cells)—that is fine; meaning and links stay the same.
 
 ```html
 <p>You want agents to help with social media management: briefs, drafts, media, schedules, and follow-up. You also want freedom to change AI vendors when prices, limits, or quality shift. <strong>Bring your own model</strong> and <strong>choose your own harness</strong>. Your agent works better if you choose the harness that already owns your chat history and context. OpenQuok is the second half: connected networks, calendar, kanban, plugs, analytics, and human approval.</p>
 
 <p>This article is a buyer decision framework. It does not crown a single winner. It helps you match ChatGPT, Cursor, OpenClaw, Hermes Agent, OpenBot, MausBot, Tucano, and Rakazo to how you already work—only harnesses where you bring your own model or keys. For sibling reads, use <a href="/blog/pick-your-openquok-harness-openai-claude-microsoft-or-google">pick your OpenQuok harness by ecosystem</a>, <a href="/blog/best-grok-bot-alternatives-in-2026-for-openquok-social-scheduling">Grok Bot alternatives for OpenQuok</a>, and <a href="/blog/grok-bot-vs-openclaw-pick-your-openquok-social-scheduler-agent">Grok Bot vs OpenClaw</a>. The <a href="/agents">Agents hub</a> lists every host and MCP client with setup guides.</p>
+
+<img class="mx-auto block h-auto w-auto max-h-[min(70vh,26rem)] max-w-full rounded-md border border-base-300" src="https://abkydcstowozoggfxaei.supabase.co/storage/v1/object/public/blog_images/aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.6453889541315309.jpg" alt="Grok Bot Alternatives" data-storage-path="aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.6453889541315309.jpg">
 
 <h2>What bring your own model means for social media management</h2>
 
@@ -329,6 +345,8 @@ Paste into **Content → HTML source**. The block below matches the **published*
 
 <p>CLI-first <code>openquok-core</code> gives structured JSON and repeatable scripts—ideal for volume, plugs, uploads, and kanban-driven review. MCP fits tool-style calls from editors or chat clients with connectors. Many teams use CLI for operations and MCP for ad hoc questions. Start from <a href="/docs/getting-started-for-cli">CLI getting started</a> or <a href="/docs/getting-started-for-mcp">MCP getting started</a>.</p>
 
+<img class="mx-auto block h-auto w-auto max-h-[min(70vh,26rem)] max-w-full rounded-md border border-base-300" src="https://abkydcstowozoggfxaei.supabase.co/storage/v1/object/public/blog_images/aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.6248772751700832.png" alt="Ask Agent in your Editor via OpenQuok MCP" data-storage-path="aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.6248772751700832.png">
+
 <h3>5. Will a human approve every publish?</h3>
 
 <p>OpenQuok assumes you review drafts before they go live. Agents should default to <code>draft</code> status and explicit schedule commands—not silent autopilot. Wire that rule into agent instructions and use <a href="/docs/posts-management/approvals">post approvals</a> on the calendar or kanban.</p>
@@ -336,6 +354,16 @@ Paste into **Content → HTML source**. The block below matches the **published*
 <h3>6. Are you on legacy Cursor Pro or new Premium?</h3>
 
 <p>If Cursor is your harness, answer this before you pick Claude vs Grok in Agent. Legacy Pro keeps a monthly <strong>Other Models</strong> pool for third-party LLMs. New Premium trades that for more Cursor-model usage and bills Claude, GPT, and Gemini at API list price from prepaid credit. Neither choice changes OpenQuok channels or approvals. It changes how expensive each Agent turn is when you draft launch copy. When in doubt, read <a href="/docs/mcp-setup-guides/cursor">Cursor setup</a> and the FAQs on <a href="/agents/cursor">/agents/cursor</a> before you unify.</p>
+
+<h3>7. Where does a Gemini or Google API key live—and who enforces terms?</h3>
+
+<p>Do not mix up two API layers. <strong>OpenQuok</strong> connects social accounts through each network’s official OAuth and publishing APIs. That path does not depend on how you run Gemini in chat.</p>
+
+<p><strong>LLM keys are separate.</strong> On <a href="/agents/openbot">OpenBot</a>, an admin can paste a Gemini or Google AI Studio API key, or point agents at a custom OpenAI-compatible router. Every agent turn then hits Google’s programmatic endpoints from software Google did not ship. Long agent loops, failover routers, or shared keys across staff can read as disallowed automation under current Google AI or Cloud terms. Outcomes include rate limits, key revocation, or project suspension—not the same failure mode as a rejected TikTok draft in OpenQuok.</p>
+
+<p><strong>Cursor and Gemini Task reduce raw-key exposure.</strong> When you pick Gemini in <a href="/agents/cursor">Cursor</a> Agent, Cursor routes the model through Cursor’s own commercial access (prepaid third-party usage or legacy <strong>Other Models</strong> pools). You typically do not paste a Google AI Studio key into the editor for that workflow. <a href="/agents/gemini">Gemini Task</a> keeps Gemini inside Google’s Connected Apps surface. Teams that standardize on Google often shortlist those paths before they paste production Gemini keys into a desktop host.</p>
+
+<p><strong>Practical rule:</strong> keep OpenQuok on official social APIs; treat harness keys as credentials with their own ToS; prefer subscriptions or first-party clients where you can; rotate keys; cap agent autonomy to drafts until a human approves on OpenQuok.</p>
 
 <h2>Compare the harnesses in this framework</h2>
 
@@ -446,6 +474,7 @@ Paste into **Content → HTML source**. The block below matches the **published*
 <li><strong>License clarity</strong> — personal noncommercial use is free under PolyForm Noncommercial 1.0.0; source is available to audit on your machine. Read the license before commercial rollout on <a href="/agents/openbot">OpenBot integration</a>.</li>
 <li><strong>Mobile path</strong> — mobile clients already pair with the desktop host; as native apps mature, some teams plan to retire a dedicated Rakazo sandbox VM and keep one laptop—or phone—tethered host instead.</li>
 <li><strong>Faster OpenQuok wiring</strong> — install <code>openquok-core</code> on the OpenBot computer, authenticate once, and message agents; no per-bot VM provisioning for a first social scheduling workflow.</li>
+<li><strong>Gemini and Google API keys</strong> — admins may paste a Gemini key or route through custom proxies. That is not the same as Gemini inside Cursor or the Gemini app. Google can limit or revoke keys when traffic looks like disallowed automation. Pair OpenBot with Claude or ChatGPT subscriptions when you want less Google key risk, or move Gemini-heavy drafting to <a href="/agents/cursor">Cursor</a> or <a href="/agents/gemini">Gemini Task</a>.</li>
 </ul>
 
 <p>Multi-agent rooms fit campaigns and launches: specialists align in a shared channel; then a scheduling agent with <code>openquok-core</code> queues drafts and media. Native app connectors are still growing; when a suite is missing, you add a skill or MCP bridge—the same OpenQuok workspace still holds channels and review. Read the full wiring on <a href="/docs/agent-setup-guides/openbot">OpenBot setup</a> and the <a href="/agents/openbot">OpenBot integration page</a>. For network-specific playbooks, open a channel page—e.g. <a href="/agents/openbot/facebook">OpenBot + Facebook</a> or <a href="/agents/openbot/linkedin">OpenBot + LinkedIn</a>.</p>
@@ -462,6 +491,8 @@ Paste into **Content → HTML source**. The block below matches the **published*
 
 <p>OpenClaw and Hermes Agent are self-hosted, <strong>open-source gateways</strong> (see the <a href="/agents">Agents hub</a> billing FAQ). You message from phones; the gateway runs models and skills on hardware you choose. Both fit teams that manage social from WhatsApp or Telegram daily. OpenClaw emphasizes ClawHub skills and broad channel adapters; Hermes emphasizes its gateway stack and skill layout. Read each vendor’s repository license before you fork or ship to clients.</p>
 
+<img class="mx-auto block h-auto w-auto max-h-[min(70vh,26rem)] max-w-full rounded-md border border-base-300" src="https://abkydcstowozoggfxaei.supabase.co/storage/v1/object/public/blog_images/aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.2911206859647567.png" alt="Login from your phone and connect with OpenClaw" data-storage-path="aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.2911206859647567.png">
+
 <p>Follow <a href="/docs/agent-setup-guides/openclaw">OpenClaw setup</a> and <a href="/docs/agent-setup-guides/hermes">Hermes setup</a>. For cloud versus gateway framing, read <a href="/blog/grok-bot-vs-openclaw-pick-your-openquok-social-scheduler-agent">Grok Bot vs OpenClaw</a>, then return here for model-agnostic detail.</p>
 
 <h2>Cursor: model-agnostic inside the repo—if your plan still allows it</h2>
@@ -471,6 +502,8 @@ Paste into **Content → HTML source**. The block below matches the **published*
 <p>Cursor billing changed how “model-agnostic” feels in the editor. New customers start on <strong>The X Subscription</strong> (for example Premium at $30/mo). That plan gives you a weekly pool for Cursor models. Third-party models are <strong>not</strong> in that pool. When you pick Claude, GPT, or Gemini in Agent, you pay API list price from prepaid credit. That is still model-agnostic at the technical level—you choose the vendor per task—but it is no longer “included subscription” model-agnostic for third parties.</p>
 
 <p><strong>Legacy Cursor plans</strong> (Pro, Pro+, Ultra, and Teams Standard or Premium) split usage into two monthly pools: <strong>Cursor Models</strong> and <strong>Other Models</strong>. Pro and above include third-party usage in Other Models. Many teams on legacy Pro ($20/mo) keep routing Agent to Claude or GPT without a separate API prepay line. If you schedule with <a href="/agents/cursor">OpenQuok MCP</a> and you want cheap third-party routing inside Cursor, staying on legacy can matter. Switching to The X Subscription is optional—and <strong>permanent</strong> once you unify. Compare plan details on the <a href="/agents/cursor">Cursor integration</a> and <a href="/docs/mcp-setup-guides/cursor">Cursor MCP setup</a> before you move.</p>
+
+<p>For <strong>Gemini specifically</strong>, Cursor is often the lower-risk Google path next to OpenBot with a pasted API key. Cursor sells Gemini access through its own product billing—you are not usually maintaining a standalone Google AI Studio key inside the editor. If your team already lives in Google Workspace, also compare <a href="/agents/gemini">Gemini Task</a> Connected Apps before you standardize on OpenBot for every Gemini agent.</p>
 
 <p>OpenQuok does not depend on which side you pick. You still add <code>openquok</code> in <code>.cursor/mcp.json</code>, verify integrations, and approve on the calendar or kanban. If Cursor’s third-party economics push you away from the editor, <a href="/agents/mausbot">MausBot</a>, <a href="/agents/tucano">Tucano</a>, <a href="/agents/openbot">OpenBot</a>, and <a href="/agents/rakazo">Rakazo</a> stay on the model-agnostic host side with BYO keys you control outside Cursor pools.</p>
 
@@ -504,7 +537,7 @@ Paste into **Content → HTML source**. The block below matches the **published*
 
 <h3>You want failover across Claude, ChatGPT, and Grok subscriptions</h3>
 
-<p>Shortlist MausBot, Tucano, or OpenBot. Map each subscription to agents or harnesses; use a scheduling agent with stable OpenQuok instructions. Confirm license terms for commercial use before production. Use channel pages—e.g. <a href="/agents/openbot/threads">OpenBot + Threads</a>—for network-specific CLI examples.</p>
+<p>Shortlist MausBot, Tucano, or OpenBot. Map each subscription to agents or harnesses; use a scheduling agent with stable OpenQuok instructions. Confirm license terms for commercial use before production. If you also route Gemini through OpenBot API keys, read question 7 above before you rely on failover alone. Use channel pages—e.g. <a href="/agents/openbot/threads">OpenBot + Threads</a>—for network-specific CLI examples.</p>
 
 <h3>You run bots as isolated tenants for clients</h3>
 
@@ -520,7 +553,11 @@ Paste into **Content → HTML source**. The block below matches the **published*
 
 <h2>After you pick: connect OpenQuok once</h2>
 
+<img class="mx-auto block h-auto w-auto max-h-[min(70vh,26rem)] max-w-full rounded-md border border-base-300" src="https://abkydcstowozoggfxaei.supabase.co/storage/v1/object/public/blog_images/aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.04986858596092969.jpg" alt="Choose your own harness based on Ecosystem" data-storage-path="aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.04986858596092969.jpg">
+
 <p>Install <code>@openquok/auto-cli</code> on the execution environment. Add <code>openquok-core</code> through the host’s skill flow or <a href="/tools/skill-builder">Skill Builder</a>. Authenticate with device login or a rotated programmatic token from Developers → Access. Run <code>openquok integrations:list</code> before your first campaign.</p>
+
+<img class="mx-auto block h-auto w-auto max-h-[min(70vh,26rem)] max-w-full rounded-md border border-base-300" src="https://abkydcstowozoggfxaei.supabase.co/storage/v1/object/public/blog_images/aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.8485235199119804.png" alt="Authenticate in the Cloud Computer" data-storage-path="aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.8485235199119804.png">
 
 <p>When you compare Grok-only clouds against this list, read <a href="/blog/best-grok-bot-alternatives-in-2026-for-openquok-social-scheduling">Grok Bot alternatives</a>—it covers managed teammates that are not model-agnostic in the same way as BYO hosts.</p>
 
@@ -538,7 +575,7 @@ Paste into **Content → HTML source**. The block below matches the **published*
 
 - [ ] Topic: **Buyer Decision Frameworks**
 - [ ] Cover image uploaded (e.g. `how-to-choose-your-own-ai-agent-harness-for-social-media-management-blog-cover.jpg`)
-- [ ] FAQ / HowTo / Audience in form fields only
+- [ ] FAQ / HowTo / Audience in form fields only (7 FAQs including Gemini key risk)
 - [ ] User published + **Admin approved**
 - [ ] Smoke: `/blog/how-to-choose-your-own-ai-agent-harness-for-social-media-management`, internal links, table renders
 - [ ] Smoke host + channel links: `/agents/openbot/facebook`, `/agents/mausbot/instagram`, `/agents/tucano/linkedin`, `/agents/openclaw/threads`
