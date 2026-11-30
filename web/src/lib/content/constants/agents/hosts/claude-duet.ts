@@ -274,6 +274,10 @@ openquok posts:list --status draft`
 				`Yes — when your OpenQuok workspace has the channel connected. Ask Duet to list integrations, draft copy, and queue drafts or schedules through openquok-core. See ${faqLink(publicFaqHref.channels, 'supported channels')}.`
 		},
 		{
+			title: 'How do I run a faceless YouTube channel with Claude?',
+			description: `Draft scripts and run local render skills on Duet’s virtual machine, then queue approved MP4s in OpenQuok. The ${faqLink(publicFaqHref.blogClaudeFacelessYoutube, 'Claude faceless YouTube guide')} walks through mini documentaries, explainers, animation, thumbnails, voice, and cross-posting to Facebook and TikTok.`
+		},
+		{
 			title: 'Is it free to start on OpenQuok?',
 			description:
 				`OpenQuok offers a 7-day free trial on ${faqLink(publicFaqHref.pricing, 'Pricing')}. Claude Duet requires an eligible Claude subscription from Anthropic; connect OpenQuok once Duet is enabled for your account.`

@@ -130,25 +130,23 @@
 				</h1>
 
 				<div
-					class="flex w-full max-w-sm flex-col items-center gap-4 pt-1"
+					class="flex w-full max-w-xl flex-wrap items-center justify-center gap-4 pt-1"
 					data-testid="blog-post-hero-actions"
 				>
-					<AuthorInfo author={post.author} compact centered class="pb-0" />
-					<div class="flex flex-wrap items-center justify-center gap-4">
-						<BlogLikeButton
-							postId={post.id}
-							initialLikeCount={post.likeCount ?? 0}
-							{trackBlogLike}
-							{submittingLike}
-						/>
-						<BlogShare
-							postId={post.id}
-							title={post.title}
-							slug={post.slug}
-							{trackBlogShare}
-							{submittingShare}
-						/>
-					</div>
+					<AuthorInfo author={post.author} compact inline class="pb-0" />
+					<BlogLikeButton
+						postId={post.id}
+						initialLikeCount={post.likeCount ?? 0}
+						{trackBlogLike}
+						{submittingLike}
+					/>
+					<BlogShare
+						postId={post.id}
+						title={post.title}
+						slug={post.slug}
+						{trackBlogShare}
+						{submittingShare}
+					/>
 				</div>
 
 				<div class="flex flex-wrap items-center justify-center gap-4 text-sm text-base-content/70">

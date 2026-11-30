@@ -547,18 +547,20 @@ export class BlogRepository {
 		}, null);
 	}
 
+	/** Authenticated admin CMS: surface HTTP/API failures (do not map 4xx to an empty list). */
 	async getBlogTopics(fetch?: typeof globalThis.fetch): Promise<BlogTopicProgrammerModel[]> {
-		return withClientErrorFallback(async () => {
-			const { data: dto, ok } = await this.httpGateway.get<GetBlogTopicsResponseDto>(
-				this.config.endpoints.getTopics,
-				undefined,
-				{ withCredentials: true, fetch }
-			);
-			if (ok && dto?.success && Array.isArray(dto.data)) {
-				return dto.data.map((topicDto) => this.toBlogTopicPm(topicDto));
-			}
-			return [];
-		}, []);
+		const { data: dto, ok } = await this.httpGateway.get<GetBlogTopicsResponseDto>(
+			this.config.endpoints.getTopics,
+			undefined,
+			{ withCredentials: true, fetch }
+		);
+		if (!ok || !dto?.success) {
+			throw new Error(dto?.message ?? 'Failed to load blog topics.');
+		}
+		if (!Array.isArray(dto.data)) {
+			throw new Error('Blog topics response was invalid.');
+		}
+		return dto.data.map((topicDto) => this.toBlogTopicPm(topicDto));
 	}
 
 	/**

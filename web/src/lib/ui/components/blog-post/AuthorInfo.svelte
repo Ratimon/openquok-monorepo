@@ -22,10 +22,13 @@
 		compact?: boolean;
 		/** Center avatar and name (hero band). */
 		centered?: boolean;
+		/** Compact row: avatar then name (hero beside Like / Share). */
+		inline?: boolean;
 		class?: string;
 	};
 
-	let { author, compact = false, centered = false, class: className = '' }: Props = $props();
+	let { author, compact = false, centered = false, inline = false, class: className = '' }: Props =
+		$props();
 
 	let displayName = $derived(author?.fullName || author?.username || 'Anonymous');
 	let authorProfileHref = $derived(
@@ -43,7 +46,11 @@
 		<div
 			class={cn(
 				compact
-					? cn('flex flex-col gap-2', centered && 'items-center text-center')
+					? cn(
+							'flex gap-2',
+							inline ? 'flex-row items-center' : 'flex-col',
+							centered && !inline && 'items-center text-center'
+						)
 					: cn('grid space-y-4', centered && 'justify-items-center text-center')
 			)}
 		>

@@ -176,7 +176,7 @@ export const youtubeChannel = {
 		{
 			title: 'Is OpenQuok a good fit for faceless YouTube channels?',
 			description:
-				`Yes. Connect your channel once, then queue batches of MP4 uploads with titles, descriptions, tags, and thumbnails from the calendar or public API. Many faceless workflows render videos externally and use OpenQuok as the publish queue — you keep approval control before anything goes live. Browse ${faqLink(youtubeLinks.playbooksTag, 'YouTube playbooks')} for workflow ideas.`
+				`Yes. Connect your channel once, then queue batches of MP4 uploads with titles, descriptions, tags, and thumbnails from the calendar or public API. Many faceless workflows render videos externally and use OpenQuok as the publish queue — you keep approval control before anything goes live. Read the ${faqLink(publicFaqHref.blogClaudeFacelessYoutube, 'Claude faceless YouTube guide')} for mini docs, explainers, and animation, then browse ${faqLink(youtubeLinks.playbooksTag, 'YouTube playbooks')} for more workflow ideas.`
 		},
 		{
 			title: 'Is there a free trial for YouTube scheduling?',

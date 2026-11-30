@@ -267,7 +267,7 @@ openquok posts:list --status draft`
 		{
 			title: 'Can Gemini Task schedule YouTube or other social posts?',
 			description:
-				`Yes — when your OpenQuok workspace has the channel connected. Ask a task to list integrations, draft copy, and queue drafts or schedules through MCP tools. You approve publishes on OpenQuok. ${faqLink(publicFaqHref.channels, 'Supported channels')} include YouTube as a natural fit for Google users.`
+				`Yes — when your OpenQuok workspace has the channel connected. Ask a task to list integrations, draft copy, and queue drafts or schedules through MCP tools. You approve publishes on OpenQuok. ${faqLink(publicFaqHref.channels, 'Supported channels')} include YouTube as a natural fit for Google users. For faceless mini docs, explainers, and animation (often scripted with Claude skills, published through OpenQuok), see the ${faqLink(publicFaqHref.blogClaudeFacelessYoutube, 'Claude faceless YouTube guide')}.`
 		},
 		{
 			title: 'Does Gemini browse the web for tasks?',

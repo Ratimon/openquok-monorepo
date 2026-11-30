@@ -95,6 +95,9 @@ describe('publicFaqLinks', () => {
 		expect(publicFaqHref.blogGrokBotSecondBrain).toBe(
 			'/blog/grokbot-second-brain-full-guide-openquok-ai-social-media-manager-full-prompts'
 		);
+		expect(publicFaqHref.blogClaudeFacelessYoutube).toBe(
+			'/blog/claude-faceless-youtube-mini-documentary-explainers-animation'
+		);
 	});
 
 	it('builds channel-tailored FAQ destinations', () => {

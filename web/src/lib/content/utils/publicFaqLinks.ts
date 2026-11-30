@@ -271,6 +271,9 @@ export const publicFaqHref = {
 	blogRedditSaasPlaybook: faqHrefBlogPost('reddit-marketing-for-saas-startups-a-practical-playbook'),
 	blogOpenquokVsPostiz: faqHrefBlogPost(
 		'openquok-vs-postiz-two-open-source-schedulers-different-strengths'
+	),
+	blogClaudeFacelessYoutube: faqHrefBlogPost(
+		'claude-faceless-youtube-mini-documentary-explainers-animation'
 	)
 } as const;
 

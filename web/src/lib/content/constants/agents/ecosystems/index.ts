@@ -603,20 +603,31 @@ export function buildAgentChannelEcosystemFaqItems(params: {
 	const ecosystemId = getAgentHostEcosystemId(slug);
 	if (!ecosystemId) return [];
 
+	if (slug === 'claude-duet' && channelSlug === 'youtube') {
+		return [
+			{
+				title: 'How do I run a faceless YouTube channel with Claude?',
+				description: `Use Claude Duet (or ${faqLink(publicFaqHref.claudeCodeLanding, 'Claude Code')} / ${faqLink(publicFaqHref.claudeCoworkLanding, 'Claude Cowork')}) for scripts and local render skills, then queue approved MP4s through OpenQuok. The ${faqLink(publicFaqHref.blogClaudeFacelessYoutube, 'Claude faceless YouTube guide')} covers mini docs, explainers, animation, and cross-posting to Facebook and TikTok.`
+			}
+		];
+	}
+
 	if (isFirstClassChannelForHost(slug, channelSlug)) {
 		const agentLinks = buildAgentFaqLinks(slug, `/docs/agent-setup-guides/${slug}`);
 		const channelLanding = faqLink(
 			agentLinks.agentChannel(channelSlug),
 			`${platformLabel} channel landing`
 		);
-		const secondBrainLink =
+		const extraGuideLink =
 			slug === 'grok-bot'
 				? ` For the full second-brain workflow with prompts, see the ${faqLink(publicFaqHref.blogGrokBotSecondBrain, 'Grok Bot second brain full guide')}.`
-				: '';
+				: channelSlug === 'youtube' && getAgentHostEcosystemId(slug) === 'google-gemini'
+					? ` For faceless mini docs, explainers, and animation workflows, see the ${faqLink(publicFaqHref.blogClaudeFacelessYoutube, 'Claude faceless YouTube guide')}.`
+					: '';
 		return [
 			{
 				title: `Is ${platformLabel} first-class for ${agentLabel}?`,
-				description: `Yes. ${platformLabel} is a first-class ${agentLabel} channel on OpenQuok. Open the ${channelLanding} for setup steps, CLI examples, and channel FAQs.${secondBrainLink}`
+				description: `Yes. ${platformLabel} is a first-class ${agentLabel} channel on OpenQuok. Open the ${channelLanding} for setup steps, CLI examples, and channel FAQs.${extraGuideLink}`
 			}
 		];
 	}
@@ -857,7 +868,11 @@ export function buildPublicChannelEcosystemFaqItems(params: {
 			},
 			{
 				title: `How do Android Studio and Antigravity CLI fit ${platformLabel} scheduling?`,
-				description: `${googleGeminiSurfaceCompareFaqDescription()} Open the ${channelLanding} for ${platformLabel} CLI examples.`
+				description: `${googleGeminiSurfaceCompareFaqDescription()} Open the ${channelLanding} for ${platformLabel} CLI examples.${
+					channelSlug === 'youtube'
+						? ` For faceless mini docs, explainers, and animation workflows, see the ${faqLink(publicFaqHref.blogClaudeFacelessYoutube, 'Claude faceless YouTube guide')}.`
+						: ''
+				}`
 			}
 		];
 	}

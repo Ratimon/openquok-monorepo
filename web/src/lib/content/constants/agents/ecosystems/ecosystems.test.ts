@@ -10,9 +10,11 @@ import {
 	AGENT_HOST_FIRST_CLASS_CHANNEL_BADGE,
 	buildAgentHostEcosystemChannelSiblingGridHubDescription,
 	buildAgentHostEcosystemChannelSiblingGridHubTitle,
+	buildAgentChannelEcosystemFaqItems,
 	buildAgentHostEcosystemFaqItems,
 	buildMcpClientEcosystemFaqItems,
 	buildPublicChannelEcosystemAudienceTailoredCard,
+	buildPublicChannelEcosystemFaqItems,
 	getAgentHostEcosystem,
 	getAgentHostEcosystemId,
 	getChannelPageEcosystemId,
@@ -195,6 +197,31 @@ describe('buildAgentHostEcosystemFaqItems', () => {
 			'How is Gemini Task different from Android Studio or Antigravity CLI?'
 		);
 		expect(titles).toContain('Which channels are Gemini-first on Gemini Task?');
+		const youtubeScheduling = page!.faqItems.find((item) =>
+			item.title.includes('schedule YouTube')
+		);
+		expect(youtubeScheduling?.description).toContain(publicFaqHref.blogClaudeFacelessYoutube);
+	});
+
+	it('links Gemini × YouTube first-class FAQ to the Claude faceless YouTube guide', () => {
+		const items = buildAgentChannelEcosystemFaqItems({
+			hostSlug: 'gemini',
+			channelSlug: 'youtube',
+			platformLabel: 'YouTube',
+			agentLabel: 'Gemini Task'
+		});
+		expect(items).toHaveLength(1);
+		expect(items[0].description).toContain(publicFaqHref.blogClaudeFacelessYoutube);
+	});
+
+	it('prepends Gemini YouTube ecosystem FAQs on /channels/youtube', () => {
+		const items = buildPublicChannelEcosystemFaqItems({
+			channelSlug: 'youtube',
+			platformLabel: 'YouTube'
+		});
+		expect(items.length).toBeGreaterThanOrEqual(2);
+		const androidFit = items.find((item) => item.title.includes('Android Studio'));
+		expect(androidFit?.description).toContain(publicFaqHref.blogClaudeFacelessYoutube);
 	});
 
 	it('compares Grok Bot with Grok Build and Cursor', () => {
@@ -342,9 +369,11 @@ describe('resolveAgentChannelAudienceCards', () => {
 		const cards = resolveAgentChannelAudienceCards(
 			[
 				{
-					iconName: 'house',
+					iconName: 'House',
+					iconClass: 'text-emerald-400',
 					title: 'Brands & creators',
-					description: 'Feed posts, Reels, and Stories on one calendar.'
+					description: 'Feed posts, Reels, and Stories on one calendar.',
+					containerClass: 'h-full min-h-[18rem]'
 				}
 			],
 			'meta-muse',

@@ -127,6 +127,11 @@ export function createSkillBuilderContentOverrideFromMeta(
 	const skillBuilderToolLinks = buildToolChannelFaqLinks('skill-builder', slug);
 	const cliHref = CLI_EXAMPLES_HREF_BY_SLUG[slug] ?? faqHrefDocs(`cli-examples/${slug.trim().toLowerCase()}`);
 
+	const facelessYoutubeGuide =
+		slug === 'youtube'
+			? ` See the ${faqLink(publicFaqHref.blogClaudeFacelessYoutube, 'Claude faceless YouTube guide')} for documentary and map studio skill pairings.`
+			: '';
+
 	return {
 		metaDescription: skillBuilder.metaDescription,
 		hubDescription: skillBuilder.hubDescription,
@@ -134,7 +139,7 @@ export function createSkillBuilderContentOverrideFromMeta(
 		extraFaqItems: [
 			{
 				title: skillBuilder.faqTitle,
-				description: `${skillBuilder.faqBodyLead} When your skill schedules posts, connect ${platformLabel} in your workspace first — ${faqLink(publicFaqHref.connectChannelsGuide, 'connect channels in OpenQuok')}. Command shapes match ${faqLink(cliHref, `${platformLabel} CLI examples`)} and ${faqLink(skillBuilderToolLinks.toolChannel, 'this Skill Builder page')}.`
+				description: `${skillBuilder.faqBodyLead} When your skill schedules posts, connect ${platformLabel} in your workspace first — ${faqLink(publicFaqHref.connectChannelsGuide, 'connect channels in OpenQuok')}. Command shapes match ${faqLink(cliHref, `${platformLabel} CLI examples`)} and ${faqLink(skillBuilderToolLinks.toolChannel, 'this Skill Builder page')}.${facelessYoutubeGuide}`
 			}
 		]
 	};

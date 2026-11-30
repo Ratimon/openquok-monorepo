@@ -24,12 +24,8 @@
 	let userId = $derived(page.data.currentUser?.id ?? '');
 
 	let initialized = $state(false);
+	let topicChoices = $state<TopicChoice[]>([]);
 
-	/** Re-read presenter after `init()` — `$derived` alone does not track class `$state` on the shared singleton. */
-	const topicChoices = $derived.by((): TopicChoice[] => {
-		if (!initialized) return [];
-		return createSortedTopicChoices(adminBlogNewPostPagePresenter.topicChoices);
-	});
 	const formDefaults = $derived.by(() =>
 		initialized ? adminBlogNewPostPagePresenter.getFormDefaults() : {}
 	);
@@ -38,9 +34,9 @@
 	);
 
 	onMount(async () => {
-		await adminBlogNewPostPagePresenter.init(undefined);
-		const loaded = createSortedTopicChoices(adminBlogNewPostPagePresenter.topicChoices);
-		if (loaded.length === 0) {
+		const { topics } = await adminBlogNewPostPagePresenter.init(undefined);
+		topicChoices = createSortedTopicChoices(topics);
+		if (topicChoices.length === 0) {
 			toast.error('Could not load blog topics. Open Blog manager → Topics or refresh the page.');
 		}
 		initialized = true;

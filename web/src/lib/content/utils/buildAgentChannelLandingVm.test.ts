@@ -6,6 +6,7 @@ import { getPublicChannelBySlug } from '$lib/content/constants/channels';
 import { getPublicMcpLandingBySlug } from '$lib/content/constants/mcps';
 import { buildAgentChannelLandingVm } from '$lib/content/utils/buildAgentChannelLandingVm';
 import { buildMcpChannelLandingVm } from '$lib/content/utils/buildMcpChannelLandingVm';
+import { publicFaqHref } from '$lib/content/utils/publicFaqLinks';
 
 function capabilitiesFaqDescription(faqItems: { title: string; description: string }[]) {
 	return faqItems.find((item) => item.title.startsWith('What can ') && item.title.includes(' with '))
@@ -202,6 +203,39 @@ describe('buildAgentChannelLandingVm ecosystem hooks', () => {
 
 		expect(vm.heroDescription).toContain('Telegram');
 		expect(vm.heroDescription).toContain('WhatsApp');
+	});
+
+	it('surfaces faceless YouTube guide on Gemini Task and Claude Duet channel pages', () => {
+		const gemini = getPublicAgentHostBySlug('gemini');
+		const claudeDuet = getPublicAgentHostBySlug('claude-duet');
+		const youtube = getPublicChannelBySlug('youtube');
+		const geminiYt = getPublicAgentChannelBySlug('gemini', 'youtube');
+		const duetYt = getPublicAgentChannelBySlug('claude-duet', 'youtube');
+		expect(gemini).toBeDefined();
+		expect(claudeDuet).toBeDefined();
+		expect(youtube).toBeDefined();
+		expect(geminiYt).toBeDefined();
+		expect(duetYt).toBeDefined();
+
+		const geminiVm = buildAgentChannelLandingVm({
+			baseAgent: gemini!,
+			channel: youtube!,
+			channelConfig: geminiYt!
+		});
+		const duetVm = buildAgentChannelLandingVm({
+			baseAgent: claudeDuet!,
+			channel: youtube!,
+			channelConfig: duetYt!
+		});
+
+		const geminiHtml = geminiVm.faqItems.map((item) => item.description).join(' ');
+		const duetHtml = duetVm.faqItems.map((item) => item.description).join(' ');
+		expect(geminiHtml).toContain(publicFaqHref.blogClaudeFacelessYoutube);
+		expect(duetHtml).toContain(publicFaqHref.blogClaudeFacelessYoutube);
+		const duetFacelessTitles = duetVm.faqItems.filter((item) =>
+			/faceless YouTube channel with Claude/i.test(item.title)
+		);
+		expect(duetFacelessTitles).toHaveLength(1);
 	});
 
 	it('does not duplicate Grok Bot cloud-desktop copy on Grok Bot × X', () => {

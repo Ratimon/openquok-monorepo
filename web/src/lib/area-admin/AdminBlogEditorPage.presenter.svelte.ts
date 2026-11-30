@@ -89,34 +89,42 @@ export class AdminBlogEditorPagePresenter {
 	}
 
 	/** Load all topics for the topic dropdown. */
-	async loadTopics(fetch?: typeof globalThis.fetch): Promise<void> {
+	async loadTopics(fetch?: typeof globalThis.fetch): Promise<BlogTopicViewModel[]> {
 		this.loadingTopics = true;
 		try {
-			this.topicChoices = await this.blogRepository.getBlogTopics(fetch);
+			const topics = await this.blogRepository.getBlogTopics(fetch);
+			this.topicChoices = topics;
+			return topics;
 		} catch (error) {
 			this.topicChoices = [];
 			this.toastMessage = userFacingApiErrorMessage(error, 'Could not load blog topics.');
 			this.showToastMessage = true;
+			return [];
 		} finally {
 			this.loadingTopics = false;
 		}
 	}
 
 	/** Initial load: fetch post (if id) and topics. Call from page load. */
-	async init(postId: string | undefined, fetch?: typeof globalThis.fetch): Promise<{ postFound: boolean }> {
+	async init(
+		postId: string | undefined,
+		fetch?: typeof globalThis.fetch
+	): Promise<{ postFound: boolean; topics: BlogTopicViewModel[] }> {
 		if (!postId) {
 			this.blogPost = null;
 		}
+		let topics: BlogTopicViewModel[] = [];
 		try {
 			const loadPost = postId ? this.loadPostById(postId, fetch) : Promise.resolve(false);
-			await Promise.all([loadPost, this.loadTopics(fetch)]);
+			const [, loadedTopics] = await Promise.all([loadPost, this.loadTopics(fetch)]);
+			topics = loadedTopics;
 		} catch (error) {
 			this.toastMessage = userFacingApiErrorMessage(error, 'Could not load the blog editor.');
 			this.showToastMessage = true;
-			return { postFound: false };
+			return { postFound: false, topics: [] };
 		}
 		const postFound = !postId || this.blogPost != null;
-		return { postFound };
+		return { postFound, topics };
 	}
 
 	/** Submit form: create or update. Sets toast and redirectToManager on success. */

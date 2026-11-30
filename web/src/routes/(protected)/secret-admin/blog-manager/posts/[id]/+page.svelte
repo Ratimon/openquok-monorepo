@@ -25,11 +25,8 @@
 
 	let initialized = $state(false);
 	let postFound = $state(true);
+	let topicChoices = $state<TopicChoice[]>([]);
 
-	const topicChoices = $derived.by((): TopicChoice[] => {
-		if (!initialized) return [];
-		return createSortedTopicChoices(adminBlogEditorPagePresenter.topicChoices);
-	});
 	const formDefaults = $derived.by(() =>
 		initialized ? adminBlogEditorPagePresenter.getFormDefaults() : {}
 	);
@@ -44,10 +41,10 @@
 			initialized = true;
 			return;
 		}
-		const { postFound: found } = await adminBlogEditorPagePresenter.init(id);
+		const { postFound: found, topics } = await adminBlogEditorPagePresenter.init(id);
 		postFound = found !== false;
-		const loaded = createSortedTopicChoices(adminBlogEditorPagePresenter.topicChoices);
-		if (loaded.length === 0) {
+		topicChoices = createSortedTopicChoices(topics);
+		if (topicChoices.length === 0) {
 			toast.error('Could not load blog topics. Open Blog manager → Topics or refresh the page.');
 		}
 		initialized = true;
