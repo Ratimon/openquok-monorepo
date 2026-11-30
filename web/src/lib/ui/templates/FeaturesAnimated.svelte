@@ -2,7 +2,7 @@
 	import type { FeaturesAnimatedModel } from '$lib/content/constants/agents';
 
 	import { onMount } from 'svelte';
-	import { AnimatePresence, Motion } from 'svelte-motion';
+	import { Motion } from 'svelte-motion';
 
 	import { DEFAULT_LLM_MODELS } from '$lib/content/constants/agents';
 	import { icons } from '$data/icons';
@@ -24,15 +24,7 @@
 
 	let active = $state(0);
 
-	function stackRotation(index: number) {
-		return ((index * 7 + 3) % 21) - 10;
-	}
-
 	const activeModel = $derived(models[active] ?? models[0]);
-
-	function isActive(index: number) {
-		return index === active;
-	}
 
 	function handleNext() {
 		if (models.length === 0) return;
@@ -53,12 +45,12 @@
 </script>
 
 <div
-	class="flex size-full flex-col overflow-hidden rounded-xl border border-base-content/10 bg-base-100 p-4 shadow-lg sm:p-5"
+	class="flex h-auto min-h-full w-full flex-col rounded-xl border border-base-content/10 bg-base-100 p-4 shadow-lg sm:p-5"
 	role="region"
 	aria-label={ariaLabel}
 >
-	<div class="grid min-h-0 flex-1 grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6">
-		<div class="flex h-full flex-col items-center justify-center gap-3 sm:gap-4">
+	<div class="grid grid-cols-1 items-start gap-5 sm:grid-cols-2 sm:gap-6">
+		<div class="flex flex-col items-center gap-3 sm:gap-4">
 			{#key active}
 				<Motion
 					initial={{ y: -8, opacity: 0 }}
@@ -68,57 +60,56 @@
 					let:motion
 				>
 					<h3 use:motion class="text-center text-lg font-bold text-base-content sm:text-xl">
-						{activeModel.name}
+						{#if activeModel.href}
+							<a
+								href={activeModel.href}
+								class="text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+							>
+								{activeModel.name}
+							</a>
+						{:else}
+							{activeModel.name}
+						{/if}
 					</h3>
 				</Motion>
 			{/key}
 
 			<div class="relative mx-auto h-36 w-full max-w-[200px] sm:mx-0 sm:max-w-[220px]">
-				<AnimatePresence let:item list={[{ key: active }]}>
-					{#each models as model, index (model.name)}
-						<Motion
-							initial={{
-								opacity: 0,
-								scale: 0.9,
-								z: -100,
-								rotate: stackRotation(index)
-							}}
-							animate={{
-								opacity: isActive(index) ? 1 : 0.7,
-								scale: isActive(index) ? 1 : 0.95,
-								z: isActive(index) ? 0 : -100,
-								rotate: isActive(index) ? 0 : stackRotation(index),
-								zIndex: isActive(index) ? 999 : models.length + 2 - index,
-								y: isActive(index) ? [0, -24, 0] : 0
-							}}
-							exit={{
-								opacity: 0,
-								scale: 0.9,
-								z: 100,
-								rotate: stackRotation(index)
-							}}
-							transition={{
-								duration: 0.4,
-								ease: 'easeInOut'
-							}}
-							let:motion
-						>
-							<div use:motion class="absolute inset-0 origin-bottom">
-								<div
-									class="flex size-full items-center justify-center rounded-2xl border border-base-content/10 shadow-md {model.containerClass ??
-										'bg-base-200'}"
-								>
+				{#key active}
+					<Motion
+						initial={{ opacity: 0, scale: 0.92 }}
+						animate={{ opacity: 1, scale: 1, y: [0, -24, 0] }}
+						exit={{ opacity: 0, scale: 0.92 }}
+						transition={{ duration: 0.35, ease: 'easeInOut' }}
+						let:motion
+					>
+						<div use:motion class="absolute inset-0 origin-bottom">
+							<div
+								class="flex size-full items-center justify-center rounded-2xl border border-base-content/10 shadow-md {activeModel.containerClass ??
+									'bg-base-200'}"
+							>
+								{#if activeModel.logoSrc}
+									<img
+										src={activeModel.logoSrc}
+										alt=""
+										class="size-14 rounded-xl object-contain"
+										width="56"
+										height="56"
+										loading="lazy"
+										decoding="async"
+									/>
+								{:else}
 									<AbstractIcon
-										name={model.iconName}
-										class={model.iconClass ?? 'size-12 text-base-content'}
+										name={activeModel.iconName}
+										class={activeModel.iconClass ?? 'size-12 text-base-content'}
 										width="56"
 										height="56"
 									/>
-								</div>
+								{/if}
 							</div>
-						</Motion>
-					{/each}
-				</AnimatePresence>
+						</div>
+					</Motion>
+				{/key}
 			</div>
 
 			{#key active}
@@ -136,7 +127,7 @@
 			{/key}
 		</div>
 
-		<div class="flex min-h-0 flex-col justify-between gap-4">
+		<div class="flex flex-col gap-4">
 			<Motion
 				initial={{ y: 20, opacity: 0 }}
 				animate={{ y: 0, opacity: 1 }}

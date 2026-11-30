@@ -7,28 +7,28 @@ import type {
 
 export const DEFAULT_LLM_MODELS: FeaturesAnimatedModel[] = [
 	{
-		name: 'GPT-4o',
+		name: 'GPT-6.1 Terra',
 		provider: 'OpenAI',
 		description:
-			'Fast, capable default for agents that need strong reasoning, tool use, and reliable structured output.',
+			'Terra-tier GPT — fast visual reasoning, precise computer use, tool calling, and clear natural writing when agents route through the OpenAI API.',
 		iconName: icons.ChatGPT.name,
 		containerClass: 'bg-neutral-900',
 		iconClass: 'size-14 text-white'
 	},
 	{
-		name: 'Claude Sonnet',
+		name: 'Claude Fable 5.2',
 		provider: 'Anthropic',
 		description:
-			'Balanced speed and quality for long conversations, careful drafting, and nuanced instruction following.',
+			'Top Fable-tier Claude for demanding reasoning, long-horizon agentic coding, and careful judgment on complex multi-step work.',
 		iconName: icons.Claude.name,
 		containerClass: 'bg-[#FCF2EE]',
 		iconClass: 'size-14'
 	},
 	{
-		name: 'Gemini Pro',
+		name: 'Gemini 4 Neon',
 		provider: 'Google',
 		description:
-			'Multimodal models with strong performance on mixed text, vision, and high-volume agent workloads.',
+			'Frontier Gemini 4 reasoning — multimodal agent workflows, deep context, and fast end-to-end completion across coding and knowledge tasks.',
 		iconName: icons.Gemini.name,
 		containerClass: 'bg-white',
 		iconClass: 'size-14'
@@ -37,73 +37,17 @@ export const DEFAULT_LLM_MODELS: FeaturesAnimatedModel[] = [
 		name: 'Local models',
 		provider: 'Ollama & self-hosted',
 		description:
-			'Run Llama, Mistral, or other open weights on your own hardware with full data control.',
+			'Run Llama, Mistral, DeepSeek, or other open weights on your own hardware with Ollama or LM Studio and keep full data control.',
 		iconName: icons.Bot.name,
 		containerClass: 'bg-primary/10',
 		iconClass: 'size-12 text-primary'
 	}
 ];
 
-export const DEFAULT_AGENT_INTEGRATIONS: FeaturesAnimatedModel[] = [
-	{
-		name: 'Bloom',
-		provider: 'The brand layer for agents',
-		description:
-			'Register Bloom as an OpenClaw MCP server to onboard your brand and generate on-brand images — then schedule approved posts with OpenQuok.',
-		iconName: icons.Bloom.name,
-		containerClass: 'bg-white',
-		iconClass: 'size-14'
-	},
-	{
-		name: 'RevenueCat',
-		provider: 'Subscriptions MCP for agents',
-		description:
-			'Connect the RevenueCat MCP server in OpenClaw to read MRR, trials, and churn — then draft TikTok posts and schedule them on OpenQuok for your review.',
-		iconName: icons.RevenueCat.name,
-		containerClass: 'bg-white',
-		iconClass: 'size-14'
-	},
-	{
-		name: 'Your own skills',
-		provider: 'OpenClaw ecosystem',
-		description:
-			'Install any skill next to openquok-core — analytics, creative pipelines, or custom workflows — and keep humans in the loop on publish.',
-		iconName: icons.Sparkles.name,
-		containerClass: 'bg-primary/10',
-		iconClass: 'size-12 text-primary'
-	}
-];
-
-/** Integrate-step carousel on directory channel landings (`/agents/{host|mcp}/{directory-slug}`). */
-export const DEFAULT_DIRECTORY_AGENT_INTEGRATIONS: FeaturesAnimatedModel[] = [
-	{
-		name: 'Bloom',
-		provider: 'The brand layer for agents',
-		description:
-			'Register Bloom as an MCP server to onboard your brand and generate on-brand images — then reuse logos and creatives on profiles and directory launches with OpenQuok.',
-		iconName: icons.Bloom.name,
-		containerClass: 'bg-white',
-		iconClass: 'size-14'
-	},
-	{
-		name: 'RevenueCat',
-		provider: 'Subscriptions MCP for agents',
-		description:
-			'Connect the RevenueCat MCP server to read MRR, trials, and churn — then sharpen your product profile and directory pitch in OpenQuok before you submit on each site.',
-		iconName: icons.RevenueCat.name,
-		containerClass: 'bg-white',
-		iconClass: 'size-14'
-	},
-	{
-		name: 'Your own skills',
-		provider: 'OpenClaw ecosystem',
-		description:
-			'Install openquok-directory-launch next to openquok-core — list profiles, ensure variants, check listing readiness, then use the browser extension when you submit on the directory site.',
-		iconName: icons.Sparkles.name,
-		containerClass: 'bg-primary/10',
-		iconClass: 'size-12 text-primary'
-	}
-];
+export {
+	DEFAULT_AGENT_INTEGRATIONS,
+	DEFAULT_DIRECTORY_AGENT_INTEGRATIONS
+} from '$lib/content/constants/agents/buildAgentIntegrationsCarouselFromCatalog';
 
 /** Listing cards per preview grid block (playbooks or building blocks); see-all card is extra. */
 export const DEFAULT_OPPORTUNITIES_PREVIEW_ITEMS_PER_BLOCK = 6;

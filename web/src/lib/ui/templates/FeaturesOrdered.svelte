@@ -24,20 +24,12 @@
 	import PublicLandingSectionHeading from '$lib/ui/templates/titles/PublicLandingSectionHeading.svelte';
 	import { landingTitleHasMultipleParts } from '$lib/ui/templates/titles/splitPublicLandingTitleParts';
 	import DirectoryProcessMarketingPanel from '$lib/ui/templates/landing-page/directory-process/DirectoryProcessMarketingPanel.svelte';
-	import { resolveExternalLinkPolicy } from '$lib/utils/externalLinkRel';
+	import type { LandingHeroTheme } from '$lib/ui/templates/landing-page/landingHeroTheme';
+	import { externalLinkAnchorAttrs } from '$lib/utils/externalLinkRel';
 	import type { PublicDirectoryChannelSlug } from '$lib/content/constants/channels/catalog/directory-platforms/directoryChannelProcessSection';
 	import type { TelegramMockAgentBranding } from '$lib/ui/templates/device-mocks/iphone-15-pro/telegramMockBranding';
 
 	export type { FeaturesOrderedDeviceMock, FeaturesOrderedStep } from '$lib/content/constants/agents';
-
-	type LandingHeroTitleSegment = { text: string; highlight: boolean };
-
-	type LandingHeroTheme = {
-		subtitleClass: string;
-		titlePartClass: (index: number, total: number) => string;
-		parseLandingHeroTitlePartSegments: (text: string) => LandingHeroTitleSegment[];
-		landingHeroTitlePartHasHighlight: (segments: LandingHeroTitleSegment[]) => boolean;
-	};
 
 	type Props = {
 		steps: FeaturesOrderedStep[];
@@ -104,9 +96,16 @@
 
 	const hasMarketingPanel = $derived(Boolean(activeStep?.marketingPanel));
 
+	const isAnimatedCarousel = $derived(
+		activeStep?.animatedContent === 'llm-models' ||
+			activeStep?.animatedContent === 'agent-integrations'
+	);
+
 	const mediaPanelClass = $derived(
 		hasMarketingPanel
 			? 'h-auto min-h-[340px] w-full lg:min-h-[400px]'
+			: isAnimatedCarousel
+				? 'h-auto min-h-[320px] w-full max-w-full'
 			: isIphoneMock
 				? 'h-[400px] min-h-[320px] w-auto lg:h-[480px]'
 				: isTerminalMock || isSettingsPanelMock
@@ -280,7 +279,7 @@
 					{#key currentIndex}
 						{#if activeStep?.deviceMock === 'safari'}
 							{@const safariLink = activeStep.mockLinkHref?.trim()
-								? resolveExternalLinkPolicy(activeStep.mockLinkHref.trim())
+								? externalLinkAnchorAttrs(activeStep.mockLinkHref.trim())
 								: null}
 							{#if safariLink}
 								<a

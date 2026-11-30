@@ -35,20 +35,24 @@ type DirectoryCatalogShard = {
 	};
 };
 
+export type CatalogBuildingBlockListing = {
+	slug: string;
+	title: string;
+	category_slug: string;
+	owner_username: string;
+	listing_kind: 'extension' | 'stack';
+	sort_order?: number;
+	is_admin_published?: boolean;
+	is_official?: boolean;
+	extension_type?: 'skills' | 'mcp' | 'both' | null;
+	icon_url?: string | null;
+	logo_image_url?: string | null;
+	excerpt?: string | null;
+	description?: string | null;
+};
+
 type ListingCatalogShard = {
-	listing: {
-		slug: string;
-		title: string;
-		category_slug: string;
-		owner_username: string;
-		listing_kind: 'extension' | 'stack';
-		sort_order?: number;
-		is_admin_published?: boolean;
-		is_official?: boolean;
-		extension_type?: 'skills' | 'mcp' | 'both' | null;
-		icon_url?: string | null;
-		logo_image_url?: string | null;
-	};
+	listing: CatalogBuildingBlockListing;
 };
 
 const directoryShards = import.meta.glob(
@@ -196,17 +200,17 @@ function buildCategoryGroups(params: {
 	categoryPath: (slug: string) => string;
 	itemsByCategory: Map<string, PublicOpportunitiesNavListingItem[]>;
 }): PublicOpportunitiesNavGroupCatalog[] {
-	return params.categories
-		.map((category) => {
-			const items = params.itemsByCategory.get(category.slug) ?? [];
-			if (items.length === 0) return null;
-			return {
-				heading: category.label,
-				headingPathname: route(params.categoryPath(category.slug)),
-				items: sortNavListings(items)
-			};
-		})
-		.filter((group): group is PublicOpportunitiesNavGroupCatalog => group !== null);
+	const groups: PublicOpportunitiesNavGroupCatalog[] = [];
+	for (const category of params.categories) {
+		const items = params.itemsByCategory.get(category.slug) ?? [];
+		if (items.length === 0) continue;
+		groups.push({
+			heading: category.label,
+			headingPathname: route(params.categoryPath(category.slug)),
+			items: sortNavListings(items)
+		});
+	}
+	return groups;
 }
 
 function buildBacklinkGroups(): PublicOpportunitiesNavGroupCatalog[] {
@@ -244,16 +248,18 @@ function buildPlaybookGroups(): PublicOpportunitiesNavGroupCatalog[] {
 function buildBuildingBlockGroups(): PublicOpportunitiesNavGroupCatalog[] {
 	const listings = publishedListings('extension');
 
-	return BUILDING_BLOCK_NAV_TYPE_META.map((type) => {
+	const groups: PublicOpportunitiesNavGroupCatalog[] = [];
+	for (const type of BUILDING_BLOCK_NAV_TYPE_META) {
 		const matching = listings.filter(type.matches).map((listing) => toListingNavItem(listing));
-		if (matching.length === 0) return null;
-		return {
+		if (matching.length === 0) continue;
+		groups.push({
 			heading: type.label,
 			headingPathname: type.pathname,
 			items: sortNavListings(matching),
 			seeMoreAlways: true
-		};
-	}).filter((group): group is PublicOpportunitiesNavGroupCatalog => group !== null);
+		});
+	}
+	return groups;
 }
 
 const GROUPS_BY_TAB: Record<PublicOpportunitiesNavTab, PublicOpportunitiesNavGroupCatalog[]> = {
@@ -266,4 +272,24 @@ export function buildPublicOpportunitiesNavGroupsForTab(
 	tab: PublicOpportunitiesNavTab
 ): PublicOpportunitiesNavGroupCatalog[] {
 	return GROUPS_BY_TAB[tab];
+}
+
+export function getPublishedBuildingBlockListingBySlug(
+	slug: string
+): CatalogBuildingBlockListing | undefined {
+	for (const shard of Object.values(buildingBlockShards)) {
+		const listing = shard.listing;
+		if (
+			listing.slug === slug &&
+			listing.is_admin_published !== false &&
+			listing.listing_kind === 'extension'
+		) {
+			return listing;
+		}
+	}
+	return undefined;
+}
+
+export function buildingBlockListingCreatorPathname(listing: CatalogBuildingBlockListing): string {
+	return route(getRootPathPublicCreatorBuildingBlock(listing.owner_username, listing.slug));
 }

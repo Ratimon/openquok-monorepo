@@ -358,6 +358,7 @@ describe('buildMcpChannelLandingVm directory channels (claude-code × peerpush)'
 
 		expect(integrateStep?.content).toContain('openquok-directory-launch');
 		expect(integrateStep?.content).toContain('PeerPush');
+		expect(integrateStep?.animatedModels?.length).toBe(3);
 		expect(integrateStep?.animatedModels?.[0]?.description).toMatch(/directory launches|My Products/i);
 		expect(integrateStep?.animatedModels?.[0]?.description).not.toContain('schedule approved posts');
 		expect(skillIntegrateStep?.animatedModels?.[2]?.description).toContain('openquok-directory-launch');

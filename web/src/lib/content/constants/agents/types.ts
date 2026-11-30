@@ -27,6 +27,9 @@ export type FeaturesAnimatedModel = {
 	iconName: IconName;
 	iconClass?: string;
 	containerClass?: string;
+	/** Creator building-block or playbook detail path (already `route()`-resolved). */
+	href?: string;
+	logoSrc?: string;
 };
 
 export type FeaturesOrderedDeviceMock =

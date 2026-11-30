@@ -115,7 +115,7 @@ function buildMcpIntegrationsSetupStep(stepId: number, label: string): FeaturesO
 	return {
 		id: stepId,
 		title: `${stepId}. Integrate & customize other skills or MCPs`,
-		content: `Add Bloom, RevenueCat, or any skill or MCP beside openquok-core in ${label}. Find your own viral formats and scale.`,
+		content: `Add Bloom MCP, RevenueCat MCP, or a playbook from the Building Blocks and Playbooks hubs beside openquok-core in ${label}. Find your own viral formats and scale.`,
 		animatedContent: 'agent-integrations',
 		mediaAlt: 'Agent skills and integrations with OpenQuok',
 		iconName: icons.Sparkles.name

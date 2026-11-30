@@ -75,7 +75,7 @@ export function buildMessagingGatewaySetupSteps(
 		{
 			id: 5,
 			title: '5. Integrate & customize other skills or MCPs',
-			content: `Add Bloom, RevenueCat, or any ${integrationsStepProductName} skill beside openquok-core — find your own viral formats and scale!`,
+			content: `Add Bloom MCP, RevenueCat MCP, or a playbook from the Building Blocks and Playbooks hubs beside openquok-core in ${integrationsStepProductName} — find your own viral formats and scale.`,
 			animatedContent: 'agent-integrations',
 			mediaAlt: 'Agent skills and integrations with OpenQuok',
 			iconName: icons.Sparkles.name
