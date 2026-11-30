@@ -80,6 +80,7 @@ function graphNodeTypes(schema: ReturnType<typeof createBlogPostSEOSchema>): unk
 }
 
 const POST_CANONICAL_URL = 'https://www.openquok.com/blog/platforms-are-adding-ai-labels';
+const BLOG_SIDEBAR_CTA_PART = { '@id': `${POST_CANONICAL_URL}#blog-sidebar-cta` };
 
 function createPostSchema(overrides?: Partial<BlogPostBySlugPublicViewModel>) {
 	return createBlogPostSEOSchema({
@@ -388,9 +389,10 @@ describe('createBlogPostSEOSchema code blocks', () => {
 		});
 
 		const blogPosting = findBlogPosting(schema);
-		expect(blogPosting?.hasPart).toEqual({
-			'@id': `${POST_CANONICAL_URL}#code-block-1`
-		});
+		expect(blogPosting?.hasPart).toEqual([
+			BLOG_SIDEBAR_CTA_PART,
+			{ '@id': `${POST_CANONICAL_URL}#code-block-1` }
+		]);
 
 		const codeNode = schema['@graph'].find(
 			(node) =>
@@ -415,7 +417,7 @@ describe('createBlogPostSEOSchema code blocks', () => {
 
 	it('omits SoftwareSourceCode when the post has no code blocks', () => {
 		const schema = createPostSchema({ content: '<p>No code here.</p>' });
-		expect(findBlogPosting(schema)).not.toHaveProperty('hasPart');
+		expect(findBlogPosting(schema)?.hasPart).toEqual(BLOG_SIDEBAR_CTA_PART);
 		expect(graphNodeTypes(schema)).not.toContain('SoftwareSourceCode');
 	});
 
@@ -460,9 +462,10 @@ describe('createBlogPostSEOSchema blockquote prompts', () => {
 		});
 
 		const blogPosting = findBlogPosting(schema);
-		expect(blogPosting?.hasPart).toEqual({
-			'@id': `${POST_CANONICAL_URL}#blog-prompt-1`
-		});
+		expect(blogPosting?.hasPart).toEqual([
+			BLOG_SIDEBAR_CTA_PART,
+			{ '@id': `${POST_CANONICAL_URL}#blog-prompt-1` }
+		]);
 
 		const promptNode = schema['@graph'].find(
 			(node) =>
@@ -497,9 +500,10 @@ describe('createBlogPostSEOSchema tables', () => {
 		const schema = createPostSchema({ content: tableHtml });
 		const blogPosting = findBlogPosting(schema);
 
-		expect(blogPosting?.hasPart).toEqual({
-			'@id': `${POST_CANONICAL_URL}#blog-table-1`
-		});
+		expect(blogPosting?.hasPart).toEqual([
+			BLOG_SIDEBAR_CTA_PART,
+			{ '@id': `${POST_CANONICAL_URL}#blog-table-1` }
+		]);
 
 		const tableNode = schema['@graph'].find(
 			(node) =>
@@ -532,9 +536,44 @@ ${tableHtml}`
 		});
 
 		expect(findBlogPosting(schema)?.hasPart).toEqual([
+			BLOG_SIDEBAR_CTA_PART,
 			{ '@id': `${POST_CANONICAL_URL}#code-block-1` },
 			{ '@id': `${POST_CANONICAL_URL}#blog-table-1` }
 		]);
+	});
+});
+
+describe('createBlogPostSEOSchema sidebar trial CTA', () => {
+	it('emits WebPageElement with RegisterAction linked from BlogPosting.hasPart', () => {
+		const schema = createPostSchema({ content: '<p>Body</p>' });
+		const blogPosting = findBlogPosting(schema);
+
+		expect(blogPosting?.hasPart).toEqual(BLOG_SIDEBAR_CTA_PART);
+
+		const ctaNode = schema['@graph'].find(
+			(node) =>
+				typeof node === 'object' &&
+				node !== null &&
+				'@type' in node &&
+				node['@type'] === 'WebPageElement' &&
+				node['@id'] === `${POST_CANONICAL_URL}#blog-sidebar-cta`
+		) as Record<string, unknown> | undefined;
+
+		expect(ctaNode).toMatchObject({
+			'@type': 'WebPageElement',
+			name: 'Schedule every channel in one place?',
+			cssSelector: '#blog-sidebar-cta',
+			isPartOf: { '@id': `${POST_CANONICAL_URL}#blogposting` },
+			potentialAction: {
+				'@type': 'RegisterAction',
+				name: 'Start free trial',
+				target: {
+					'@type': 'EntryPoint',
+					urlTemplate: 'https://www.openquok.com/sign-up'
+				}
+			}
+		});
+		expect(String(ctaNode?.text)).toContain('You run social media with your AI agent.');
 	});
 });
 

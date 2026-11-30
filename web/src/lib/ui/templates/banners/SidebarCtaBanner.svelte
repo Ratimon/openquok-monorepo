@@ -1,6 +1,7 @@
 <script lang="ts">
 	import {
 		BLOG_POST_SIDEBAR_CTA_AVATAR_SRC,
+		BLOG_POST_SIDEBAR_CTA_DOM_ID,
 		BLOG_POST_SIDEBAR_CTA_FEATURES,
 		BLOG_POST_SIDEBAR_CTA_HEADLINE,
 		BLOG_POST_SIDEBAR_CTA_PRIMARY_LABEL
@@ -23,6 +24,7 @@
 </script>
 
 <aside
+	id={BLOG_POST_SIDEBAR_CTA_DOM_ID}
 	class={cn('w-full', className)}
 	aria-labelledby="sidebar-cta-heading"
 	data-testid="sidebar-cta-banner"

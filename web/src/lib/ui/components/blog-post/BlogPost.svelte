@@ -57,18 +57,19 @@
 			new Date(post.updatedAt).toDateString() !== new Date(post.publishedAt).toDateString()
 	);
 
-	let minutes = $derived(post.readingTimeMinutes ?? 0);
-	let readingLabel = $derived(`${minutes} min read`);
+	let readingLabel = $derived((post.readingTimeMinutes ?? 0) + ' min read');
 
-	let topicPageHref = $derived(
-		post.topic ? url(`${publicBlogPath}/topic/${post.topic.slug}`) : ''
-	);
+	let topicPageHref = $derived.by(() => {
+		const topic = post.topic;
+		if (!topic) return '';
+		return url(publicBlogPath + '/topic/' + topic.slug);
+	});
 
 	let heroImageSrc = $derived(
 		post.heroImageFilename ? buildBlogInlineImageSrc(post.heroImageFilename) : ''
 	);
 
-	const showAudienceCard = $derived(isBlogAudienceCardComplete(post.audienceCard));
+	let showAudienceCard = $derived(isBlogAudienceCardComplete(post.audienceCard));
 
 	let proseEl: HTMLDivElement | undefined = $state();
 

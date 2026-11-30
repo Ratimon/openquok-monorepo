@@ -61,6 +61,10 @@ import {
 	extractBlogInlineImagesFromHtml,
 	resolveBlogImageStorageKey
 } from '$lib/blogs/utils/blogImages';
+import {
+	blogPostSidebarCtaSignUpAbsoluteUrl,
+	createBlogPostSidebarCtaSchemaNode
+} from '$lib/blogs/utils/createBlogPostSidebarCtaSchema';
 import { createHowToSEOSchema } from '$lib/seo/createHowToSEOSchema';
 import { createOpenQuokMerchantReturnPolicy } from '$lib/seo/createMerchantReturnPolicySEOSchema';
 import { guessImageMimeFromFilename } from '$lib/seo/guessImageMimeFromFilename';
@@ -658,7 +662,7 @@ export type CreateBlogPostSEOSchemaParams = {
 
 /**
  * JSON-LD for a public blog post: `BlogPosting` + `BreadcrumbList` in a single `@graph`.
- * Optional `SoftwareSourceCode`, `Table`, and agent-prompt `CreativeWork` (from blockquotes) nodes link from `BlogPosting.hasPart`.
+ * Sidebar trial CTA (`WebPageElement` + `RegisterAction`), optional `SoftwareSourceCode`, `Table`, and agent-prompt `CreativeWork` (from blockquotes) link from `BlogPosting.hasPart`.
  */
 export function createBlogPostSEOSchema(params: CreateBlogPostSEOSchemaParams): JsonLdGraphSchema {
 	const { post, comments = [], canonicalUrl, companyName, companySiteUrl, companyLogoUrl, requestUrl } = params;
@@ -816,7 +820,14 @@ export function createBlogPostSEOSchema(params: CreateBlogPostSEOSchemaParams): 
 	if (interactionStatistic.length) {
 		blogPosting.interactionStatistic = interactionStatistic;
 	}
+	const sidebarCtaNode = createBlogPostSidebarCtaSchemaNode({
+		canonicalUrl,
+		blogPostingId,
+		signUpAbsoluteUrl: blogPostSidebarCtaSignUpAbsoluteUrl(origin, base)
+	});
+
 	const hasPartIds = [
+		String(sidebarCtaNode['@id']),
 		...softwareSourceCodeNodes.map((node) => String(node['@id'])),
 		...tableNodes.map((node) => String(node['@id'])),
 		...promptBlockquoteNodes.map((node) => String(node['@id']))
@@ -898,6 +909,7 @@ export function createBlogPostSEOSchema(params: CreateBlogPostSEOSchemaParams): 
 	return createJsonLdGraph([
 		blogPosting,
 		breadcrumbList,
+		sidebarCtaNode,
 		...imageGraphNodes,
 		...softwareSourceCodeNodes,
 		...tableNodes,
