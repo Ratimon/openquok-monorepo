@@ -5,8 +5,8 @@
 		"title": "LinkedIn",
 		"site_url": "https://www.linkedin.com",
 		"logo_url": "https://abkydcstowozoggfxaei.supabase.co/storage/v1/object/public/link_directory_logos/aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.19555522493790356.jpeg",
-		"short_description": "B2B profiles and Company Pages — website fields and link posts",
-		"long_description": "LinkedIn profiles and Pages can link to your site. Confirm rel on the public profile or Page URL. Open <a href=\"https://www.linkedin.com\">linkedin.com</a>.",
+		"short_description": "LinkedIn B2B backlinks for enterprise, distributor, and partner buyers — profile, Services, Featured, Projects, Company Page, custom button, and posts.",
+		"long_description": "LinkedIn is a B2B reputation surface, not a consumer feed. Buyers check your personal profile before they message you. Use this playbook for Contact info, <strong>Services</strong>, <strong>Featured</strong>, <strong>Projects</strong>, Company Page website, <strong>custom button</strong>, articles, and link posts. Most paths are nofollow; prioritize visibility with enterprise buyers, distributors, and regional partners. See our <a href=\"https://www.openquok.com/blog/how-to-use-linkedin-the-right-way-for-b2b-marketing-fix-your-profile-before-the-feed\">LinkedIn B2B strategy guide</a> or open <a href=\"https://www.linkedin.com\">linkedin.com</a>.",
 		"domain_rating": 100,
 		"monthly_visits": 1700000000,
 		"metrics_source": "ahrefs",
@@ -31,7 +31,7 @@
 			"dofollow": "unknown",
 			"cost_tier": "free",
 			"cost_note": null,
-			"description": "On your personal <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/\">LinkedIn</a> member profile, add your site in the Contact info / website field. See <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/help/linkedin/answer/a542685\">add website to your profile</a>. Good for founders who want buyers to find you and your project on one profile.",
+			"description": "Put your site URL in Contact info on your personal <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/\">LinkedIn</a> profile. See <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/help/linkedin/answer/a542685\">add website to your profile</a>.",
 			"steps": [
 				{
 					"body": "Go to your LinkedIn profile → Edit public profile → Contact info.",
@@ -59,13 +59,13 @@
 			"slug": "company-page-website",
 			"title": "Company Page website",
 			"opportunity_type_slug": "profile_link",
-			"effort": "medium",
+			"effort": "easy",
 			"approval_mode": "instant",
 			"approval_time_hint": null,
 			"dofollow": "nofollow",
 			"cost_tier": "free",
 			"cost_note": null,
-			"description": "Create a <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/help/linkedin/answer/a543852\">LinkedIn Company Page</a> for your brand. You must confirm you are authorized to act for the company. LinkedIn may require <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/help/linkedin/answer/a1423367\">workplace verification</a> with a work email on your company domain. See <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/help/linkedin/answer/a726850\">troubleshoot creating a Page</a>. and <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/help/linkedin/answer/a521928\">add a website to your Page</a>.",
+			"description": "Create a <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/help/linkedin/answer/a543852\">LinkedIn Company Page</a> for your brand. Confirm you may act for the company. LinkedIn may require <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/help/linkedin/answer/a1423367\">workplace verification</a>. Then <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/help/linkedin/answer/a521928\">add a website to your Page</a>. See <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/help/linkedin/answer/a726850\">troubleshoot creating a Page</a>.",
 			"steps": [
 				{
 					"body": "Sign in with a personal LinkedIn account that has more than one connection (new accounts may need to wait one day). Follow <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/help/linkedin/answer/a543852\">Create a LinkedIn Page</a>. Check the box that you are authorized to act for the organization. If LinkedIn blocks you, complete workplace verification with a work email at your company domain (e.g. you@yourcompany.com) per <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/help/linkedin/answer/a726850\">LinkedIn Help</a>. If a Page already exists, request admin access instead of creating a duplicate.",
@@ -89,6 +89,270 @@
 			"auto_launch_provider_slug": null
 		},
 		{
+			"id": "b2d4e6f8-1a3c-4d5e-9f0b-7c8d9e0f1a2b",
+			"slug": "company-page-custom-button",
+			"title": "Company Page custom button",
+			"opportunity_type_slug": "profile_link",
+			"effort": "easy",
+			"approval_mode": "instant",
+			"approval_time_hint": null,
+			"dofollow": "nofollow",
+			"cost_tier": "free",
+			"cost_note": "Premium Company Page unlocks top-of-Page, post, and search CTA placement; free Pages show the button under More only.",
+			"description": "Add a <strong>custom button</strong> on your <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/\">LinkedIn</a> Company Page: <strong>Edit page</strong> → <strong>Buttons</strong> → turn on <strong>Custom button</strong>, pick a preset name (for example <strong>Visit website</strong>), and set your <strong>URL</strong>. Setup is free; on a standard Page, members find it under <strong>More</strong>. <strong>Premium Company Page</strong> adds header, feed, and search visibility plus <strong>Increase button visibility</strong>. See <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/help/linkedin/answer/a5970273\">custom call-to-action options</a> and <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/help/linkedin/answer/a6246490\">free vs Premium placement</a>.",
+			"steps": [
+				{
+					"body": "You need super admin. Confirm the Page <strong>website</strong> field already points to your homepage so buyers see a link even if they never open <strong>More</strong>.",
+					"order": 1,
+					"title": "Super admin and website field"
+				},
+				{
+					"body": "Page super admin view → <strong>Edit page</strong> → <strong>Buttons</strong> tab. Turn on <strong>Custom button</strong>. Choose <strong>Button name</strong> (for example <strong>Visit website</strong>, <strong>Learn more</strong>, or <strong>Request services</strong> after you publish Company Page services). Paste your <strong>URL</strong> and click <strong>Save</strong>.",
+					"order": 2,
+					"title": "Enable custom button and URL"
+				},
+				{
+					"body": "On a free Company Page, the button appears when visitors open <strong>More</strong>—not in the Page header. Treat the Page <strong>About</strong>, pinned posts, and <strong>Featured</strong> as primary click paths. Review clicks in Visitor analytics when available.",
+					"order": 3,
+					"title": "Know free Page placement"
+				},
+				{
+					"body": "Optional paid upgrade: <strong>Premium Company Page</strong> shows the same button at the top of the Page, on Page posts, and on search cards, and unlocks <strong>Increase button visibility</strong> in the Buttons tab. See <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/help/linkedin/answer/a7119157\">Premium Company Page</a>. Skip if you are not buying Premium.",
+					"order": 4,
+					"title": "Premium visibility (optional)"
+				}
+			],
+			"openquok_cta_kind": "connect_channel",
+			"openquok_channel_slug": "linkedin",
+			"openquok_plug_name": null,
+			"cta_href": "https://www.linkedin.com/help/linkedin/answer/a5970273",
+			"cta_label": "Custom button on LinkedIn",
+			"sort_order": 23,
+			"is_admin_published": true,
+			"auto_launch_enabled": false,
+			"auto_launch_provider_slug": null
+		},
+		{
+			"id": "f6e2b891-0c4d-4a7e-b821-9d3e5ac02f18",
+			"slug": "company-page-product",
+			"title": "Company Page product",
+			"opportunity_type_slug": "profile_link",
+			"effort": "medium",
+			"approval_mode": "manual_review",
+			"approval_time_hint": "LinkedIn reviews Product Pages before publish",
+			"dofollow": "nofollow",
+			"cost_tier": "free",
+			"cost_note": null,
+			"description": "Add a <strong>Product Page</strong> on your <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/\">LinkedIn</a> Company Page. Set category, <strong>About</strong> copy, and product <strong>website URL</strong>. LinkedIn must approve before publish. B2B software and related industries qualify. See <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/help/linkedin/answer/a548627\">create a Product Page</a>.",
+			"steps": [
+				{
+					"body": "You need super admin or content admin on a Company Page in an eligible industry (for example B2B software). Set the Page <strong>website</strong> first if you have not already.",
+					"order": 1,
+					"title": "Confirm Company Page access"
+				},
+				{
+					"body": "Page admin view → <strong>+ Create</strong> below the Page name → <strong>Add a product</strong>. Choose whether the product name matches the organization. Enter the product name. Follow <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/help/linkedin/answer/a548627\">LinkedIn Help</a>.",
+					"order": 2,
+					"title": "Create the Product Page"
+				},
+				{
+					"body": "Complete required fields: <strong>product category</strong>, <strong>Overview</strong> (product description and product website URL), and <strong>About the product</strong> website link if shown separately. Save each section.",
+					"order": 3,
+					"title": "Category, description, and website"
+				},
+				{
+					"body": "Optional: <strong>Plans and pricing</strong>, <strong>Target audience</strong> roles, <strong>Product highlights</strong> (Page posts), and <strong>Media</strong> (screenshots or video). Click <strong>Submit for review</strong>. Publish after LinkedIn approves in the Activity tab.",
+					"order": 4,
+					"title": "Optional sections, submit, publish"
+				}
+			],
+			"openquok_cta_kind": "connect_channel",
+			"openquok_channel_slug": "linkedin",
+			"openquok_plug_name": null,
+			"cta_href": "https://www.linkedin.com/help/linkedin/answer/a548627",
+			"cta_label": "Create Product Page on LinkedIn",
+			"sort_order": 21,
+			"is_admin_published": true,
+			"auto_launch_enabled": false,
+			"auto_launch_provider_slug": null
+		},
+		{
+			"id": "e8c3f1a2-5b4d-4e9f-a1c2-8d7e6f5a4b30",
+			"slug": "company-page-services",
+			"title": "Company Page Services",
+			"opportunity_type_slug": "profile_link",
+			"effort": "easy",
+			"approval_mode": "instant",
+			"approval_time_hint": null,
+			"dofollow": "nofollow",
+			"cost_tier": "free",
+			"cost_note": null,
+			"description": "Offer <strong>Services</strong> on your <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/\">LinkedIn</a> <strong>Company Page</strong> (eligible Pages with five hundred employees or fewer). Pick service categories, write <strong>About</strong> (five hundred characters max), and optional <strong>Media</strong> per service with <strong>URL</strong>, title (fifty-eight characters max), and description (five hundred characters max). See <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/help/linkedin/answer/a7433052\">offer services on your Company Page</a>.",
+			"steps": [
+				{
+					"body": "You need super admin on a Company Page with five hundred employees or fewer. Showcase and University Pages cannot offer services. You cannot switch later between Company Page services and personal profile services—pick the surface that matches your buyer.",
+					"order": 1,
+					"title": "Confirm Company Page eligibility"
+				},
+				{
+					"body": "Page super admin view → <strong>Create</strong> (upper left) → <strong>Add services</strong>. Review how services work, then continue.",
+					"order": 2,
+					"title": "Open Add services"
+				},
+				{
+					"body": "Select service categories that match your offer (up to ten). Paste your <strong>About</strong> description (five hundred characters max). Set location and remote availability. Optional: starting price or <strong>Contact for pricing</strong> for software companies.",
+					"order": 3,
+					"title": "Categories, About, and location"
+				},
+				{
+					"body": "Per service, click <strong>Add media</strong>. Paste a work sample <strong>URL</strong> (blog post, landing page, or case study). Add title (fifty-eight characters max) and optional description (five hundred characters max). Example: a how-to article that shows agent plus approval-first scheduling. Click <strong>Save</strong> or <strong>Publish</strong>.",
+					"order": 4,
+					"title": "Attach media links to services"
+				}
+			],
+			"openquok_cta_kind": "connect_channel",
+			"openquok_channel_slug": "linkedin",
+			"openquok_plug_name": null,
+			"cta_href": "https://www.linkedin.com/help/linkedin/answer/a7433052",
+			"cta_label": "Add Services on Company Page",
+			"sort_order": 22,
+			"is_admin_published": true,
+			"auto_launch_enabled": false,
+			"auto_launch_provider_slug": null
+		},
+		{
+			"id": "b7c4e812-9f63-4a2d-b851-2e9f0a6d3c18",
+			"slug": "personal-profile-services",
+			"title": "Personal profile Services",
+			"opportunity_type_slug": "profile_link",
+			"effort": "easy",
+			"approval_mode": "instant",
+			"approval_time_hint": null,
+			"dofollow": "nofollow",
+			"cost_tier": "free",
+			"cost_note": null,
+			"description": "Add up to three <strong>Services</strong> on your personal <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/\">LinkedIn</a> profile. Write <strong>About</strong> (500 characters max). Add a title and description per service. Optional <strong>media</strong> <strong>URL</strong> per service. Set the profile <strong>Public</strong>. See <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/help/linkedin/answer/a550524\">add services to your profile</a>.",
+			"steps": [
+				{
+					"body": "Settings → Visibility → set profile viewing to <strong>Public</strong>. Edit intro location if you want discoverability in a target market (for example United States for US enterprise buyers). Save, then view your public profile as a visitor.",
+					"order": 1,
+					"title": "Publish, set public, verify location"
+				},
+				{
+					"body": "Open your profile → <strong>Add section</strong> → <strong>Services</strong> (or edit Services if you already added the section).",
+					"order": 2,
+					"title": "Open Services on your profile"
+				},
+				{
+					"body": "Under Services <strong>About</strong>, paste a short positioning paragraph (five hundred characters max). Example shape: who you help, approval-first or B2B outcome, and your site URL.",
+					"order": 3,
+					"title": "Fill the Services About description"
+				},
+				{
+					"body": "Add up to three offerings with clear titles and descriptions. Optional: attach <strong>Media</strong> per service with <strong>URL</strong>, title (fifty-eight characters max), and description (five hundred characters max) to a landing page or work sample.",
+					"order": 4,
+					"title": "Add specific offerings and media links"
+				}
+			],
+			"openquok_cta_kind": "connect_channel",
+			"openquok_channel_slug": "linkedin",
+			"openquok_plug_name": null,
+			"cta_href": "https://www.linkedin.com/help/linkedin/answer/a550524",
+			"cta_label": "Add Services on LinkedIn",
+			"sort_order": 15,
+			"is_admin_published": true,
+			"auto_launch_enabled": false,
+			"auto_launch_provider_slug": null
+		},
+		{
+			"id": "c8f21a4e-6d2b-4f1a-9e3c-1b7d5e902f64",
+			"slug": "personal-profile-featured",
+			"title": "Personal profile Featured",
+			"opportunity_type_slug": "profile_link",
+			"effort": "easy",
+			"approval_mode": "instant",
+			"approval_time_hint": null,
+			"dofollow": "nofollow",
+			"cost_tier": "free",
+			"cost_note": null,
+			"description": "Pin proof in <strong>Featured</strong> on your personal <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/\">LinkedIn</a> profile. Add a <strong>Link</strong> to your site, docs, or case study. Visitors see Featured before Activity. Set the profile <strong>Public</strong>. See <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/help/linkedin/answer/a550399\">manage featured samples on your profile</a>.",
+			"steps": [
+				{
+					"body": "Settings → Visibility → set profile viewing to <strong>Public</strong>. Edit intro location if you want discoverability in a target market (for example United States for US enterprise buyers). Save, then view your public profile as a visitor.",
+					"order": 1,
+					"title": "Publish, set public, verify location"
+				},
+				{
+					"body": "Open your profile → <strong>Add section</strong> → under <strong>More</strong> choose <strong>Featured</strong> (or <strong>Recommended</strong> → <strong>Add featured</strong> if that is what LinkedIn shows). If Featured already exists, scroll to it and use the add (+) control.",
+					"order": 2,
+					"title": "Add or open Featured on your profile"
+				},
+				{
+					"body": "Click add and pick <strong>Link</strong> (or media). Paste your homepage, product page, or work sample <strong>URL</strong>. Add a short title and description that match what enterprise buyers, distributors, or partners should click.",
+					"order": 3,
+					"title": "Feature a link to your site or proof"
+				},
+				{
+					"body": "Reorder items so your strongest proof is first (reorder needs at least two items). Remove or replace weak pins. Confirm the link opens correctly from your public profile as a visitor.",
+					"order": 4,
+					"title": "Reorder and verify as a visitor"
+				}
+			],
+			"openquok_cta_kind": "connect_channel",
+			"openquok_channel_slug": "linkedin",
+			"openquok_plug_name": null,
+			"cta_href": "https://www.linkedin.com/help/linkedin/answer/a550399",
+			"cta_label": "Add Featured on LinkedIn",
+			"sort_order": 16,
+			"is_admin_published": true,
+			"auto_launch_enabled": false,
+			"auto_launch_provider_slug": null
+		},
+		{
+			"id": "a3d7f190-4b2e-4c8a-91d6-6e5f0c8b7a21",
+			"slug": "personal-profile-projects",
+			"title": "Personal profile Projects",
+			"opportunity_type_slug": "profile_link",
+			"effort": "easy",
+			"approval_mode": "instant",
+			"approval_time_hint": null,
+			"dofollow": "nofollow",
+			"cost_tier": "free",
+			"cost_note": null,
+			"description": "Add a <strong>Project</strong> for a product you shipped on your personal <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/\">LinkedIn</a> profile. Use <strong>Add media</strong> → <strong>Add a link</strong> for your site or GitHub. There is no project URL field. Set the profile <strong>Public</strong>. See <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/help/linkedin/answer/a540837\">add sections to your profile</a>.",
+			"steps": [
+				{
+					"body": "Settings → Visibility → set profile viewing to <strong>Public</strong>. Edit intro location if you want discoverability in a target market (for example United States for US enterprise buyers). Save, then view your public profile as a visitor.",
+					"order": 1,
+					"title": "Publish, set public, verify location"
+				},
+				{
+					"body": "Open your profile → <strong>Add section</strong> → <strong>Recommended</strong> → <strong>Add projects</strong> (or edit Projects if the section already exists).",
+					"order": 2,
+					"title": "Open Projects on your profile"
+				},
+				{
+					"body": "Fill <strong>Project name</strong> (two hundred fifty-five characters max) and <strong>Description</strong> (two thousand characters max). Add up to five <strong>Skills</strong>. Set start month/year; leave end date empty if the product is still live.",
+					"order": 3,
+					"title": "Name, description, skills, dates"
+				},
+				{
+					"body": "Under <strong>Media</strong>, choose <strong>Add a link</strong> (not a separate Project URL field). Paste your product homepage, then add a second link for GitHub or docs. Title and describe each link, save, and open both URLs from your public profile as a visitor.",
+					"order": 4,
+					"title": "Add homepage and repo media links"
+				}
+			],
+			"openquok_cta_kind": "connect_channel",
+			"openquok_channel_slug": "linkedin",
+			"openquok_plug_name": null,
+			"cta_href": "https://www.linkedin.com/help/linkedin/answer/a540837",
+			"cta_label": "Add Projects on LinkedIn",
+			"sort_order": 17,
+			"is_admin_published": true,
+			"auto_launch_enabled": false,
+			"auto_launch_provider_slug": null
+		},
+		{
 			"id": "de5e9e69-11dc-4b9e-9fe4-232e4565d3c7",
 			"slug": "page-or-profile-link-post",
 			"title": "Page or profile link post",
@@ -99,7 +363,7 @@
 			"dofollow": "nofollow",
 			"cost_tier": "free",
 			"cost_note": null,
-			"description": "Share an update with your URL. Publish on <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/\">LinkedIn</a> or schedule in <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.openquok.com/channels/linkedin\">OpenQuok</a> once your LinkedIn channel is connected.",
+			"description": "Post an update with your URL on <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/\">LinkedIn</a>. Or schedule in <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.openquok.com/channels/linkedin\">OpenQuok</a> after you connect LinkedIn.",
 			"steps": [
 				{
 					"body": "Write a short post with context and one link preview.",
@@ -133,7 +397,7 @@
 			"dofollow": "nofollow",
 			"cost_tier": "free",
 			"cost_note": null,
-			"description": "Publish a long-form <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/help/linkedin/answer/a522427\">LinkedIn article</a> from your member profile or as a Page content admin. Desktop only. Use the editor’s Link tool to add your product or docs URL in the body. Optional SEO title and description help discovery. Articles appear on your profile Activity and in followers’ feeds.",
+			"description": "Publish a <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/help/linkedin/answer/a522427\">LinkedIn article</a> from your profile or Company Page. Use desktop only. Insert your site URL with the Link tool in the editor.",
 			"steps": [
 				{
 					"body": "On LinkedIn desktop, click Write article on the homepage. Outline a useful piece for your audience, add headings, and insert your site with the Link tool. See <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/help/linkedin/answer/a522427\">publish articles on LinkedIn</a> and <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/help/linkedin/answer/a569569\">publish as your Page</a> if you post as a Company Page.",
@@ -167,7 +431,7 @@
 			"dofollow": "nofollow",
 			"cost_tier": "free",
 			"cost_note": null,
-			"description": "Comment on a relevant <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/\">LinkedIn</a> post with helpful context and your URL. Alternatively, OpenQuok Auto plug post can add a promotional comment with your link after your like threshold. <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.openquok.com/docs/getting-started-for-public-api\">Set up plugs</a> after you connect LinkedIn.",
+			"description": "Comment on a relevant <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/\">LinkedIn</a> post with context and your URL once. Or use OpenQuok plugs on your own posts. <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.openquok.com/docs/getting-started-for-public-api\">Set up plugs</a> after you connect LinkedIn.",
 			"steps": [
 				{
 					"body": "Find a post where you can add real value, write a short comment, and include your URL once when it belongs in the conversation. See <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://www.linkedin.com/help/linkedin/answer/a524054\">comment on LinkedIn posts</a>.",

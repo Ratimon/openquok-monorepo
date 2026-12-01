@@ -14,7 +14,10 @@ import {
 	createBuildBacklinksItemListSchema,
 	createBuildBacklinksTagAboutSchema
 } from '$lib/link-directory/utils/seo/createBuildBacklinksSeoSchema';
-import { parseBuildBacklinksHubQueryFiltersFromUrl } from '$lib/link-directory/utils/hub/buildBuildBacklinksHubNavigationUrl';
+import {
+	mapBuildBacklinksSortToApi,
+	parseBuildBacklinksHubQueryFiltersFromUrl
+} from '$lib/link-directory/utils/hub/buildBuildBacklinksHubNavigationUrl';
 import { resolveBuildBacklinksHubCatalog } from '$lib/link-directory/utils/hub/resolveBuildBacklinksHubCatalog';
 import {
 	buildListingsHubBreadcrumbItems,
@@ -24,8 +27,12 @@ import { createMetaData } from '$lib/seo/createMetaData';
 import { buildCanonicalUrl, withCanonicalMetaTags } from '$lib/seo/buildCanonicalUrl';
 import { createBreadcrumbListSchema } from '$lib/seo/buildPublicLandingBreadcrumbJsonLd';
 import { createJsonLdGraph, filterNonEmptyJsonLdNodes } from '$lib/seo/jsonLdSchema';
-import { parseHubListPagination } from '$lib/listings/utils/hubListPagination';
-import { formatBuildBacklinksHubHeroDescription } from '$lib/link-directory/utils/hub/buildBuildBacklinksHubStats';
+import { HUB_LIST_MAX_PAGE_SIZE, parseHubListPagination } from '$lib/listings/utils/hubListPagination';
+import {
+	formatBuildBacklinksCategorySiteRollup,
+	formatBuildBacklinksHubHeroDescription
+} from '$lib/link-directory/utils/hub/buildBuildBacklinksHubStats';
+import { linkDirectoryRepository } from '$lib/link-directory/index';
 import { shouldNoindexBuildBacklinksHubListing } from '$lib/link-directory/utils/hub/shouldNoindexBuildBacklinksHubListing';
 
 type BuildBacklinksHubLoadOverrides = {
@@ -112,9 +119,38 @@ export async function loadBuildBacklinksHubPage(
 	} = catalog;
 
 	const customTitle = heroTitle ?? PUBLIC_BUILD_BACKLINKS_HUB.title;
-	const customDescription =
+	let baseHeroDescription =
 		heroDescription ??
 		(statsVm ? formatBuildBacklinksHubHeroDescription(statsVm) : PUBLIC_BUILD_BACKLINKS_HUB.description);
+
+	let rollupSites = sitesVm;
+	if (fixedCategorySlug && filteredCount > sitesVm.length && !catalog.tagNotFound) {
+		const sortApi = mapBuildBacklinksSortToApi(filters.sort);
+		const fullCategoryPage = await linkDirectoryRepository.getPublishedSites({
+			limit: Math.min(filteredCount, HUB_LIST_MAX_PAGE_SIZE),
+			skip: 0,
+			searchTerm: filters.search,
+			categorySlug: fixedCategorySlug,
+			costTiers: filters.costTiers,
+			dofollow: filters.dofollow,
+			effort: filters.effort,
+			approvalMode: filters.approvalMode,
+			opportunityTypeSlugs: filters.opportunityTypeSlugs,
+			sortByKey: sortApi.sortByKey,
+			sortByOrder: sortApi.sortByOrder,
+			fetch
+		});
+		rollupSites = fullCategoryPage.sites;
+	}
+
+	const categorySiteRollup =
+		fixedCategorySlug && rollupSites.length > 0
+			? formatBuildBacklinksCategorySiteRollup(rollupSites, filteredCount)
+			: '';
+
+	const customDescription = categorySiteRollup
+		? `${baseHeroDescription.trim()} ${categorySiteRollup}`
+		: baseHeroDescription;
 	const seoKeywords = PUBLIC_BUILD_BACKLINKS_HUB.seoKeywords.filter(
 		(keyword) => typeof keyword === 'string' && keyword.trim().length > 0
 	);
