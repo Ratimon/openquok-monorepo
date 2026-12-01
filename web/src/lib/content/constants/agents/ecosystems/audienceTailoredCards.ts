@@ -70,7 +70,7 @@ export const audienceTailoredCardByMcpSlug: Readonly<Record<string, AudienceCard
 		iconClass: 'text-rose-400',
 		title: 'X as your home network',
 		description:
-			'Grok Build fits xAI’s terminal coding agent. X is first-class; connect other networks in OpenQuok when you need them.',
+			'Grok Build is xAI’s unified terminal agent CLI. X is first-class; connect other networks in OpenQuok when you need them.',
 		containerClass: CARD_CONTAINER_CLASS
 	},
 	'android-studio': {

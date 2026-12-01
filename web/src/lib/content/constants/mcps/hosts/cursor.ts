@@ -15,7 +15,7 @@ export const cursorMcpSeed = {
 	icon: icons.Cursor.name,
 	hubDescription: 'Add OpenQuok in .cursor/mcp.json. Use Agent and Composer.',
 	heroDescription:
-		'Cursor is an AI-native code editor with Agent and Composer built in. Connect OpenQuok over MCP. Draft and schedule social posts from your editor. Publish now, schedule for later, or approve drafts on the calendar or kanban.',
+		'OpenQuok connects to the Grok Build desktop app. xAI unified the Cursor coding product under Grok Build in late 2026. You still use Agent and Composer and .cursor/mcp.json. Draft and schedule social posts from the app. You approve on the calendar or kanban.',
 	metaDescription:
 		'Connect OpenQuok MCP to Cursor. Schedule social posts from Agent and Composer. Publish now, schedule for later, or approve drafts on the calendar or kanban.',
 	workflowPhrase: 'your editor',
@@ -27,6 +27,10 @@ export const cursorMcpSeed = {
 	],
 	overrides: {
 		faqItemsAfterFirst: [
+			{
+				title: 'How does Cursor relate to Grok Build?',
+				description: `In late 2026, the Cursor desktop app is part of ${faqLink(publicFaqHref.grokBuildLanding, 'Grok Build')}. Branding changed. OpenQuok still connects over MCP in Agent and Composer via ${faqLink(publicFaqHref.cursorMcpGuide, '.cursor/mcp.json')}. The ${faqLink(publicFaqHref.grokBuildAgentGuide, 'Grok Build')} guide covers the terminal TUI. Run cursor-agent update --channel grok to move a CLI habit and keep MCP entries such as OpenQuok.`
+			},
 			{
 				title: 'How do legacy Cursor plans affect Claude and GPT in Agent?',
 				description: `New customers start on The X Subscription (for example Premium at $30/mo). That plan includes a weekly pool for Cursor models. Third-party models such as Claude, GPT, and Gemini are not in the pool. You pay API list price from prepaid credit when you pick them. Legacy plans (Pro, Pro+, Ultra, and Teams Standard or Premium) keep two monthly pools: Cursor Models and Other Models. Pro and above include third-party usage in the Other Models pool. That helps a model-agnostic workflow in the editor. You can route Agent to Claude or GPT without a separate API prepay line on legacy Pro. Staying on legacy is optional. Switching to The X Subscription is permanent. Read ${faqExternalLink('https://cursor.com/docs/account/pricing/legacy-cursor-plans', 'legacy Cursor plans')} and ${faqExternalLink('https://cursor.com/docs/models-and-pricing', 'models and pricing')} before you unify. OpenQuok MCP needs only your programmatic token—see ${faqLink(publicFaqHref.oauthApps, 'OAuth2 for apps')}.`

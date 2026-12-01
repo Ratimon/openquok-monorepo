@@ -311,7 +311,7 @@ describe('resolveMcpChannelAudienceCards', () => {
 		const cards = resolveMcpChannelAudienceCards([BASE_AUDIENCE_CARD], 'grok-build', 'x', 'X');
 		expect(cards.map((card) => card.title)).toEqual(['Base', 'X as your home network']);
 		expect(cards[0]?.description).toContain('first-class for Grok Build');
-		expect(cards.at(-1)?.description).toContain('terminal coding agent');
+		expect(cards.at(-1)?.description).toContain('unified terminal agent CLI');
 		expect(buildPublicChannelEcosystemAudienceTailoredCard('x', 'X')?.title).toBe(
 			'Grok Bot & xAI cloud desktop'
 		);

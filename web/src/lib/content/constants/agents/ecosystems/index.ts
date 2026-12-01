@@ -271,7 +271,7 @@ function xaiGrokSurfaceCompareFaqDescription(): string {
 	const grokBot = faqLink(publicFaqHref.grokBotLanding, 'Grok Bot');
 	const grokBuild = faqLink(publicFaqHref.grokBuildLanding, 'Grok Build');
 	const cursor = faqLink(publicFaqHref.cursorLanding, 'Cursor');
-	return `${grokBot} is an always-on teammate on xAI’s cloud computer. You message it from desktop or iOS. ${grokBuild} is xAI’s terminal coding agent. You connect OpenQuok over MCP in the shell. ${cursor} is OpenQuok inside Agent and Composer. Same workspace and approval flow. Pick Grok Bot for messaging-first volume. Pick Grok Build when you live in the terminal. Pick Cursor when you stay in the repo.`;
+	return `${grokBot} is an always-on teammate on xAI’s cloud computer. You message it from desktop or iOS. In late 2026, xAI unifies Cursor coding products under ${grokBuild}. ${grokBuild} is the terminal TUI over MCP in the shell. ${cursor} is the desktop app path: connect OpenQuok over MCP in Agent and Composer via .cursor/mcp.json. Same workspace and approval flow. Pick Grok Bot for messaging-first volume. Pick Grok Build for the TUI. Pick the Cursor landing when the desktop app is home.`;
 }
 
 function xFirstClassChannelFaqDescription(agentSlug: string, docsPath: string, agentLabel: string): string {

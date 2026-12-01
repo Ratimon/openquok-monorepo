@@ -2,7 +2,7 @@
 title: Grok Build
 description: Add OpenQuok to Grok Build with grok mcp add and HTTP transport.
 order: 11
-lastUpdated: 2026-10-08
+lastUpdated: 2026-12-02
 ---
 
 <script>
@@ -11,8 +11,12 @@ import { Badge, Callout, CardGrid, DocsExternalLink, LinkCard, Steps, TabItem, T
 
 ## Prerequisites
 
-- <DocsExternalLink href="https://grok.com/build">Grok Build</DocsExternalLink> installed (xAI coding agent CLI). See <DocsExternalLink href="https://x.ai/build">x.ai/build</DocsExternalLink> for current access.
+- <DocsExternalLink href="https://grok.com/build">Grok Build</DocsExternalLink> installed (xAI unified agent CLI). See <DocsExternalLink href="https://x.ai/build">x.ai/build</DocsExternalLink> for current access.
 - An OpenQuok programmatic token (<Badge text="opo_" variant="default" />) from <Badge text="Developers" variant="default" /> → <Badge text="Access" variant="default" />.
+
+<Callout type="note" title="Grok Build desktop app vs TUI">
+<p>Grok Build is xAI’s unified coding brand: the <strong>desktop app</strong> (formerly marketed as Cursor) and this <strong>terminal TUI</strong>. This guide covers the TUI—use <Badge text="grok mcp add" variant="default" />. For the desktop app, use <Badge text=".cursor/mcp.json" variant="path" /> in the <a href="/docs/mcp-setup-guides/cursor">Cursor MCP setup guide</a>. Migrate from the legacy Grok CLI with <Badge text="grok update --channel unified" variant="default" /> or from the Cursor CLI with <Badge text="cursor-agent update --channel grok" variant="default" />. See the <DocsExternalLink href="https://grok.com/news/cursor-is-now-grok-build">Cursor is now Grok Build</DocsExternalLink> announcement and the <DocsExternalLink href="https://grok.com/product/build/changelog">Grok Build changelog</DocsExternalLink>.</p>
+</Callout>
 
 Grok Build is not the Grok chatbot and not <a href="/agents/grok-bot">Grok Bot</a> cloud teammates. A Grok web custom connector does not configure this CLI.
 

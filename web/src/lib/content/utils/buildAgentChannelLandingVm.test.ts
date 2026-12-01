@@ -271,7 +271,7 @@ describe('buildMcpChannelLandingVm audience cards', () => {
 		const titles = vm.audienceCards.map((card) => card.title);
 		expect(titles).toContain('X as your home network');
 		expect(titles).not.toContain('Grok Bot & xAI cloud desktop');
-		expect(vm.audienceCards.at(-1)?.description).toContain('terminal coding agent');
+		expect(vm.audienceCards.at(-1)?.description).toContain('unified terminal agent CLI');
 		expect(vm.audienceCards[0]?.description).toContain('first-class for Grok Build');
 		expect(xChannel!.audienceCards.at(-1)?.title).toBe('Grok Bot & xAI cloud desktop');
 	});

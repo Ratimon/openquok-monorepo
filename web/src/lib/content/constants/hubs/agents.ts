@@ -68,7 +68,7 @@ export const PUBLIC_AGENTS_HUB = {
 			{
 				title: 'When should I choose an MCP client?',
 				description:
-					'Choose an MCP client when OpenQuok lives in your editor or terminal. You get native tool calls. You do not install a skill. <a href="/agents/cursor">Cursor</a>, Claude Code, and Codex fit focused repo work. Warp and <a href="/agents/grok-build">Grok Build</a> fit terminal-first workflows.'
+					'Choose an MCP client when OpenQuok lives in your editor or terminal. You get native tool calls. You do not install a skill. In late 2026, xAI unifies Cursor coding products under the <a href="/agents/grok-build">Grok Build</a> brand. Use <a href="/agents/cursor">Cursor</a> setup for the desktop app (<code>.cursor/mcp.json</code>). Use Grok Build setup for the terminal TUI (<code>grok mcp add</code>). Claude Code and Codex fit other repo workflows.'
 			},
 			{
 				title: 'How do I pay for agent hosts vs MCP clients?',
