@@ -10,6 +10,8 @@
 
 **CMS delta (2026-12-02, live audit):** Body links already use `/agents/claude` (308 covers legacy). Production still has **“Cowork”** prose (Path B + Takeaway) and image `alt="Connect OpenQuok with Claude Cowork"`. Re-paste `content` from this pack to align copy; keep all three `data-storage-path` images.
 
+**CMS delta (2026-12-02, building blocks):** Added internal links to `/creators/openquok/building-blocks/openquok-explainer-map-channel-studio` and `openquok-documentary-animation-documentary-studio` (plus skill docs where noted) in intro, Remotion skills, Path A, FAQ 1, FAQ 5, and Takeaway. Re-paste `content`, `faq_item 1`, and `faq_item 5` after publish.
+
 ---
 
 ## title
@@ -167,7 +169,7 @@ Do I need Remotion for Opus 5.5 motion videos?
 ## faq_item 1 answer
 
 ```html
-<p>Not always. Remotion is the most reliable path for repeatable motion graphics in Claude Code. You can also ask Opus to render a one-off MP4 script. Either way, schedule the result with OpenQuok after upload. For a weekly faceless channel, read <a href="/blog/claude-faceless-youtube-mini-documentary-explainers-animation">Claude Faceless YouTube: Mini Documentary, Explainers, Animation</a> first.</p>
+<p>Not always. Remotion is the most reliable path for repeatable motion graphics in Claude Code. You can also ask Opus to render a one-off MP4 script. Either way, schedule the result with OpenQuok after upload. For a weekly faceless channel, read <a href="/blog/claude-faceless-youtube-mini-documentary-explainers-animation">Claude Faceless YouTube: Mini Documentary, Explainers, Animation</a> first. Map explainers: <a href="/creators/openquok/building-blocks/openquok-explainer-map-channel-studio">Explainer Map Channel Studio</a>. Documentary animation: <a href="/creators/openquok/building-blocks/openquok-documentary-animation-documentary-studio">Documentary Animation Studio</a>.</p>
 ```
 
 ## faq_item 2 question
@@ -206,18 +208,6 @@ Can I schedule the same motion video to multiple social channels?
 <p>Yes. Select multiple channels or a <a href="/docs/channels/channel-groups">channel group</a>, attach one MP4, and tune per-channel captions in Post Preview. For team sign-off, see <a href="/blog/team-collaboration-in-openquok-workspaces-clients-and-preview-links">team collaboration and preview links</a>.</p>
 ```
 
-## faq_item 5 question
-
-```
-How does this post relate to the Claude faceless YouTube guide?
-```
-
-## faq_item 5 answer
-
-```html
-<p><a href="/blog/claude-faceless-youtube-mini-documentary-explainers-animation">Claude Faceless YouTube: Mini Documentary, Explainers, Animation</a> helps you pick format, niche, script, thumbnail, and the weekly analytics loop. This post focuses on Remotion motion production with Opus 5.5 for edits and OpenQuok for upload and schedule. Read the faceless guide first for channel strategy; use this guide when you render <code>promo.mp4</code> or an episode master.</p>
-```
-
 ---
 
 ## content (HTML source)
@@ -227,7 +217,7 @@ How does this post relate to the Claude faceless YouTube guide?
 <p>You render a short motion MP4 with Claude Opus 5.5. You attach that file in OpenQuok. You schedule social posts to Facebook Reels. TikTok, YouTube, Instagram, LinkedIn, or other connected channels. In most cases, you need automation and integrate with your existing working workflow in order to scale your revenue.</p>
 <img class="mx-auto block h-auto w-auto max-h-[min(70vh,26rem)] max-w-full rounded-md border border-base-300" src="https://abkydcstowozoggfxaei.supabase.co/storage/v1/object/public/blog_images/aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.34066119185037713.png" alt="Claude + Tiktok" data-storage-path="aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.34066119185037713.png">
 <p>Opus does not “generate video”, while it writes React-based animation code (often through <strong>Remotion</strong>), and exports an MP4. OpenQuok is the <strong>social scheduler</strong>: upload, per-channel preview, draft, and publish through official APIs.</p>
-<p>For a full faceless YouTube week — mini documentary, explainer, map, or locked-style animation — start with <a href="/blog/claude-faceless-youtube-mini-documentary-explainers-animation">Claude Faceless YouTube: Mini Documentary, Explainers, Animation</a>. It covers format choice, niche fit, and the Monday–Sunday loop with human approval before OpenQuok schedules. Return to this article when you have one promo or episode ready to build in Remotion and attach in OpenQuok.</p>
+<p>For a full faceless YouTube week — mini documentary, explainer, map, or locked-style animation — start with <a href="/blog/claude-faceless-youtube-mini-documentary-explainers-animation">Claude Faceless YouTube: Mini Documentary, Explainers, Animation</a>. It covers format choice, niche fit, and the Monday–Sunday loop with human approval before OpenQuok schedules. Return to this article when you have one promo or episode ready to build in Remotion and attach in OpenQuok. When the hero is a place, a route, or a border, copy prompts from <a href="/creators/openquok/building-blocks/openquok-explainer-map-channel-studio">OpenQuok Explainer Map Channel Studio</a> (<a href="/docs/other-skills/openquok-explainer-map-channel-studio">skill doc</a>). For mini documentary or locked-style animation without maps, use <a href="/creators/openquok/building-blocks/openquok-documentary-animation-documentary-studio">OpenQuok Documentary Animation Studio</a> (<a href="/docs/other-skills/openquok-documentary-animation-documentary-studio">skill doc</a>).</p>
 <p>If you already schedule text posts from Claude, see <a href="/blog/how-to-post-to-social-media-with-claude-fable-5-1">How to Post to Social Media with Claude Fable</a>. For harness choice (Claude Code vs other agents), see <a href="/blog/claude-vs-openai-choose-openquok-and-the-right-agent-harness">Claude vs OpenAI: Choose OpenQuok and the Right Agent Harness</a>.</p>
 <p>Keep the render in <a href="/agents/claude-code">Claude Code</a> or <a href="/agents/claude">Claude</a>. <a href="/agents/claude-duet">Claude Duet</a> is Anthropic’s always-on host. Use it to queue the finished MP4, not to run Remotion Studio. Compare Duet with Dots, Grok Bot, Gemini Task, and Meta Muse in <a href="/blog/pick-your-always-on-agent-claude-duet-dots-grok-bot-gemini-task-or-meta-muse">Pick Your Always-On Agent</a>. If Google Task should schedule that same file, follow <a href="/blog/how-to-post-to-social-media-with-gemini-task-argon-openquok">How to Post to Social Media with Gemini Task + Argon + OpenQuok</a> after the MP4 is on a public HTTPS URL. Vendor map and separate harness billing: <a href="/blog/pick-your-openquok-harness-openai-claude-microsoft-or-google">Pick Your OpenQuok Harness</a>.</p>
 <h2 id="how-remotion-fits-claude-opus-5-5">How Remotion fits Claude Opus 5.5</h2>
@@ -243,7 +233,7 @@ How does this post relate to the Claude faceless YouTube guide?
 <code>npx skills add remotion-dev/skills
 npx create-video@latest</code>
 </pre>
-<p>Pick the Hello World template when you are new. Remotion Studio serves at <code>localhost:3001</code>. Keep one agent instruction file per tool so Claude does not mix conflicting rules.</p>
+<p>Pick the Hello World template when you are new. Remotion Studio serves at <code>localhost:3001</code>. Keep one agent instruction file per tool so Claude does not mix conflicting rules. When you outgrow a single promo composition, install the map or documentary studio skill with Copy and open the matching building block for batched episode prompts: <a href="/creators/openquok/building-blocks/openquok-explainer-map-channel-studio">Explainer Map Channel Studio</a> or <a href="/creators/openquok/building-blocks/openquok-documentary-animation-documentary-studio">Documentary Animation Studio</a>.</p>
 <p>
 <strong>Typical loop inside the project:</strong>
 </p>
@@ -268,6 +258,7 @@ npx create-video@latest</code>
 <p>
 <strong>What fails often:</strong> organic characters, many simultaneous layout changes, or a full soundtrack from code alone. Write the social caption in OpenQuok (or the <a href="/tools/humanizer">Humanizer</a>) after the render.</p>
 <h2 id="path-a-remotion-project-opus-recommended-for-motion-graphics-">Path A — Remotion project + Opus (recommended for motion graphics)</h2>
+<p>Path A fits a one-off product or brand promo. Full faceless episodes (map explainers or documentary animation) should start from the studio building blocks above so Design DNA, style cards, and chunked renders stay consistent.</p>
 <h3 id="step-1-point-claude-at-your-product">Step 1 — Point Claude at your product</h3>
 <p>Open the repo or site context in Claude Code. Ask which sections would work as a 15–30 second vertical promo. Lock one concept before you ask for motion.</p>
 <h3 id="step-2-build-one-composition-at-a-time">Step 2 — Build one composition at a time</h3>
@@ -430,7 +421,7 @@ openquok posts:create \
 </div>
 <h2 id="takeaway">Takeaway</h2>
 <p>Claude Opus 5.5 plus Remotion handles motion production in your IDE. OpenQuok handles the social layer: verified upload, per-network preview, drafts, and scheduled posts across channels.</p>
-<p>Weekly faceless channels — documentary, explainer, or map series — should read <a href="/blog/claude-faceless-youtube-mini-documentary-explainers-animation">Claude Faceless YouTube: Mini Documentary, Explainers, Animation</a> first, then use this post for Remotion exports and OpenQuok scheduling.</p>
+<p>Weekly faceless channels — documentary, explainer, or map series — should read <a href="/blog/claude-faceless-youtube-mini-documentary-explainers-animation">Claude Faceless YouTube: Mini Documentary, Explainers, Animation</a> first, then use this post for Remotion exports and OpenQuok scheduling. Map-led episodes: <a href="/creators/openquok/building-blocks/openquok-explainer-map-channel-studio">OpenQuok Explainer Map Channel Studio</a>. Documentary or locked animation: <a href="/creators/openquok/building-blocks/openquok-documentary-animation-documentary-studio">OpenQuok Documentary Animation Studio</a>.</p>
 <p><a href="/agents/claude-code">Claude Code</a> or <a href="/agents/claude">Claude</a> desktop MCP stays the render surface. Always-on hosts only queue the export. Claude plans and OpenQuok plans are separate. See <a href="/pricing">pricing</a>.</p>
 <p>
 <a href="/account">Open your workspace</a> or start from <a href="/docs/creating-posts">Creating posts</a> if the composer is new to you.</p>
