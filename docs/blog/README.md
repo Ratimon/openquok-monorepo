@@ -19,7 +19,8 @@ Secret-admin **copy & paste** sources for [openquok.com/blog](https://www.openqu
 | `browser-extension-social-scheduler-directory-launch-openquok-chrome-edge-firefox-…-copy-paste.md` | `browser-extension-social-scheduler-directory-launch-openquok-chrome-edge-firefox` | Feature walkthrough |
 | `how-to-use-claude-for-an-automated-youtube-channel-…-copy-paste.md` | `claude-faceless-youtube-mini-documentary-explainers-animation` | |
 | `how-to-make-motion-videos-with-claude-opus-55-…-copy-paste.md` | `how-to-make-motion-videos-with-claude-opus-55-and-schedule-social-posts-with-openquok` | **CMS:** paste content — live still says Cowork in prose/alt |
-| `linkedin-b2b-strategy-…-copy-paste.md` | `how-to-use-linkedin-the-right-way-for-b2b-marketing-fix-your-profile-before-the-feed` | |
+| `linkedin-b2b-strategy-…-copy-paste.md` | `how-to-use-linkedin-the-right-way-for-b2b-marketing-fix-your-profile-before-the-feed` | Cross-link Reddit SaaS playbook (SEO) |
+| `reddit-marketing-for-saas-…-copy-paste.md` | `reddit-marketing-for-saas-startups-a-practical-playbook` | 3 inline images; cross-link LinkedIn B2B guide |
 | `how-to-build-free-backlinks-…-copy-paste.md` | `how-to-build-free-backlinks-for-seo-with-openquok` | |
 | `how-to-choose-self-host-social-scheduler-stack-…-copy-paste.md` | `how-to-choose-self-host-social-scheduler-stack-openquok-vs-postiz-architecture` | |
 | `gsc-track-b-blog-backlog-…-copy-paste.md` | Internal backlog | Not a public post |
@@ -34,7 +35,7 @@ From [live audit](./live-audit-20261202-claude-agent-url.md) — add handoff pac
 | `claude-vs-openai-choose-openquok-and-the-right-agent-harness` | `href="/agents/claude-cowork"` |
 | `how-to-post-to-social-media-with-claude-fable-51` | agent + MCP + Path B heading |
 
-Other posts without packs: Reddit SaaS playbook, OpenQuok vs Postiz (short compare), AI agents for Reddit, etc.
+Other posts without packs: OpenQuok vs Postiz (short compare), AI agents for Reddit, etc.
 
 ## CMS refresh priority (2026-12-02)
 
