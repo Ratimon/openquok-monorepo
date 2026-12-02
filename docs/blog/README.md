@@ -4,30 +4,41 @@ Secret-admin **copy & paste** sources for [openquok.com/blog](https://www.openqu
 
 **Rules:** [web-seo-blog.mdc](../.cursor/rules/web-seo-blog.mdc) — keep FAQ and HowTo in form fields; preserve inline `data-storage-path` images when refreshing body HTML.
 
+**Live Claude URL audit (2026-12-02):** [live-audit-20261202-claude-agent-url.md](./live-audit-20261202-claude-agent-url.md) — sitemap crawl for `claude-cowork` / Cowork copy.
+
 ## Pack index (git)
 
 | Pack file | Live slug | Notes |
 | --- | --- | --- |
-| `pick-your-always-on-agent-…-copy-paste.md` | `pick-your-always-on-agent-claude-duet-dots-grok-bot-gemini-task-or-meta-muse` | **2026-12:** `/agents/claude` desktop MCP (was `claude-cowork`) |
+| `pick-your-always-on-agent-…-copy-paste.md` | `pick-your-always-on-agent-claude-duet-dots-grok-bot-gemini-task-or-meta-muse` | **Live OK** for `/agents/claude` (2026-12-02) |
 | `best-grok-bot-alternatives-2026-…-copy-paste.md` | `best-grok-bot-alternatives-in-2026-for-openquok-social-scheduling` | 4 inline images |
 | `grok-bot-vs-grok-build-…-copy-paste.md` | `grok-bot-vs-grok-build-pick-your-openquok-xai-surface` | Grok Build 2.0 refresh; 3 inline images |
 | `grokbot-second-brain-…-copy-paste.md` | `grokbot-second-brain-full-guide-openquok-full-prompts` | |
 | `choose-model-agnostic-agent-…-copy-paste.md` | `how-to-choose-your-own-ai-agent-harness-for-social-media-management` | 5 inline images |
-| `how-to-post-to-social-media-with-gemini-task-argon-openquok-…-copy-paste.md` | `how-to-post-to-social-media-with-gemini-task-argon-openquok` | 2 inline images |
+| `how-to-post-to-social-media-with-gemini-task-argon-openquok-…-copy-paste.md` | `how-to-post-to-social-media-with-gemini-task-argon-openquok` | 2 inline images; live has no `claude-cowork` href |
 | `browser-extension-social-scheduler-directory-launch-openquok-chrome-edge-firefox-…-copy-paste.md` | `browser-extension-social-scheduler-directory-launch-openquok-chrome-edge-firefox` | Feature walkthrough |
-| `how-to-use-claude-for-an-automated-youtube-channel-…-copy-paste.md` | *(match slug in file header)* | |
-| `how-to-make-motion-videos-with-claude-opus-55-…-copy-paste.md` | *(match slug in file header)* | Uses `/agents/claude` |
-| `linkedin-b2b-strategy-…-copy-paste.md` | *(match slug in file header)* | |
-| `how-to-build-free-backlinks-…-copy-paste.md` | *(match slug in file header)* | |
+| `how-to-use-claude-for-an-automated-youtube-channel-…-copy-paste.md` | `claude-faceless-youtube-mini-documentary-explainers-animation` | |
+| `how-to-make-motion-videos-with-claude-opus-55-…-copy-paste.md` | `how-to-make-motion-videos-with-claude-opus-55-and-schedule-social-posts-with-openquok` | **CMS:** paste content — live still says Cowork in prose/alt |
+| `linkedin-b2b-strategy-…-copy-paste.md` | `how-to-use-linkedin-the-right-way-for-b2b-marketing-fix-your-profile-before-the-feed` | |
+| `how-to-build-free-backlinks-…-copy-paste.md` | `how-to-build-free-backlinks-for-seo-with-openquok` | |
 | `how-to-choose-self-host-social-scheduler-stack-…-copy-paste.md` | `how-to-choose-self-host-social-scheduler-stack-openquok-vs-postiz-architecture` | |
 | `gsc-track-b-blog-backlog-…-copy-paste.md` | Internal backlog | Not a public post |
 
-## Live posts without a pack yet (add when you refresh CMS)
+## Live posts without a pack yet (CMS still has legacy URLs)
 
-Examples on [blog index](https://www.openquok.com/blog) with no `docs/blog/*` handoff file yet: Reddit SaaS playbook, OpenQuok vs Postiz (short compare), AI agents for Reddit, Claude faceless YouTube (may overlap `how-to-use-claude-…` pack — verify slug in admin).
+From [live audit](./live-audit-20261202-claude-agent-url.md) — add handoff packs when you refresh:
 
-## CMS refresh priority (2026-12)
+| Slug | Issue |
+| --- | --- |
+| `pick-your-openquok-harness-openai-claude-microsoft-or-google` | `href="/agents/claude-cowork"` |
+| `claude-vs-openai-choose-openquok-and-the-right-agent-harness` | `href="/agents/claude-cowork"` |
+| `how-to-post-to-social-media-with-claude-fable-51` | agent + MCP + Path B heading |
 
-1. **Pick Your Always-On Agent** — one `claude-cowork` link in Claude Duet section → `/agents/claude`.
-2. **Grok Bot vs Grok Build** — paste from pack if not already on production (7 FAQs, 3 images).
-3. Re-run inline-image checklist after every HTML paste.
+Other posts without packs: Reddit SaaS playbook, OpenQuok vs Postiz (short compare), AI agents for Reddit, etc.
+
+## CMS refresh priority (2026-12-02)
+
+1. **Motion videos (Claude Opus 5.5)** — paste `content` from pack (Cowork prose + image alt on live).
+2. **Claude Fable**, **Pick Your Harness**, **Claude vs OpenAI** — fix legacy hrefs (see live audit).
+3. **Grok Bot vs Grok Build** — FAQ #4–#7 from pack if accordion still lags.
+4. Re-run inline-image checklist after every HTML paste.

@@ -6,7 +6,7 @@
 **Rule:** FAQ, HowTo, Product, and **Audience card** live in **form fields only** — do not duplicate in `content` HTML ([web-seo-blog](../.cursor/rules/web-seo-blog.mdc)).
 
 **Inline images (1):** `…7166174967916892.png` (Autonomous Agents Supported by OpenQuok) — keep in `content`.
-**CMS delta (2026-12):** Replace `<a href="/agents/claude-cowork">Claude Cowork</a>` with `<a href="/agents/claude">Claude</a> desktop MCP` in the Claude Duet section.
+**Live audit (2026-12-02):** Production body uses `/agents/claude` in the Claude Duet section — no `claude-cowork` href. Optional: re-paste full pack to sync FAQ/HowTo with git.
 
 ---
 
@@ -418,4 +418,4 @@ Which host is best for Meta apps, YouTube, or X?
 
 - [ ] Inline `data-storage-path` images still present in visual + HTML source
 - [ ] FAQ / HowTo only in form fields
-- [ ] Desktop Anthropic MCP links use `/agents/claude` (308 from `/agents/claude-cowork`)
+- [x] Desktop Anthropic MCP links use `/agents/claude` (verified live 2026-12-02)

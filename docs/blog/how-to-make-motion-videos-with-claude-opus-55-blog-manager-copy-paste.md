@@ -8,6 +8,8 @@
 **Cover:** `https://abkydcstowozoggfxaei.supabase.co/storage/v1/object/public/blog_images/aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.4965816110023903.jpg`  
 **Inline images (3):** Claude+TikTok `…34066119185037713.png`, Claude `…1895105392089207.png`, TikTok warm-up `…2849695354682169.jpg`.
 
+**CMS delta (2026-12-02, live audit):** Body links already use `/agents/claude` (308 covers legacy). Production still has **“Cowork”** prose (Path B + Takeaway) and image `alt="Connect OpenQuok with Claude Cowork"`. Re-paste `content` from this pack to align copy; keep all three `data-storage-path` images.
+
 ---
 
 ## title
@@ -277,7 +279,7 @@ npx create-video@latest</code>
 </pre>
 <p>Replace <code>MyComposition</code> with the id in the Remotion sidebar. Export a 9:16 file when TikTok, Reels, or Shorts are primary targets.</p>
 <h2 id="path-b-opus-without-a-remotion-folder">Path B — Opus without a Remotion folder</h2>
-<p>You can ask Claude on Sonnet to draft a self-contained render script in Claude Code or Cowork (“1080×1920 vertical promo MP4 for …”). Switch to Opus 5.5 when you edit the script and run the final render. The same rules apply: one scene per iteration, High effort only on Opus editing turns, then save <code>promo.mp4</code> to disk for upload.</p>
+<p>You can ask Claude on Sonnet to draft a self-contained render script in <a href="/agents/claude-code">Claude Code</a> or <a href="/agents/claude">Claude</a> desktop MCP (“1080×1920 vertical promo MP4 for …”). Switch to Opus 5.5 when you edit the script and run the final render. The same rules apply: one scene per iteration, High effort only on Opus editing turns, then save <code>promo.mp4</code> to disk for upload.</p>
 <h2 id="path-c-schedule-in-the-openquok-dashboard-manual-publish-layer-">Path C — Schedule in the OpenQuok dashboard (manual publish layer)</h2>
 <p>Connect channels first: <a href="/docs/channels/connect">Connect a channel</a>.</p>
 <ol>
@@ -429,7 +431,7 @@ openquok posts:create \
 <h2 id="takeaway">Takeaway</h2>
 <p>Claude Opus 5.5 plus Remotion handles motion production in your IDE. OpenQuok handles the social layer: verified upload, per-network preview, drafts, and scheduled posts across channels.</p>
 <p>Weekly faceless channels — documentary, explainer, or map series — should read <a href="/blog/claude-faceless-youtube-mini-documentary-explainers-animation">Claude Faceless YouTube: Mini Documentary, Explainers, Animation</a> first, then use this post for Remotion exports and OpenQuok scheduling.</p>
-<p>Claude Code or Cowork stays the render surface. Always-on hosts only queue the export. Claude plans and OpenQuok plans are separate. See <a href="/pricing">pricing</a>.</p>
+<p><a href="/agents/claude-code">Claude Code</a> or <a href="/agents/claude">Claude</a> desktop MCP stays the render surface. Always-on hosts only queue the export. Claude plans and OpenQuok plans are separate. See <a href="/pricing">pricing</a>.</p>
 <p>
 <a href="/account">Open your workspace</a> or start from <a href="/docs/creating-posts">Creating posts</a> if the composer is new to you.</p>
 ```
