@@ -390,6 +390,35 @@ const TRUSTPILOT_DESTINATIONS: readonly AutoLaunchDestinationSeedRow[] = [
 	},
 ];
 
+const RANDOMSAAS_DESTINATIONS: readonly AutoLaunchDestinationSeedRow[] = [
+	{
+		destinationId: 'd5f7d000-0030-4000-a000-000000000028',
+		providerSlug: 'randomsaas-premium-listing',
+		siteSlug: 'randomsaas',
+		name: 'Random SaaS — Premium listing',
+		shortDescription:
+			'Premium listing on Random SaaS; extension autofills submit at randomsaas.com/submit after you sign in.',
+		startUrl: 'https://randomsaas.com/submit',
+		sortOrder: 80,
+		pickerGroupKey: 'randomsaas',
+		pickerGroupTitle: 'Random SaaS',
+		opportunitySlug: 'premium-listing',
+	},
+	{
+		destinationId: 'd5f7d000-0030-4000-a000-000000000029',
+		providerSlug: 'randomsaas-free-listing',
+		siteSlug: 'randomsaas',
+		name: 'Random SaaS — Free listing',
+		shortDescription:
+			'Free listing queue on Random SaaS; extension autofills submit after you open pricing and sign in.',
+		startUrl: 'https://randomsaas.com/pricing',
+		sortOrder: 79,
+		pickerGroupKey: 'randomsaas',
+		pickerGroupTitle: 'Random SaaS',
+		opportunitySlug: 'free-listing',
+	},
+];
+
 const STARTUPINSPIRE_DESTINATIONS: readonly AutoLaunchDestinationSeedRow[] = [
 	{
 		destinationId: 'd5f7d000-0030-4000-a000-000000000026',
@@ -554,6 +583,18 @@ export const AUTO_LAUNCH_DESTINATION_SEED_MODULES: readonly AutoLaunchDestinatio
 			'-- Starter checkout, manual review queue, social links, reCAPTCHA, and publish stay manual after the form is filled.',
 		],
 		destinations: STARTUPINSPIRE_DESTINATIONS,
+	},
+	{
+		siteKey: 'randomsaas',
+		sqlFileName: '514_20261202_seed_randomsaas_destination.sql',
+		generationMode: 'full',
+		moduleDate: '20261202',
+		moduleScopeLabel: 'Seed (Random SaaS free listing + Premium listing destinations)',
+		preambleComments: [
+			'-- Joins link_directory_opportunities on site slug randomsaas (catalog backfill / listing manager).',
+			'-- Sign-in, Free vs Premium plan choice, checkout, and queue timing stay manual after the submit form is filled.',
+		],
+		destinations: RANDOMSAAS_DESTINATIONS,
 	},
 ];
 

@@ -31,7 +31,7 @@ Pick reference sites by shape (see also <a href="/docs/directory-integration">Di
 | Pattern | Example sites | Notes |
 | --- | --- | --- |
 | Single paid submit form | PeerPush Standard, DevHunt paid launch, IndieHub Basic / Pro | One fixture per path; optional free **pricing-queue** sibling |
-| Pricing queue + premium wizard | Open Launch, TinyLaunch, Nick Launches, StartupInspire | Base fixture + <Badge text="readyUrlHint: 'pricing'" variant="param" /> variant in TS |
+| Pricing queue + premium wizard | Open Launch, TinyLaunch, Nick Launches, StartupInspire, Random SaaS | Base fixture + <Badge text="readyUrlHint: 'pricing'" variant="param" /> variant in TS |
 | Multiple independent forms | Uneed, Fazier, AlternativeTo, Nick Launches | Separate fixtures per form; composite SQL when seeds share one module |
 | Profile or listing wizard (single path) | Trustpilot company profile | Often one provider slug; verify business email on the live site |
 
@@ -244,6 +244,7 @@ Operator guides, CLI recipes, and MCP prompts share the same **site slug** (for 
 <LinkCard title="AlternativeTo" description="Free listing, paid review tiers, and user profile — manage-item autofill" href="/docs/directory-integration/alternativeto" />
 <LinkCard title="Trustpilot" description="Company profile on Trustpilot Business — settings autofill, business email verify, nofollow" href="/docs/directory-integration/trustpilot" />
 <LinkCard title="StartupInspire" description="Free listing and Starter launch — create form autofill, manual checkout, dofollow verify" href="/docs/directory-integration/startupinspire" />
+<LinkCard title="Random SaaS" description="Free listing and Premium submit — shared autofill, manual plan and checkout, dofollow verify" href="/docs/directory-integration/randomsaas" />
 </CardGrid>
 
 ## Verification before PR

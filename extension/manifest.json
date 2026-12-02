@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "OpenQuok: Social Media Scheduler & Directory Autofill",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Schedule posts from the browser side panel. Right-click drafts, Skool connect, Reddit handoff, directory autofill for OpenQuok.",
   "icons": {
     "16": "icons/icon-16.png",
@@ -46,6 +46,7 @@
     "*://alternativeto.net/*",
     "*://businessapp.b2b.trustpilot.com/*",
     "*://*.startupinspire.com/*",
+    "*://*.randomsaas.com/*",
     "https://*.openquok.com/*",
     "http://localhost/*",
     "http://127.0.0.1/*",
@@ -106,6 +107,11 @@
     {
       "matches": ["https://startupinspire.com/*", "https://www.startupinspire.com/*"],
       "js": ["content/directory-launch/openquok-directory-startupinspire.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://randomsaas.com/*", "https://www.randomsaas.com/*"],
+      "js": ["content/directory-launch/openquok-directory-randomsaas.js"],
       "run_at": "document_idle"
     },
     {

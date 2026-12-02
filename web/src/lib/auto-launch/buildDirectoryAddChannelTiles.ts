@@ -18,7 +18,8 @@ export const BUNDLED_DIRECTORY_LOGO_SLUGS = new Set<string>([
 	'indiehub',
 	'alternativeto',
 	'trustpilot',
-	'startupinspire'
+	'startupinspire',
+	'randomsaas'
 ]);
 
 const DIRECTORY_SITE_BRANDED_ICONS: Record<string, BrandedIconName> = {
@@ -32,7 +33,8 @@ const DIRECTORY_SITE_BRANDED_ICONS: Record<string, BrandedIconName> = {
 	indiehub: 'IndieHub',
 	alternativeto: 'AlternativeTo',
 	trustpilot: 'Trustpilot',
-	startupinspire: 'StartupInspire'
+	startupinspire: 'StartupInspire',
+	randomsaas: 'RandomSaaS'
 };
 
 export type LinkDirectorySiteBranding = {

@@ -9,6 +9,7 @@ import { INDIEHUB_LOGIN_URL } from './indiehub.js';
 import { NICK_LAUNCHES_LOGIN_URL } from './nick-launches.js';
 import { OPEN_LAUNCH_LOGIN_URL } from './open-launch.js';
 import { PEERPUSH_LOGIN_URL } from './peerpush.js';
+import { RANDOMSAAS_LOGIN_URL } from './randomsaas.js';
 import { STARTUPINSPIRE_LOGIN_URL } from './startupinspire.js';
 import { TINYLAUNCH_LOGIN_URL } from './tinylaunch.js';
 import { UNEED_LOGIN_URL } from './uneed.js';
@@ -91,6 +92,14 @@ describe('detectDirectorySiteLogin', () => {
 		expect(detectDirectorySiteLogin('alternativeto')).toEqual({
 			loggedIn: false,
 			loginUrl: ALTERNATIVETO_LOGIN_URL
+		});
+	});
+
+	it('dispatches to the randomsaas adapter', () => {
+		document.body.innerHTML = `<header><a href="/submit">Sign in</a></header>`;
+		expect(detectDirectorySiteLogin('randomsaas')).toEqual({
+			loggedIn: false,
+			loginUrl: RANDOMSAAS_LOGIN_URL
 		});
 	});
 

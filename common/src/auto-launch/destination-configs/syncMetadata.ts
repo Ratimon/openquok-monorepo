@@ -17,6 +17,7 @@ import { INDIEHUB_EXTENSION_CONFIG_DERIVATIONS } from './sites/indiehub/sync.js'
 import { ALTERNATIVETO_EXTENSION_CONFIG_DERIVATIONS } from './sites/alternativeto/sync.js';
 import { TRUSTPILOT_EXTENSION_CONFIG_DERIVATIONS } from './sites/trustpilot/sync.js';
 import { STARTUPINSPIRE_EXTENSION_CONFIG_DERIVATIONS } from './sites/startupinspire/sync.js';
+import { RANDOMSAAS_EXTENSION_CONFIG_DERIVATIONS } from './sites/randomsaas/sync.js';
 import { FAZIER_EXTENSION_CONFIG_DERIVATIONS } from './sites/fazier/sync.js';
 import { OPEN_LAUNCH_EXTENSION_CONFIG_DERIVATIONS } from './sites/open-launch/sync.js';
 import { PEERPUSH_EXTENSION_CONFIG_DERIVATIONS } from './sites/peerpush/sync.js';
@@ -58,6 +59,10 @@ export {
 	STARTUPINSPIRE_SITE_KEY,
 } from './sites/startupinspire/sync.js';
 export {
+	RANDOMSAAS_EXTENSION_CONFIG_DERIVATIONS,
+	RANDOMSAAS_SITE_KEY,
+} from './sites/randomsaas/sync.js';
+export {
 	UNEED_EXTENSION_CONFIG_DERIVATIONS,
 	UNEED_INDEPENDENT_FIXTURE_PROVIDER_SLUGS,
 	UNEED_SITE_KEY,
@@ -79,7 +84,8 @@ export const AUTO_LAUNCH_EXTENSION_CONFIG_DERIVATIONS: ExtensionConfigDerivation
 		INDIEHUB_EXTENSION_CONFIG_DERIVATIONS,
 		ALTERNATIVETO_EXTENSION_CONFIG_DERIVATIONS,
 		TRUSTPILOT_EXTENSION_CONFIG_DERIVATIONS,
-		STARTUPINSPIRE_EXTENSION_CONFIG_DERIVATIONS
+		STARTUPINSPIRE_EXTENSION_CONFIG_DERIVATIONS,
+		RANDOMSAAS_EXTENSION_CONFIG_DERIVATIONS
 	);
 
 /** Subset used by extension + destination sync pricing-queue checks. */

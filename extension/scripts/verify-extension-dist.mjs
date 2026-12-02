@@ -21,6 +21,7 @@ const shippedLinkDirectoryLogoSlugs = [
 	'alternativeto',
 	'trustpilot',
 	'startupinspire',
+	'randomsaas',
 ];
 
 const allowedContentScripts = new Set([
@@ -35,6 +36,7 @@ const allowedContentScripts = new Set([
 	'openquok-directory-alternativeto.js',
 	'openquok-directory-trustpilot.js',
 	'openquok-directory-startupinspire.js',
+	'openquok-directory-randomsaas.js',
 	'openquok-dashboard-session.js',
 	'openquok-reddit-submit.js',
 ]);

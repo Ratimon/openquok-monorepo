@@ -1,0 +1,1 @@
+export * from './sites/randomsaas/config.js';

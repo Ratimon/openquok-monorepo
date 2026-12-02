@@ -5,6 +5,7 @@ export { nickLaunchesDirectoryChannel } from '$lib/content/constants/channels/ca
 export { fazierDirectoryChannel } from '$lib/content/constants/channels/catalog/directory-platforms/fazier';
 export { openLaunchDirectoryChannel } from '$lib/content/constants/channels/catalog/directory-platforms/open-launch';
 export { peerpushDirectoryChannel } from '$lib/content/constants/channels/catalog/directory-platforms/peerpush';
+export { randomsaasDirectoryChannel } from '$lib/content/constants/channels/catalog/directory-platforms/randomsaas';
 export { tinylaunchDirectoryChannel } from '$lib/content/constants/channels/catalog/directory-platforms/tinylaunch';
 export { startupinspireDirectoryChannel } from '$lib/content/constants/channels/catalog/directory-platforms/startupinspire';
 export { trustpilotDirectoryChannel } from '$lib/content/constants/channels/catalog/directory-platforms/trustpilot';

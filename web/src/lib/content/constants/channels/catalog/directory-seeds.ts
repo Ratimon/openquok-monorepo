@@ -2,6 +2,7 @@ import type { PublicChannelLandingPageViewModel } from '$lib/content/constants/c
 
 import {
 	alternativetoDirectoryChannel,
+	randomsaasDirectoryChannel,
 	startupinspireDirectoryChannel,
 	trustpilotDirectoryChannel,
 	devhuntDirectoryChannel,
@@ -27,7 +28,8 @@ export const PUBLIC_DIRECTORY_CHANNEL_LANDING_PAGES: readonly PublicChannelLandi
 		indiehubDirectoryChannel,
 		alternativetoDirectoryChannel,
 		startupinspireDirectoryChannel,
-		trustpilotDirectoryChannel
+		trustpilotDirectoryChannel,
+		randomsaasDirectoryChannel
 	];
 
 export type PublicDirectoryChannelFooterEntry = { slug: string; label: string };

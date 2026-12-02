@@ -63,6 +63,7 @@ Build a **product profile** on [My Products](/account/products). Pick a director
 <a href="/channels/alternativeto" title="AlternativeTo"><img src="/icons/link-directory/alternativeto.svg" alt="AlternativeTo" width="32" height="32" /></a>
 <a href="/channels/startupinspire" title="StartupInspire"><img src="/icons/link-directory/startupinspire.svg" alt="StartupInspire" width="32" height="32" /></a>
 <a href="/channels/trustpilot" title="Trustpilot"><img src="/icons/link-directory/trustpilot.svg" alt="Trustpilot" width="32" height="32" /></a>
+<a href="/channels/randomsaas" title="Random SaaS"><img src="/icons/link-directory/randomsaas.svg" alt="Random SaaS" width="32" height="32" /></a>
 <!-- sync:readme-directory-channels:icons:end -->
 </p>
 

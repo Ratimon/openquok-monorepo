@@ -6,6 +6,7 @@ import { INDIEHUB_DIRECTORY_LAUNCH_PROVIDERS } from './indiehub.js';
 import { ALTERNATIVETO_DIRECTORY_LAUNCH_PROVIDERS } from './alternativeto.js';
 import { TRUSTPILOT_DIRECTORY_LAUNCH_PROVIDERS } from './trustpilot.js';
 import { STARTUPINSPIRE_DIRECTORY_LAUNCH_PROVIDERS } from './startupinspire.js';
+import { RANDOMSAAS_DIRECTORY_LAUNCH_PROVIDERS } from './randomsaas.js';
 import { FAZIER_DIRECTORY_LAUNCH_PROVIDERS } from './fazier.js';
 import { OPEN_LAUNCH_DIRECTORY_LAUNCH_PROVIDERS } from './openLaunch.js';
 import { PEERPUSH_DIRECTORY_LAUNCH_PROVIDERS } from './peerpush.js';
@@ -25,6 +26,7 @@ export const directoryLaunchProviders = [
 	...ALTERNATIVETO_DIRECTORY_LAUNCH_PROVIDERS,
 	...TRUSTPILOT_DIRECTORY_LAUNCH_PROVIDERS,
 	...STARTUPINSPIRE_DIRECTORY_LAUNCH_PROVIDERS,
+	...RANDOMSAAS_DIRECTORY_LAUNCH_PROVIDERS,
 ] as const satisfies readonly DirectoryLaunchProvider[];
 
 const providersById = new Map<string, DirectoryLaunchProvider>(
