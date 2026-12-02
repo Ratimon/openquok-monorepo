@@ -140,7 +140,7 @@ Directory site keys, variants, and extension handoff are in [Directory integrati
   <a href="https://www.openquok.com/agents/claude-duet"><img src="./assets/readme/agents-mcp/claude-duet.svg" alt="Claude Duet" width="32" height="32"></a>
 </p>
 
-- <img src="./assets/readme/features/automation.svg" alt="" width="24" height="24" align="top"> **MCP clients.** **Antigravity CLI**, **Android Studio**, **ChatGPT**, **Codex**, **Cursor**, **Claude Code**, **Claude Cowork**, **VS Code / Copilot**, **Devin Desktop**, **Amp**, **Warp**, **Muse Code**, **Grok Build**, and **OpenCode** connect OpenQuok over HTTP with a workspace programmatic token — see [MCP setup guides](https://www.openquok.com/docs/mcp-setup-guides) and [MCP getting started](https://www.openquok.com/docs/getting-started-for-mcp).
+- <img src="./assets/readme/features/automation.svg" alt="" width="24" height="24" align="top"> **MCP clients.** **Antigravity CLI**, **Android Studio**, **ChatGPT**, **Codex**, **Cursor**, **Claude Code**, **Claude** (desktop MCP), **VS Code / Copilot**, **Devin Desktop**, **Amp**, **Warp**, **Muse Code**, **Grok Build**, and **OpenCode** connect OpenQuok over HTTP with a workspace programmatic token — see [MCP setup guides](https://www.openquok.com/docs/mcp-setup-guides) and [MCP getting started](https://www.openquok.com/docs/getting-started-for-mcp).
 
 <p>
   <a href="https://www.openquok.com/agents/antigravity-cli"><img src="./assets/readme/agents-mcp/antigravity-cli.svg" alt="Antigravity CLI" width="32" height="32"></a>
@@ -149,7 +149,7 @@ Directory site keys, variants, and extension handoff are in [Directory integrati
   <a href="https://www.openquok.com/agents/codex"><img src="./assets/readme/agents-mcp/codex.svg" alt="Codex" width="32" height="32"></a>
   <a href="https://www.openquok.com/agents/cursor"><img src="./assets/readme/agents-mcp/cursor.svg" alt="Cursor" width="32" height="32"></a>
   <a href="https://www.openquok.com/agents/claude-code"><img src="./assets/readme/agents-mcp/claude-code.svg" alt="Claude Code" width="32" height="32"></a>
-  <a href="https://www.openquok.com/agents/claude-cowork"><img src="./assets/readme/agents-mcp/claude-cowork.svg" alt="Claude Cowork" width="32" height="32"></a>
+  <a href="https://www.openquok.com/agents/claude"><img src="./assets/readme/agents-mcp/claude.svg" alt="Claude" width="32" height="32"></a>
   <a href="https://www.openquok.com/agents/vscode-copilot"><img src="./assets/readme/agents-mcp/vscode-copilot.svg" alt="VS Code Copilot" width="32" height="32"></a>
   <a href="https://www.openquok.com/agents/devin-desktop"><img src="./assets/readme/agents-mcp/devin-desktop.svg" alt="Devin Desktop" width="32" height="32"></a>
   <a href="https://www.openquok.com/agents/amp"><img src="./assets/readme/agents-mcp/amp.svg" alt="Amp" width="32" height="32"></a>

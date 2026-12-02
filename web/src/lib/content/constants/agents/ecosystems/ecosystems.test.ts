@@ -184,8 +184,8 @@ describe('buildAgentHostEcosystemFaqItems', () => {
 		const page = getPublicAgentHostBySlug('claude-duet');
 		expect(page).toBeDefined();
 		const titles = page!.faqItems.map((item) => item.title);
-		expect(titles.filter((t) => /Claude Code or Claude Cowork/i.test(t))).toHaveLength(1);
-		expect(titles).toContain('How is Claude Duet different from Claude Code or Claude Cowork?');
+		expect(titles.filter((t) => /Claude Code or Claude desktop/i.test(t))).toHaveLength(1);
+		expect(titles).toContain('How is Claude Duet different from Claude Code or Claude desktop?');
 	});
 
 	it('merges Gemini Task host with one Google surface compare FAQ from the ecosystem', () => {

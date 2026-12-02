@@ -32,9 +32,9 @@ INSERT INTO public.listing_tags (
     ),
     (
         'd5f7c000-0000-4000-a000-00000000000d',
-        'Claude Cowork',
-        'claude-cowork',
-        'Claude Cowork organization connector and MCP workflows.'
+        'Claude',
+        'claude',
+        'Anthropic Claude desktop organization connector and MCP workflows.'
     ),
     (
         'd5f7c000-0000-4000-a000-00000000000e',
@@ -150,9 +150,9 @@ INSERT INTO public.listing_tag_groups_listing_tags_association (
     ('d5f7c000-0000-4000-a000-00000000000c', 'd5f7c100-0000-4000-a000-000000000004'), -- claude-code
     ('d5f7c000-0000-4000-a000-000000000010', 'd5f7c100-0000-4000-a000-000000000004'), -- amp
     ('d5f7c000-0000-4000-a000-000000000011', 'd5f7c100-0000-4000-a000-000000000004'), -- warp
-    -- IDE: cursor, claude-cowork, vscode-copilot, devin-desktop
+    -- IDE: cursor, claude, vscode-copilot, devin-desktop
     ('d5f7c000-0000-4000-a000-000000000009', 'd5f7c100-0000-4000-a000-000000000005'), -- cursor
-    ('d5f7c000-0000-4000-a000-00000000000d', 'd5f7c100-0000-4000-a000-000000000005'), -- claude-cowork
+    ('d5f7c000-0000-4000-a000-00000000000d', 'd5f7c100-0000-4000-a000-000000000005'), -- claude
     ('d5f7c000-0000-4000-a000-00000000000e', 'd5f7c100-0000-4000-a000-000000000005'), -- vscode-copilot
     ('d5f7c000-0000-4000-a000-00000000000f', 'd5f7c100-0000-4000-a000-000000000005')  -- devin-desktop
 ON CONFLICT DO NOTHING;

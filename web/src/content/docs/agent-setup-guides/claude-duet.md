@@ -17,7 +17,7 @@ import { Badge, Callout, CardGrid, DocsExternalLink, LinkCard, Steps, TabItem, T
 - For OAuth device login: a browser on your phone or laptop to approve the device link.
 
 <Callout type="warning">
-<p><strong>Claude Duet</strong> is the proactive consumer app with a virtual machine and mobile apps. <a href="/agents/claude-code">Claude Code</a> is the terminal agent with MCP. <a href="/agents/claude-cowork">Claude Cowork</a> is the desktop cowork surface. Each has its own OpenQuok setup guide.</p>
+<p><strong>Claude Duet</strong> is the proactive consumer app with a virtual machine and mobile apps. <a href="/agents/claude-code">Claude Code</a> is the terminal agent with MCP. <a href="/agents/claude">Claude</a> is the desktop app with organization MCP. Each has its own OpenQuok setup guide.</p>
 </Callout>
 
 ## Installation
@@ -94,7 +94,7 @@ Paste into Duet chat on the virtual machine after setup.
 
 <CardGrid>
 <LinkCard title="Claude Code MCP" description="Terminal claude mcp add setup" href="/docs/mcp-setup-guides/claude-code" />
-<LinkCard title="Claude Cowork" description="Desktop custom connector setup" href="/docs/mcp-setup-guides/claude-cowork" />
+<LinkCard title="Claude" description="Desktop custom connector setup" href="/docs/mcp-setup-guides/claude" />
 <LinkCard title="CLI introduction" description="openquok-core commands and auth" href="/docs/getting-started-for-cli" />
 <LinkCard title="Claude Duet landing" description="Proactive agent + OpenQuok overview" href="/agents/claude-duet" />
 </CardGrid>

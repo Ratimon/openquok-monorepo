@@ -15,6 +15,14 @@ import {
 	getRootPathSecretAdminArea
 } from '$lib/area-admin/constants/getRootPathSecretAdminArea';
 import {
+	getRootPathPublicAgent,
+	getRootPathPublicAgents
+} from '$lib/area-public/constants/getRootPathPublicAgents';
+import {
+	PUBLIC_AGENT_LEGACY_MCP_SLUG_REDIRECTS,
+	PUBLIC_MCP_SETUP_GUIDE_LEGACY_SEGMENTS
+} from '$lib/area-public/constants/publicMcpLegacySlugRedirects';
+import {
 	getRootPathPublicSocialAutopilotLanding,
 	PUBLIC_SOCIAL_AUTOPILOT_LANDING_LEGACY_PATH
 } from '$lib/area-public/constants/getRootPathPublicSocialAutopilotLanding';
@@ -136,6 +144,27 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const legacySocialAutopilotPath = route(`/${PUBLIC_SOCIAL_AUTOPILOT_LANDING_LEGACY_PATH}`);
 	if (event.url.pathname === legacySocialAutopilotPath) {
 		redirect(308, route(getRootPathPublicSocialAutopilotLanding()));
+	}
+
+	const agentsRoot = route(`/${getRootPathPublicAgents()}`);
+	for (const [legacySlug, canonicalSlug] of Object.entries(PUBLIC_AGENT_LEGACY_MCP_SLUG_REDIRECTS)) {
+		const legacyBase = `${agentsRoot}/${legacySlug}`;
+		if (event.url.pathname === legacyBase || event.url.pathname.startsWith(`${legacyBase}/`)) {
+			const suffix = event.url.pathname.slice(legacyBase.length);
+			redirect(
+				308,
+				`${route(getRootPathPublicAgent(canonicalSlug))}${suffix}${event.url.search}`
+			);
+		}
+	}
+
+	const mcpGuidesRoot = route('/docs/mcp-setup-guides');
+	for (const [legacySegment, canonicalSegment] of Object.entries(PUBLIC_MCP_SETUP_GUIDE_LEGACY_SEGMENTS)) {
+		const legacyDoc = `${mcpGuidesRoot}/${legacySegment}`;
+		if (event.url.pathname === legacyDoc || event.url.pathname.startsWith(`${legacyDoc}/`)) {
+			const suffix = event.url.pathname.slice(legacyDoc.length);
+			redirect(308, `${mcpGuidesRoot}/${canonicalSegment}${suffix}${event.url.search}`);
+		}
 	}
 
 	const legacyListingManagerPrefix = route(

@@ -237,7 +237,20 @@ Can I still use Grok Bot after usage limits tighten?
 ### FAQ 6 answer (production plain text)
 
 ```
-Yes, if your plan still fits your routine volume. Trim always-on jobs, use fewer named Bots for heavy work, or move stable social routines to Rakazo or OpenClaw```html
+Yes, if your plan still fits your routine volume. Trim always-on jobs, use fewer named Bots for heavy work, or move stable social routines to Rakazo or OpenClaw.
+```
+
+### FAQ 6 answer (HTML — suggested on next edit)
+
+```html
+<p>Yes, if your plan still fits your routine volume. Trim always-on jobs, use fewer named Bots for heavy work, or move stable social routines to <a href="/agents/rakazo">Rakazo</a> or <a href="/agents/openclaw">OpenClaw</a>. Keep Grok Bot for ad hoc teammate tasks.</p>
+```
+
+---
+
+## content (HTML source)
+
+```html
 <p>In early November 2026, xAI leadership said publicly that the cost to run Grok Bot was too high for current revenue.</p>
 
 <img class="mx-auto block h-auto w-auto max-h-[min(70vh,26rem)] max-w-full rounded-md border border-base-300" src="https://abkydcstowozoggfxaei.supabase.co/storage/v1/object/public/blog_images/aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.9524618100885639.png" alt="Elon Musk states that Grok Bot experience high serving costs" data-storage-path="aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.9524618100885639.png"><p>Many users also reported weekly usage limits filling earlier than before. Grok Bot is still a strong xAI teammate for some teams. The open question is what to run next when you need predictable load, self-host control, or a lower ops surprise bill.</p>

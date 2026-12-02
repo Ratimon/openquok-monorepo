@@ -7,7 +7,7 @@ import { getMcpVerifyMockThemeForClient } from '$lib/ui/templates/device-mocks/s
 export type McpWorkflowDirectoryLaunchMockContentId =
 	| 'mcp-directory-launch-cursor'
 	| 'mcp-directory-launch-claude-code'
-	| 'mcp-directory-launch-claude-cowork'
+	| 'mcp-directory-launch-claude'
 	| 'mcp-directory-launch-chatgpt'
 	| 'mcp-directory-launch-vscode-copilot'
 	| 'mcp-directory-launch-devin-desktop'

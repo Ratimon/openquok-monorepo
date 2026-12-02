@@ -173,7 +173,7 @@ const LANDING_HERO_TITLE_HIGHLIGHT_WORDS = [
 	'Antigravity CLI',
 	'Android Studio',
 	'Devin Desktop',
-	'Claude Cowork',
+	'Claude',
 	'Claude Code',
 	'Muse Code',
 	'MCP servers',

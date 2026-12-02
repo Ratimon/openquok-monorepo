@@ -1,6 +1,6 @@
 ---
 title: MCP Client Setup
-description: Configure Cursor, Claude Code, Claude Cowork, ChatGPT, Codex, VS Code, and other MCP clients to connect to OpenQuok.
+description: Configure Cursor, Claude Code, Claude desktop, ChatGPT, Codex, VS Code, and other MCP clients to connect to OpenQuok.
 order: 1
 lastUpdated: 2026-09-25
 ---
@@ -13,7 +13,7 @@ import { Badge, Callout, CardGrid, LinkCard, Steps } from '$lib/ui/components/do
 
 <Steps
 	howToName="MCP Client Setup"
-	howToDescription="Configure Cursor, Claude Code, Claude Cowork, ChatGPT, Codex, VS Code, and other MCP clients to connect to OpenQuok HTTP streaming."
+	howToDescription="Configure Cursor, Claude Code, Claude desktop, ChatGPT, Codex, VS Code, and other MCP clients to connect to OpenQuok HTTP streaming."
 >
 
 ### Generate a programmatic token
@@ -72,7 +72,7 @@ For step-by-step guides with troubleshooting, see <a href="/docs/mcp-setup-guide
 | Client | Config location | Guide |
 | --- | --- | --- |
 | <Badge text="Claude Code" variant="default" /> | Terminal <Badge text="claude mcp add" variant="default" /> command | <a href="/docs/mcp-setup-guides/claude-code">Claude Code</a> |
-| <Badge text="Claude Cowork" variant="default" /> | Custom connector or <Badge text="managedMcpServers" variant="param" /> entry | <a href="/docs/mcp-setup-guides/claude-cowork">Claude Cowork</a> |
+| <Badge text="Claude" variant="default" /> | Custom connector or <Badge text="managedMcpServers" variant="param" /> entry | <a href="/docs/mcp-setup-guides/claude">Claude (desktop)</a> |
 | <Badge text="ChatGPT" variant="default" /> | Custom connector. Paste the MCP URL with your token. | <a href="/docs/mcp-setup-guides/chatgpt">ChatGPT</a> |
 | <Badge text="Cursor" variant="default" /> | <Badge text=".cursor/mcp.json" variant="path" /> | <a href="/docs/mcp-setup-guides/cursor">Cursor</a> |
 | <Badge text="VS Code / Copilot" variant="default" /> | <Badge text=".vscode/mcp.json" variant="path" /> | <a href="/docs/mcp-setup-guides/vscode-copilot">VS Code / Copilot</a> |

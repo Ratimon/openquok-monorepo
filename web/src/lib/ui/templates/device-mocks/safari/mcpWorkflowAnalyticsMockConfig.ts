@@ -7,7 +7,7 @@ import { getMcpVerifyMockThemeForClient } from '$lib/ui/templates/device-mocks/s
 export type McpWorkflowAnalyticsMockContentId =
 	| 'mcp-analytics-cursor'
 	| 'mcp-analytics-claude-code'
-	| 'mcp-analytics-claude-cowork'
+	| 'mcp-analytics-claude'
 	| 'mcp-analytics-chatgpt'
 	| 'mcp-analytics-vscode-copilot'
 	| 'mcp-analytics-devin-desktop'

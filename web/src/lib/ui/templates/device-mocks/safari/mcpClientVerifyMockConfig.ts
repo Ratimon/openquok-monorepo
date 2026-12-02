@@ -7,7 +7,7 @@ import { MCP_CLIENT_DOCS_SLUG } from '$lib/developers/utils/getMcpClientConfig';
 export type McpVerifySafariMockContentId =
 	| 'mcp-verify-cursor'
 	| 'mcp-verify-claude-code'
-	| 'mcp-verify-claude-cowork'
+	| 'mcp-verify-claude'
 	| 'mcp-verify-chatgpt'
 	| 'mcp-verify-vscode-copilot'
 	| 'mcp-verify-devin-desktop'
@@ -23,7 +23,7 @@ export type McpVerifySafariMockContentId =
 export type McpInstallSafariMockContentId =
 	| 'mcp-install-cursor'
 	| 'mcp-install-claude-code'
-	| 'mcp-install-claude-cowork'
+	| 'mcp-install-claude'
 	| 'mcp-install-chatgpt'
 	| 'mcp-install-vscode-copilot'
 	| 'mcp-install-devin-desktop'
@@ -86,10 +86,10 @@ const THEMES: Record<McpClient, McpClientVerifyMockTheme> = {
 		accentSoftClass: 'bg-[#d77655]/15 text-[#f0c4b2]',
 		borderClass: 'border-white/10'
 	},
-	'Claude Cowork': {
+	Claude: {
 		layout: 'cowork',
-		mockUrl: 'claude.com/cowork',
-		productLabel: 'Claude Cowork',
+		mockUrl: 'claude.com',
+		productLabel: 'Claude',
 		panelLabel: 'Connectors',
 		icon: icons.ClaudeGlyph.name,
 		surfaceClass: 'bg-[#f7f3ef]',

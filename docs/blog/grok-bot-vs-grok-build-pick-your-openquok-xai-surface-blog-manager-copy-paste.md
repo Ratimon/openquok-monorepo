@@ -15,7 +15,7 @@
 | 2 | `aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.8485235199119804.png` | Login with Grok bot + OpenQuok | After the first paragraph under **Grok Bot at a glance** |
 | 3 | `aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.6248772751700832.png` | Setup OpenQuok with Grok Build | After the first paragraph under **Grok Build at a glance** (terminal TUI) |
 
-**Note (2026-12-02):** Production HTML currently has **zero** inline images (lost in CMS refresh). This pack restores the three historical inline images; live still has cover only until you re-paste `content`.
+**Note (2026-12-02):** Live `content` has **three** inline images again (`139597…`, `848523…`, `624877…`). Keep them when you paste this pack. Re-paste **FAQ #4–#7** from this file if production still shows outdated Cursor / Claude Cowork wording in the accordion.
 
 ---
 

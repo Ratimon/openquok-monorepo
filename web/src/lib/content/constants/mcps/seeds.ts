@@ -6,7 +6,7 @@ import { chatgptMcpSeed } from '$lib/content/constants/mcps/hosts/chatgpt';
 import { codexMcpSeed } from '$lib/content/constants/mcps/hosts/codex';
 import { cursorMcpSeed } from '$lib/content/constants/mcps/hosts/cursor';
 import { claude_codeMcpSeed } from '$lib/content/constants/mcps/hosts/claude-code';
-import { claude_coworkMcpSeed } from '$lib/content/constants/mcps/hosts/claude-cowork';
+import { claudeMcpSeed } from '$lib/content/constants/mcps/hosts/claude';
 import { vscode_copilotMcpSeed } from '$lib/content/constants/mcps/hosts/vscode-copilot';
 import { devin_desktopMcpSeed } from '$lib/content/constants/mcps/hosts/devin-desktop';
 import { ampMcpSeed } from '$lib/content/constants/mcps/hosts/amp';
@@ -23,7 +23,7 @@ export const MCP_LANDING_SEEDS: readonly McpLandingSeed[] = [
 	codexMcpSeed,
 	cursorMcpSeed,
 	claude_codeMcpSeed,
-	claude_coworkMcpSeed,
+	claudeMcpSeed,
 	vscode_copilotMcpSeed,
 	devin_desktopMcpSeed,
 	ampMcpSeed,

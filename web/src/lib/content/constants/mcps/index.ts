@@ -17,7 +17,7 @@ export { chatgptMcpSeed } from '$lib/content/constants/mcps/hosts/chatgpt';
 export { codexMcpSeed } from '$lib/content/constants/mcps/hosts/codex';
 export { cursorMcpSeed } from '$lib/content/constants/mcps/hosts/cursor';
 export { claude_codeMcpSeed } from '$lib/content/constants/mcps/hosts/claude-code';
-export { claude_coworkMcpSeed } from '$lib/content/constants/mcps/hosts/claude-cowork';
+export { claudeMcpSeed } from '$lib/content/constants/mcps/hosts/claude';
 export { vscode_copilotMcpSeed } from '$lib/content/constants/mcps/hosts/vscode-copilot';
 export { devin_desktopMcpSeed } from '$lib/content/constants/mcps/hosts/devin-desktop';
 export { ampMcpSeed } from '$lib/content/constants/mcps/hosts/amp';

@@ -117,7 +117,7 @@
 			<AbstractIcon name={theme.icon} class="size-7 shrink-0" width="28" height="28" />
 			<div>
 				<p class="text-lg font-semibold text-[#2b211c]">{theme.productLabel}</p>
-				<p class="text-sm text-[#6f5f55]">Cowork session</p>
+				<p class="text-sm text-[#6f5f55]">{theme.productLabel} session</p>
 			</div>
 		</header>
 

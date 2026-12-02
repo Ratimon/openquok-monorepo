@@ -40,8 +40,8 @@ describe('getMcpClientConfig', () => {
 		expect(config).toContain(`${MCP_BASE}/mcp/${API_KEY}`);
 	});
 
-	it('generates Claude Cowork managed server entry', () => {
-		const { config } = getMcpClientConfig('Claude Cowork', 'header', MCP_BASE, API_KEY);
+	it('generates Claude desktop managed server entry', () => {
+		const { config } = getMcpClientConfig('Claude', 'header', MCP_BASE, API_KEY);
 		const parsed = JSON.parse(config) as Array<{
 			name: string;
 			url: string;

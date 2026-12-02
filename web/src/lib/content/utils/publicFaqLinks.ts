@@ -246,7 +246,7 @@ export const publicFaqHref = {
 	tucanoAgentGuide: faqHrefDocs('agent-setup-guides/tucano'),
 	claudeDuetAgentGuide: faqHrefDocs('agent-setup-guides/claude-duet'),
 	claudeCodeLanding: faqHrefAgent('claude-code'),
-	claudeCoworkLanding: faqHrefAgent('claude-cowork'),
+	claudeDesktopLanding: faqHrefAgent('claude'),
 	blogBufferAlternatives: faqHrefBlogPost(
 		'best-buffer-alternatives-for-teams-that-approve-ai-content-before-posting'
 	),

@@ -68,7 +68,7 @@ export const PUBLIC_AGENTS_HUB = {
 			{
 				title: 'When should I choose an MCP client?',
 				description:
-					'Choose an MCP client when OpenQuok lives in your editor or terminal. You get native tool calls. You do not install a skill. In late 2026, xAI unifies Cursor coding products under the <a href="/agents/grok-build">Grok Build</a> brand. Use <a href="/agents/cursor">Cursor</a> setup for the desktop app (<code>.cursor/mcp.json</code>). Use Grok Build setup for the terminal TUI (<code>grok mcp add</code>). Claude Code and Codex fit other repo workflows.'
+					'Choose an MCP client when OpenQuok lives in your editor or terminal. You get native tool calls. You do not install a skill. In late 2026, xAI unifies Cursor coding products under the <a href="/agents/grok-build">Grok Build</a> brand. Use <a href="/agents/cursor">Cursor</a> setup for the desktop app (<code>.cursor/mcp.json</code>). Use Grok Build setup for the terminal TUI (<code>grok mcp add</code>). Use <a href="/agents/claude-code">Claude Code</a> for the terminal, <a href="/agents/claude">Claude</a> for the desktop organization MCP, and Codex when OpenAI’s CLI is home.'
 			},
 			{
 				title: 'How do I pay for agent hosts vs MCP clients?',
@@ -78,7 +78,7 @@ export const PUBLIC_AGENTS_HUB = {
 			{
 				title: 'What is the MCP host vs MCP client?',
 				description:
-					'The MCP host is the app you use, such as Cursor or Claude Desktop. It opens one MCP client session per connected server, including OpenQuok. We call Cursor, Codex, and Claude Code MCP clients because that matches how developers name their tools.'
+					'The MCP host is the app you use, such as Cursor, <a href="/agents/claude">Claude</a> desktop, or Claude Code. It opens one MCP client session per connected server, including OpenQuok. We call Cursor, Codex, Claude Code, and Claude desktop MCP clients because that matches how developers name their tools.'
 			},
 			{
 				title: 'Does OpenQuok work with both paths at the same time?',

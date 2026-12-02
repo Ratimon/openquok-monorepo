@@ -1,8 +1,8 @@
 ---
-title: Claude Cowork
-description: Connect OpenQuok MCP to Claude Cowork via custom connectors or managedMcpServers organization settings.
+title: Claude
+description: Connect OpenQuok MCP to Claude on the desktop app via custom connectors or managedMcpServers organization settings.
 order: 3
-lastUpdated: 2026-07-22
+lastUpdated: 2026-12-02
 ---
 
 <script>
@@ -11,18 +11,18 @@ import { Badge, Callout, CardGrid, DocsExternalLink, LinkCard, Steps, TabItem, T
 
 ## Prerequisites
 
-- Access to Claude Cowork organization settings (admin or connector manager).
+- Access to Claude organization settings on the desktop app (admin or connector manager).
 - An OpenQuok programmatic token (<Badge text="opo_" variant="default" />) scoped to the workspace whose channels agents should manage.
 
 ## Overview
 
-Claude Cowork registers remote MCP servers at the **organization** level — either through the **Custom connectors** UI or a <Badge text="managedMcpServers" variant="param" /> JSON block in org settings. OpenQuok uses **streamable HTTP** transport; server name should be <Badge text="openquok" variant="default" />.
+Claude registers remote MCP servers at the **organization** level — either through the **Custom connectors** UI or a <Badge text="managedMcpServers" variant="param" /> JSON block in org settings. OpenQuok uses **streamable HTTP** transport; server name should be <Badge text="openquok" variant="default" />. This is the desktop MCP surface (formerly branded Cowork). It is not <a href="/agents/claude-code">Claude Code</a> and not <a href="/agents/claude-duet">Claude Duet</a>.
 
 ## Setup
 
 <Steps
-	howToName="Claude Cowork Setup"
-	howToDescription="Connect OpenQuok MCP to Claude Cowork via custom connectors."
+	howToName="Claude desktop MCP setup"
+	howToDescription="Connect OpenQuok MCP to Claude via custom connectors."
 >
 
 ### Generate your token
@@ -33,7 +33,7 @@ In the OpenQuok app, open <Badge text="Account" variant="default" /> → <Badge 
 
 ### Add the connector JSON
 
-Paste one of the following arrays into Custom connectors or <Badge text="managedMcpServers" variant="param" /> (exact field name depends on your Cowork admin console):
+Paste one of the following arrays into Custom connectors or <Badge text="managedMcpServers" variant="param" /> (exact field name depends on your organization admin console):
 
 <Tabs items={["Authorization header", "API key in URL"]}>
 <TabItem label="Authorization header">
@@ -69,11 +69,11 @@ Paste one of the following arrays into Custom connectors or <Badge text="managed
 
 ### Save and propagate
 
-Save organization settings. Cowork members may need to start a **new session** before <Badge text="openquok" variant="default" /> tools appear.
+Save organization settings. Members may need to start a **new session** before <Badge text="openquok" variant="default" /> tools appear.
 
 ### Verify
 
-In a Cowork chat, ask:
+In a Claude desktop chat, ask:
 
 Paste the prompts under **Copy-paste prompts** below.
 
@@ -101,6 +101,7 @@ Replace <Badge text="https://api.openquok.com" variant="new" /> with your <Badge
 
 <CardGrid>
 <LinkCard title="Claude Code" description="Terminal claude mcp add setup" href="/docs/mcp-setup-guides/claude-code" />
+<LinkCard title="Claude + OpenQuok" description="Agent landing for Claude desktop MCP" href="/agents/claude" />
 <LinkCard title="MCP clients overview" description="All supported MCP client guides" href="/docs/mcp-setup-guides" />
 <LinkCard title="MCP introduction" description="Endpoints and authentication" href="/docs/getting-started-for-mcp" />
 <LinkCard title="Tools reference" description="v1 tool schemas" href="/docs/mcp-references/tools" />

@@ -72,7 +72,7 @@ const ECOSYSTEM_PROFILES: Record<AgentHostEcosystemId, AgentHostEcosystem> = {
 		id: 'anthropic-claude',
 		firstClassChannelSlugs: [],
 		relatedAgentSlugs: ['claude-duet'],
-		relatedMcpSlugs: ['claude-code', 'claude-cowork']
+		relatedMcpSlugs: ['claude-code', 'claude']
 	}
 };
 
@@ -94,7 +94,7 @@ export const MCP_CLIENT_ECOSYSTEM_BY_SLUG: Readonly<Record<string, AgentHostEcos
 	'antigravity-cli': 'google-gemini',
 	'android-studio': 'google-gemini',
 	'claude-code': 'anthropic-claude',
-	'claude-cowork': 'anthropic-claude'
+	claude: 'anthropic-claude'
 };
 
 function normalizeHostSlug(slug: string): string {
@@ -246,8 +246,8 @@ function metaOwnedFirstClassChannelFaqDescription(agentSlug: string, docsPath: s
 function anthropicClaudeSurfaceCompareFaqDescription(): string {
 	const claudeDuet = faqLink(publicFaqHref.claudeDuetLanding, 'Claude Duet');
 	const claudeCode = faqLink(publicFaqHref.claudeCodeLanding, 'Claude Code');
-	const claudeCowork = faqLink(publicFaqHref.claudeCoworkLanding, 'Claude Cowork');
-	return `${claudeDuet} is Anthropic’s proactive agent on iOS, Android, and claude.ai — morning briefs, background tasks on a virtual machine, and skills from your Claude account. ${claudeCode} is the terminal coding agent with claude mcp add. ${claudeCowork} is the desktop cowork surface with custom connectors. Same OpenQuok workspace and approval flow. Pick Claude Duet for mobile-first proactive work. Pick Claude Code when the shell is home. Pick Claude Cowork for desktop cowork sessions.`;
+	const claudeDesktop = faqLink(publicFaqHref.claudeDesktopLanding, 'Claude');
+	return `${claudeDuet} is Anthropic’s proactive agent on iOS, Android, and claude.ai — morning briefs, background tasks on a virtual machine, and skills from your Claude account. ${claudeCode} is the terminal coding agent with claude mcp add. ${claudeDesktop} is the desktop app with organization custom connectors (formerly Cowork). Same OpenQuok workspace and approval flow. Pick Claude Duet for mobile-first proactive work. Pick Claude Code when the shell is home. Pick Claude on desktop for org MCP sessions.`;
 }
 
 function googleGeminiSurfaceCompareFaqDescription(): string {
@@ -313,7 +313,7 @@ export function buildAgentHostEcosystemFaqItems(hostSlug: string): PublicFaqItem
 	if (ecosystemId === 'anthropic-claude' && slug === 'claude-duet') {
 		return [
 			{
-				title: 'How is Claude Duet different from Claude Code or Claude Cowork?',
+				title: 'How is Claude Duet different from Claude Code or Claude desktop?',
 				description: anthropicClaudeSurfaceCompareFaqDescription()
 			},
 			{
@@ -431,16 +431,16 @@ export function buildMcpClientEcosystemFaqItems(mcpSlug: string): PublicFaqItem[
 	if (slug === 'claude-code') {
 		return [
 			{
-				title: 'How is Claude Code different from Claude Duet or Claude Cowork?',
+				title: 'How is Claude Code different from Claude Duet or Claude desktop?',
 				description: anthropicClaudeSurfaceCompareFaqDescription()
 			}
 		];
 	}
 
-	if (slug === 'claude-cowork') {
+	if (slug === 'claude') {
 		return [
 			{
-				title: 'How is Claude Cowork different from Claude Duet or Claude Code?',
+				title: 'How is Claude desktop different from Claude Duet or Claude Code?',
 				description: anthropicClaudeSurfaceCompareFaqDescription()
 			}
 		];
@@ -607,7 +607,7 @@ export function buildAgentChannelEcosystemFaqItems(params: {
 		return [
 			{
 				title: 'How do I run a faceless YouTube channel with Claude?',
-				description: `Use Claude Duet (or ${faqLink(publicFaqHref.claudeCodeLanding, 'Claude Code')} / ${faqLink(publicFaqHref.claudeCoworkLanding, 'Claude Cowork')}) for scripts and local render skills, then queue approved MP4s through OpenQuok. The ${faqLink(publicFaqHref.blogClaudeFacelessYoutube, 'Claude faceless YouTube guide')} covers mini docs, explainers, animation, and cross-posting to Facebook and TikTok.`
+				description: `Use Claude Duet (or ${faqLink(publicFaqHref.claudeCodeLanding, 'Claude Code')} / ${faqLink(publicFaqHref.claudeDesktopLanding, 'Claude')}) for scripts and local render skills, then queue approved MP4s through OpenQuok. The ${faqLink(publicFaqHref.blogClaudeFacelessYoutube, 'Claude faceless YouTube guide')} covers mini docs, explainers, animation, and cross-posting to Facebook and TikTok.`
 			}
 		];
 	}
@@ -930,7 +930,7 @@ export function buildAgentHostEcosystemChannelSiblingGridHubDescription(
 	}
 
 	if (ecosystemId === 'anthropic-claude' && agent.length > 0) {
-		return `Pick a channel for ${agent} and Claude-aligned workflows. Compare Claude Code and Claude Cowork on the integrations grid when you evaluate MCP surfaces.`;
+		return `Pick a channel for ${agent} and Claude-aligned workflows. Compare Claude Code and Claude on the integrations grid when you evaluate MCP surfaces.`;
 	}
 
 	return buildPublicAgentChannelSiblingGridHubDescription(agent);

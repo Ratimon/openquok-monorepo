@@ -31,7 +31,7 @@ export const claudeDuetAgent = {
 		'Claude Duet scheduling',
 		'Anthropic proactive agent',
 		'Claude Duet vs Claude Code',
-		'Claude Duet vs Claude Cowork',
+		'Claude Duet vs Claude desktop',
 		'Claude Duet vs Grok Bot',
 		'openquok-core Claude skill',
 		'Claude virtual machine scheduling',
@@ -223,9 +223,9 @@ openquok posts:list --status draft`
 				feature: 'Multi-workspace isolation — scoped tokens per brand'
 			},
 			{
-				pain: 'Confusing Claude Cowork desktop sessions with the Duet app',
+				pain: 'Confusing Claude desktop sessions with the Duet app',
 				feature:
-					'Clear split: Claude Duet here; Claude Cowork and Claude Code MCP guides stay separate'
+					'Clear split: Claude Duet here; Claude desktop and Claude Code MCP guides stay separate'
 			}
 		]
 	},
@@ -246,7 +246,7 @@ openquok posts:list --status draft`
 	faqSubtitle: 'Frequently asked questions',
 	faqTitle: 'Claude Duet + OpenQuok, answered',
 	faqDescription:
-		'What Claude Duet is, how it differs from Claude Code and Claude Cowork, preview eligibility, openquok-core install, and human approval.',
+		'What Claude Duet is, how it differs from Claude Code and Claude desktop MCP, preview eligibility, openquok-core install, and human approval.',
 	faqItems: [
 		{
 			title: 'What is Claude Duet?',

@@ -3,7 +3,7 @@ import { normalizeApiBaseUrl } from '$lib/utils/path';
 
 export const MCP_CLIENTS = [
 	'Claude Code',
-	'Claude Cowork',
+	'Claude',
 	'ChatGPT',
 	'Cursor',
 	'VS Code / Copilot',
@@ -26,7 +26,7 @@ export const MCP_TOKEN_PLACEHOLDER = 'opo_your_programmatic_token';
 
 export const MCP_CLIENT_DOCS_SLUG: Record<McpClient, string> = {
 	'Claude Code': 'claude-code',
-	'Claude Cowork': 'claude-cowork',
+	Claude: 'claude',
 	ChatGPT: 'chatgpt',
 	Cursor: 'cursor',
 	'VS Code / Copilot': 'vscode-copilot',
@@ -72,7 +72,7 @@ export function getMcpClientConfig(
 					config: `claude mcp add ${MCP_SERVER_NAME} --transport http --url "${urlWithKey}"`,
 					hint: 'Run this command in your terminal.'
 				};
-			case 'Claude Cowork':
+			case 'Claude':
 				return {
 					config: json([
 						{
@@ -81,7 +81,7 @@ export function getMcpClientConfig(
 							transport: 'http'
 						}
 					]),
-					hint: 'Add via Custom connectors or managedMcpServers in Cowork organization settings.'
+					hint: 'Add via Custom connectors or managedMcpServers in Claude organization settings.'
 				};
 			case 'ChatGPT':
 				return {
@@ -169,7 +169,7 @@ export function getMcpClientConfig(
 				config: `claude mcp add ${MCP_SERVER_NAME} \\\n  --transport http \\\n  --header "Authorization: ${bearer}" \\\n  "${urlBase}"`,
 				hint: 'Run this command in your terminal.'
 			};
-		case 'Claude Cowork':
+		case 'Claude':
 			return {
 				config: json([
 					{
@@ -179,7 +179,7 @@ export function getMcpClientConfig(
 						headers: { Authorization: bearer }
 					}
 				]),
-				hint: 'Add via Custom connectors or managedMcpServers in Cowork organization settings.'
+				hint: 'Add via Custom connectors or managedMcpServers in Claude organization settings.'
 			};
 		case 'ChatGPT':
 			return {

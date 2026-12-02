@@ -93,7 +93,7 @@ Use your <Badge text="BACKEND_DOMAIN_URL" variant="envBackend" /> origin instead
 
 <CardGrid>
 <LinkCard title="MCP clients overview" description="All supported MCP client guides" href="/docs/mcp-setup-guides" />
-<LinkCard title="Claude Cowork" description="Organization-wide MCP for Cowork" href="/docs/mcp-setup-guides/claude-cowork" />
+<LinkCard title="Claude" description="Organization-wide MCP on the desktop app" href="/docs/mcp-setup-guides/claude" />
 <LinkCard title="MCP examples" description="Scheduling workflows by platform" href="/docs/mcp-examples" />
 <LinkCard title="Tools reference" description="schedulePostTool and integrationSchema" href="/docs/mcp-references/tools" />
 </CardGrid>

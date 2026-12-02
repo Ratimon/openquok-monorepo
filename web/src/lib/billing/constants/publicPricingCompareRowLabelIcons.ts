@@ -14,7 +14,7 @@ const MCP_SERVER_COMPARE_ICON_SLUGS = [
 	'chatgpt',
 	'codex',
 	'warp',
-	'claude-cowork',
+	'claude',
 	'vscode-copilot',
 	'grok-build'
 ] as const;

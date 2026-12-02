@@ -97,12 +97,12 @@ export const audienceTailoredCardByMcpSlug: Readonly<Record<string, AudienceCard
 			'Claude Code fits terminal and repo sessions with claude mcp add. Claude Duet is the proactive app with a virtual machine. You can still schedule every other supported network from the same workspace.',
 		containerClass: CARD_CONTAINER_CLASS
 	},
-	'claude-cowork': {
+	claude: {
 		iconName: icons.Claude.name,
 		iconClass: 'text-orange-400',
 		title: 'Claude lab in one workspace',
 		description:
-			'Claude Cowork fits desktop cowork with custom connectors. Claude Duet is the proactive mobile and web agent. You can still schedule every other supported network from the same workspace.',
+			'Claude on desktop fits organization MCP with custom connectors. Claude Duet is the proactive mobile and web agent. You can still schedule every other supported network from the same workspace.',
 		containerClass: CARD_CONTAINER_CLASS
 	}
 };

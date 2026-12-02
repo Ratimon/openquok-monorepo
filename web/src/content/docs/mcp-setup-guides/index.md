@@ -28,7 +28,7 @@ For **agent hosts** that run the CLI skill (OpenClaw, Hermes Agent, Grok Bot, Ra
 <LinkCard title="Codex" description="Add OpenQuok MCP servers in Codex config.toml." href="/docs/mcp-setup-guides/codex" />
 <LinkCard title="Cursor" description="Add OpenQuok in .cursor/mcp.json. Use Agent and Composer." href="/docs/mcp-setup-guides/cursor" />
 <LinkCard title="Claude Code" description="Add OpenQuok with claude mcp add over HTTP." href="/docs/mcp-setup-guides/claude-code" />
-<LinkCard title="Claude Cowork" description="Add OpenQuok with custom connectors or managedMcpServers." href="/docs/mcp-setup-guides/claude-cowork" />
+<LinkCard title="Claude" description="Add OpenQuok with custom connectors or managedMcpServers on the desktop app." href="/docs/mcp-setup-guides/claude" />
 <LinkCard title="VS Code / Copilot" description="Add OpenQuok in .vscode/mcp.json for GitHub Copilot." href="/docs/mcp-setup-guides/vscode-copilot" />
 <LinkCard title="Devin Desktop" description="Add OpenQuok in ~/.codeium/mcp_config.json for Devin Local." href="/docs/mcp-setup-guides/devin-desktop" />
 <LinkCard title="Amp" description="Add OpenQuok with amp mcp add or Amp settings.json." href="/docs/mcp-setup-guides/amp" />

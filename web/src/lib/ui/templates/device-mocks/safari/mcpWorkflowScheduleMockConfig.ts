@@ -7,7 +7,7 @@ import { getMcpVerifyMockThemeForClient } from '$lib/ui/templates/device-mocks/s
 export type McpWorkflowScheduleMockContentId =
 	| 'mcp-workflow-cursor'
 	| 'mcp-workflow-claude-code'
-	| 'mcp-workflow-claude-cowork'
+	| 'mcp-workflow-claude'
 	| 'mcp-workflow-chatgpt'
 	| 'mcp-workflow-vscode-copilot'
 	| 'mcp-workflow-devin-desktop'
