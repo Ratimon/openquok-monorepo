@@ -43,6 +43,7 @@ export const load: PageLoad = async ({ parent, data }) => {
 			heroSubtitle: string;
 			showHubFaq: boolean;
 			statsVm?: BuildBacklinksHubStatsViewModel | null;
+			statsShowCategories?: boolean;
 			listingsBreadcrumb: {
 				kind: ListingsHubBreadcrumbKind;
 				variant: ListingsHubBreadcrumbVariant;
@@ -74,6 +75,7 @@ export const load: PageLoad = async ({ parent, data }) => {
 			heroSubtitle: serverData.heroSubtitle,
 			showHubFaq: serverData.showHubFaq,
 			statsVm: serverData.statsVm ?? null,
+			statsShowCategories: serverData.statsShowCategories !== false,
 			listingsBreadcrumb: serverData.listingsBreadcrumb
 		};
 	}

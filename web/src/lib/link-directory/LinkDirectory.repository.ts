@@ -190,16 +190,21 @@ export class LinkDirectoryRepository {
 		}, { sites: [], count: 0 });
 	}
 
-	async getPublishedHubStats(fetch?: typeof globalThis.fetch): Promise<{
+	async getPublishedHubStats(
+		fetch?: typeof globalThis.fetch,
+		options?: { categorySlug?: string }
+	): Promise<{
 		siteCount: number;
 		opportunityCount: number;
 		freeOrFreemiumOpportunityCount: number;
 		quickWinOpportunityCount: number;
 	} | null> {
 		return withOptionalCmsFallback(async () => {
+			const categorySlug = options?.categorySlug?.trim();
+			const query = categorySlug ? { categorySlug } : undefined;
 			const { data: statsDto, ok } = await this.httpGateway.get<PublishedHubStatsResponseDto>(
 				this.config.endpoints.getPublishedHubStats,
-				undefined,
+				query,
 				publicCmsServerRequestOptions(fetch)
 			);
 

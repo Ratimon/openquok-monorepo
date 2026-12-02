@@ -45,9 +45,11 @@ import type {
 export class LinkDirectoryController {
     constructor(private readonly linkDirectoryService: LinkDirectoryService) {}
 
-    getPublishedHubStats = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
+    getPublishedHubStats = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         try {
-            const stats = await this.linkDirectoryService.getPublishedHubStats();
+            const categorySlug =
+                typeof req.query.categorySlug === "string" ? req.query.categorySlug.trim() : undefined;
+            const stats = await this.linkDirectoryService.getPublishedHubStats(categorySlug);
             res.status(200).json({
                 success: true,
                 data: stats,

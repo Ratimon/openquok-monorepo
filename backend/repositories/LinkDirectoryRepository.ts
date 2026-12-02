@@ -763,24 +763,85 @@ export class LinkDirectoryRepository {
         return { ...site, opportunities };
     }
 
-    async findPublishedHubStats(): Promise<{
+    private async findPublishedSiteIdsByCategoryId(categoryId: string): Promise<string[]> {
+        const { data, error } = await this.supabase
+            .from(TABLE_SITES)
+            .select("id")
+            .eq("is_admin_published", true)
+            .eq("category_id", categoryId);
+
+        if (error) {
+            throw new DatabaseError(`Error fetching published site ids for category: ${error.message}`, {
+                cause: error as unknown as Error,
+                operation: "select",
+            });
+        }
+
+        const ids: string[] = [];
+        for (const row of data ?? []) {
+            if (row.id) ids.push(row.id as string);
+        }
+        return ids;
+    }
+
+    private emptyPublishedHubStats(): {
+        siteCount: number;
+        opportunityCount: number;
+        freeOrFreemiumOpportunityCount: number;
+        quickWinOpportunityCount: number;
+    } {
+        return {
+            siteCount: 0,
+            opportunityCount: 0,
+            freeOrFreemiumOpportunityCount: 0,
+            quickWinOpportunityCount: 0,
+        };
+    }
+
+    async findPublishedHubStats(options?: { categorySlug?: string }): Promise<{
         siteCount: number;
         opportunityCount: number;
         freeOrFreemiumOpportunityCount: number;
         quickWinOpportunityCount: number;
     }> {
-        const publishedOpportunity = () =>
-            this.supabase
+        const categorySlug = options?.categorySlug?.trim();
+        let siteIdFilter: string[] | undefined;
+        let categoryId: string | null = null;
+
+        if (categorySlug) {
+            categoryId = await this.findCategoryIdBySlug(categorySlug);
+            if (!categoryId) {
+                return this.emptyPublishedHubStats();
+            }
+            const siteIds = await this.findPublishedSiteIdsByCategoryId(categoryId);
+            if (siteIds.length === 0) {
+                return this.emptyPublishedHubStats();
+            }
+            siteIdFilter = siteIds;
+        }
+
+        const publishedOpportunity = () => {
+            let query = this.supabase
                 .from(TABLE_OPPORTUNITIES)
                 .select("id", { count: "exact", head: true })
                 .eq("is_admin_published", true);
+            if (siteIdFilter) {
+                query = query.in("site_id", siteIdFilter);
+            }
+            return query;
+        };
+
+        let sitesQuery = this.supabase
+            .from(TABLE_SITES)
+            .select("id", { count: "exact", head: true })
+            .eq("is_admin_published", true);
+        if (categoryId) {
+            sitesQuery = sitesQuery.eq("category_id", categoryId);
+        }
 
         const [sitesResult, opportunitiesResult, freeOrFreemiumResult, quickWinsResult] =
             await Promise.all([
-                this.supabase
-                    .from(TABLE_SITES)
-                    .select("id", { count: "exact", head: true })
-                    .eq("is_admin_published", true),
+                sitesQuery,
                 publishedOpportunity(),
                 publishedOpportunity().in("cost_tier", ["free", "freemium"]),
                 publishedOpportunity().eq("cost_tier", "free").eq("effort", "easy"),

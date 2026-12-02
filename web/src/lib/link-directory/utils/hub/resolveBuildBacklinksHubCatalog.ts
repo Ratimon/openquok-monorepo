@@ -41,10 +41,20 @@ export async function resolveBuildBacklinksHubCatalog(options: {
 	pagination: HubListPagination;
 	fetch?: typeof globalThis.fetch;
 	loadHubStats?: boolean;
+	/** When set, hub stats are scoped to this category (not global totals). */
+	hubStatsCategorySlug?: string;
 	/** When `filters.bookmarkedOnly`, intersect results with this shortlist (client bookmarks). */
 	bookmarkedSiteSlugs?: string[];
 }): Promise<ResolveBuildBacklinksHubCatalogResult> {
-	const { filters, pagination, fetch, loadHubStats = false, bookmarkedSiteSlugs = [] } = options;
+	const {
+		filters,
+		pagination,
+		fetch,
+		loadHubStats = false,
+		hubStatsCategorySlug,
+		bookmarkedSiteSlugs = []
+	} = options;
+	const statsCategorySlug = hubStatsCategorySlug?.trim();
 	const { page, itemsPerPage } = pagination;
 	const bookmarkedOnly = filters.bookmarkedOnly === true;
 	const bookmarkedSlugSet = new Set(bookmarkedSiteSlugs);
@@ -54,7 +64,10 @@ export async function resolveBuildBacklinksHubCatalog(options: {
 			linkDirectoryRepository.getActiveCategories(fetch),
 			linkDirectoryRepository.getActiveTags(fetch),
 			loadHubStats
-				? linkDirectoryRepository.getPublishedHubStats(fetch)
+				? linkDirectoryRepository.getPublishedHubStats(
+						fetch,
+						statsCategorySlug ? { categorySlug: statsCategorySlug } : undefined
+					)
 				: Promise.resolve(null)
 		]);
 		const statsVm =
@@ -121,7 +134,10 @@ export async function resolveBuildBacklinksHubCatalog(options: {
 					fetch
 				}),
 		loadHubStats
-			? linkDirectoryRepository.getPublishedHubStats(fetch)
+			? linkDirectoryRepository.getPublishedHubStats(
+					fetch,
+					statsCategorySlug ? { categorySlug: statsCategorySlug } : undefined
+				)
 			: Promise.resolve(null)
 	]);
 

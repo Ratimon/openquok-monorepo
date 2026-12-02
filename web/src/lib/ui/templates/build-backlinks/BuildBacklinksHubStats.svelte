@@ -5,17 +5,22 @@
 
 	type Props = {
 		statsVm: BuildBacklinksHubStatsViewModel;
+		showCategories?: boolean;
 		class?: string;
 	};
 
-	let { statsVm, class: className = '' }: Props = $props();
+	let { statsVm, showCategories = true, class: className = '' }: Props = $props();
 
-	const items = $derived([
-		{ label: 'Opportunities', value: statsVm.opportunities, valueClass: 'text-emerald-400' },
-		{ label: 'Free or freemium', value: statsVm.freeOrFreemium, valueClass: 'text-sky-400' },
-		{ label: 'Quick wins', value: statsVm.quickWins, valueClass: 'text-violet-400' },
-		{ label: 'Categories', value: statsVm.categories, valueClass: 'text-amber-300' }
-	]);
+	const items = $derived(
+		[
+			{ label: 'Opportunities', value: statsVm.opportunities, valueClass: 'text-emerald-400' },
+			{ label: 'Free or freemium', value: statsVm.freeOrFreemium, valueClass: 'text-sky-400' },
+			{ label: 'Quick wins', value: statsVm.quickWins, valueClass: 'text-violet-400' },
+			showCategories
+				? { label: 'Categories', value: statsVm.categories, valueClass: 'text-amber-300' }
+				: null
+		].filter((item): item is { label: string; value: number; valueClass: string } => item !== null)
+	);
 </script>
 
 <div

@@ -121,6 +121,7 @@ export class LinkDirectoryService {
         await this.cacheInvalidator.invalidatePattern(`${CACHE_KEYS.ADMIN_SITES_LIST}:*`);
         await this.cacheInvalidator.invalidatePattern(`${CACHE_KEYS.PUBLISHED_BY_SLUG}:*`);
         await this.cacheInvalidator.invalidateKey(CACHE_KEYS.PUBLISHED_HUB_STATS);
+        await this.cacheInvalidator.invalidatePattern(`${CACHE_KEYS.PUBLISHED_HUB_STATS}:category:*`);
         for (const slug of options?.siteSlugs ?? []) {
             await this.cacheInvalidator.invalidateKey(`${CACHE_KEYS.PUBLISHED_BY_SLUG}:${slug}`);
         }
@@ -203,14 +204,20 @@ export class LinkDirectoryService {
         return factory();
     }
 
-    async getPublishedHubStats(): Promise<{
+    async getPublishedHubStats(categorySlug?: string): Promise<{
         siteCount: number;
         opportunityCount: number;
         freeOrFreemiumOpportunityCount: number;
         quickWinOpportunityCount: number;
     }> {
-        const cacheKey = CACHE_KEYS.PUBLISHED_HUB_STATS;
-        const factory = async () => this.linkDirectoryRepository.findPublishedHubStats();
+        const trimmedCategorySlug = categorySlug?.trim();
+        const cacheKey = trimmedCategorySlug
+            ? `${CACHE_KEYS.PUBLISHED_HUB_STATS}:category:${trimmedCategorySlug}`
+            : CACHE_KEYS.PUBLISHED_HUB_STATS;
+        const factory = async () =>
+            this.linkDirectoryRepository.findPublishedHubStats(
+                trimmedCategorySlug ? { categorySlug: trimmedCategorySlug } : undefined
+            );
         if (this.cache) return this.cache.getOrSet(cacheKey, factory, LINK_DIRECTORY_CACHE_TTL_SEC);
         return factory();
     }

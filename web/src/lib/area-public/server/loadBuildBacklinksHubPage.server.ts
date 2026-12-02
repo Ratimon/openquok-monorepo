@@ -94,11 +94,13 @@ export async function loadBuildBacklinksHubPage(
 	const pagination = parseHubListPagination(url.searchParams);
 	const isMainHub = !fixedCategorySlug && !fixedTagSlug;
 
+	const loadCategoryScopedStats = Boolean(fixedCategorySlug);
 	const catalog = await resolveBuildBacklinksHubCatalog({
 		filters,
 		pagination,
 		fetch,
-		loadHubStats: isMainHub
+		loadHubStats: isMainHub || loadCategoryScopedStats,
+		hubStatsCategorySlug: fixedCategorySlug
 	});
 
 	if (catalog.tagNotFound) {
@@ -273,6 +275,7 @@ export async function loadBuildBacklinksHubPage(
 		heroSubtitle: PUBLIC_BUILD_BACKLINKS_HUB.subtitle,
 		showHubFaq: isMainHub,
 		statsVm,
+		statsShowCategories: isMainHub,
 		listingsBreadcrumb
 	};
 }

@@ -26,6 +26,7 @@ export type BuildBacklinksHubPageContentData = {
 	showHubFaq: boolean;
 	isLoggedIn: boolean;
 	statsVm?: BuildBacklinksHubStatsViewModel | null;
+	statsShowCategories?: boolean;
 	listingsBreadcrumb: {
 		kind: ListingsHubBreadcrumbKind;
 		variant: ListingsHubBreadcrumbVariant;

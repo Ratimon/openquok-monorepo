@@ -43,6 +43,7 @@
 	let totalPages = $derived(data.totalPages);
 	let showHubFaq = $derived(data.showHubFaq);
 	let statsVm = $derived(data.statsVm ?? null);
+	let statsShowCategories = $derived(data.statsShowCategories !== false);
 	let isLoggedIn = $derived(data.isLoggedIn === true);
 	let listingsBreadcrumb = $derived(data.listingsBreadcrumb);
 
@@ -155,7 +156,7 @@
 					{heroDescription}
 				</p>
 				<div class="flex justify-center pt-2">
-					<BuildBacklinksHubStats {statsVm} />
+					<BuildBacklinksHubStats {statsVm} showCategories={statsShowCategories} />
 				</div>
 				<div class="flex flex-col items-stretch justify-center gap-2 pt-2 sm:flex-row sm:flex-wrap sm:items-center">
 					<BrowserExtensionChromeStoreButton
