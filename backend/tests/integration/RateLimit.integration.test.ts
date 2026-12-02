@@ -14,6 +14,7 @@ describe("Rate limit", () => {
         enabled?: boolean;
         global?: { max?: number; windowMs?: number };
         publicRead?: { max?: number };
+        publicImageRead?: { max?: number };
         session?: { max?: number };
         auth?: { max?: number };
         publicApi?: { max?: number };
@@ -24,6 +25,7 @@ describe("Rate limit", () => {
 
     const globalLimit = rl.global?.max ?? 3;
     const publicReadLimit = rl.publicRead?.max ?? 3;
+    const publicImageReadLimit = rl.publicImageRead?.max ?? 3;
     const sessionLimit = rl.session?.max ?? 3;
     const authLimit = rl.auth?.max ?? 3;
     const publicApiLimit = rl.publicApi?.max ?? 3;
@@ -132,6 +134,25 @@ describe("Rate limit", () => {
                 .set("Authorization", `Bearer ${token}`)
                 .set("X-Forwarded-For", ip);
             expect(authedProbe.status).not.toBe(429);
+        });
+
+        it("keeps public image download on a separate bucket from catalog public read", async () => {
+            const ip = "203.0.113.83";
+            await untilRateLimited(
+                () =>
+                    supertest(app)
+                        .get(`${apiPrefix}/company/information`)
+                        .set("X-Forwarded-For", ip),
+                publicReadLimit
+            );
+            const imageProbe = await supertest(app)
+                .get(`${apiPrefix}/image/download`)
+                .query({
+                    databaseName: "blog_images",
+                    imageUrl: "user-1/hero.webp",
+                })
+                .set("X-Forwarded-For", ip);
+            expect(imageProbe.status).not.toBe(429);
         });
 
         it("returns 429 on public CMS GETs via the dedicated public read limiter", async () => {

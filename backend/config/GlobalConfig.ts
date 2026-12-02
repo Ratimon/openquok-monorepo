@@ -406,6 +406,16 @@ export const config: ConfigObject = {
             legacyHeaders: false,
             message: "Too many public read requests from this IP, please try again later",
         },
+        publicImageRead: {
+            windowMs: getEnvNumber("PUBLIC_IMAGE_READ_RATE_LIMIT_WINDOW_MS", 3600000), // 1 hour
+            max: getEnvNumber(
+                "PUBLIC_IMAGE_READ_RATE_LIMIT_MAX",
+                isProductionEnv && !notSecured ? 2400 : 10000
+            ),
+            standardHeaders: true,
+            legacyHeaders: false,
+            message: "Too many public image requests from this IP, please try again later",
+        },
         session: {
             windowMs: getEnvNumber("SESSION_RATE_LIMIT_WINDOW_MS", 3600000), // 1 hour
             max: getEnvNumber("SESSION_RATE_LIMIT_MAX", isProductionEnv && !notSecured ? 2000 : 10000),

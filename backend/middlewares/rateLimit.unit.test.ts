@@ -19,6 +19,7 @@ jest.mock("../config/GlobalConfig", () => ({
             enabled: false,
             global: { windowMs: 3600000, max: 1000, standardHeaders: true, legacyHeaders: false },
             publicRead: { windowMs: 3600000, max: 600, standardHeaders: true, legacyHeaders: false },
+            publicImageRead: { windowMs: 3600000, max: 2400, standardHeaders: true, legacyHeaders: false },
             session: { windowMs: 3600000, max: 2000, standardHeaders: true, legacyHeaders: false },
             auth: { windowMs: 900000, max: 50, standardHeaders: true, legacyHeaders: false },
             oauth: { windowMs: 300000, max: 20, standardHeaders: true, legacyHeaders: false },

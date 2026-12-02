@@ -1,5 +1,26 @@
 import type { ApiRequestOptions } from '$lib/core/HttpGateway';
 
+export type PublicCmsServerFetchOptions = {
+	fetch?: typeof globalThis.fetch;
+	/**
+	 * When true, forward session cookies on SSR/API fetches so rate limits use `sessionLimiter`
+	 * instead of the anonymous `publicRead` IP bucket (same public CMS paths).
+	 */
+	forwardSessionCredentials?: boolean;
+};
+
+/** `fetch` only (legacy) or structured SSR options. */
+export type PublicCmsFetchInput = typeof globalThis.fetch | PublicCmsServerFetchOptions;
+
+function resolvePublicCmsFetchInput(
+	input?: PublicCmsFetchInput
+): PublicCmsServerFetchOptions {
+	if (typeof input === 'function') {
+		return { fetch: input };
+	}
+	return input ?? {};
+}
+
 /**
  * Options for anonymous public CMS API reads during SSR.
  * Pairs with backend `Cache-Control` on `/company/*`, `/blog-system/*`, `/listings/*`, etc.
@@ -10,10 +31,11 @@ import type { ApiRequestOptions } from '$lib/core/HttpGateway';
  * `applyPublicHtmlCacheHeadersForPathname` and cache-design → Public CMS HTTP cache layers.
  */
 export function publicCmsServerRequestOptions(
-	fetch?: typeof globalThis.fetch
+	input?: PublicCmsFetchInput
 ): Pick<ApiRequestOptions, 'withCredentials' | 'cache' | 'fetch'> {
+	const { fetch, forwardSessionCredentials } = resolvePublicCmsFetchInput(input);
 	return {
-		withCredentials: false,
+		withCredentials: forwardSessionCredentials === true,
 		cache: 'default',
 		...(fetch ? { fetch } : {})
 	};
@@ -21,10 +43,18 @@ export function publicCmsServerRequestOptions(
 
 /** SSR fetch options for editor-managed public detail endpoints (no-store + anonymous). */
 export function publicCmsEditorManagedDetailRequestOptions(
-	fetch?: typeof globalThis.fetch
+	input?: PublicCmsFetchInput
 ): Pick<ApiRequestOptions, 'withCredentials' | 'cache' | 'fetch'> {
 	return {
-		...publicCmsServerRequestOptions(fetch),
+		...publicCmsServerRequestOptions(input),
 		cache: 'no-store'
 	};
+}
+
+/** Pass from `+page.server.ts` when `cookies.get('access_token')` is set. */
+export function publicCmsSsrFetch(
+	fetch: typeof globalThis.fetch,
+	isLoggedIn: boolean
+): PublicCmsServerFetchOptions {
+	return { fetch, forwardSessionCredentials: isLoggedIn };
 }

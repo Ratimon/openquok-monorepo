@@ -25,7 +25,8 @@ Each row is one rule. One request matches **one** rule, not every rule at once.
 
 | Area | Who it applies to | Default cap (production) |
 | --- | --- | --- |
-| Public blog, listings, and similar **read** pages | Anonymous visitors (by IP); signed-in traffic uses the session row below instead | 600 requests per hour |
+| Public blog, listings, and similar **read** pages (JSON/HTML catalog GETs; not image proxy) | Anonymous visitors (by IP); signed-in traffic uses the session row below instead | 600 requests per hour |
+| Public **image proxy** (`GET /image/download` for blog, listing, and directory buckets) | Anonymous visitors (by IP); separate counter from catalog JSON above | 2400 requests per hour |
 | Signed-in **workspace API** | Your account (by user id) | 2000 requests per hour |
 | Other **anonymous** API calls | Visitors (by IP) | 120 requests per hour |
 | **Sign-in and password** routes | By IP | 50 requests per 15 minutes |
@@ -95,6 +96,7 @@ cp backend/.env.development.example backend/.env.development.local
 | Master switch | <Badge text="RATE_LIMIT_ENABLED" variant="envBackend" /> |
 | Visitor IP | <Badge text="TRUST_CLOUDFLARE_HEADERS" variant="envBackend" />, <Badge text="VERIFY_CLOUDFLARE_IP_RANGE" variant="envBackend" /> |
 | Public read pages | <Badge text="PUBLIC_READ_RATE_LIMIT_WINDOW_MS" variant="envBackend" />, <Badge text="PUBLIC_READ_RATE_LIMIT_MAX" variant="envBackend" /> |
+| Public image proxy | <Badge text="PUBLIC_IMAGE_READ_RATE_LIMIT_WINDOW_MS" variant="envBackend" />, <Badge text="PUBLIC_IMAGE_READ_RATE_LIMIT_MAX" variant="envBackend" /> |
 | Signed-in workspace | <Badge text="SESSION_RATE_LIMIT_WINDOW_MS" variant="envBackend" />, <Badge text="SESSION_RATE_LIMIT_MAX" variant="envBackend" /> |
 | Other anonymous API | <Badge text="RATE_LIMIT_WINDOW_MS" variant="envBackend" />, <Badge text="RATE_LIMIT_MAX" variant="envBackend" /> |
 | Sign-in and OAuth | <Badge text="AUTH_RATE_LIMIT_*" variant="envBackend" />, <Badge text="OAUTH_RATE_LIMIT_*" variant="envBackend" /> |

@@ -6,7 +6,8 @@ import {
 } from '$lib/core/HttpGateway';
 import {
 	publicCmsEditorManagedDetailRequestOptions,
-	publicCmsServerRequestOptions
+	publicCmsServerRequestOptions,
+	type PublicCmsFetchInput
 } from '$lib/public-cms';
 import type {
 	BlogPostFormSchemaType,
@@ -534,7 +535,7 @@ export class BlogRepository {
 	 */
 	async getPublishedBlogPostBySlug(
 		identifier: string,
-		fetch?: typeof globalThis.fetch
+		fetch?: PublicCmsFetchInput
 	): Promise<BlogPostProgrammerModel | null> {
 		return withNotFoundFallback(async () => {
 			const { data: dto, ok } = await this.httpGateway.get<GetBlogPostResponseDto>(
@@ -651,7 +652,7 @@ export class BlogRepository {
 			topicId?: string | null;
 			skipId?: string | null;
 			authorId?: string | null;
-			fetch?: typeof globalThis.fetch;
+			fetch?: PublicCmsFetchInput;
 		}
 	): Promise<{ posts: BlogPostProgrammerModel[]; count: number }> {
 		const params: Record<string, string | number> = { limit, skip };
@@ -681,7 +682,7 @@ export class BlogRepository {
 	}
 
 	/** Public topic list for filters (no auth). */
-	async getBlogTopicsPublic(fetch?: typeof globalThis.fetch): Promise<BlogTopicProgrammerModel[]> {
+	async getBlogTopicsPublic(fetch?: PublicCmsFetchInput): Promise<BlogTopicProgrammerModel[]> {
 		return withClientErrorFallback(async () => {
 			const { data: dto, ok } = await this.httpGateway.get<GetBlogTopicsResponseDto>(
 				this.config.endpoints.getTopics,
@@ -696,7 +697,7 @@ export class BlogRepository {
 	}
 
 	/** Public list of authors with at least one published post (no auth). */
-	async getPublishedBlogAuthors(fetch?: typeof globalThis.fetch): Promise<PublishedBlogAuthorProgrammerModel[]> {
+	async getPublishedBlogAuthors(fetch?: PublicCmsFetchInput): Promise<PublishedBlogAuthorProgrammerModel[]> {
 		return withClientErrorFallback(async () => {
 			const { data: dto, ok } = await this.httpGateway.get<GetPublishedBlogAuthorsResponseDto>(
 				this.config.endpoints.getPublishedAuthors,
@@ -711,7 +712,7 @@ export class BlogRepository {
 	}
 
 	/** Public active topics with post counts (no auth). */
-	async getActiveBlogTopicsPublic(fetch?: typeof globalThis.fetch): Promise<ActiveBlogTopicProgrammerModel[]> {
+	async getActiveBlogTopicsPublic(fetch?: PublicCmsFetchInput): Promise<ActiveBlogTopicProgrammerModel[]> {
 		return withClientErrorFallback(async () => {
 			const { data: dto, ok } = await this.httpGateway.get<GetActiveBlogTopicsResponseDto>(
 				this.config.endpoints.getActiveTopics,
@@ -725,7 +726,7 @@ export class BlogRepository {
 		}, []);
 	}
 
-	async getBlogInformation(fetch?: typeof globalThis.fetch): Promise<BlogInformationProgrammerModel> {
+	async getBlogInformation(fetch?: PublicCmsFetchInput): Promise<BlogInformationProgrammerModel> {
 		const fallback: BlogInformationProgrammerModel = {
 			BLOG_POST_SEO_META_TITLE: String(CONFIG_SCHEMA_BLOG.BLOG_POST_SEO_META_TITLE.default ?? 'Blog'),
 			BLOG_POST_SEO_META_DESCRIPTION: String(
@@ -753,7 +754,7 @@ export class BlogRepository {
 	/** Public: approved comments for a post (no auth). */
 	async getPostComments(
 		postId: string,
-		fetch?: typeof globalThis.fetch
+		fetch?: PublicCmsFetchInput
 	): Promise<BlogPostCommentProgrammerModel[]> {
 		const { data: dto, ok } = await this.httpGateway.get<GetPostCommentsResponseDto>(
 			this.config.endpoints.getPostComments(postId),

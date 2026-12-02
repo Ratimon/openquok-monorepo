@@ -3,7 +3,7 @@ import type { BlogPostCommentViewModel } from '$lib/blogs/GetBlog.presenter.svel
 
 import { error } from '@sveltejs/kit';
 
-import { throwPublicCmsLoadError } from '$lib/public-cms';
+import { publicCmsSsrFetch, throwPublicCmsLoadError } from '$lib/public-cms';
 
 import {
 	buildBlogInlineImageSrc,
@@ -42,7 +42,7 @@ export async function load({ url, params, fetch, cookies, parent }) {
 	try {
 		({ currentPostVm, otherPostsVm } = await publicBlogBySlugPagePresenter.loadDataForBlogPostBySlugStateless({
 			slug,
-			fetch,
+			fetch: publicCmsSsrFetch(fetch, isLoggedIn),
 			relatedLimit: relatedPostsLimit
 		}));
 	} catch (err) {

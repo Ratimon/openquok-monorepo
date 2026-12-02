@@ -1,5 +1,5 @@
 import type { HttpGateway } from '$lib/core/HttpGateway';
-import { publicCmsServerRequestOptions } from '$lib/public-cms';
+import { publicCmsServerRequestOptions, type PublicCmsFetchInput } from '$lib/public-cms';
 import { httpGateway } from '$lib/core/index';
 
 export interface ModuleConfigResponseDto {
@@ -74,7 +74,7 @@ export class ModuleConfigRepository {
 
 	public async getPublicModuleConfig(
 		moduleName: string,
-		fetch?: typeof globalThis.fetch
+		fetch?: PublicCmsFetchInput
 	): Promise<Record<string, unknown>> {
 		try {
 			const { data: moduleConfigDto, ok } = await this.httpGateway.get<ModuleConfigResponseDto>(
@@ -95,7 +95,7 @@ export class ModuleConfigRepository {
 
 	/** Public company_information row (address, phone, legal name, …) from module_configs. */
 	public async getPublicCompanyInformation(
-		fetch?: typeof globalThis.fetch
+		fetch?: PublicCmsFetchInput
 	): Promise<PublicCompanyInformationPm | null> {
 		try {
 			const { data: companyInformationDto, ok } =

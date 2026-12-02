@@ -17,6 +17,7 @@ import {
 	getStaticMarketingInformationPm,
 	loadStaticMergedPublicLayoutConfig
 } from '$lib/config/utils/staticPublicSiteConfig';
+import { publicCmsSsrFetch } from '$lib/public-cms';
 import { parseMaintenanceMode } from '$lib/maintenance/maintenanceMode';
 import { buildCanonicalUrl } from '$lib/seo/buildCanonicalUrl';
 import { createMetaData } from '$lib/seo/createMetaData';
@@ -50,9 +51,10 @@ export async function load({ url, cookies, fetch }) {
 	} else {
 		const staticCompanyInformationPm = getStaticCompanyInformationPm();
 		const staticMarketingInformationPm = getStaticMarketingInformationPm();
+		const cmsFetch = publicCmsSsrFetch(fetch, isLoggedIn);
 		const [runtimeCompany, runtimeMarketing] = await Promise.all([
-			configRepository.getPublicCompanyInformation(fetch),
-			configRepository.getPublicModuleConfig('marketing_information', fetch)
+			configRepository.getPublicCompanyInformation(cmsFetch),
+			configRepository.getPublicModuleConfig('marketing_information', cmsFetch)
 		]);
 		marketingConfig = mergeModuleConfigDefaults(
 			getMarketingConfigDefaults(),

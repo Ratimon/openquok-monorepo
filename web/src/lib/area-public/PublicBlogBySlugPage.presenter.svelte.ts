@@ -1,3 +1,5 @@
+import type { PublicCmsFetchInput } from '$lib/public-cms';
+
 import type { BlogRepository, BlogUpsertProgrammerModel } from '$lib/blogs/Blog.repository.svelte';
 import type {
 	BlogPostBySlugPublicViewModel,
@@ -136,7 +138,7 @@ export class PublicBlogBySlugPagePresenter {
 		relatedLimit = 2
 	}: {
 		slug: string;
-		fetch?: typeof globalThis.fetch;
+		fetch?: PublicCmsFetchInput;
 		relatedLimit?: number;
 	}): Promise<{
 		currentPostVm: BlogPostBySlugPublicViewModel | null;

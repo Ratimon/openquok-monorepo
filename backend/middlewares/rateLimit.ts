@@ -14,8 +14,8 @@ import {
     hasDedicatedRateLimiter,
     isBookmarkSavedMutationRoute,
     isIntegrationConnectPath,
+    isPublicCmsImageDownloadGet,
     isPublicReadGet,
-    isPublicReadLinkDirectoryTaxonomyPath,
     isPublicWriteRoute,
     isUploadPath,
     isWebhookPath,
@@ -246,6 +246,22 @@ const shouldSkipInfrastructurePaths = (req: Request): boolean => {
 };
 
 const buildRateLimiters = () => ({
+    publicImageReadLimiter: createRateLimiter({
+        limiterName: "publicImageRead",
+        storeName: "public-image-read",
+        windowMs: 60 * 60 * 1000, // 1 hour
+        max: 2400,
+        standardHeaders: true,
+        legacyHeaders: false,
+        ...(config.rateLimit as { publicImageRead?: RateLimitConfig }).publicImageRead,
+        skip: (req: Request) => {
+            if (shouldSkipRateLimit()) return true;
+            if (shouldSkipInfrastructurePaths(req)) return true;
+            if (!isPublicCmsImageDownloadGet(req, req.path)) return true;
+            if (tryResolveUserIdFromRequest(req)) return true;
+            return false;
+        },
+    } as RateLimitConfig),
     publicReadLimiter: createRateLimiter({
         limiterName: "publicRead",
         storeName: "public-read",
@@ -259,6 +275,7 @@ const buildRateLimiters = () => ({
             if (shouldSkipInfrastructurePaths(req)) return true;
             if (hasDedicatedRateLimiter(req, req.path)) return true;
             if (!isPublicReadGet(req, req.path)) return true;
+            if (isPublicCmsImageDownloadGet(req, req.path)) return true;
             // Signed-in dashboard / secret-admin traffic is capped by sessionLimiter, not the
             // anonymous public-read bucket (same CMS routes, credentials present).
             if (tryResolveUserIdFromRequest(req)) return true;
@@ -412,6 +429,7 @@ export const applyRateLimiting = (app: Express): void => {
     }
 
     const {
+        publicImageReadLimiter,
         publicReadLimiter,
         sessionLimiter,
         globalLimiter,
@@ -433,9 +451,20 @@ export const applyRateLimiting = (app: Express): void => {
     const globalConfig = (config.rateLimit as { global?: RateLimitConfig }).global;
     const authConfig = (config.rateLimit as { auth?: RateLimitConfig }).auth;
 
+    const publicImageReadConfig = (config.rateLimit as { publicImageRead?: RateLimitConfig })
+        .publicImageRead;
+    app.use(apiPrefix, publicImageReadLimiter);
+    logger.info({
+        msg: "Applied public image read rate limiting to CMS image download GETs",
+        windowMs: publicImageReadConfig?.windowMs ?? 60 * 60 * 1000,
+        max: publicImageReadConfig?.max ?? 2400,
+        key: "trusted client IP",
+        store: isRateLimitRedisStoreActive() ? "redis" : "memory",
+    });
+
     app.use(apiPrefix, publicReadLimiter);
     logger.info({
-        msg: "Applied public read rate limiting to CMS/catalog GET routes",
+        msg: "Applied public read rate limiting to CMS/catalog GET routes (excludes image download)",
         windowMs: publicReadConfig?.windowMs ?? 60 * 60 * 1000,
         max: publicReadConfig?.max ?? 600,
         key: "trusted client IP",

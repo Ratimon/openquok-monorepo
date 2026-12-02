@@ -80,7 +80,8 @@ const matchesPublicPathPrefix = (routePath: string): boolean =>
 const matchesPublicPathExact = (routePath: string): boolean =>
     PUBLIC_PATH_EXACT.some((p) => routePath === p);
 
-const isPublicImageDownloadGet = (req: Request, routePath: string): boolean => {
+/** Qualified GET /image/download for public CMS buckets (blog, listing, directory logos). */
+export const isPublicCmsImageDownloadGet = (req: Request, routePath: string): boolean => {
     if (req.method !== "GET" || routePath !== "/image/download") return false;
     const query = req.query ?? {};
     const dbName = typeof query.databaseName === "string" ? query.databaseName : "";
@@ -154,7 +155,7 @@ export const isAuthExemptRoute = (req: Request, routePath: string): boolean => {
         return true;
     }
 
-    if (isPublicImageDownloadGet(req, routePath)) {
+    if (isPublicCmsImageDownloadGet(req, routePath)) {
         return true;
     }
 

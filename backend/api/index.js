@@ -405,7 +405,7 @@ function directorySiteKeyFromProviderSlug(providerSlug, publishedSiteSlugs = KNO
 var KNOWN_MULTI_SEGMENT_DIRECTORY_SITE_SLUGS;
 var init_directorySiteKey = __esm({
   "../common/dist/auto-launch/directorySiteKey.js"() {
-    KNOWN_MULTI_SEGMENT_DIRECTORY_SITE_SLUGS = ["open-launch"];
+    KNOWN_MULTI_SEGMENT_DIRECTORY_SITE_SLUGS = ["open-launch", "nick-launches"];
   }
 });
 
@@ -564,6 +564,1127 @@ var init_devhunt = __esm({
   }
 });
 
+// ../common/dist/auto-launch/destination-configs/sites/nick-launches/config.js
+function normalizeNickLaunchesCategoryKey(raw) {
+  return raw.trim().replace(/&/g, " and ").replace(/[_/]+/g, " ").replace(/[-]+/g, " ").replace(/\s+/g, " ").toLowerCase();
+}
+function matchNickLaunchesOfficialCategory(raw) {
+  const key = normalizeNickLaunchesCategoryKey(raw);
+  if (!key)
+    return null;
+  return nickLaunchesCategoryByKey.get(key) ?? null;
+}
+var NICK_LAUNCHES_FORM_GALLERY_MAX, NICK_LAUNCHES_FORM_CATEGORY_MAX, NICK_LAUNCHES_FORM_USE_CASE_TAG_MAX, NICK_LAUNCHES_LISTING_WEBSITE_SELECTOR, NICK_LAUNCHES_LISTING_CATEGORY_SELECTOR, NICK_LAUNCHES_LISTING_USE_CASE_TAGS_SELECTOR, NICK_LAUNCHES_LISTING_USE_CASE_TEXT_SELECTOR, NICK_LAUNCHES_HOST_PATTERNS, NICK_LAUNCHES_HOST_PERMISSION, NICK_LAUNCHES_CONTENT_SCRIPT_ENTRY, NICK_LAUNCHES_LISTING_URL_PREFILL_HINT, NICK_LAUNCHES_LISTING_MANUAL_FIELDS_HINT, NICK_LAUNCHES_LISTING_FORM_EXTENSION_CONFIG, NICK_LAUNCHES_FREE_LAUNCH, NICK_LAUNCHES_PAID_LAUNCH, NICK_LAUNCHES_MAKER_PROFILE, NICK_LAUNCHES_DIRECTORY_LAUNCH_PROVIDERS, NICK_LAUNCHES_OFFICIAL_CATEGORIES, nickLaunchesCategoryByKey;
+var init_config2 = __esm({
+  "../common/dist/auto-launch/destination-configs/sites/nick-launches/config.js"() {
+    NICK_LAUNCHES_FORM_GALLERY_MAX = 5;
+    NICK_LAUNCHES_FORM_CATEGORY_MAX = 3;
+    NICK_LAUNCHES_FORM_USE_CASE_TAG_MAX = 3;
+    NICK_LAUNCHES_LISTING_WEBSITE_SELECTOR = "input[name='url'], input[type='url'][name='url']";
+    NICK_LAUNCHES_LISTING_CATEGORY_SELECTOR = "[data-field='categories'] input[role='combobox'], [data-field='categories'] input[placeholder*='categor' i], input[name*='categor' i], input[placeholder*='categor' i], [aria-label*='categor' i]";
+    NICK_LAUNCHES_LISTING_USE_CASE_TAGS_SELECTOR = "[data-field='useCases'] input[role='combobox'], [data-field='useCases'] input[placeholder*='use case' i], input[placeholder*='Add use cases' i]";
+    NICK_LAUNCHES_LISTING_USE_CASE_TEXT_SELECTOR = "textarea[name='useCases'], textarea[aria-label*='Use cases' i]";
+    NICK_LAUNCHES_HOST_PATTERNS = ["https://nicklaunches.com/*"];
+    NICK_LAUNCHES_HOST_PERMISSION = "*://nicklaunches.com/*";
+    NICK_LAUNCHES_CONTENT_SCRIPT_ENTRY = "content/directory-launch/openquok-directory-nick-launches.js";
+    NICK_LAUNCHES_LISTING_URL_PREFILL_HINT = "If Nick Launches prefills a draft from your website URL, skip or review it before OpenQuok fills the form.";
+    NICK_LAUNCHES_LISTING_MANUAL_FIELDS_HINT = "Target keyword, discount, first comment, launch date, and slug stay manual.";
+    NICK_LAUNCHES_LISTING_FORM_EXTENSION_CONFIG = {
+      version: 1,
+      startUrlPatterns: [...NICK_LAUNCHES_HOST_PATTERNS],
+      readyUrlHint: "submit/new",
+      readyStatusHint: "Sign in on Nick Launches, then open the new listing form. " + NICK_LAUNCHES_LISTING_URL_PREFILL_HINT + " Weekly upvotes and a live Featured badge are required for the free dofollow path. Launch week and admin review stay manual. " + NICK_LAUNCHES_LISTING_MANUAL_FIELDS_HINT + " Plan selection happens after this form.",
+      steps: [
+        {
+          id: "submit_listing",
+          label: "Submit listing",
+          fields: [
+            {
+              key: "logo",
+              label: "Logo",
+              profilePath: "logo_url",
+              fillMode: "file",
+              fileInputIndex: 0,
+              required: true,
+              selectorHint: "input[type='file'][name*='logo' i], input[type='file'][accept*='image']"
+            },
+            {
+              key: "gallery",
+              label: "Screenshots",
+              labelAliases: ["Gallery"],
+              profilePath: "profile_data.gallery_urls",
+              fillMode: "files",
+              fileInputIndex: 0,
+              maxItems: NICK_LAUNCHES_FORM_GALLERY_MAX,
+              required: true,
+              selectorHint: "input[type='file'][name*='screenshot' i], input[type='file'][multiple]"
+            },
+            {
+              key: "name",
+              label: "Name",
+              labelAliases: ["Product name"],
+              profilePath: "name",
+              fillMode: "text",
+              required: true,
+              selectorHint: "input[name='name'], input[aria-label*='name' i], input[placeholder*='name' i]"
+            },
+            {
+              key: "tagline",
+              label: "Tagline",
+              profilePath: "tagline",
+              fillMode: "text",
+              required: true,
+              selectorHint: "input[name='tagline'], textarea[name='tagline'], input[placeholder*='tagline' i]"
+            },
+            {
+              key: "description",
+              label: "Description",
+              profilePath: "description",
+              fillMode: "rich_html",
+              required: true,
+              selectorHint: "textarea[name='description'], [contenteditable='true'], .ProseMirror, .tiptap"
+            },
+            {
+              key: "website",
+              label: "Website URL",
+              labelAliases: ["URL", "Website"],
+              profilePath: "website_url",
+              fillMode: "text",
+              required: true,
+              selectorHint: NICK_LAUNCHES_LISTING_WEBSITE_SELECTOR
+            },
+            {
+              key: "categories",
+              label: "Categories",
+              profilePath: "profile_data.categories",
+              fillMode: "tags",
+              tagsCatalog: "nick_launches_categories",
+              labelMatch: "section",
+              tagsScope: "section",
+              maxItems: NICK_LAUNCHES_FORM_CATEGORY_MAX,
+              required: true,
+              selectorHint: NICK_LAUNCHES_LISTING_CATEGORY_SELECTOR
+            },
+            {
+              key: "use_cases",
+              label: "Use cases",
+              labelAliases: ["How people use your product", "Use Cases"],
+              profilePath: "profile_data.use_cases",
+              fillMode: "tags",
+              labelMatch: "section",
+              tagsScope: "section",
+              maxItems: NICK_LAUNCHES_FORM_USE_CASE_TAG_MAX,
+              selectorHint: NICK_LAUNCHES_LISTING_USE_CASE_TAGS_SELECTOR
+            },
+            {
+              key: "use_case_lines",
+              label: "Use cases",
+              labelAliases: ["Use case descriptions"],
+              profilePath: "profile_data.use_cases",
+              fillMode: "text",
+              selectorHint: NICK_LAUNCHES_LISTING_USE_CASE_TEXT_SELECTOR
+            },
+            {
+              key: "pricing_type",
+              label: "Pricing",
+              profilePath: "profile_data.pricing_type",
+              fillMode: "select",
+              selectCatalog: "nick_launches_pricing",
+              required: true,
+              selectorHint: "select[name='pricing'], select[name*='pricing' i], [role='combobox'][aria-label*='pricing' i], input[name='pricing']"
+            },
+            {
+              key: "is_open_source",
+              label: "Open source",
+              profilePath: "profile_data.is_open_source",
+              fillMode: "boolean",
+              selectorHint: "input[type='checkbox'][name*='openSource' i], input[type='checkbox'][name*='open' i], [role='switch'][aria-label*='open source' i], [role='checkbox'][aria-label*='open source' i]"
+            },
+            {
+              key: "social_x",
+              label: "X (Twitter)",
+              labelAliases: ["Twitter", "Twitter username"],
+              profilePath: "profile_data.social_x",
+              fillMode: "text",
+              socialScalar: "username",
+              selectorHint: "input[name='twitterUsername'], input[name*='twitter' i], input[placeholder*='twitter' i], input[aria-label*='twitter' i]"
+            },
+            {
+              key: "demo_video",
+              label: "Demo video URL",
+              labelAliases: ["Demo video"],
+              profilePath: "profile_data.launch_video_url",
+              fillMode: "text",
+              selectorHint: "input[name='demoVideoUrl'], input[name*='demo' i], input[placeholder*='video' i], input[type='url'][name*='video' i]"
+            }
+          ]
+        }
+      ],
+      proof: {
+        successPathRegex: "/products/",
+        listingUrlSelector: "a[href*='nicklaunches.com/products/']"
+      }
+    };
+    ({
+      ...NICK_LAUNCHES_LISTING_FORM_EXTENSION_CONFIG,
+      readyStatusHint: "Sign in on Nick Launches, then open the new listing form for a free launch. " + NICK_LAUNCHES_LISTING_URL_PREFILL_HINT + " Weekly upvotes and a live Featured badge are required for the free dofollow path. Launch week and admin review stay manual. " + NICK_LAUNCHES_LISTING_MANUAL_FIELDS_HINT + " Plan selection happens after this form."
+    });
+    ({
+      ...NICK_LAUNCHES_LISTING_FORM_EXTENSION_CONFIG,
+      readyStatusHint: "Sign in on Nick Launches, then open the new listing form. " + NICK_LAUNCHES_LISTING_URL_PREFILL_HINT + " Paid tiers are a one-time charge ($19, $39, $99, or $199) chosen on the plan step after this form; checkout stays manual. The Featured badge is optional on paid tiers. Admin review is always required. " + NICK_LAUNCHES_LISTING_MANUAL_FIELDS_HINT
+    });
+    ({
+      version: 1,
+      startUrlPatterns: [...NICK_LAUNCHES_HOST_PATTERNS],
+      readyUrlHint: "profile",
+      readyStatusHint: "Sign in on Nick Launches and open your maker profile. OpenQuok fills headline, bio, website, avatar, and X, GitHub, LinkedIn, and YouTube when those profile fields are set. First name, last name, handle, banner, city, country, calendar, Twitch, and Product Hunt stay manual.",
+      steps: [
+        {
+          id: "profile_info",
+          label: "Profile",
+          fields: [
+            {
+              key: "name",
+              label: "Display name",
+              profilePath: "name",
+              fillMode: "text",
+              selectorHint: "input[name='name'], input[aria-label*='display name' i], input[placeholder*='display name' i]"
+            },
+            {
+              key: "headline",
+              label: "Headline",
+              profilePath: "tagline",
+              fillMode: "text",
+              selectorHint: "input[name='headline'], textarea[name='headline'], input[aria-label*='headline' i]"
+            },
+            {
+              key: "bio",
+              label: "Bio",
+              profilePath: "description",
+              fillMode: "text",
+              selectorHint: "textarea[name='bio'], textarea[aria-label*='bio' i]"
+            },
+            {
+              key: "website",
+              label: "Website",
+              profilePath: "website_url",
+              fillMode: "text",
+              selectorHint: "input[name='website'], input[type='url'], input[aria-label*='website' i]"
+            },
+            {
+              key: "avatar",
+              label: "Avatar",
+              profilePath: "logo_url",
+              fillMode: "file",
+              fileInputIndex: 0,
+              selectorHint: "input[type='file'][name*='avatar' i], input[type='file'][accept*='image']"
+            },
+            {
+              key: "social_x",
+              label: "X (Twitter)",
+              labelAliases: ["Twitter", "X"],
+              profilePath: "profile_data.social_x",
+              fillMode: "text",
+              socialScalar: "username",
+              selectorHint: "input[name='socials.x'], input[name*='twitter' i], input[aria-label*='twitter' i], input[placeholder*='x.com' i]"
+            },
+            {
+              key: "social_github",
+              label: "GitHub",
+              profilePath: "profile_data.social_github",
+              profileSourcePaths: ["profile_data.repository_url"],
+              fillMode: "text",
+              selectorHint: "input[name='socials.github'], input[name*='github' i]"
+            },
+            {
+              key: "social_linkedin",
+              label: "LinkedIn",
+              profilePath: "profile_data.social_linkedin",
+              fillMode: "text",
+              selectorHint: "input[name='socials.linkedin'], input[name*='linkedin' i]"
+            },
+            {
+              key: "social_youtube",
+              label: "YouTube",
+              profilePath: "profile_data.social_youtube",
+              fillMode: "text",
+              selectorHint: "input[name='socials.youtube'], input[name*='youtube' i]"
+            }
+          ]
+        }
+      ],
+      proof: {
+        successPathRegex: "/profile|/builders/",
+        listingUrlSelector: "a[href*='nicklaunches.com/builders/'], a[href*='nicklaunches.com/profile']"
+      }
+    });
+    NICK_LAUNCHES_FREE_LAUNCH = {
+      identifier: "nick-launches-free-launch",
+      name: "Nick Launches \u2014 Free launch",
+      tierLabel: "Free",
+      defaultStartUrl: "https://nicklaunches.com/submit/new/",
+      contentScriptEntry: NICK_LAUNCHES_CONTENT_SCRIPT_ENTRY,
+      hostPatterns: NICK_LAUNCHES_HOST_PATTERNS,
+      hostPermission: NICK_LAUNCHES_HOST_PERMISSION
+    };
+    NICK_LAUNCHES_PAID_LAUNCH = {
+      identifier: "nick-launches-paid-launch",
+      name: "Nick Launches \u2014 Paid launch",
+      tierLabel: "Paid",
+      defaultStartUrl: "https://nicklaunches.com/submit/new/",
+      contentScriptEntry: NICK_LAUNCHES_CONTENT_SCRIPT_ENTRY,
+      hostPatterns: NICK_LAUNCHES_HOST_PATTERNS,
+      hostPermission: NICK_LAUNCHES_HOST_PERMISSION
+    };
+    NICK_LAUNCHES_MAKER_PROFILE = {
+      identifier: "nick-launches-maker-profile",
+      name: "Nick Launches \u2014 Maker profile",
+      tierLabel: "Free",
+      defaultStartUrl: "https://nicklaunches.com/profile/",
+      contentScriptEntry: NICK_LAUNCHES_CONTENT_SCRIPT_ENTRY,
+      hostPatterns: NICK_LAUNCHES_HOST_PATTERNS,
+      hostPermission: NICK_LAUNCHES_HOST_PERMISSION
+    };
+    NICK_LAUNCHES_DIRECTORY_LAUNCH_PROVIDERS = [
+      NICK_LAUNCHES_FREE_LAUNCH,
+      NICK_LAUNCHES_PAID_LAUNCH,
+      NICK_LAUNCHES_MAKER_PROFILE
+    ];
+    NICK_LAUNCHES_OFFICIAL_CATEGORIES = [
+      { name: "Productivity", slug: "productivity" },
+      { name: "AI", slug: "ai" },
+      { name: "Marketing", slug: "marketing" },
+      { name: "Other", slug: "other" },
+      { name: "Developer Tools", slug: "developer-tools" },
+      { name: "Communication", slug: "communication" },
+      { name: "Content Creation", slug: "content-creation" },
+      { name: "Analytics", slug: "analytics" },
+      { name: "E-Commerce", slug: "e-commerce" },
+      { name: "Education", slug: "education" },
+      { name: "SEO", slug: "seo" },
+      { name: "Design Tools", slug: "design-tools" },
+      { name: "Social Media", slug: "social-media" },
+      { name: "Finance", slug: "finance" },
+      { name: "Launch Platforms", slug: "launch-platforms" },
+      { name: "Lifestyle", slug: "lifestyle" },
+      { name: "Health & Fitness", slug: "health-and-fitness" },
+      { name: "Data", slug: "data" },
+      { name: "Video", slug: "video" },
+      { name: "Image", slug: "image" },
+      { name: "Sales", slug: "sales" },
+      { name: "Gaming", slug: "gaming" },
+      { name: "Security", slug: "security" },
+      { name: "Monitoring", slug: "monitoring" },
+      { name: "Jobs & Careers", slug: "jobs-and-careers" },
+      { name: "Writing", slug: "writing" },
+      { name: "Open Source", slug: "open-source" },
+      { name: "HR & Recruiting", slug: "hr-and-recruiting" },
+      { name: "Travel", slug: "travel" },
+      { name: "No Code", slug: "no-code" },
+      { name: "Search", slug: "search" },
+      { name: "CMS", slug: "cms" },
+      { name: "DevOps", slug: "devops" },
+      { name: "Legal", slug: "legal" },
+      { name: "Web3", slug: "web3" },
+      { name: "Food & Drink", slug: "food-and-drink" },
+      { name: "Music", slug: "music" },
+      { name: "Sustainability", slug: "sustainability" },
+      { name: "AI Tools", slug: "ai-tools" },
+      { name: "Photography", slug: "photography" }
+    ];
+    NICK_LAUNCHES_OFFICIAL_CATEGORIES.map((category) => category.name);
+    nickLaunchesCategoryByKey = /* @__PURE__ */ new Map();
+    for (const category of NICK_LAUNCHES_OFFICIAL_CATEGORIES) {
+      nickLaunchesCategoryByKey.set(normalizeNickLaunchesCategoryKey(category.name), category.name);
+      nickLaunchesCategoryByKey.set(normalizeNickLaunchesCategoryKey(category.slug), category.name);
+    }
+  }
+});
+
+// ../common/dist/auto-launch/destination-configs/nick-launches.js
+var init_nick_launches = __esm({
+  "../common/dist/auto-launch/destination-configs/nick-launches.js"() {
+    init_config2();
+  }
+});
+
+// ../common/dist/auto-launch/destination-configs/sites/indiehub/config.js
+function normalizeIndiehubCategoryKey(raw) {
+  return raw.trim().replace(/&/g, " and ").replace(/[_/]+/g, " ").replace(/[-]+/g, " ").replace(/\s+/g, " ").toLowerCase();
+}
+function matchIndiehubOfficialCategory(raw) {
+  const key = normalizeIndiehubCategoryKey(raw);
+  if (!key)
+    return null;
+  return indiehubCategoryByKey.get(key) ?? null;
+}
+var INDIEHUB_FORM_COVER_MAX, INDIEHUB_HOST_PATTERNS, INDIEHUB_HOST_PERMISSION, INDIEHUB_CONTENT_SCRIPT_ENTRY, INDIEHUB_SUBMIT_URL_PREFILL_HINT, INDIEHUB_SUBMIT_MANUAL_STEPS_HINT, INDIEHUB_DETAILS_FORM_EXTENSION_CONFIG, INDIEHUB_BASIC_LAUNCH, INDIEHUB_PRO_LAUNCH, INDIEHUB_DIRECTORY_LAUNCH_PROVIDERS, INDIEHUB_OFFICIAL_CATEGORIES, indiehubCategoryByKey;
+var init_config3 = __esm({
+  "../common/dist/auto-launch/destination-configs/sites/indiehub/config.js"() {
+    INDIEHUB_FORM_COVER_MAX = 1;
+    INDIEHUB_HOST_PATTERNS = ["https://indiehub.best/*"];
+    INDIEHUB_HOST_PERMISSION = "*://indiehub.best/*";
+    INDIEHUB_CONTENT_SCRIPT_ENTRY = "content/directory-launch/openquok-directory-indiehub.js";
+    INDIEHUB_SUBMIT_URL_PREFILL_HINT = "If IndieHub AI AutoFill prefills from your website link, skip or review it before OpenQuok fills the form.";
+    INDIEHUB_SUBMIT_MANUAL_STEPS_HINT = "Payment (step 2) and Publish (step 3) stay manual on IndieHub.";
+    INDIEHUB_DETAILS_FORM_EXTENSION_CONFIG = {
+      version: 1,
+      startUrlPatterns: [...INDIEHUB_HOST_PATTERNS],
+      readyUrlHint: "submit",
+      readyStatusHint: "Sign in on IndieHub (GitHub, Google, or email), then open submit step 1 (Details). " + INDIEHUB_SUBMIT_URL_PREFILL_HINT + " OpenQuok fills link, name, categories, tags, description, introduction, icon, and cover image only. " + INDIEHUB_SUBMIT_MANUAL_STEPS_HINT,
+      steps: [
+        {
+          id: "submit_details",
+          label: "Details",
+          fields: [
+            {
+              key: "website",
+              label: "Link",
+              labelAliases: ["Website", "Website URL", "URL"],
+              profilePath: "website_url",
+              fillMode: "text",
+              required: true,
+              selectorHint: "input[name='link'], input[type='url'][name='link'], form input[name*='link' i]:not([aria-label*='autofill' i])"
+            },
+            {
+              key: "name",
+              label: "Name",
+              labelAliases: ["Product name"],
+              profilePath: "name",
+              fillMode: "text",
+              required: true,
+              selectorHint: "input[name='name'], input[aria-label*='name' i], input[placeholder*='name' i]"
+            },
+            {
+              key: "categories",
+              label: "Categories",
+              profilePath: "profile_data.categories",
+              fillMode: "tags",
+              tagsCatalog: "indiehub_categories",
+              labelMatch: "section",
+              tagsScope: "section",
+              required: true,
+              selectorHint: "input[role='combobox'], input[name*='categor' i], input[placeholder*='categor' i], [aria-label*='categor' i]"
+            },
+            {
+              key: "tags",
+              label: "Tags",
+              profilePath: "profile_data.tags",
+              fillMode: "tags",
+              labelMatch: "section",
+              tagsScope: "section",
+              selectorHint: "input[role='combobox'], input[name*='tag' i], input[placeholder*='tag' i], [aria-label*='tag' i]"
+            },
+            {
+              key: "tagline",
+              label: "Description",
+              labelAliases: ["Short description"],
+              profilePath: "tagline",
+              fillMode: "text",
+              required: true,
+              selectorHint: "textarea[name*='description' i]:not([name*='intro' i]), input[name*='tagline' i], input[placeholder*='short' i]"
+            },
+            {
+              key: "description",
+              label: "Introduction",
+              labelAliases: ["Introduction (Markdown supported)", "Markdown"],
+              profilePath: "description",
+              fillMode: "rich_html",
+              required: true,
+              selectorHint: "[contenteditable='true'], .ProseMirror, .tiptap, textarea[name*='intro' i], textarea[name*='markdown' i]"
+            },
+            {
+              key: "logo",
+              label: "Icon",
+              labelAliases: ["Logo"],
+              profilePath: "logo_url",
+              fillMode: "file",
+              required: true,
+              selectorHint: "input[type='file'][name*='icon' i], input[type='file'][name*='logo' i]"
+            },
+            {
+              key: "cover",
+              label: "Image",
+              labelAliases: ["Cover", "Banner"],
+              profilePath: "profile_data.gallery_urls",
+              fillMode: "files",
+              maxItems: INDIEHUB_FORM_COVER_MAX,
+              required: true,
+              selectorHint: "input[type='file'][name*='banner' i], input[type='file'][name*='cover' i], input[type='file'][name*='image' i]:not([name*='icon' i]):not([name*='logo' i])"
+            }
+          ]
+        }
+      ],
+      proof: {
+        successPathRegex: "/product/|/submit",
+        listingUrlSelector: "a[href*='indiehub.best/product/'], a[href*='indiehub.best/products/']"
+      }
+    };
+    ({
+      ...INDIEHUB_DETAILS_FORM_EXTENSION_CONFIG,
+      readyStatusHint: "Sign in on IndieHub and open submit step 1 (Details) for a Basic listing ($4.9). " + INDIEHUB_SUBMIT_URL_PREFILL_HINT + " On step 2 (Payment), choose Basic and checkout on IndieHub. " + INDIEHUB_SUBMIT_MANUAL_STEPS_HINT
+    });
+    ({
+      ...INDIEHUB_DETAILS_FORM_EXTENSION_CONFIG,
+      readyStatusHint: "Sign in on IndieHub and open submit step 1 (Details) for a Pro listing ($9.9). " + INDIEHUB_SUBMIT_URL_PREFILL_HINT + " On step 2 (Payment), choose Pro and checkout on IndieHub. " + INDIEHUB_SUBMIT_MANUAL_STEPS_HINT
+    });
+    INDIEHUB_BASIC_LAUNCH = {
+      identifier: "indiehub-basic-launch",
+      name: "IndieHub \u2014 Basic launch",
+      tierLabel: "Paid",
+      defaultStartUrl: "https://indiehub.best/submit",
+      contentScriptEntry: INDIEHUB_CONTENT_SCRIPT_ENTRY,
+      hostPatterns: INDIEHUB_HOST_PATTERNS,
+      hostPermission: INDIEHUB_HOST_PERMISSION
+    };
+    INDIEHUB_PRO_LAUNCH = {
+      identifier: "indiehub-pro-launch",
+      name: "IndieHub \u2014 Pro launch",
+      tierLabel: "Paid",
+      defaultStartUrl: "https://indiehub.best/submit",
+      contentScriptEntry: INDIEHUB_CONTENT_SCRIPT_ENTRY,
+      hostPatterns: INDIEHUB_HOST_PATTERNS,
+      hostPermission: INDIEHUB_HOST_PERMISSION
+    };
+    INDIEHUB_DIRECTORY_LAUNCH_PROVIDERS = [
+      INDIEHUB_BASIC_LAUNCH,
+      INDIEHUB_PRO_LAUNCH
+    ];
+    INDIEHUB_OFFICIAL_CATEGORIES = [
+      { name: "AI", slug: "ai" },
+      { name: "Business", slug: "business" },
+      { name: "Design", slug: "design" },
+      { name: "Development", slug: "development" },
+      { name: "Directory", slug: "directory" },
+      { name: "Education", slug: "education" },
+      { name: "Entertainment", slug: "entertainment" },
+      { name: "Finance", slug: "finance" },
+      { name: "Games", slug: "games" },
+      { name: "Health", slug: "health" },
+      { name: "Image", slug: "image" },
+      { name: "Lifestyle", slug: "lifestyle" },
+      { name: "Market", slug: "market" },
+      { name: "Music", slug: "music" },
+      { name: "Open Source", slug: "open-source" },
+      { name: "Productivity", slug: "productivity" },
+      { name: "Sports", slug: "sports" },
+      { name: "Text", slug: "text" },
+      { name: "Tool", slug: "tool" },
+      { name: "Travel", slug: "travel" },
+      { name: "Utility", slug: "utility" },
+      { name: "Video", slug: "video" }
+    ];
+    INDIEHUB_OFFICIAL_CATEGORIES.map((category) => category.name);
+    indiehubCategoryByKey = /* @__PURE__ */ new Map();
+    for (const category of INDIEHUB_OFFICIAL_CATEGORIES) {
+      indiehubCategoryByKey.set(normalizeIndiehubCategoryKey(category.name), category.name);
+      indiehubCategoryByKey.set(normalizeIndiehubCategoryKey(category.slug), category.name);
+    }
+  }
+});
+
+// ../common/dist/auto-launch/destination-configs/indiehub.js
+var init_indiehub = __esm({
+  "../common/dist/auto-launch/destination-configs/indiehub.js"() {
+    init_config3();
+  }
+});
+
+// ../common/dist/auto-launch/destination-configs/sites/alternativeto/config.js
+function normalizeAlternativetoPlatformKey(raw) {
+  return raw.trim().replace(/[_-]+/g, " ").replace(/\s+/g, " ").toLowerCase();
+}
+function matchAlternativetoOfficialPlatform(raw) {
+  const key = normalizeAlternativetoPlatformKey(raw);
+  if (!key)
+    return null;
+  const fromAlias = ALTERNATIVETO_PLATFORM_ALIASES[key];
+  if (fromAlias)
+    return fromAlias;
+  for (const label of ALTERNATIVETO_OFFICIAL_PLATFORM_LABELS) {
+    if (normalizeAlternativetoPlatformKey(label) === key)
+      return label;
+  }
+  return null;
+}
+var ALTERNATIVETO_FORM_GALLERY_MAX, ALTERNATIVETO_HOST_PATTERNS, ALTERNATIVETO_HOST_PERMISSION, ALTERNATIVETO_CONTENT_SCRIPT_ENTRY, ALTERNATIVETO_LISTING_MANUAL_FIELDS_HINT, ALTERNATIVETO_LISTING_SIGN_IN_HINT, ALTERNATIVETO_LISTING_FORM_EXTENSION_CONFIG, ALTERNATIVETO_FREE_LISTING, ALTERNATIVETO_PRIORITY_REVIEW, ALTERNATIVETO_FINISH_LISTING, ALTERNATIVETO_USER_PROFILE, ALTERNATIVETO_DIRECTORY_LAUNCH_PROVIDERS, ALTERNATIVETO_OFFICIAL_PLATFORM_LABELS, ALTERNATIVETO_PLATFORM_ALIASES;
+var init_config4 = __esm({
+  "../common/dist/auto-launch/destination-configs/sites/alternativeto/config.js"() {
+    ALTERNATIVETO_FORM_GALLERY_MAX = 5;
+    ALTERNATIVETO_HOST_PATTERNS = ["https://alternativeto.net/*"];
+    ALTERNATIVETO_HOST_PERMISSION = "*://alternativeto.net/*";
+    ALTERNATIVETO_CONTENT_SCRIPT_ENTRY = "content/directory-launch/openquok-directory-alternativeto.js";
+    ALTERNATIVETO_LISTING_MANUAL_FIELDS_HINT = "Features, supported languages, suggest-as-alternative, post-submit paid upsell, and final Submit stay manual on AlternativeTo. Strip promo links from descriptions per AlternativeTo FAQ.";
+    ALTERNATIVETO_LISTING_SIGN_IN_HINT = "Sign in on AlternativeTo (Google, GitHub, Apple, or email) with a verified email, then open manage-item.";
+    ALTERNATIVETO_LISTING_FORM_EXTENSION_CONFIG = {
+      version: 1,
+      startUrlPatterns: [...ALTERNATIVETO_HOST_PATTERNS],
+      readyUrlHint: "manage-item",
+      readyStatusHint: ALTERNATIVETO_LISTING_SIGN_IN_HINT + " OpenQuok fills name, descriptions, website, tags, platforms, author, pricing, icon, screenshots, and YouTube promo video when set on the profile. " + ALTERNATIVETO_LISTING_MANUAL_FIELDS_HINT,
+      steps: [
+        {
+          id: "main_info",
+          label: "Main info",
+          fields: [
+            {
+              key: "name",
+              label: "Name",
+              labelAliases: ["Application name", "Product name"],
+              profilePath: "name",
+              fillMode: "text",
+              required: true,
+              selectorHint: "input[name*='name' i], input[aria-label*='name' i], input[placeholder*='name' i]"
+            },
+            {
+              key: "tagline",
+              label: "Short description",
+              labelAliases: ["Short Description", "Short description", "Tagline"],
+              profilePath: "tagline",
+              fillMode: "text",
+              required: true,
+              selectorHint: "textarea[aria-label*='short description' i], input[aria-label*='short description' i], textarea[name*='short' i]:not([name*='full' i]), input[name*='short' i], textarea[name='shortDescription' i]"
+            },
+            {
+              key: "website",
+              label: "Website",
+              labelAliases: ["Website URL", "Official website"],
+              profilePath: "website_url",
+              fillMode: "text",
+              required: true,
+              selectorHint: "input[type='url'], input[name*='website' i], input[aria-label*='website' i]"
+            },
+            {
+              key: "description",
+              label: "Full description",
+              labelAliases: ["Full Description", "Full description", "Description", "Long description"],
+              profilePath: "description",
+              fillMode: "rich_html",
+              required: true,
+              selectorHint: "textarea[aria-label*='full description' i], textarea[name*='full' i], textarea[name='description' i], textarea[name*='description' i]:not([name*='short' i]), [contenteditable='true'][aria-label*='full description' i], .ProseMirror, .tiptap"
+            }
+          ]
+        },
+        {
+          id: "tags",
+          label: "Tags",
+          fields: [
+            {
+              key: "tags",
+              label: "Tags",
+              profilePath: "profile_data.tags",
+              profileSourcePaths: [
+                "profile_data.categories",
+                "profile_data.use_cases",
+                "profile_data.platforms"
+              ],
+              fillMode: "tags",
+              labelMatch: "section",
+              tagsScope: "section",
+              required: true,
+              selectorHint: "input[role='combobox'], input[name*='tag' i], input[placeholder*='tag' i], [aria-label*='tag' i]"
+            }
+          ]
+        },
+        {
+          id: "platforms",
+          label: "Platforms",
+          fields: [
+            {
+              key: "platforms",
+              label: "Platforms",
+              profilePath: "profile_data.platforms",
+              fillMode: "checkbox_group",
+              checkboxCatalog: "alternativeto_platforms",
+              labelMatch: "section",
+              required: true,
+              selectorHint: "input[type='checkbox'][name*='platform' i], fieldset input[type='checkbox'], [aria-label*='platform' i] input[type='checkbox']"
+            }
+          ]
+        },
+        {
+          id: "author",
+          label: "Company / Author",
+          fields: [
+            {
+              key: "author",
+              label: "Company / Author",
+              labelAliases: ["Company", "Author"],
+              profilePath: "name",
+              fillMode: "text",
+              required: true,
+              selectorHint: "input[name*='company' i], input[name*='author' i], input[aria-label*='company' i], input[aria-label*='author' i]"
+            },
+            {
+              key: "social_x",
+              label: "X (Twitter)",
+              labelAliases: ["Twitter"],
+              profilePath: "profile_data.social_x",
+              fillMode: "text",
+              socialScalar: "username",
+              selectorHint: "input[name*='twitter' i], input[name*='x.com' i], input[aria-label*='twitter' i]"
+            }
+          ]
+        },
+        {
+          id: "pricing",
+          label: "Pricing / license",
+          fields: [
+            {
+              key: "pricing_type",
+              label: "Pricing / license",
+              labelAliases: ["License", "Pricing"],
+              profilePath: "profile_data.pricing_type",
+              fillMode: "select",
+              selectCatalog: "alternativeto_license",
+              required: true,
+              selectorHint: "input[type='radio'][name*='license' i], input[type='radio'][name*='pricing' i], select[name*='license' i]"
+            },
+            {
+              key: "is_open_source",
+              label: "Open source",
+              profilePath: "profile_data.is_open_source",
+              fillMode: "boolean",
+              selectorHint: "input[type='checkbox'][name*='open' i], input[type='radio'][value*='open source' i], [role='switch'][aria-label*='open source' i]"
+            }
+          ]
+        },
+        {
+          id: "media",
+          label: "Media",
+          fields: [
+            {
+              key: "logo",
+              label: "Application icon",
+              labelAliases: ["Icon", "Logo"],
+              profilePath: "logo_url",
+              fillMode: "file",
+              required: true,
+              selectorHint: "input[type='file'][accept*='image'], input[type='file'][name*='icon' i], input[type='file'][name*='logo' i]"
+            },
+            {
+              key: "gallery",
+              label: "Screenshots",
+              labelAliases: ["Screenshot", "Gallery"],
+              profilePath: "profile_data.gallery_urls",
+              fillMode: "files",
+              fileInputIndex: 1,
+              maxItems: ALTERNATIVETO_FORM_GALLERY_MAX,
+              selectorHint: "input[type='file'][multiple], input[type='file'][name*='screenshot' i]"
+            }
+          ]
+        },
+        {
+          id: "videos",
+          label: "Videos",
+          fields: [
+            {
+              key: "launch_video_url",
+              label: "Add a new video URL",
+              labelAliases: ["Videos", "Video", "YouTube"],
+              profilePath: "profile_data.launch_video_url",
+              fillMode: "text",
+              selectorHint: "input[type='url'][aria-label*='video' i], input[type='url'][name*='video' i], input[placeholder*='youtube' i]"
+            }
+          ]
+        }
+      ],
+      proof: {
+        successPathRegex: "/software/|/manage-item/",
+        listingUrlSelector: "a[href*='alternativeto.net/software/']"
+      }
+    };
+    ({
+      ...ALTERNATIVETO_LISTING_FORM_EXTENSION_CONFIG,
+      readyStatusHint: ALTERNATIVETO_LISTING_SIGN_IN_HINT + " OpenQuok fills the listing cards for a free-queue submission. After you submit, skip Priority Review ($15) and We finish it ($29) if you want the free backlog. " + ALTERNATIVETO_LISTING_MANUAL_FIELDS_HINT
+    });
+    ({
+      ...ALTERNATIVETO_LISTING_FORM_EXTENSION_CONFIG,
+      readyStatusHint: ALTERNATIVETO_LISTING_SIGN_IN_HINT + " OpenQuok fills manage-item; submit the application, then pay $15 for Priority Review on AlternativeTo (checkout stays manual). " + ALTERNATIVETO_LISTING_MANUAL_FIELDS_HINT
+    });
+    ({
+      ...ALTERNATIVETO_LISTING_FORM_EXTENSION_CONFIG,
+      readyStatusHint: ALTERNATIVETO_LISTING_SIGN_IN_HINT + " OpenQuok prefills core listing fields; submit, then pay $29 for We finish it on AlternativeTo so their team completes remaining fields. " + ALTERNATIVETO_LISTING_MANUAL_FIELDS_HINT
+    });
+    ({
+      version: 1,
+      startUrlPatterns: [...ALTERNATIVETO_HOST_PATTERNS],
+      readyUrlHint: "user/edit",
+      readyStatusHint: "Sign in on AlternativeTo and open user edit. OpenQuok fills social handles (no full URLs where AlternativeTo expects usernames) and your LinkedIn profile URL. Reddit is not mapped in OpenQuok v1 \u2014 add it manually if needed.",
+      steps: [
+        {
+          id: "profile_socials",
+          label: "Social links",
+          fields: [
+            {
+              key: "social_x",
+              label: "Twitter",
+              labelAliases: ["X", "X (Twitter)"],
+              profilePath: "profile_data.social_x",
+              fillMode: "text",
+              socialScalar: "username",
+              selectorHint: "input[name*='twitter' i], input[aria-label*='twitter' i], input[placeholder*='twitter' i]"
+            },
+            {
+              key: "social_github",
+              label: "GitHub",
+              profilePath: "profile_data.social_github",
+              profileSourcePaths: ["profile_data.repository_url"],
+              fillMode: "text",
+              socialScalar: "username",
+              selectorHint: "input[name*='github' i], input[aria-label*='github' i]"
+            },
+            {
+              key: "social_instagram",
+              label: "Instagram",
+              profilePath: "profile_data.social_instagram",
+              fillMode: "text",
+              socialScalar: "username",
+              selectorHint: "input[name*='instagram' i], input[aria-label*='instagram' i]"
+            },
+            {
+              key: "social_youtube",
+              label: "YouTube",
+              profilePath: "profile_data.social_youtube",
+              fillMode: "text",
+              socialScalar: "username",
+              selectorHint: "input[name*='youtube' i], input[aria-label*='youtube' i]"
+            },
+            {
+              key: "social_linkedin",
+              label: "LinkedIn",
+              profilePath: "profile_data.social_linkedin",
+              fillMode: "text",
+              selectorHint: "input[name*='linkedin' i], input[type='url'][aria-label*='linkedin' i]"
+            }
+          ]
+        }
+      ],
+      proof: {
+        successPathRegex: "/user/",
+        listingUrlSelector: "a[href*='alternativeto.net/user/']"
+      }
+    });
+    ALTERNATIVETO_FREE_LISTING = {
+      identifier: "alternativeto-free-listing",
+      name: "AlternativeTo \u2014 Free listing",
+      tierLabel: "Free",
+      defaultStartUrl: "https://alternativeto.net/manage-item/",
+      contentScriptEntry: ALTERNATIVETO_CONTENT_SCRIPT_ENTRY,
+      hostPatterns: ALTERNATIVETO_HOST_PATTERNS,
+      hostPermission: ALTERNATIVETO_HOST_PERMISSION
+    };
+    ALTERNATIVETO_PRIORITY_REVIEW = {
+      identifier: "alternativeto-priority-review",
+      name: "AlternativeTo \u2014 Priority review",
+      tierLabel: "Paid",
+      defaultStartUrl: "https://alternativeto.net/manage-item/",
+      contentScriptEntry: ALTERNATIVETO_CONTENT_SCRIPT_ENTRY,
+      hostPatterns: ALTERNATIVETO_HOST_PATTERNS,
+      hostPermission: ALTERNATIVETO_HOST_PERMISSION
+    };
+    ALTERNATIVETO_FINISH_LISTING = {
+      identifier: "alternativeto-finish-listing",
+      name: "AlternativeTo \u2014 We finish it",
+      tierLabel: "Paid",
+      defaultStartUrl: "https://alternativeto.net/manage-item/",
+      contentScriptEntry: ALTERNATIVETO_CONTENT_SCRIPT_ENTRY,
+      hostPatterns: ALTERNATIVETO_HOST_PATTERNS,
+      hostPermission: ALTERNATIVETO_HOST_PERMISSION
+    };
+    ALTERNATIVETO_USER_PROFILE = {
+      identifier: "alternativeto-user-profile",
+      name: "AlternativeTo \u2014 User profile",
+      tierLabel: "Free",
+      defaultStartUrl: "https://alternativeto.net/user/edit/",
+      contentScriptEntry: ALTERNATIVETO_CONTENT_SCRIPT_ENTRY,
+      hostPatterns: ALTERNATIVETO_HOST_PATTERNS,
+      hostPermission: ALTERNATIVETO_HOST_PERMISSION
+    };
+    ALTERNATIVETO_DIRECTORY_LAUNCH_PROVIDERS = [
+      ALTERNATIVETO_FREE_LISTING,
+      ALTERNATIVETO_PRIORITY_REVIEW,
+      ALTERNATIVETO_FINISH_LISTING,
+      ALTERNATIVETO_USER_PROFILE
+    ];
+    ALTERNATIVETO_OFFICIAL_PLATFORM_LABELS = [
+      "Online",
+      "SaaS",
+      "Windows",
+      "Mac",
+      "Linux",
+      "Android",
+      "iPhone",
+      "iPad",
+      "Chrome OS",
+      "BSD",
+      "Self-Hosted"
+    ];
+    ALTERNATIVETO_PLATFORM_ALIASES = {
+      online: "Online",
+      saas: "SaaS",
+      web: "Online",
+      "web app": "Online",
+      "web apps": "Online",
+      windows: "Windows",
+      win: "Windows",
+      mac: "Mac",
+      macos: "Mac",
+      "mac os": "Mac",
+      linux: "Linux",
+      android: "Android",
+      iphone: "iPhone",
+      ios: "iPhone",
+      ipad: "iPad",
+      "chrome os": "Chrome OS",
+      chromeos: "Chrome OS",
+      bsd: "BSD",
+      "self hosted": "Self-Hosted",
+      "self-hosted": "Self-Hosted"
+    };
+  }
+});
+
+// ../common/dist/auto-launch/destination-configs/alternativeto.js
+var init_alternativeto = __esm({
+  "../common/dist/auto-launch/destination-configs/alternativeto.js"() {
+    init_config4();
+  }
+});
+
+// ../common/dist/auto-launch/destination-configs/sites/trustpilot/config.js
+var TRUSTPILOT_HOST_PATTERNS, TRUSTPILOT_HOST_PERMISSION, TRUSTPILOT_CONTENT_SCRIPT_ENTRY, TRUSTPILOT_COMPANY_SETTINGS_MANUAL_HINT, TRUSTPILOT_COMPANY_SETTINGS_SIGN_IN_HINT, TRUSTPILOT_COMPANY_PROFILE, TRUSTPILOT_DIRECTORY_LAUNCH_PROVIDERS;
+var init_config5 = __esm({
+  "../common/dist/auto-launch/destination-configs/sites/trustpilot/config.js"() {
+    TRUSTPILOT_HOST_PATTERNS = [
+      "https://businessapp.b2b.trustpilot.com/*"
+    ];
+    TRUSTPILOT_HOST_PERMISSION = "*://businessapp.b2b.trustpilot.com/*";
+    TRUSTPILOT_CONTENT_SCRIPT_ENTRY = "content/directory-launch/openquok-directory-trustpilot.js";
+    TRUSTPILOT_COMPANY_SETTINGS_MANUAL_HINT = "Contact info (email, phone, address), Save and publish, homepage screenshot, and domain/business-email verification stay manual on Trustpilot.";
+    TRUSTPILOT_COMPANY_SETTINGS_SIGN_IN_HINT = "Sign in to Trustpilot Business, then open company settings.";
+    ({
+      version: 1,
+      startUrlPatterns: [...TRUSTPILOT_HOST_PATTERNS],
+      readyUrlHint: "company-settings",
+      readyStatusHint: TRUSTPILOT_COMPANY_SETTINGS_SIGN_IN_HINT + " Expand \u201CAbout your business\u201D and \u201CCompany description\u201D on Trustpilot before Fill \u2014 closed sections cause wrong fields to update. OpenQuok fills company name, domain, description, and logo (JPG or PNG about 400\xD7300 within Trustpilot size limits). " + TRUSTPILOT_COMPANY_SETTINGS_MANUAL_HINT + " Public trustpilot.com/review/\u2026 links to your website are typically nofollow \u2014 confirm rel after you publish.",
+      steps: [
+        {
+          id: "company_settings",
+          label: "Company settings",
+          fields: [
+            {
+              key: "name",
+              label: "Company name",
+              labelAliases: ["Name"],
+              profilePath: "name",
+              fillMode: "text",
+              required: true,
+              selectorHint: "input[name*='company' i][name*='name' i], input[aria-label*='company name' i], input[placeholder*='company name' i], input[name*='name' i]:not([name*='user' i])"
+            },
+            {
+              key: "website",
+              label: "Company domain",
+              labelAliases: ["Domain", "Website", "Website URL"],
+              profilePath: "website_url",
+              fillMode: "text",
+              required: true,
+              selectorHint: "input[name*='domain' i], input[aria-label*='domain' i], input[placeholder*='domain' i], input[type='url']"
+            },
+            {
+              key: "logo",
+              label: "Logo",
+              labelAliases: ["Upload logo", "Company logo"],
+              profilePath: "logo_url",
+              fillMode: "file",
+              required: true,
+              selectorHint: "input[type='file'][accept*='image'], input[type='file'][name*='logo' i]"
+            }
+          ]
+        },
+        {
+          id: "company_description",
+          label: "Company description",
+          fields: [
+            {
+              key: "description",
+              label: "Describe your company",
+              labelAliases: ["Description", "Company description"],
+              profilePath: "description",
+              fillMode: "text",
+              required: true,
+              selectorHint: "textarea[name*='description' i], textarea[aria-label*='describe' i], textarea[placeholder*='describe' i], [contenteditable='true'][aria-label*='describe' i]"
+            }
+          ]
+        },
+        {
+          id: "contact_info",
+          label: "Contact info",
+          fields: []
+        }
+      ],
+      proof: {
+        successPathRegex: "trustpilot\\.com/review/",
+        listingUrlSelector: "a[href*='trustpilot.com/review']"
+      }
+    });
+    TRUSTPILOT_COMPANY_PROFILE = {
+      identifier: "trustpilot-company-profile",
+      name: "Trustpilot \u2014 Company profile",
+      tierLabel: "Free",
+      defaultStartUrl: "https://businessapp.b2b.trustpilot.com/company-settings/",
+      contentScriptEntry: TRUSTPILOT_CONTENT_SCRIPT_ENTRY,
+      hostPatterns: TRUSTPILOT_HOST_PATTERNS,
+      hostPermission: TRUSTPILOT_HOST_PERMISSION
+    };
+    TRUSTPILOT_DIRECTORY_LAUNCH_PROVIDERS = [
+      TRUSTPILOT_COMPANY_PROFILE
+    ];
+  }
+});
+
+// ../common/dist/auto-launch/destination-configs/trustpilot.js
+var init_trustpilot = __esm({
+  "../common/dist/auto-launch/destination-configs/trustpilot.js"() {
+    init_config5();
+  }
+});
+
+// ../common/dist/auto-launch/destination-configs/sites/startupinspire/config.js
+var STARTUPINSPIRE_HOST_PATTERNS, STARTUPINSPIRE_HOST_PERMISSION, STARTUPINSPIRE_CONTENT_SCRIPT_ENTRY, STARTUPINSPIRE_CREATE_FORM_MANUAL_HINT, STARTUPINSPIRE_CREATE_FORM_SIGN_IN_HINT, STARTUPINSPIRE_PAID_LISTING_EXTENSION_CONFIG, STARTUPINSPIRE_PAID_LISTING, STARTUPINSPIRE_FREE_LISTING, STARTUPINSPIRE_DIRECTORY_LAUNCH_PROVIDERS;
+var init_config6 = __esm({
+  "../common/dist/auto-launch/destination-configs/sites/startupinspire/config.js"() {
+    STARTUPINSPIRE_HOST_PATTERNS = [
+      "https://startupinspire.com/*",
+      "https://www.startupinspire.com/*"
+    ];
+    STARTUPINSPIRE_HOST_PERMISSION = "*://*.startupinspire.com/*";
+    STARTUPINSPIRE_CONTENT_SCRIPT_ENTRY = "content/directory-launch/openquok-directory-startupinspire.js";
+    STARTUPINSPIRE_CREATE_FORM_MANUAL_HINT = "Starter checkout, free-tier manual review, launch status, social links (LinkedIn, X, Product Hunt, \u2026), reCAPTCHA, and final publish stay manual on StartupInspire.";
+    STARTUPINSPIRE_CREATE_FORM_SIGN_IN_HINT = "Sign in on StartupInspire, then open the startup create or edit form before Fill.";
+    STARTUPINSPIRE_PAID_LISTING_EXTENSION_CONFIG = {
+      version: 1,
+      startUrlPatterns: [...STARTUPINSPIRE_HOST_PATTERNS],
+      readyUrlHint: "dashboard/startup",
+      readyStatusHint: STARTUPINSPIRE_CREATE_FORM_SIGN_IN_HINT + " OpenQuok fills startup name, headline, description, website URL, logo, and technology/category when the form is visible. " + STARTUPINSPIRE_CREATE_FORM_MANUAL_HINT + " After publish, confirm the website button on your public `/startup/{slug}` page has the link treatment you expect.",
+      steps: [
+        {
+          id: "create_startup",
+          label: "Create startup",
+          fields: [
+            {
+              key: "name",
+              label: "Startup name",
+              labelAliases: ["Name"],
+              profilePath: "name",
+              fillMode: "text",
+              required: true,
+              selectorHint: "input[formcontrolname='startup_name'], input[name='startup_name'], input[aria-label*='startup name' i], input[placeholder*='startup name' i]"
+            },
+            {
+              key: "tagline",
+              label: "Headline",
+              labelAliases: ["Tagline", "Startup headline"],
+              profilePath: "tagline",
+              fillMode: "text",
+              required: true,
+              selectorHint: "input[formcontrolname='startup_headline'], input[name='startup_headline'], input[aria-label*='headline' i], input[placeholder*='headline' i]"
+            },
+            {
+              key: "description",
+              label: "Description",
+              profilePath: "description",
+              fillMode: "rich_html",
+              required: true,
+              selectorHint: "textarea[formcontrolname='startup_description'], textarea[name='startup_description'], [contenteditable='true'], .ProseMirror, .tiptap, textarea[aria-label*='description' i]"
+            },
+            {
+              key: "website",
+              label: "Website URL",
+              labelAliases: ["Website", "Startup URL"],
+              profilePath: "website_url",
+              fillMode: "text",
+              required: true,
+              selectorHint: "input[formcontrolname='startup_url'], input[name='startup_url'], input[type='url'], input[aria-label*='website' i], input[placeholder*='website' i]"
+            },
+            {
+              key: "technology",
+              label: "Technology Stack",
+              labelAliases: ["Technology", "Tech stack"],
+              profilePath: "profile_data.tech_stack",
+              fillMode: "tags",
+              maxItems: 10,
+              profileSourcePaths: ["profile_data.tech_stack"],
+              selectorHint: "p-multiselect[formcontrolname='startup_technology'], [formcontrolname='startup_technology'].p-multiselect"
+            },
+            {
+              key: "logo",
+              label: "Logo",
+              labelAliases: ["Startup logo", "Upload Your Logo", "Replace Logo"],
+              profilePath: "logo_url",
+              fillMode: "file",
+              fileInputIndex: 0,
+              required: true,
+              selectorHint: 'app-upload-single input[type="file"], input[type="file"][accept*="image"]'
+            },
+            {
+              key: "gallery",
+              label: "Screenshots",
+              labelAliases: ["Add Screenshots", "Product screenshots"],
+              profilePath: "profile_data.gallery_urls",
+              fillMode: "files",
+              maxItems: 5,
+              selectorHint: 'app-upload input[type="file"], .upload-trigger input[type="file"][multiple]'
+            }
+          ]
+        },
+        {
+          id: "social_and_launch",
+          label: "Social & launch",
+          fields: []
+        }
+      ],
+      proof: {
+        successPathRegex: "/startup/",
+        listingUrlSelector: "a[href*='startupinspire.com/startup/']"
+      }
+    };
+    ({
+      ...STARTUPINSPIRE_PAID_LISTING_EXTENSION_CONFIG,
+      readyUrlHint: "pricing",
+      readyStatusHint: "Open StartupInspire pricing, sign in if needed, then continue to the free tier or Starter checkout before the create form. " + STARTUPINSPIRE_CREATE_FORM_SIGN_IN_HINT + " " + STARTUPINSPIRE_CREATE_FORM_MANUAL_HINT
+    });
+    STARTUPINSPIRE_PAID_LISTING = {
+      identifier: "startupinspire-paid-listing",
+      name: "StartupInspire \u2014 Starter launch",
+      tierLabel: "Paid",
+      defaultStartUrl: "https://www.startupinspire.com/dashboard/startup/create",
+      contentScriptEntry: STARTUPINSPIRE_CONTENT_SCRIPT_ENTRY,
+      hostPatterns: STARTUPINSPIRE_HOST_PATTERNS,
+      hostPermission: STARTUPINSPIRE_HOST_PERMISSION
+    };
+    STARTUPINSPIRE_FREE_LISTING = {
+      identifier: "startupinspire-free-listing",
+      name: "StartupInspire \u2014 Free listing",
+      tierLabel: "Free",
+      defaultStartUrl: "https://www.startupinspire.com/dashboard",
+      contentScriptEntry: STARTUPINSPIRE_CONTENT_SCRIPT_ENTRY,
+      hostPatterns: STARTUPINSPIRE_HOST_PATTERNS,
+      hostPermission: STARTUPINSPIRE_HOST_PERMISSION
+    };
+    STARTUPINSPIRE_DIRECTORY_LAUNCH_PROVIDERS = [
+      STARTUPINSPIRE_FREE_LISTING,
+      STARTUPINSPIRE_PAID_LISTING
+    ];
+  }
+});
+
+// ../common/dist/auto-launch/destination-configs/startupinspire.js
+var init_startupinspire = __esm({
+  "../common/dist/auto-launch/destination-configs/startupinspire.js"() {
+    init_config6();
+  }
+});
+
 // ../common/dist/auto-launch/businessProfileData.js
 function isPlainObject(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -620,7 +1741,8 @@ function normalizeBusinessProfileData(value) {
   if (launchVideoUrl !== void 0)
     out.launch_video_url = launchVideoUrl;
   if (value.gallery_urls !== void 0) {
-    out.gallery_urls = normalizeStringArray(value.gallery_urls);
+    const urls = normalizeStringArray(value.gallery_urls);
+    out.gallery_urls = urls === null ? null : urls.slice(0, BUSINESS_PROFILE_MAX_GALLERY_URLS);
   }
   if (value.gallery_labels !== void 0) {
     let labels = normalizeGalleryLabelEntries(value.gallery_labels);
@@ -812,7 +1934,7 @@ var init_businessProfileData = __esm({
 
 // ../common/dist/auto-launch/destination-configs/sites/fazier/config.js
 var FAZIER_FORM_GALLERY_MAX, FAZIER_NAME_SELECTOR, FAZIER_WEBSITE_SELECTOR, FAZIER_TAGLINE_SELECTOR, FAZIER_LOGO_FILE_SELECTOR, FAZIER_LAUNCH_LINKEDIN_SELECTOR, FAZIER_LAUNCH_TWITTER_SELECTOR, FAZIER_LAUNCH_DESCRIPTION_SELECTOR, FAZIER_LAUNCH_FEATURES_SELECTOR, FAZIER_LAUNCH_USE_CASES_SELECTOR, FAZIER_LAUNCH_CATEGORY_SELECTOR, FAZIER_LAUNCH_PLAN_TYPE_SELECTOR, FAZIER_LAUNCH_PAYMENT_PLAN_SELECTOR, FAZIER_PRODUCT_LISTING_EXTENSION_BASE, FAZIER_HOST_PATTERNS, FAZIER_HOST_PERMISSION, FAZIER_PAGE, FAZIER_FREE_PRODUCT_LISTING, FAZIER_PAID_PRODUCT_LISTING, FAZIER_DIRECTORY_LAUNCH_PROVIDERS;
-var init_config2 = __esm({
+var init_config7 = __esm({
   "../common/dist/auto-launch/destination-configs/sites/fazier/config.js"() {
     init_businessProfileData();
     FAZIER_FORM_GALLERY_MAX = 5;
@@ -1003,7 +2125,7 @@ var init_config2 = __esm({
 // ../common/dist/auto-launch/destination-configs/fazier.js
 var init_fazier = __esm({
   "../common/dist/auto-launch/destination-configs/fazier.js"() {
-    init_config2();
+    init_config7();
   }
 });
 
@@ -1058,7 +2180,7 @@ function invalidOpenLaunchProfileChoicesForField(items, field) {
   return [];
 }
 var OPEN_LAUNCH_FORM_PRODUCT_IMAGE_MAX, OPEN_LAUNCH_PREMIUM_LAUNCH_EXTENSION_CONFIG, OPEN_LAUNCH_HOST_PATTERNS, OPEN_LAUNCH_HOST_PERMISSION, OPEN_LAUNCH_PREMIUM_LAUNCH, OPEN_LAUNCH_FREE_LAUNCH, OPEN_LAUNCH_DIRECTORY_LAUNCH_PROVIDERS, OPEN_LAUNCH_CATEGORY_SLUGS, OPEN_LAUNCH_CATEGORY_LABEL_BY_SLUG, OPEN_LAUNCH_OFFICIAL_CATEGORY_LABELS, OPEN_LAUNCH_OFFICIAL_PLATFORM_LABELS, OPEN_LAUNCH_CATEGORY_ALIASES, OPEN_LAUNCH_PLATFORM_ALIASES;
-var init_config3 = __esm({
+var init_config8 = __esm({
   "../common/dist/auto-launch/destination-configs/sites/open-launch/config.js"() {
     OPEN_LAUNCH_FORM_PRODUCT_IMAGE_MAX = 1;
     OPEN_LAUNCH_PREMIUM_LAUNCH_EXTENSION_CONFIG = {
@@ -1328,13 +2450,13 @@ var init_config3 = __esm({
 // ../common/dist/auto-launch/destination-configs/openLaunch.js
 var init_openLaunch = __esm({
   "../common/dist/auto-launch/destination-configs/openLaunch.js"() {
-    init_config3();
+    init_config8();
   }
 });
 
 // ../common/dist/auto-launch/destination-configs/sites/peerpush/config.js
 var PEERPUSH_HOST_PATTERNS, PEERPUSH_HOST_PERMISSION, PEERPUSH_FORM_GALLERY_MAX, PEERPUSH_STANDARD_LAUNCH, PEERPUSH_FREE_QUEUE, PEERPUSH_DIRECTORY_LAUNCH_PROVIDERS, PEERPUSH_STANDARD_LAUNCH_EXTENSION_CONFIG;
-var init_config4 = __esm({
+var init_config9 = __esm({
   "../common/dist/auto-launch/destination-configs/sites/peerpush/config.js"() {
     PEERPUSH_HOST_PATTERNS = [
       "https://peerpush.com/*",
@@ -1501,7 +2623,7 @@ var init_config4 = __esm({
               "label": "Twitter username",
               "labelAliases": ["X (Twitter)", "X username"],
               "profilePath": "profile_data.social_x",
-              "socialXScalar": "username",
+              "socialScalar": "username",
               "fillMode": "text",
               "selectorHint": "#twitterUsername, input#twitterUsername, input[aria-label='X username']"
             },
@@ -1530,13 +2652,13 @@ var init_config4 = __esm({
 // ../common/dist/auto-launch/destination-configs/peerpush.js
 var init_peerpush = __esm({
   "../common/dist/auto-launch/destination-configs/peerpush.js"() {
-    init_config4();
+    init_config9();
   }
 });
 
 // ../common/dist/auto-launch/destination-configs/sites/tinylaunch/config.js
 var TINYLAUNCH_FORM_NAME_MAX, TINYLAUNCH_FORM_TAGLINE_MAX, TINYLAUNCH_FORM_GALLERY_MAX, TINYLAUNCH_HOST_PATTERNS, TINYLAUNCH_HOST_PERMISSION, TINYLAUNCH_PREMIUM_LAUNCH_EXTENSION_CONFIG, TINYLAUNCH_PREMIUM_LAUNCH, TINYLAUNCH_STANDARD_LAUNCH, TINYLAUNCH_DIRECTORY_LAUNCH_PROVIDERS;
-var init_config5 = __esm({
+var init_config10 = __esm({
   "../common/dist/auto-launch/destination-configs/sites/tinylaunch/config.js"() {
     TINYLAUNCH_FORM_NAME_MAX = 30;
     TINYLAUNCH_FORM_TAGLINE_MAX = 60;
@@ -1659,7 +2781,7 @@ var init_config5 = __esm({
 // ../common/dist/auto-launch/destination-configs/tinylaunch.js
 var init_tinylaunch = __esm({
   "../common/dist/auto-launch/destination-configs/tinylaunch.js"() {
-    init_config5();
+    init_config10();
   }
 });
 
@@ -1677,7 +2799,7 @@ function isUneedOfficialTag(raw) {
   return uneedOfficialTagLookupSet().has(normalizeUneedTagLabel(raw));
 }
 var UNEED_HOST_PATTERNS, UNEED_HOST_PERMISSION, UNEED_JOIN_LINE, UNEED_PAID_LAUNCH, UNEED_MAKER_PROFILE, UNEED_DIRECTORY_LAUNCH_PROVIDERS, UNEED_OFFICIAL_TAG_LABELS, uneedOfficialTagLookup;
-var init_config6 = __esm({
+var init_config11 = __esm({
   "../common/dist/auto-launch/destination-configs/sites/uneed/config.js"() {
     init_businessProfileData();
     UNEED_HOST_PATTERNS = [
@@ -1914,7 +3036,7 @@ var init_config6 = __esm({
 // ../common/dist/auto-launch/destination-configs/uneed.js
 var init_uneed = __esm({
   "../common/dist/auto-launch/destination-configs/uneed.js"() {
-    init_config6();
+    init_config11();
   }
 });
 
@@ -1939,6 +3061,11 @@ var init_directoryLaunchRegistry = __esm({
   "../common/dist/auto-launch/destination-configs/directoryLaunchRegistry.js"() {
     init_directorySiteKey();
     init_devhunt();
+    init_nick_launches();
+    init_indiehub();
+    init_alternativeto();
+    init_trustpilot();
+    init_startupinspire();
     init_fazier();
     init_openLaunch();
     init_peerpush();
@@ -1950,7 +3077,12 @@ var init_directoryLaunchRegistry = __esm({
       ...OPEN_LAUNCH_DIRECTORY_LAUNCH_PROVIDERS,
       ...TINYLAUNCH_DIRECTORY_LAUNCH_PROVIDERS,
       ...FAZIER_DIRECTORY_LAUNCH_PROVIDERS,
-      ...DEVHUNT_DIRECTORY_LAUNCH_PROVIDERS
+      ...DEVHUNT_DIRECTORY_LAUNCH_PROVIDERS,
+      ...NICK_LAUNCHES_DIRECTORY_LAUNCH_PROVIDERS,
+      ...INDIEHUB_DIRECTORY_LAUNCH_PROVIDERS,
+      ...ALTERNATIVETO_DIRECTORY_LAUNCH_PROVIDERS,
+      ...TRUSTPILOT_DIRECTORY_LAUNCH_PROVIDERS,
+      ...STARTUPINSPIRE_DIRECTORY_LAUNCH_PROVIDERS
     ];
     new Map(directoryLaunchProviders.map((provider) => [provider.identifier, provider]));
     (() => {
@@ -2552,7 +3684,8 @@ function pricingQueueDerivations(derivations) {
     if (isPricingQueueDerivation(entry)) {
       out[slug] = {
         baseProviderSlug: entry.baseProviderSlug,
-        readyUrlHint: entry.readyUrlHint ?? "pricing"
+        readyUrlHint: entry.readyUrlHint ?? "pricing",
+        ...entry.startUrlPathSuffix !== void 0 ? { startUrlPathSuffix: entry.startUrlPathSuffix } : {}
       };
     }
   }
@@ -2574,9 +3707,69 @@ var init_sync = __esm({
   }
 });
 
+// ../common/dist/auto-launch/destination-configs/sites/nick-launches/sync.js
+var NICK_LAUNCHES_EXTENSION_CONFIG_DERIVATIONS;
+var init_sync2 = __esm({
+  "../common/dist/auto-launch/destination-configs/sites/nick-launches/sync.js"() {
+    NICK_LAUNCHES_EXTENSION_CONFIG_DERIVATIONS = {
+      "nick-launches-free-launch": { kind: "independent" },
+      "nick-launches-paid-launch": { kind: "independent" },
+      "nick-launches-maker-profile": { kind: "independent" }
+    };
+  }
+});
+
+// ../common/dist/auto-launch/destination-configs/sites/indiehub/sync.js
+var INDIEHUB_EXTENSION_CONFIG_DERIVATIONS;
+var init_sync3 = __esm({
+  "../common/dist/auto-launch/destination-configs/sites/indiehub/sync.js"() {
+    INDIEHUB_EXTENSION_CONFIG_DERIVATIONS = {
+      "indiehub-basic-launch": { kind: "independent" },
+      "indiehub-pro-launch": { kind: "independent" }
+    };
+  }
+});
+
+// ../common/dist/auto-launch/destination-configs/sites/alternativeto/sync.js
+var ALTERNATIVETO_EXTENSION_CONFIG_DERIVATIONS;
+var init_sync4 = __esm({
+  "../common/dist/auto-launch/destination-configs/sites/alternativeto/sync.js"() {
+    ALTERNATIVETO_EXTENSION_CONFIG_DERIVATIONS = {
+      "alternativeto-free-listing": { kind: "independent" },
+      "alternativeto-priority-review": { kind: "independent" },
+      "alternativeto-finish-listing": { kind: "independent" },
+      "alternativeto-user-profile": { kind: "independent" }
+    };
+  }
+});
+
+// ../common/dist/auto-launch/destination-configs/sites/trustpilot/sync.js
+var TRUSTPILOT_EXTENSION_CONFIG_DERIVATIONS;
+var init_sync5 = __esm({
+  "../common/dist/auto-launch/destination-configs/sites/trustpilot/sync.js"() {
+    TRUSTPILOT_EXTENSION_CONFIG_DERIVATIONS = {
+      "trustpilot-company-profile": { kind: "independent" }
+    };
+  }
+});
+
+// ../common/dist/auto-launch/destination-configs/sites/startupinspire/sync.js
+var STARTUPINSPIRE_EXTENSION_CONFIG_DERIVATIONS;
+var init_sync6 = __esm({
+  "../common/dist/auto-launch/destination-configs/sites/startupinspire/sync.js"() {
+    STARTUPINSPIRE_EXTENSION_CONFIG_DERIVATIONS = {
+      "startupinspire-free-listing": {
+        kind: "pricing-queue",
+        baseProviderSlug: "startupinspire-paid-listing",
+        startUrlPathSuffix: "/dashboard"
+      }
+    };
+  }
+});
+
 // ../common/dist/auto-launch/destination-configs/sites/fazier/sync.js
 var FAZIER_EXTENSION_CONFIG_DERIVATIONS;
-var init_sync2 = __esm({
+var init_sync7 = __esm({
   "../common/dist/auto-launch/destination-configs/sites/fazier/sync.js"() {
     FAZIER_EXTENSION_CONFIG_DERIVATIONS = {
       "fazier-page": { kind: "independent" },
@@ -2588,7 +3781,7 @@ var init_sync2 = __esm({
 
 // ../common/dist/auto-launch/destination-configs/sites/open-launch/sync.js
 var OPEN_LAUNCH_EXTENSION_CONFIG_DERIVATIONS;
-var init_sync3 = __esm({
+var init_sync8 = __esm({
   "../common/dist/auto-launch/destination-configs/sites/open-launch/sync.js"() {
     OPEN_LAUNCH_EXTENSION_CONFIG_DERIVATIONS = {
       "open-launch-free-launch": { kind: "pricing-queue", baseProviderSlug: "open-launch-premium-launch" }
@@ -2598,7 +3791,7 @@ var init_sync3 = __esm({
 
 // ../common/dist/auto-launch/destination-configs/sites/peerpush/sync.js
 var PEERPUSH_EXTENSION_CONFIG_DERIVATIONS;
-var init_sync4 = __esm({
+var init_sync9 = __esm({
   "../common/dist/auto-launch/destination-configs/sites/peerpush/sync.js"() {
     PEERPUSH_EXTENSION_CONFIG_DERIVATIONS = {
       "peerpush-free-queue": { kind: "pricing-queue", baseProviderSlug: "peerpush-standard-launch" }
@@ -2608,7 +3801,7 @@ var init_sync4 = __esm({
 
 // ../common/dist/auto-launch/destination-configs/sites/tinylaunch/sync.js
 var TINYLAUNCH_EXTENSION_CONFIG_DERIVATIONS;
-var init_sync5 = __esm({
+var init_sync10 = __esm({
   "../common/dist/auto-launch/destination-configs/sites/tinylaunch/sync.js"() {
     TINYLAUNCH_EXTENSION_CONFIG_DERIVATIONS = {
       "tinylaunch-standard-launch": { kind: "pricing-queue", baseProviderSlug: "tinylaunch-premium-launch" }
@@ -2618,7 +3811,7 @@ var init_sync5 = __esm({
 
 // ../common/dist/auto-launch/destination-configs/sites/uneed/sync.js
 var UNEED_EXTENSION_CONFIG_DERIVATIONS;
-var init_sync6 = __esm({
+var init_sync11 = __esm({
   "../common/dist/auto-launch/destination-configs/sites/uneed/sync.js"() {
     UNEED_EXTENSION_CONFIG_DERIVATIONS = {
       "uneed-join-line": { kind: "independent" },
@@ -2639,15 +3832,25 @@ var init_syncMetadata = __esm({
     init_sync4();
     init_sync5();
     init_sync6();
+    init_sync7();
+    init_sync8();
+    init_sync9();
+    init_sync10();
+    init_sync11();
+    init_sync7();
     init_sync2();
+    init_sync3();
+    init_sync4();
+    init_sync5();
     init_sync6();
-    AUTO_LAUNCH_EXTENSION_CONFIG_DERIVATIONS = mergeExtensionConfigDerivations(PEERPUSH_EXTENSION_CONFIG_DERIVATIONS, OPEN_LAUNCH_EXTENSION_CONFIG_DERIVATIONS, TINYLAUNCH_EXTENSION_CONFIG_DERIVATIONS, UNEED_EXTENSION_CONFIG_DERIVATIONS, FAZIER_EXTENSION_CONFIG_DERIVATIONS, DEVHUNT_EXTENSION_CONFIG_DERIVATIONS);
+    init_sync11();
+    AUTO_LAUNCH_EXTENSION_CONFIG_DERIVATIONS = mergeExtensionConfigDerivations(PEERPUSH_EXTENSION_CONFIG_DERIVATIONS, OPEN_LAUNCH_EXTENSION_CONFIG_DERIVATIONS, TINYLAUNCH_EXTENSION_CONFIG_DERIVATIONS, UNEED_EXTENSION_CONFIG_DERIVATIONS, FAZIER_EXTENSION_CONFIG_DERIVATIONS, DEVHUNT_EXTENSION_CONFIG_DERIVATIONS, NICK_LAUNCHES_EXTENSION_CONFIG_DERIVATIONS, INDIEHUB_EXTENSION_CONFIG_DERIVATIONS, ALTERNATIVETO_EXTENSION_CONFIG_DERIVATIONS, TRUSTPILOT_EXTENSION_CONFIG_DERIVATIONS, STARTUPINSPIRE_EXTENSION_CONFIG_DERIVATIONS);
     pricingQueueDerivations(AUTO_LAUNCH_EXTENSION_CONFIG_DERIVATIONS);
   }
 });
 
 // ../common/dist/auto-launch/destination-configs/destinationSeeds.js
-var UNEED_DESTINATIONS, PEERPUSH_DESTINATIONS, OPEN_LAUNCH_DESTINATIONS, TINYLAUNCH_DESTINATIONS, FAZIER_DESTINATIONS, DEVHUNT_DESTINATIONS, AUTO_LAUNCH_DESTINATION_SEED_MODULES, AUTO_LAUNCH_DESTINATION_SEED_ROWS;
+var UNEED_DESTINATIONS, PEERPUSH_DESTINATIONS, OPEN_LAUNCH_DESTINATIONS, TINYLAUNCH_DESTINATIONS, FAZIER_DESTINATIONS, DEVHUNT_DESTINATIONS, NICK_LAUNCHES_DESTINATIONS, INDIEHUB_DESTINATIONS, ALTERNATIVETO_DESTINATIONS, TRUSTPILOT_DESTINATIONS, STARTUPINSPIRE_DESTINATIONS, AUTO_LAUNCH_DESTINATION_SEED_MODULES, AUTO_LAUNCH_DESTINATION_SEED_ROWS;
 var init_destinationSeeds = __esm({
   "../common/dist/auto-launch/destination-configs/destinationSeeds.js"() {
     UNEED_DESTINATIONS = [
@@ -2836,6 +4039,160 @@ var init_destinationSeeds = __esm({
         opportunitySlug: "paid-launch"
       }
     ];
+    NICK_LAUNCHES_DESTINATIONS = [
+      {
+        destinationId: "d5f7d000-0030-4000-a000-000000000016",
+        providerSlug: "nick-launches-free-launch",
+        siteSlug: "nick-launches",
+        name: "Nick Launches \u2014 Free launch",
+        shortDescription: "Free listing on Nick Launches; weekly upvotes and a live Featured badge are required for a dofollow link. Extension autofills the listing form after you sign in.",
+        startUrl: "https://nicklaunches.com/submit/new/",
+        sortOrder: 56,
+        pickerGroupKey: "nick-launches",
+        pickerGroupTitle: "Nick Launches",
+        opportunitySlug: "free-launch"
+      },
+      {
+        destinationId: "d5f7d000-0030-4000-a000-000000000017",
+        providerSlug: "nick-launches-paid-launch",
+        siteSlug: "nick-launches",
+        name: "Nick Launches \u2014 Paid launch",
+        shortDescription: "Paid launch tiers on Nick Launches ($19, $39, $99, or $199). Extension autofills the listing form; plan checkout stays manual.",
+        startUrl: "https://nicklaunches.com/submit/new/",
+        sortOrder: 58,
+        pickerGroupKey: "nick-launches",
+        pickerGroupTitle: "Nick Launches",
+        opportunitySlug: "paid-launch"
+      },
+      {
+        destinationId: "d5f7d000-0030-4000-a000-000000000018",
+        providerSlug: "nick-launches-maker-profile",
+        siteSlug: "nick-launches",
+        name: "Nick Launches \u2014 Maker profile",
+        shortDescription: "Maker profile on Nick Launches. Extension autofills headline, bio, website, avatar, and known socials.",
+        startUrl: "https://nicklaunches.com/profile/",
+        sortOrder: 60,
+        pickerGroupKey: null,
+        pickerGroupTitle: null,
+        opportunitySlug: "maker-profile"
+      }
+    ];
+    INDIEHUB_DESTINATIONS = [
+      {
+        destinationId: "d5f7d000-0030-4000-a000-000000000019",
+        providerSlug: "indiehub-basic-launch",
+        siteSlug: "indiehub",
+        name: "IndieHub \u2014 Basic launch",
+        shortDescription: "Basic listing ($4.9) on IndieHub with dofollow links and no badge requirement. Extension autofills submit step 1 (Details) after you sign in.",
+        startUrl: "https://indiehub.best/submit",
+        sortOrder: 62,
+        pickerGroupKey: "indiehub",
+        pickerGroupTitle: "IndieHub",
+        opportunitySlug: "basic-launch"
+      },
+      {
+        destinationId: "d5f7d000-0030-4000-a000-000000000020",
+        providerSlug: "indiehub-pro-launch",
+        siteSlug: "indiehub",
+        name: "IndieHub \u2014 Pro launch",
+        shortDescription: "Pro listing ($9.9) on IndieHub with stronger placement and more dofollow links than Basic. Extension autofills step 1; payment and publish stay manual.",
+        startUrl: "https://indiehub.best/submit",
+        sortOrder: 64,
+        pickerGroupKey: "indiehub",
+        pickerGroupTitle: "IndieHub",
+        opportunitySlug: "pro-launch"
+      }
+    ];
+    ALTERNATIVETO_DESTINATIONS = [
+      {
+        destinationId: "d5f7d000-0030-4000-a000-000000000021",
+        providerSlug: "alternativeto-free-listing",
+        siteSlug: "alternativeto",
+        name: "AlternativeTo \u2014 Free listing",
+        shortDescription: "Free listing queue on AlternativeTo; extension autofills manage-item after you sign in with a verified email.",
+        startUrl: "https://alternativeto.net/manage-item/",
+        sortOrder: 66,
+        pickerGroupKey: "alternativeto",
+        pickerGroupTitle: "AlternativeTo",
+        opportunitySlug: "free-listing"
+      },
+      {
+        destinationId: "d5f7d000-0030-4000-a000-000000000022",
+        providerSlug: "alternativeto-priority-review",
+        siteSlug: "alternativeto",
+        name: "AlternativeTo \u2014 Priority review",
+        shortDescription: "Priority Review ($15) on AlternativeTo after manage-item submit; extension autofills the listing form.",
+        startUrl: "https://alternativeto.net/manage-item/",
+        sortOrder: 68,
+        pickerGroupKey: "alternativeto",
+        pickerGroupTitle: "AlternativeTo",
+        opportunitySlug: "priority-review"
+      },
+      {
+        destinationId: "d5f7d000-0030-4000-a000-000000000023",
+        providerSlug: "alternativeto-finish-listing",
+        siteSlug: "alternativeto",
+        name: "AlternativeTo \u2014 We finish it",
+        shortDescription: "We finish it ($29) concierge tier on AlternativeTo; extension prefills manage-item before checkout.",
+        startUrl: "https://alternativeto.net/manage-item/",
+        sortOrder: 70,
+        pickerGroupKey: "alternativeto",
+        pickerGroupTitle: "AlternativeTo",
+        opportunitySlug: "finish-listing"
+      },
+      {
+        destinationId: "d5f7d000-0030-4000-a000-000000000024",
+        providerSlug: "alternativeto-user-profile",
+        siteSlug: "alternativeto",
+        name: "AlternativeTo \u2014 User profile",
+        shortDescription: "Public profile social handles and LinkedIn on AlternativeTo; extension autofills user edit.",
+        startUrl: "https://alternativeto.net/user/edit/",
+        sortOrder: 72,
+        pickerGroupKey: null,
+        pickerGroupTitle: null,
+        opportunitySlug: "user-profile"
+      }
+    ];
+    TRUSTPILOT_DESTINATIONS = [
+      {
+        destinationId: "d5f7d000-0030-4000-a000-000000000025",
+        providerSlug: "trustpilot-company-profile",
+        siteSlug: "trustpilot",
+        name: "Trustpilot \u2014 Company profile",
+        shortDescription: "Free Trustpilot Business company profile; extension autofills company settings and description after you sign in.",
+        startUrl: "https://businessapp.b2b.trustpilot.com/company-settings/",
+        sortOrder: 74,
+        pickerGroupKey: "trustpilot",
+        pickerGroupTitle: "Trustpilot",
+        opportunitySlug: "company-profile"
+      }
+    ];
+    STARTUPINSPIRE_DESTINATIONS = [
+      {
+        destinationId: "d5f7d000-0030-4000-a000-000000000026",
+        providerSlug: "startupinspire-paid-listing",
+        siteSlug: "startupinspire",
+        name: "StartupInspire \u2014 Starter launch",
+        shortDescription: "Paid Starter launch on StartupInspire; extension autofills the dashboard startup create form after you sign in.",
+        startUrl: "https://www.startupinspire.com/dashboard/startup/create",
+        sortOrder: 78,
+        pickerGroupKey: "startupinspire",
+        pickerGroupTitle: "StartupInspire",
+        opportunitySlug: "starter-launch"
+      },
+      {
+        destinationId: "d5f7d000-0030-4000-a000-000000000027",
+        providerSlug: "startupinspire-free-listing",
+        siteSlug: "startupinspire",
+        name: "StartupInspire \u2014 Free listing",
+        shortDescription: "Free StartupInspire listing queue; extension autofills after you open the dashboard create form (use pricing when you need the free tier).",
+        startUrl: "https://www.startupinspire.com/dashboard",
+        sortOrder: 76,
+        pickerGroupKey: "startupinspire",
+        pickerGroupTitle: "StartupInspire",
+        opportunitySlug: "free-listing"
+      }
+    ];
     AUTO_LAUNCH_DESTINATION_SEED_MODULES = [
       {
         siteKey: "uneed",
@@ -2910,6 +4267,66 @@ var init_destinationSeeds = __esm({
           "-- Launch week, $49 checkout, and maker comment stay manual after the tool form is filled."
         ],
         destinations: DEVHUNT_DESTINATIONS
+      },
+      {
+        siteKey: "nick-launches",
+        sqlFileName: "509_20261124_seed_nick_launches_destination.sql",
+        generationMode: "full",
+        moduleDate: "20261124",
+        moduleScopeLabel: "Seed (Nick Launches free launch, paid launch, and maker profile destinations)",
+        preambleComments: [
+          "-- Joins link_directory_opportunities on site slug nick-launches (catalog backfill / listing manager).",
+          "-- Plan selection, checkout, weekly upvotes, Featured badge, and admin review stay manual after the listing form is filled."
+        ],
+        destinations: NICK_LAUNCHES_DESTINATIONS
+      },
+      {
+        siteKey: "indiehub",
+        sqlFileName: "510_20261125_seed_indiehub_destination.sql",
+        generationMode: "full",
+        moduleDate: "20261125",
+        moduleScopeLabel: "Seed (IndieHub Basic and Pro launch destinations)",
+        preambleComments: [
+          "-- Joins link_directory_opportunities on site slug indiehub (catalog backfill / listing manager).",
+          "-- Payment (step 2) and Publish (step 3) stay manual after OpenQuok fills submit step 1 (Details)."
+        ],
+        destinations: INDIEHUB_DESTINATIONS
+      },
+      {
+        siteKey: "alternativeto",
+        sqlFileName: "511_20261125_seed_alternativeto_destination.sql",
+        generationMode: "full",
+        moduleDate: "20261125",
+        moduleScopeLabel: "Seed (AlternativeTo free listing, Priority review, We finish it, and user profile destinations)",
+        preambleComments: [
+          "-- Joins link_directory_opportunities on site slug alternativeto (catalog backfill / listing manager).",
+          "-- Post-submit Stripe upsell, features, languages, and final Submit stay manual after OpenQuok fills manage-item."
+        ],
+        destinations: ALTERNATIVETO_DESTINATIONS
+      },
+      {
+        siteKey: "trustpilot",
+        sqlFileName: "512_20261126_seed_trustpilot_destination.sql",
+        generationMode: "full",
+        moduleDate: "20261126",
+        moduleScopeLabel: "Seed (Trustpilot company profile destination)",
+        preambleComments: [
+          "-- Joins link_directory_opportunities on site slug trustpilot (catalog backfill / listing manager).",
+          "-- Contact info, Save and publish, domain/business-email verification, and homepage screenshot stay manual."
+        ],
+        destinations: TRUSTPILOT_DESTINATIONS
+      },
+      {
+        siteKey: "startupinspire",
+        sqlFileName: "513_20261126_seed_startupinspire_destination.sql",
+        generationMode: "full",
+        moduleDate: "20261126",
+        moduleScopeLabel: "Seed (StartupInspire free listing + Starter launch destinations)",
+        preambleComments: [
+          "-- Joins link_directory_opportunities on site slug startupinspire (catalog backfill / listing manager).",
+          "-- Starter checkout, manual review queue, social links, reCAPTCHA, and publish stay manual after the form is filled."
+        ],
+        destinations: STARTUPINSPIRE_DESTINATIONS
       }
     ];
     AUTO_LAUNCH_DESTINATION_SEED_ROWS = AUTO_LAUNCH_DESTINATION_SEED_MODULES.flatMap((module) => module.destinations);
@@ -2933,6 +4350,16 @@ function resolveLaunchFieldCatalogId(field) {
     return "open_launch:pricing";
   if (field.selectCatalog === "devhunt_pricing")
     return "devhunt:pricing";
+  if (field.tagsCatalog === "nick_launches_categories")
+    return "nick_launches:categories";
+  if (field.selectCatalog === "nick_launches_pricing")
+    return "nick_launches:pricing";
+  if (field.tagsCatalog === "indiehub_categories")
+    return "indiehub:categories";
+  if (field.checkboxCatalog === "alternativeto_platforms")
+    return "alternativeto:platforms";
+  if (field.selectCatalog === "alternativeto_license")
+    return "alternativeto:license";
   return null;
 }
 function invalidProfileChoicesForField(items, field) {
@@ -2945,11 +4372,23 @@ function invalidProfileChoicesForField(items, field) {
   if (id === "open_launch:categories" || id === "open_launch:platforms") {
     return invalidOpenLaunchProfileChoicesForField(items, field);
   }
+  if (id === "nick_launches:categories") {
+    return items.filter((item) => matchNickLaunchesOfficialCategory(item) === null);
+  }
+  if (id === "indiehub:categories") {
+    return items.filter((item) => matchIndiehubOfficialCategory(item) === null);
+  }
+  if (id === "alternativeto:platforms") {
+    return items.filter((item) => matchAlternativetoOfficialPlatform(item) === null);
+  }
   return [];
 }
 var init_fieldCatalogRegistry = __esm({
   "../common/dist/auto-launch/destination-configs/fieldCatalogRegistry.js"() {
     init_devhunt();
+    init_nick_launches();
+    init_indiehub();
+    init_alternativeto();
     init_openLaunch();
     init_tinylaunch();
     init_uneed();
@@ -2960,12 +4399,22 @@ var init_destination_configs = __esm({
     init_openLaunch();
     init_peerpush();
     init_devhunt();
+    init_nick_launches();
+    init_indiehub();
+    init_alternativeto();
+    init_trustpilot();
+    init_startupinspire();
     init_fazier();
     init_tinylaunch();
     init_uneed();
     init_openLaunch();
     init_peerpush();
     init_devhunt();
+    init_nick_launches();
+    init_indiehub();
+    init_alternativeto();
+    init_trustpilot();
+    init_startupinspire();
     init_fazier();
     init_tinylaunch();
     init_uneed();
@@ -2976,11 +4425,17 @@ var init_destination_configs = __esm({
     init_openLaunch();
     init_peerpush();
     init_devhunt();
+    init_nick_launches();
+    init_indiehub();
+    init_alternativeto();
     init_fazier();
     init_tinylaunch();
     init_uneed();
     init_fieldCatalogRegistry();
     init_devhunt();
+    init_nick_launches();
+    init_indiehub();
+    init_alternativeto();
     init_tinylaunch();
     init_uneed();
   }
@@ -3896,6 +5351,17 @@ var init_GlobalConfig = __esm({
           standardHeaders: true,
           legacyHeaders: false,
           message: "Too many public read requests from this IP, please try again later"
+        },
+        publicImageRead: {
+          windowMs: getEnvNumber("PUBLIC_IMAGE_READ_RATE_LIMIT_WINDOW_MS", 36e5),
+          // 1 hour
+          max: getEnvNumber(
+            "PUBLIC_IMAGE_READ_RATE_LIMIT_MAX",
+            isProductionEnv && !notSecured ? 2400 : 1e4
+          ),
+          standardHeaders: true,
+          legacyHeaders: false,
+          message: "Too many public image requests from this IP, please try again later"
         },
         session: {
           windowMs: getEnvNumber("SESSION_RATE_LIMIT_WINDOW_MS", 36e5),
@@ -39924,7 +41390,7 @@ var init_generateBlogRSSFeed = __esm({
 });
 
 // middlewares/publicRouteRegistry.ts
-var BLOG_POSTS_PREFIX, BLOG_POST_ACTIVITY_PATH, LISTINGS_PUBLISHED_PREFIX, LISTINGS_STACKS_PUBLISHED_PREFIX, LINK_DIRECTORY_PUBLISHED_PREFIX, LISTING_STAT_PATH, LISTING_COMMENTS_PATH, LINK_DIRECTORY_SITE_STAT_PATH, LINK_DIRECTORY_SITE_COMMENTS_PATH, EDITOR_MANAGED_PUBLIC_DETAIL_CACHE_CONTROL, PUBLIC_PATH_PREFIXES, PUBLIC_PATH_EXACT, BYPASS_PATHS, PUBLIC_READ_LINK_DIRECTORY_TAXONOMY_PATHS, isPublicReadLinkDirectoryTaxonomyPath, matchesPublicPathPrefix, matchesPublicPathExact, isPublicImageDownloadGet, isAuthExemptRoute, isPublicReadGet, isEditorManagedPublicDetailRoute, isPublicWriteRoute, isPublicApiPath, isUploadPath, isIntegrationConnectPath, LISTING_BOOKMARK_MUTATION_PATH, isBookmarkSavedMutationRoute, isWebhookPath, hasDedicatedRateLimiter, normalizeApiRoutePath;
+var BLOG_POSTS_PREFIX, BLOG_POST_ACTIVITY_PATH, LISTINGS_PUBLISHED_PREFIX, LISTINGS_STACKS_PUBLISHED_PREFIX, LINK_DIRECTORY_PUBLISHED_PREFIX, LISTING_STAT_PATH, LISTING_COMMENTS_PATH, LINK_DIRECTORY_SITE_STAT_PATH, LINK_DIRECTORY_SITE_COMMENTS_PATH, EDITOR_MANAGED_PUBLIC_DETAIL_CACHE_CONTROL, PUBLIC_PATH_PREFIXES, PUBLIC_PATH_EXACT, BYPASS_PATHS, matchesPublicPathPrefix, matchesPublicPathExact, isPublicCmsImageDownloadGet, isAuthExemptRoute, isPublicReadGet, isEditorManagedPublicDetailRoute, isPublicWriteRoute, isPublicApiPath, isUploadPath, isIntegrationConnectPath, LISTING_BOOKMARK_MUTATION_PATH, isBookmarkSavedMutationRoute, isWebhookPath, hasDedicatedRateLimiter, normalizeApiRoutePath;
 var init_publicRouteRegistry = __esm({
   "middlewares/publicRouteRegistry.ts"() {
     BLOG_POSTS_PREFIX = "/blog-system/posts/";
@@ -39975,15 +41441,9 @@ var init_publicRouteRegistry = __esm({
       "/settings/invite/validate"
     ];
     BYPASS_PATHS = ["/health", "/sitemap.xml"];
-    PUBLIC_READ_LINK_DIRECTORY_TAXONOMY_PATHS = [
-      "/link-directory/opportunity-types",
-      "/link-directory/categories/active",
-      "/link-directory/tags/active"
-    ];
-    isPublicReadLinkDirectoryTaxonomyPath = (routePath) => PUBLIC_READ_LINK_DIRECTORY_TAXONOMY_PATHS.some((path7) => routePath === path7);
     matchesPublicPathPrefix = (routePath) => PUBLIC_PATH_PREFIXES.some((p) => routePath === p || routePath.startsWith(`${p}/`));
     matchesPublicPathExact = (routePath) => PUBLIC_PATH_EXACT.some((p) => routePath === p);
-    isPublicImageDownloadGet = (req, routePath) => {
+    isPublicCmsImageDownloadGet = (req, routePath) => {
       if (req.method !== "GET" || routePath !== "/image/download") return false;
       const query = req.query ?? {};
       const dbName = typeof query.databaseName === "string" ? query.databaseName : "";
@@ -40030,7 +41490,7 @@ var init_publicRouteRegistry = __esm({
       if (req.method === "POST" && routePath === "/link-directory/submissions") {
         return true;
       }
-      if (isPublicImageDownloadGet(req, routePath)) {
+      if (isPublicCmsImageDownloadGet(req, routePath)) {
         return true;
       }
       if (req.method === "GET" && routePath === "/integrations") {
@@ -40111,7 +41571,7 @@ var init_publicRouteRegistry = __esm({
 });
 
 // utils/http/publicCmsCache.ts
-var getPublicCmsCacheConfig, buildCacheControlHeader, isPublicCmsImageDownloadGet, resolvePublicCmsCacheControl, setPublicCmsCacheHeaders, applyPublicCmsCacheHeadersForRequest;
+var getPublicCmsCacheConfig, buildCacheControlHeader, isPublicCmsImageDownloadGet2, resolvePublicCmsCacheControl, setPublicCmsCacheHeaders, applyPublicCmsCacheHeadersForRequest;
 var init_publicCmsCache = __esm({
   "utils/http/publicCmsCache.ts"() {
     init_GlobalConfig();
@@ -40127,7 +41587,7 @@ var init_publicCmsCache = __esm({
       }
       return parts.join(", ");
     };
-    isPublicCmsImageDownloadGet = (req, routePath) => {
+    isPublicCmsImageDownloadGet2 = (req, routePath) => {
       if (routePath !== "/image/download") return false;
       const query = req.query ?? {};
       const dbName = typeof query.databaseName === "string" ? query.databaseName : "";
@@ -40141,7 +41601,7 @@ var init_publicCmsCache = __esm({
         const maxAge2 = cmsCache.rssMaxAgeSeconds ?? 86400;
         return buildCacheControlHeader(maxAge2);
       }
-      if (isPublicCmsImageDownloadGet(req, routePath)) {
+      if (isPublicCmsImageDownloadGet2(req, routePath)) {
         const maxAge2 = cmsCache.imageMaxAgeSeconds ?? 3600;
         const swr2 = cmsCache.imageStaleWhileRevalidateSeconds ?? 86400;
         return buildCacheControlHeader(maxAge2, swr2);
@@ -55547,7 +57007,10 @@ var createRateLimiter = (options2) => {
       res.status(429).json({
         status: "error",
         message: "Too many requests, please try again later.",
-        retryAfter: Math.ceil(options3.windowMs / 1e3)
+        limiter: limiterName,
+        retryAfter: Math.ceil(options3.windowMs / 1e3),
+        windowMs: options3.windowMs,
+        max: options3.max
       });
     },
     standardHeaders: options2.standardHeaders,
@@ -55570,6 +57033,23 @@ var shouldSkipInfrastructurePaths = (req) => {
   return isWebhookPath(path7, originalUrl) || isHealthOrSitemapPath2(path7);
 };
 var buildRateLimiters = () => ({
+  publicImageReadLimiter: createRateLimiter({
+    limiterName: "publicImageRead",
+    storeName: "public-image-read",
+    windowMs: 60 * 60 * 1e3,
+    // 1 hour
+    max: 2400,
+    standardHeaders: true,
+    legacyHeaders: false,
+    ...config.rateLimit.publicImageRead,
+    skip: (req) => {
+      if (shouldSkipRateLimit()) return true;
+      if (shouldSkipInfrastructurePaths(req)) return true;
+      if (!isPublicCmsImageDownloadGet(req, req.path)) return true;
+      if (tryResolveUserIdFromRequest(req)) return true;
+      return false;
+    }
+  }),
   publicReadLimiter: createRateLimiter({
     limiterName: "publicRead",
     storeName: "public-read",
@@ -55584,9 +57064,8 @@ var buildRateLimiters = () => ({
       if (shouldSkipInfrastructurePaths(req)) return true;
       if (hasDedicatedRateLimiter(req, req.path)) return true;
       if (!isPublicReadGet(req, req.path)) return true;
-      if (tryResolveUserIdFromRequest(req) && isPublicReadLinkDirectoryTaxonomyPath(req.path)) {
-        return true;
-      }
+      if (isPublicCmsImageDownloadGet(req, req.path)) return true;
+      if (tryResolveUserIdFromRequest(req)) return true;
       return false;
     }
   }),
@@ -55739,6 +57218,7 @@ var applyRateLimiting = (app2) => {
     return;
   }
   const {
+    publicImageReadLimiter,
     publicReadLimiter,
     sessionLimiter,
     globalLimiter,
@@ -55758,9 +57238,18 @@ var applyRateLimiting = (app2) => {
   const sessionConfig = config.rateLimit.session;
   const globalConfig = config.rateLimit.global;
   const authConfig2 = config.rateLimit.auth;
+  const publicImageReadConfig = config.rateLimit.publicImageRead;
+  app2.use(apiPrefix, publicImageReadLimiter);
+  logger.info({
+    msg: "Applied public image read rate limiting to CMS image download GETs",
+    windowMs: publicImageReadConfig?.windowMs ?? 60 * 60 * 1e3,
+    max: publicImageReadConfig?.max ?? 2400,
+    key: "trusted client IP",
+    store: isRateLimitRedisStoreActive() ? "redis" : "memory"
+  });
   app2.use(apiPrefix, publicReadLimiter);
   logger.info({
-    msg: "Applied public read rate limiting to CMS/catalog GET routes",
+    msg: "Applied public read rate limiting to CMS/catalog GET routes (excludes image download)",
     windowMs: publicReadConfig?.windowMs ?? 60 * 60 * 1e3,
     max: publicReadConfig?.max ?? 600,
     key: "trusted client IP",
