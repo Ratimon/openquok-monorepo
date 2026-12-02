@@ -248,6 +248,7 @@ const LANDING_HERO_TITLE_HIGHLIGHT_WORDS = [
 	'IndieHub',
 	'AlternativeTo',
 	'StartupInspire',
+	'Random SaaS',
 	'Trustpilot',
 	'GetMoreBacklinks',
 	'LaunchDirectories',

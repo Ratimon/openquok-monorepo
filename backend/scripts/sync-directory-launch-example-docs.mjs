@@ -188,6 +188,21 @@ const SITE_CURATED = {
 			},
 		},
 	},
+	randomsaas: {
+		title: 'Random SaaS',
+		manual:
+			'Magic link or Google sign-in, Free vs Premium plan choice, Premium checkout, and final submit stay manual on randomsaas.com.',
+		patch: {
+			tagline: 'Launch your SaaS to the right audience',
+			profile_data: {
+				category: 'SaaS',
+				gallery_urls: [
+					'https://cdn.example.com/rs-1.png',
+					'https://cdn.example.com/rs-2.png',
+				],
+			},
+		},
+	},
 };
 
 async function loadFixtureHelpers() {

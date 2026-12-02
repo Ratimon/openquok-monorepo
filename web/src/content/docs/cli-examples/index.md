@@ -57,6 +57,7 @@ Copy-pasteable recipes for the `openquok` CLI grouped by social network or direc
 <LinkCard title="AlternativeTo" description="Product profiles, alternativeto variants, listing and profile readiness" href="/docs/cli-examples/alternativeto" />
 <LinkCard title="Trustpilot" description="Product profiles, trustpilot variant, company profile readiness on Trustpilot Business" href="/docs/cli-examples/trustpilot" />
 <LinkCard title="StartupInspire" description="Product profiles, startupinspire variants, free and paid listing readiness" href="/docs/cli-examples/startupinspire" />
+<LinkCard title="Random SaaS" description="Product profiles, randomsaas variants, free and Premium listing readiness" href="/docs/cli-examples/randomsaas" />
 </CardGrid>
 
 ## Conventions used in these pages

@@ -49,6 +49,7 @@ New **social** networks follow <a href="/docs/contribution-opportunities/add-pro
 <LinkCard title="AlternativeTo" description="Free listing, paid review tiers, and user profile — manage-item autofill" href="/docs/directory-integration/alternativeto" />
 <LinkCard title="Trustpilot" description="Company profile on Trustpilot Business — settings autofill, business email verify, nofollow" href="/docs/directory-integration/trustpilot" />
 <LinkCard title="StartupInspire" description="Free listing and Starter launch — create form autofill, manual checkout, dofollow verify" href="/docs/directory-integration/startupinspire" />
+<LinkCard title="Random SaaS" description="Free listing and Premium submit — shared autofill, manual plan and checkout, dofollow verify" href="/docs/directory-integration/randomsaas" />
 </CardGrid>
 
 ## Related Section(s)

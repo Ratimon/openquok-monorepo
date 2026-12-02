@@ -19,10 +19,11 @@ Reference for **extension-assisted directory launches**: step rail, compare pane
 | `alternativeto` | `alternativeto-free-listing`, `alternativeto-priority-review`, `alternativeto-finish-listing`, `alternativeto-user-profile` | Listing → `manage-item`; profile → `user/edit` | `openquok-directory-alternativeto.js` |
 | `trustpilot` | `trustpilot-company-profile` | `businessapp.b2b.trustpilot.com/company-settings/` | `openquok-directory-trustpilot.js` |
 | `startupinspire` | `startupinspire-free-listing`, `startupinspire-paid-listing` | Free → `dashboard` (pricing in `readyUrlHint`); Paid → `dashboard/startup/create` | `openquok-directory-startupinspire.js` |
+| `randomsaas` | `randomsaas-free-listing`, `randomsaas-premium-listing` | Premium → `submit`; Free → `pricing` (`readyUrlHint`) | `openquok-directory-randomsaas.js` |
 
-**Site count for smoke:** **11** directory sites (26 provider variants total).
+**Site count for smoke:** **12** directory sites (28 provider variants total).
 
-Picker groups: TinyLaunch, Open Launch, StartupInspire, Fazier, DevHunt, Nick Launches, IndieHub, and AlternativeTo group variants under one Add Channel tile per site (`picker_group_key` = site slug).
+Picker groups: TinyLaunch, Open Launch, StartupInspire, Random SaaS, Fazier, DevHunt, Nick Launches, IndieHub, and AlternativeTo group variants under one Add Channel tile per site (`picker_group_key` = site slug).
 
 ---
 
@@ -303,11 +304,34 @@ Proof: `successPathRegex` `/startup/`; listing URL `a[href*='startupinspire.com/
 
 ---
 
+## Random SaaS field mapping
+
+Module: `common/src/auto-launch/destination-configs/sites/randomsaas/config.ts`
+
+| Form label (Random SaaS) | `profilePath` | `fillMode` | Notes |
+| --- | --- | --- | --- |
+| Name | `name` | `text` | required |
+| Tagline | `tagline` | `text` | optional when the short-description control is absent on the wizard |
+| Website URL | `website_url` | `text` | required |
+| Additional note | `description` | `text` | maps profile **Description** into the note textarea; required |
+| Logo | `logo_url` | `file` | `fileInputIndex` 0; required |
+| Screenshots | `profile_data.gallery_urls` | `files` | max 5 on fixture; second file input |
+| Category | `profile_data.category` | `select` | required |
+| Sign-in, plan choice, Premium checkout, submit | — | — | **Manual** on Random SaaS |
+
+`readyUrlHint`: `submit` for **Premium listing**; `pricing` for **free listing** (pricing-queue sync from premium provider).
+
+Login: `extension/src/directory/directory-launch/siteLogin/randomsaas.ts` → `https://randomsaas.com/submit`; logged-in when magic-link or Google gate is gone and submit fields are visible.
+
+Proof: `successPathRegex` `/submit|/[a-z0-9-]+`; listing URL `a[href*='randomsaas.com/'][href*='http']`. Free pages: confirm **nofollow** on website CTA; Premium: confirm **dofollow** (`directory-integration/randomsaas.md`, Build backlinks catalog).
+
+---
+
 ## Manual smoke checklist
 
 Run after changing fixtures, extension manifests, or marketing tiles. Use a dev workspace with the extension loaded from `extension/dist`.
 
-### All sites (11)
+### All sites (12)
 
 - [ ] `pnpm --filter openquok-common test:unit` (includes destination config drift tests)
 - [ ] `pnpm sync:auto-launch-configs:check` and `pnpm sync:auto-launch-destinations:check`
@@ -377,6 +401,16 @@ Run after changing fixtures, extension manifests, or marketing tiles. Use a dev 
 - [ ] After publish, proof regex and listing URL selector match a live `startupinspire.com/startup/` link; confirm `rel` on website button
 - [ ] `/channels/startupinspire` and `directory-integration/startupinspire.md` docs load; hub lists StartupInspire with PeerPush, Uneed, Open Launch, TinyLaunch, Fazier, DevHunt, Nick Launches, IndieHub, AlternativeTo, Trustpilot
 - [ ] `dist/icons/link-directory/startupinspire.svg` exists after extension build
+
+### Random SaaS
+
+- [ ] Sign in on randomsaas.com (magic link or Google); **Premium listing** handoff opens `submit` with non-empty `extension_config`
+- [ ] **Free listing** handoff opens `pricing`; member continues Free path or submit when ready
+- [ ] Step rail shows **Submit product**; compare lists name, tagline, website, description, logo, screenshots, and category
+- [ ] Do not complete Premium checkout or final submit in automation; confirm ready hints cover sign-in and plan steps
+- [ ] After publish, proof regex and listing URL selector match a live `randomsaas.com/…` link; confirm `rel` on website button (nofollow free vs dofollow Premium)
+- [ ] `/channels/randomsaas` and `directory-integration/randomsaas.md` docs load; hub lists Random SaaS with PeerPush, Uneed, Open Launch, TinyLaunch, Fazier, DevHunt, Nick Launches, IndieHub, AlternativeTo, Trustpilot, StartupInspire
+- [ ] `dist/icons/link-directory/randomsaas.svg` exists after extension build
 
 ### AlternativeTo
 

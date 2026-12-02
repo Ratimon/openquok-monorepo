@@ -63,6 +63,10 @@ const bundleEntries = [
 		out: 'content/directory-launch/openquok-directory-startupinspire.js',
 	},
 	{
+		input: 'src/content/directory-launch/randomsaas-host.ts',
+		out: 'content/directory-launch/openquok-directory-randomsaas.js',
+	},
+	{
 		input: 'src/content/dashboard/openquok-dashboard-session.ts',
 		out: 'content/dashboard/openquok-dashboard-session.js',
 	},

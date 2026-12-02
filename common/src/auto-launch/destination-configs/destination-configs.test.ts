@@ -106,6 +106,8 @@ describe('DIRECTORY_EXTENSION_CONFIG_FIXTURES', () => {
 				'trustpilot-company-profile',
 				'startupinspire-paid-listing',
 				'startupinspire-free-listing',
+				'randomsaas-premium-listing',
+				'randomsaas-free-listing',
 			].sort()
 		);
 	});
@@ -266,7 +268,7 @@ describe('AUTO_LAUNCH_DESTINATION_SEED_ROWS', () => {
 		}
 	});
 
-	it('aggregated core_structure applies auto-launch 502 before 503–513', () => {
+	it('aggregated core_structure applies auto-launch 502 before 503–514', () => {
 		const migrationsDir = join(REPO_ROOT, 'backend/supabase/migrations');
 		const coreFiles = readdirSync(migrationsDir)
 			.filter((name) => name.endsWith('_core_structure.sql'))
@@ -277,7 +279,7 @@ describe('AUTO_LAUNCH_DESTINATION_SEED_ROWS', () => {
 		const autoLaunchFiles = [...sql.matchAll(/-- Module: auto-launch, File: (5\d{2}_[^\n]+)/g)]
 			.map((match) => match[1])
 			.filter(
-				(fileName) => /^50[2-9]_/.test(fileName ?? '') || /^51[0-3]_/.test(fileName ?? '')
+				(fileName) => /^50[2-9]_/.test(fileName ?? '') || /^51[0-4]_/.test(fileName ?? '')
 			);
 		expect(autoLaunchFiles).toEqual([
 			'502_20261111_extension_configs.sql',
@@ -292,10 +294,11 @@ describe('AUTO_LAUNCH_DESTINATION_SEED_ROWS', () => {
 			'511_20261125_seed_alternativeto_destination.sql',
 			'512_20261126_seed_trustpilot_destination.sql',
 			'513_20261126_seed_startupinspire_destination.sql',
+			'514_20261202_seed_randomsaas_destination.sql',
 		]);
 	});
 
-	it('generated 502–513 destination SQL matches manifest (sync --check)', () => {
+	it('generated 502–514 destination SQL matches manifest (sync --check)', () => {
 		if (!existsSync(COMMON_DIST_INDEX)) {
 			throw new Error(
 				'common/dist missing. Run `pnpm common:build` before `pnpm --filter openquok-common test:unit`.'
@@ -426,6 +429,25 @@ describe('StartupInspire extension fixtures', () => {
 		);
 		expect(DIRECTORY_EXTENSION_CONFIG_FIXTURES['startupinspire-paid-listing']?.readyUrlHint).toBe(
 			'dashboard/startup'
+		);
+	});
+});
+
+describe('Random SaaS site key', () => {
+	it('maps provider slugs and the host to randomsaas', () => {
+		expect(directorySiteKeyFromProviderSlug('randomsaas-free-listing')).toBe('randomsaas');
+		expect(directorySiteKeyFromProviderSlug('randomsaas-premium-listing')).toBe('randomsaas');
+		expect(getDirectoryLaunchSiteKeyFromLocation('randomsaas.com')).toBe('randomsaas');
+	});
+});
+
+describe('Random SaaS extension fixtures', () => {
+	it('uses pricing-queue readyUrlHint for the free listing variant', () => {
+		expect(DIRECTORY_EXTENSION_CONFIG_FIXTURES['randomsaas-free-listing']?.readyUrlHint).toBe(
+			'pricing'
+		);
+		expect(DIRECTORY_EXTENSION_CONFIG_FIXTURES['randomsaas-premium-listing']?.readyUrlHint).toBe(
+			'submit'
 		);
 	});
 });

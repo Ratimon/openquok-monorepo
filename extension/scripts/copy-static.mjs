@@ -37,6 +37,7 @@ const shippedLinkDirectoryLogoSlugs = [
 	'alternativeto',
 	'trustpilot',
 	'startupinspire',
+	'randomsaas',
 ];
 if (existsSync(linkDirectorySrc)) {
 	mkdirSync(linkDirectoryDest, { recursive: true });

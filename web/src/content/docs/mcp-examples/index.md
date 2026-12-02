@@ -55,6 +55,7 @@ Copy-pasteable recipes for AI agents using OpenQuok MCP, grouped by social chann
 <LinkCard title="AlternativeTo" description="Product profiles, alternativeto variants, listing and profile readiness" href="/docs/mcp-examples/alternativeto" />
 <LinkCard title="Trustpilot" description="Product profiles, trustpilot variant, company profile readiness on Trustpilot Business" href="/docs/mcp-examples/trustpilot" />
 <LinkCard title="StartupInspire" description="Product profiles, startupinspire variants, free and paid listing readiness" href="/docs/mcp-examples/startupinspire" />
+<LinkCard title="Random SaaS" description="Product profiles, randomsaas variants, free and Premium listing readiness" href="/docs/mcp-examples/randomsaas" />
 </CardGrid>
 
 ## List connected channels

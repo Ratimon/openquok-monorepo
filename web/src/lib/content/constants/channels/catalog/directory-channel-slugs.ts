@@ -10,7 +10,8 @@ export const PUBLIC_DIRECTORY_CHANNEL_SLUGS = [
 	'indiehub',
 	'alternativeto',
 	'startupinspire',
-	'trustpilot'
+	'trustpilot',
+	'randomsaas'
 ] as const;
 
 export type PublicDirectoryChannelSlug = (typeof PUBLIC_DIRECTORY_CHANNEL_SLUGS)[number];

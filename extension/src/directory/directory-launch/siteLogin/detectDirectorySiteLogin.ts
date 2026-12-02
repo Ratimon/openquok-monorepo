@@ -6,6 +6,7 @@ import { isIndiehubLoggedIn, INDIEHUB_LOGIN_URL } from './indiehub.js';
 import { isNickLaunchesLoggedIn, NICK_LAUNCHES_LOGIN_URL } from './nick-launches.js';
 import { isOpenLaunchLoggedIn, OPEN_LAUNCH_LOGIN_URL } from './open-launch.js';
 import { isPeerPushLoggedIn, PEERPUSH_LOGIN_URL } from './peerpush.js';
+import { isRandomsaasLoggedIn, RANDOMSAAS_LOGIN_URL } from './randomsaas.js';
 import { isStartupinspireLoggedIn, STARTUPINSPIRE_LOGIN_URL } from './startupinspire.js';
 import { isTinylaunchLoggedIn, TINYLAUNCH_LOGIN_URL } from './tinylaunch.js';
 import type { DirectorySiteLoginAdapter, DirectorySiteLoginDetection } from './types.js';
@@ -55,6 +56,10 @@ const adapters: Readonly<Record<string, DirectorySiteLoginAdapter>> = {
 	startupinspire: {
 		isLoggedIn: isStartupinspireLoggedIn,
 		loginUrl: STARTUPINSPIRE_LOGIN_URL
+	},
+	randomsaas: {
+		isLoggedIn: isRandomsaasLoggedIn,
+		loginUrl: RANDOMSAAS_LOGIN_URL
 	}
 };
 

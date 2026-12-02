@@ -1,0 +1,120 @@
+{
+	"site": {
+		"id": "d5f7d000-0010-4000-a000-000000000015",
+		"slug": "randomsaas",
+		"title": "Random SaaS",
+		"site_url": "https://randomsaas.com",
+		"logo_url": "https://www.openquok.com/icons/link-directory/randomsaas.svg",
+		"short_description": "SaaS discovery directory with a free listing queue and a $19 Premium path for a permanent dofollow link.",
+		"long_description": "<a href=\"https://randomsaas.com\">Random SaaS</a> publishes product pages at randomsaas.com/your-slug with a primary website button. Compare Free vs Premium on <a href=\"https://randomsaas.com/pricing\">Random SaaS pricing</a> — Premium includes a permanent dofollow link per the pricing FAQ; Free listings use nofollow on the website CTA. OpenQuok autofills <a href=\"https://randomsaas.com/submit\">submit</a> after you sign in (magic link or Google); plan choice and checkout stay on Random SaaS.",
+		"domain_rating": 35,
+		"monthly_visits": 3000,
+		"metrics_source": "editor_estimate",
+		"category_slug": "launch-platforms",
+		"tag_slugs": [],
+		"is_openquok_auth_supported": false,
+		"openquok_channel_slug": null,
+		"is_admin_published": true,
+		"sort_order": 0
+	},
+	"opportunities": [
+		{
+			"id": "d5f7d000-0020-4000-a000-000000000054",
+			"slug": "free-listing",
+			"title": "Free listing",
+			"opportunity_type_slug": "product_submission",
+			"effort": "medium",
+			"approval_mode": "manual_review",
+			"approval_time_hint": "Typically 30 days or longer",
+			"dofollow": "nofollow",
+			"cost_tier": "free",
+			"cost_note": "Free tier: no permanent dofollow on the primary website button (see pricing FAQ #4). Queue often runs 30+ days.",
+			"description": "Submit a free listing on Random SaaS. The website CTA on published free pages uses nofollow — confirm rel on your live listing page after publish. OpenQuok fills <a href=\"https://randomsaas.com/submit\">submit</a> after sign-in; you complete the Free path on Random SaaS.",
+			"steps": [
+				{
+					"order": 1,
+					"title": "Compare Free and Premium",
+					"body": "Review queue timing and dofollow rules on https://randomsaas.com/pricing before you submit."
+				},
+				{
+					"order": 2,
+					"title": "Sign in",
+					"body": "Sign in at https://randomsaas.com/submit with magic link or Google."
+				},
+				{
+					"order": 3,
+					"title": "Autofill submit form",
+					"body": "On https://randomsaas.com/submit, use OpenQuok to fill name, tagline, website, description, logo, screenshots, and category. Choose the Free plan on Random SaaS and submit."
+				},
+				{
+					"order": 4,
+					"title": "Wait for publish",
+					"body": "Free listings stay in queue for an extended period (often 30+ days). Watch email or your Random SaaS dashboard for go-live."
+				},
+				{
+					"order": 5,
+					"title": "Verify live page and rel",
+					"body": "Open your live randomsaas.com/… URL. Inspect the primary website button: Free listings should show rel including nofollow. Save your live listing URL."
+				}
+			],
+			"openquok_cta_kind": "external_doc",
+			"openquok_channel_slug": null,
+			"openquok_plug_name": null,
+			"cta_href": "https://randomsaas.com/pricing",
+			"cta_label": "Random SaaS pricing",
+			"sort_order": 10,
+			"is_admin_published": true,
+			"auto_launch_enabled": true,
+			"auto_launch_provider_slug": "randomsaas-free-listing"
+		},
+		{
+			"id": "d5f7d000-0020-4000-a000-000000000055",
+			"slug": "premium-listing",
+			"title": "Premium listing",
+			"opportunity_type_slug": "product_submission",
+			"effort": "medium",
+			"approval_mode": "manual_review",
+			"approval_time_hint": "Usually within 12 hours after Premium checkout",
+			"dofollow": "dofollow",
+			"cost_tier": "paid",
+			"cost_note": "$19 one-time on https://randomsaas.com/pricing — permanent dofollow, SEO-friendly page, faster go-live (~12 hours).",
+			"description": "Pay $19 for Premium on <a href=\"https://randomsaas.com/pricing\">Random SaaS pricing</a>. Premium listings get a permanent dofollow website link and typically publish within about 12 hours after checkout. OpenQuok fills <a href=\"https://randomsaas.com/submit\">submit</a> first; Premium checkout stays on Random SaaS.",
+			"steps": [
+				{
+					"order": 1,
+					"title": "Compare Free and Premium",
+					"body": "Confirm $19 one-time Premium, dofollow, and ~12h go-live on https://randomsaas.com/pricing."
+				},
+				{
+					"order": 2,
+					"title": "Sign in",
+					"body": "Sign in at https://randomsaas.com/submit with magic link or Google."
+				},
+				{
+					"order": 3,
+					"title": "Autofill submit form",
+					"body": "On https://randomsaas.com/submit, use OpenQuok to complete product fields. Choose Premium on Random SaaS and continue to checkout."
+				},
+				{
+					"order": 4,
+					"title": "Pay Premium",
+					"body": "Complete the $19 one-time Premium payment on Random SaaS."
+				},
+				{
+					"order": 5,
+					"title": "Verify live page and rel",
+					"body": "When your page is live, open your randomsaas.com/… URL. Confirm the website CTA is dofollow (no nofollow on the primary link). Save your live listing URL."
+				}
+			],
+			"openquok_cta_kind": "external_doc",
+			"openquok_channel_slug": null,
+			"openquok_plug_name": null,
+			"cta_href": "https://randomsaas.com/submit",
+			"cta_label": "Submit on Random SaaS",
+			"sort_order": 15,
+			"is_admin_published": true,
+			"auto_launch_enabled": true,
+			"auto_launch_provider_slug": "randomsaas-premium-listing"
+		}
+	]
+}

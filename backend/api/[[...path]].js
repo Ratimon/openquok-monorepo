@@ -1685,6 +1685,136 @@ var init_startupinspire = __esm({
   }
 });
 
+// ../common/dist/auto-launch/destination-configs/sites/randomsaas/config.js
+var RANDOMSAAS_HOST_PATTERNS, RANDOMSAAS_HOST_PERMISSION, RANDOMSAAS_CONTENT_SCRIPT_ENTRY, RANDOMSAAS_SUBMIT_MANUAL_HINT, RANDOMSAAS_SUBMIT_SIGN_IN_HINT, RANDOMSAAS_PREMIUM_LISTING_EXTENSION_CONFIG, RANDOMSAAS_PREMIUM_LISTING, RANDOMSAAS_FREE_LISTING, RANDOMSAAS_DIRECTORY_LAUNCH_PROVIDERS;
+var init_config7 = __esm({
+  "../common/dist/auto-launch/destination-configs/sites/randomsaas/config.js"() {
+    RANDOMSAAS_HOST_PATTERNS = [
+      "https://randomsaas.com/*",
+      "https://www.randomsaas.com/*"
+    ];
+    RANDOMSAAS_HOST_PERMISSION = "*://*.randomsaas.com/*";
+    RANDOMSAAS_CONTENT_SCRIPT_ENTRY = "content/directory-launch/openquok-directory-randomsaas.js";
+    RANDOMSAAS_SUBMIT_MANUAL_HINT = "Sign in (magic link or Google), Free vs Premium plan choice, and checkout stay manual on Random SaaS.";
+    RANDOMSAAS_SUBMIT_SIGN_IN_HINT = "Sign in on Random SaaS, then open the submit wizard before Fill.";
+    RANDOMSAAS_PREMIUM_LISTING_EXTENSION_CONFIG = {
+      version: 1,
+      startUrlPatterns: [...RANDOMSAAS_HOST_PATTERNS],
+      readyUrlHint: "submit",
+      readyStatusHint: RANDOMSAAS_SUBMIT_SIGN_IN_HINT + " OpenQuok fills product name, website, additional note (from profile description), and other mapped fields when the submit wizard is visible. " + RANDOMSAAS_SUBMIT_MANUAL_HINT + " After publish, confirm the website button on your live listing uses the link treatment you expect.",
+      steps: [
+        {
+          id: "submit_product",
+          label: "Submit product",
+          fields: [
+            {
+              key: "name",
+              label: "Name",
+              labelAliases: ["Product name", "SaaS name"],
+              profilePath: "name",
+              fillMode: "text",
+              required: true,
+              selectorHint: "input[name*='name' i], input[aria-label*='product name' i], input[placeholder*='product name' i], input[placeholder*='name' i]"
+            },
+            {
+              key: "tagline",
+              label: "Tagline",
+              labelAliases: ["One-line pitch", "Headline", "Description"],
+              profilePath: "tagline",
+              fillMode: "text",
+              required: false,
+              selectorHint: "input[name*='tagline' i], textarea[name*='tagline' i], input[placeholder*='tagline' i], textarea[placeholder*='tell visitors about your product' i]"
+            },
+            {
+              key: "website",
+              label: "Website URL",
+              labelAliases: ["Website", "Product URL"],
+              profilePath: "website_url",
+              fillMode: "text",
+              required: true,
+              selectorHint: "input[type='url'], input[name*='website' i], input[name*='url' i], input[placeholder*='website' i]"
+            },
+            {
+              key: "description",
+              label: "Additional note",
+              labelAliases: ["Additional Note", "Additional information"],
+              profilePath: "description",
+              fillMode: "text",
+              required: true,
+              selectorHint: "textarea[name*='note' i], textarea[placeholder*='additional information' i], textarea[placeholder*='Any additional' i], textarea[aria-label*='additional note' i]"
+            },
+            {
+              key: "logo",
+              label: "Logo",
+              profilePath: "logo_url",
+              fillMode: "file",
+              fileInputIndex: 0,
+              required: true,
+              selectorHint: "input[type='file'][accept*='image']"
+            },
+            {
+              key: "gallery",
+              label: "Screenshots",
+              labelAliases: ["Product screenshots", "Gallery"],
+              profilePath: "profile_data.gallery_urls",
+              fillMode: "files",
+              fileInputIndex: 1,
+              maxItems: 5,
+              selectorHint: "input[type='file'][accept*='image']"
+            },
+            {
+              key: "category",
+              label: "Category",
+              profilePath: "profile_data.category",
+              fillMode: "select",
+              required: true,
+              selectorHint: "select[name*='categor' i], [role='combobox'][aria-label*='categor' i], button[aria-label*='categor' i]"
+            }
+          ]
+        }
+      ],
+      proof: {
+        successPathRegex: "/submit|/[a-z0-9-]+",
+        listingUrlSelector: "a[href*='randomsaas.com/'][href*='http']"
+      }
+    };
+    ({
+      ...RANDOMSAAS_PREMIUM_LISTING_EXTENSION_CONFIG,
+      readyUrlHint: "pricing",
+      readyStatusHint: "Open Random SaaS pricing, sign in if needed, then continue on the Free path or upgrade to Premium before submit. " + RANDOMSAAS_SUBMIT_SIGN_IN_HINT + " " + RANDOMSAAS_SUBMIT_MANUAL_HINT
+    });
+    RANDOMSAAS_PREMIUM_LISTING = {
+      identifier: "randomsaas-premium-listing",
+      name: "Random SaaS \u2014 Premium listing",
+      tierLabel: "Paid",
+      defaultStartUrl: "https://randomsaas.com/submit",
+      contentScriptEntry: RANDOMSAAS_CONTENT_SCRIPT_ENTRY,
+      hostPatterns: RANDOMSAAS_HOST_PATTERNS,
+      hostPermission: RANDOMSAAS_HOST_PERMISSION
+    };
+    RANDOMSAAS_FREE_LISTING = {
+      identifier: "randomsaas-free-listing",
+      name: "Random SaaS \u2014 Free listing",
+      tierLabel: "Free",
+      defaultStartUrl: "https://randomsaas.com/pricing",
+      contentScriptEntry: RANDOMSAAS_CONTENT_SCRIPT_ENTRY,
+      hostPatterns: RANDOMSAAS_HOST_PATTERNS,
+      hostPermission: RANDOMSAAS_HOST_PERMISSION
+    };
+    RANDOMSAAS_DIRECTORY_LAUNCH_PROVIDERS = [
+      RANDOMSAAS_FREE_LISTING,
+      RANDOMSAAS_PREMIUM_LISTING
+    ];
+  }
+});
+
+// ../common/dist/auto-launch/destination-configs/randomsaas.js
+var init_randomsaas = __esm({
+  "../common/dist/auto-launch/destination-configs/randomsaas.js"() {
+    init_config7();
+  }
+});
+
 // ../common/dist/auto-launch/businessProfileData.js
 function isPlainObject(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -1934,7 +2064,7 @@ var init_businessProfileData = __esm({
 
 // ../common/dist/auto-launch/destination-configs/sites/fazier/config.js
 var FAZIER_FORM_GALLERY_MAX, FAZIER_NAME_SELECTOR, FAZIER_WEBSITE_SELECTOR, FAZIER_TAGLINE_SELECTOR, FAZIER_LOGO_FILE_SELECTOR, FAZIER_LAUNCH_LINKEDIN_SELECTOR, FAZIER_LAUNCH_TWITTER_SELECTOR, FAZIER_LAUNCH_DESCRIPTION_SELECTOR, FAZIER_LAUNCH_FEATURES_SELECTOR, FAZIER_LAUNCH_USE_CASES_SELECTOR, FAZIER_LAUNCH_CATEGORY_SELECTOR, FAZIER_LAUNCH_PLAN_TYPE_SELECTOR, FAZIER_LAUNCH_PAYMENT_PLAN_SELECTOR, FAZIER_PRODUCT_LISTING_EXTENSION_BASE, FAZIER_HOST_PATTERNS, FAZIER_HOST_PERMISSION, FAZIER_PAGE, FAZIER_FREE_PRODUCT_LISTING, FAZIER_PAID_PRODUCT_LISTING, FAZIER_DIRECTORY_LAUNCH_PROVIDERS;
-var init_config7 = __esm({
+var init_config8 = __esm({
   "../common/dist/auto-launch/destination-configs/sites/fazier/config.js"() {
     init_businessProfileData();
     FAZIER_FORM_GALLERY_MAX = 5;
@@ -2125,7 +2255,7 @@ var init_config7 = __esm({
 // ../common/dist/auto-launch/destination-configs/fazier.js
 var init_fazier = __esm({
   "../common/dist/auto-launch/destination-configs/fazier.js"() {
-    init_config7();
+    init_config8();
   }
 });
 
@@ -2180,7 +2310,7 @@ function invalidOpenLaunchProfileChoicesForField(items, field) {
   return [];
 }
 var OPEN_LAUNCH_FORM_PRODUCT_IMAGE_MAX, OPEN_LAUNCH_PREMIUM_LAUNCH_EXTENSION_CONFIG, OPEN_LAUNCH_HOST_PATTERNS, OPEN_LAUNCH_HOST_PERMISSION, OPEN_LAUNCH_PREMIUM_LAUNCH, OPEN_LAUNCH_FREE_LAUNCH, OPEN_LAUNCH_DIRECTORY_LAUNCH_PROVIDERS, OPEN_LAUNCH_CATEGORY_SLUGS, OPEN_LAUNCH_CATEGORY_LABEL_BY_SLUG, OPEN_LAUNCH_OFFICIAL_CATEGORY_LABELS, OPEN_LAUNCH_OFFICIAL_PLATFORM_LABELS, OPEN_LAUNCH_CATEGORY_ALIASES, OPEN_LAUNCH_PLATFORM_ALIASES;
-var init_config8 = __esm({
+var init_config9 = __esm({
   "../common/dist/auto-launch/destination-configs/sites/open-launch/config.js"() {
     OPEN_LAUNCH_FORM_PRODUCT_IMAGE_MAX = 1;
     OPEN_LAUNCH_PREMIUM_LAUNCH_EXTENSION_CONFIG = {
@@ -2450,13 +2580,13 @@ var init_config8 = __esm({
 // ../common/dist/auto-launch/destination-configs/openLaunch.js
 var init_openLaunch = __esm({
   "../common/dist/auto-launch/destination-configs/openLaunch.js"() {
-    init_config8();
+    init_config9();
   }
 });
 
 // ../common/dist/auto-launch/destination-configs/sites/peerpush/config.js
 var PEERPUSH_HOST_PATTERNS, PEERPUSH_HOST_PERMISSION, PEERPUSH_FORM_GALLERY_MAX, PEERPUSH_STANDARD_LAUNCH, PEERPUSH_FREE_QUEUE, PEERPUSH_DIRECTORY_LAUNCH_PROVIDERS, PEERPUSH_STANDARD_LAUNCH_EXTENSION_CONFIG;
-var init_config9 = __esm({
+var init_config10 = __esm({
   "../common/dist/auto-launch/destination-configs/sites/peerpush/config.js"() {
     PEERPUSH_HOST_PATTERNS = [
       "https://peerpush.com/*",
@@ -2652,13 +2782,13 @@ var init_config9 = __esm({
 // ../common/dist/auto-launch/destination-configs/peerpush.js
 var init_peerpush = __esm({
   "../common/dist/auto-launch/destination-configs/peerpush.js"() {
-    init_config9();
+    init_config10();
   }
 });
 
 // ../common/dist/auto-launch/destination-configs/sites/tinylaunch/config.js
 var TINYLAUNCH_FORM_NAME_MAX, TINYLAUNCH_FORM_TAGLINE_MAX, TINYLAUNCH_FORM_GALLERY_MAX, TINYLAUNCH_HOST_PATTERNS, TINYLAUNCH_HOST_PERMISSION, TINYLAUNCH_PREMIUM_LAUNCH_EXTENSION_CONFIG, TINYLAUNCH_PREMIUM_LAUNCH, TINYLAUNCH_STANDARD_LAUNCH, TINYLAUNCH_DIRECTORY_LAUNCH_PROVIDERS;
-var init_config10 = __esm({
+var init_config11 = __esm({
   "../common/dist/auto-launch/destination-configs/sites/tinylaunch/config.js"() {
     TINYLAUNCH_FORM_NAME_MAX = 30;
     TINYLAUNCH_FORM_TAGLINE_MAX = 60;
@@ -2781,7 +2911,7 @@ var init_config10 = __esm({
 // ../common/dist/auto-launch/destination-configs/tinylaunch.js
 var init_tinylaunch = __esm({
   "../common/dist/auto-launch/destination-configs/tinylaunch.js"() {
-    init_config10();
+    init_config11();
   }
 });
 
@@ -2799,7 +2929,7 @@ function isUneedOfficialTag(raw) {
   return uneedOfficialTagLookupSet().has(normalizeUneedTagLabel(raw));
 }
 var UNEED_HOST_PATTERNS, UNEED_HOST_PERMISSION, UNEED_JOIN_LINE, UNEED_PAID_LAUNCH, UNEED_MAKER_PROFILE, UNEED_DIRECTORY_LAUNCH_PROVIDERS, UNEED_OFFICIAL_TAG_LABELS, uneedOfficialTagLookup;
-var init_config11 = __esm({
+var init_config12 = __esm({
   "../common/dist/auto-launch/destination-configs/sites/uneed/config.js"() {
     init_businessProfileData();
     UNEED_HOST_PATTERNS = [
@@ -3036,7 +3166,7 @@ var init_config11 = __esm({
 // ../common/dist/auto-launch/destination-configs/uneed.js
 var init_uneed = __esm({
   "../common/dist/auto-launch/destination-configs/uneed.js"() {
-    init_config11();
+    init_config12();
   }
 });
 
@@ -3066,6 +3196,7 @@ var init_directoryLaunchRegistry = __esm({
     init_alternativeto();
     init_trustpilot();
     init_startupinspire();
+    init_randomsaas();
     init_fazier();
     init_openLaunch();
     init_peerpush();
@@ -3082,7 +3213,8 @@ var init_directoryLaunchRegistry = __esm({
       ...INDIEHUB_DIRECTORY_LAUNCH_PROVIDERS,
       ...ALTERNATIVETO_DIRECTORY_LAUNCH_PROVIDERS,
       ...TRUSTPILOT_DIRECTORY_LAUNCH_PROVIDERS,
-      ...STARTUPINSPIRE_DIRECTORY_LAUNCH_PROVIDERS
+      ...STARTUPINSPIRE_DIRECTORY_LAUNCH_PROVIDERS,
+      ...RANDOMSAAS_DIRECTORY_LAUNCH_PROVIDERS
     ];
     new Map(directoryLaunchProviders.map((provider) => [provider.identifier, provider]));
     (() => {
@@ -3767,9 +3899,22 @@ var init_sync6 = __esm({
   }
 });
 
+// ../common/dist/auto-launch/destination-configs/sites/randomsaas/sync.js
+var RANDOMSAAS_EXTENSION_CONFIG_DERIVATIONS;
+var init_sync7 = __esm({
+  "../common/dist/auto-launch/destination-configs/sites/randomsaas/sync.js"() {
+    RANDOMSAAS_EXTENSION_CONFIG_DERIVATIONS = {
+      "randomsaas-free-listing": {
+        kind: "pricing-queue",
+        baseProviderSlug: "randomsaas-premium-listing"
+      }
+    };
+  }
+});
+
 // ../common/dist/auto-launch/destination-configs/sites/fazier/sync.js
 var FAZIER_EXTENSION_CONFIG_DERIVATIONS;
-var init_sync7 = __esm({
+var init_sync8 = __esm({
   "../common/dist/auto-launch/destination-configs/sites/fazier/sync.js"() {
     FAZIER_EXTENSION_CONFIG_DERIVATIONS = {
       "fazier-page": { kind: "independent" },
@@ -3781,7 +3926,7 @@ var init_sync7 = __esm({
 
 // ../common/dist/auto-launch/destination-configs/sites/open-launch/sync.js
 var OPEN_LAUNCH_EXTENSION_CONFIG_DERIVATIONS;
-var init_sync8 = __esm({
+var init_sync9 = __esm({
   "../common/dist/auto-launch/destination-configs/sites/open-launch/sync.js"() {
     OPEN_LAUNCH_EXTENSION_CONFIG_DERIVATIONS = {
       "open-launch-free-launch": { kind: "pricing-queue", baseProviderSlug: "open-launch-premium-launch" }
@@ -3791,7 +3936,7 @@ var init_sync8 = __esm({
 
 // ../common/dist/auto-launch/destination-configs/sites/peerpush/sync.js
 var PEERPUSH_EXTENSION_CONFIG_DERIVATIONS;
-var init_sync9 = __esm({
+var init_sync10 = __esm({
   "../common/dist/auto-launch/destination-configs/sites/peerpush/sync.js"() {
     PEERPUSH_EXTENSION_CONFIG_DERIVATIONS = {
       "peerpush-free-queue": { kind: "pricing-queue", baseProviderSlug: "peerpush-standard-launch" }
@@ -3801,7 +3946,7 @@ var init_sync9 = __esm({
 
 // ../common/dist/auto-launch/destination-configs/sites/tinylaunch/sync.js
 var TINYLAUNCH_EXTENSION_CONFIG_DERIVATIONS;
-var init_sync10 = __esm({
+var init_sync11 = __esm({
   "../common/dist/auto-launch/destination-configs/sites/tinylaunch/sync.js"() {
     TINYLAUNCH_EXTENSION_CONFIG_DERIVATIONS = {
       "tinylaunch-standard-launch": { kind: "pricing-queue", baseProviderSlug: "tinylaunch-premium-launch" }
@@ -3811,7 +3956,7 @@ var init_sync10 = __esm({
 
 // ../common/dist/auto-launch/destination-configs/sites/uneed/sync.js
 var UNEED_EXTENSION_CONFIG_DERIVATIONS;
-var init_sync11 = __esm({
+var init_sync12 = __esm({
   "../common/dist/auto-launch/destination-configs/sites/uneed/sync.js"() {
     UNEED_EXTENSION_CONFIG_DERIVATIONS = {
       "uneed-join-line": { kind: "independent" },
@@ -3837,20 +3982,22 @@ var init_syncMetadata = __esm({
     init_sync9();
     init_sync10();
     init_sync11();
-    init_sync7();
+    init_sync12();
+    init_sync8();
     init_sync2();
     init_sync3();
     init_sync4();
     init_sync5();
     init_sync6();
-    init_sync11();
-    AUTO_LAUNCH_EXTENSION_CONFIG_DERIVATIONS = mergeExtensionConfigDerivations(PEERPUSH_EXTENSION_CONFIG_DERIVATIONS, OPEN_LAUNCH_EXTENSION_CONFIG_DERIVATIONS, TINYLAUNCH_EXTENSION_CONFIG_DERIVATIONS, UNEED_EXTENSION_CONFIG_DERIVATIONS, FAZIER_EXTENSION_CONFIG_DERIVATIONS, DEVHUNT_EXTENSION_CONFIG_DERIVATIONS, NICK_LAUNCHES_EXTENSION_CONFIG_DERIVATIONS, INDIEHUB_EXTENSION_CONFIG_DERIVATIONS, ALTERNATIVETO_EXTENSION_CONFIG_DERIVATIONS, TRUSTPILOT_EXTENSION_CONFIG_DERIVATIONS, STARTUPINSPIRE_EXTENSION_CONFIG_DERIVATIONS);
+    init_sync7();
+    init_sync12();
+    AUTO_LAUNCH_EXTENSION_CONFIG_DERIVATIONS = mergeExtensionConfigDerivations(PEERPUSH_EXTENSION_CONFIG_DERIVATIONS, OPEN_LAUNCH_EXTENSION_CONFIG_DERIVATIONS, TINYLAUNCH_EXTENSION_CONFIG_DERIVATIONS, UNEED_EXTENSION_CONFIG_DERIVATIONS, FAZIER_EXTENSION_CONFIG_DERIVATIONS, DEVHUNT_EXTENSION_CONFIG_DERIVATIONS, NICK_LAUNCHES_EXTENSION_CONFIG_DERIVATIONS, INDIEHUB_EXTENSION_CONFIG_DERIVATIONS, ALTERNATIVETO_EXTENSION_CONFIG_DERIVATIONS, TRUSTPILOT_EXTENSION_CONFIG_DERIVATIONS, STARTUPINSPIRE_EXTENSION_CONFIG_DERIVATIONS, RANDOMSAAS_EXTENSION_CONFIG_DERIVATIONS);
     pricingQueueDerivations(AUTO_LAUNCH_EXTENSION_CONFIG_DERIVATIONS);
   }
 });
 
 // ../common/dist/auto-launch/destination-configs/destinationSeeds.js
-var UNEED_DESTINATIONS, PEERPUSH_DESTINATIONS, OPEN_LAUNCH_DESTINATIONS, TINYLAUNCH_DESTINATIONS, FAZIER_DESTINATIONS, DEVHUNT_DESTINATIONS, NICK_LAUNCHES_DESTINATIONS, INDIEHUB_DESTINATIONS, ALTERNATIVETO_DESTINATIONS, TRUSTPILOT_DESTINATIONS, STARTUPINSPIRE_DESTINATIONS, AUTO_LAUNCH_DESTINATION_SEED_MODULES, AUTO_LAUNCH_DESTINATION_SEED_ROWS;
+var UNEED_DESTINATIONS, PEERPUSH_DESTINATIONS, OPEN_LAUNCH_DESTINATIONS, TINYLAUNCH_DESTINATIONS, FAZIER_DESTINATIONS, DEVHUNT_DESTINATIONS, NICK_LAUNCHES_DESTINATIONS, INDIEHUB_DESTINATIONS, ALTERNATIVETO_DESTINATIONS, TRUSTPILOT_DESTINATIONS, RANDOMSAAS_DESTINATIONS, STARTUPINSPIRE_DESTINATIONS, AUTO_LAUNCH_DESTINATION_SEED_MODULES, AUTO_LAUNCH_DESTINATION_SEED_ROWS;
 var init_destinationSeeds = __esm({
   "../common/dist/auto-launch/destination-configs/destinationSeeds.js"() {
     UNEED_DESTINATIONS = [
@@ -4167,6 +4314,32 @@ var init_destinationSeeds = __esm({
         opportunitySlug: "company-profile"
       }
     ];
+    RANDOMSAAS_DESTINATIONS = [
+      {
+        destinationId: "d5f7d000-0030-4000-a000-000000000028",
+        providerSlug: "randomsaas-premium-listing",
+        siteSlug: "randomsaas",
+        name: "Random SaaS \u2014 Premium listing",
+        shortDescription: "Premium listing on Random SaaS; extension autofills submit at randomsaas.com/submit after you sign in.",
+        startUrl: "https://randomsaas.com/submit",
+        sortOrder: 80,
+        pickerGroupKey: "randomsaas",
+        pickerGroupTitle: "Random SaaS",
+        opportunitySlug: "premium-listing"
+      },
+      {
+        destinationId: "d5f7d000-0030-4000-a000-000000000029",
+        providerSlug: "randomsaas-free-listing",
+        siteSlug: "randomsaas",
+        name: "Random SaaS \u2014 Free listing",
+        shortDescription: "Free listing queue on Random SaaS; extension autofills submit after you open pricing and sign in.",
+        startUrl: "https://randomsaas.com/pricing",
+        sortOrder: 79,
+        pickerGroupKey: "randomsaas",
+        pickerGroupTitle: "Random SaaS",
+        opportunitySlug: "free-listing"
+      }
+    ];
     STARTUPINSPIRE_DESTINATIONS = [
       {
         destinationId: "d5f7d000-0030-4000-a000-000000000026",
@@ -4327,6 +4500,18 @@ var init_destinationSeeds = __esm({
           "-- Starter checkout, manual review queue, social links, reCAPTCHA, and publish stay manual after the form is filled."
         ],
         destinations: STARTUPINSPIRE_DESTINATIONS
+      },
+      {
+        siteKey: "randomsaas",
+        sqlFileName: "514_20261202_seed_randomsaas_destination.sql",
+        generationMode: "full",
+        moduleDate: "20261202",
+        moduleScopeLabel: "Seed (Random SaaS free listing + Premium listing destinations)",
+        preambleComments: [
+          "-- Joins link_directory_opportunities on site slug randomsaas (catalog backfill / listing manager).",
+          "-- Sign-in, Free vs Premium plan choice, checkout, and queue timing stay manual after the submit form is filled."
+        ],
+        destinations: RANDOMSAAS_DESTINATIONS
       }
     ];
     AUTO_LAUNCH_DESTINATION_SEED_ROWS = AUTO_LAUNCH_DESTINATION_SEED_MODULES.flatMap((module) => module.destinations);
@@ -4404,6 +4589,7 @@ var init_destination_configs = __esm({
     init_alternativeto();
     init_trustpilot();
     init_startupinspire();
+    init_randomsaas();
     init_fazier();
     init_tinylaunch();
     init_uneed();
@@ -4415,6 +4601,7 @@ var init_destination_configs = __esm({
     init_alternativeto();
     init_trustpilot();
     init_startupinspire();
+    init_randomsaas();
     init_fazier();
     init_tinylaunch();
     init_uneed();
@@ -13900,10 +14087,56 @@ var init_LinkDirectoryRepository = __esm({
         const opportunities = (site.opportunities ?? []).filter((opp) => opp.is_admin_published).sort((a, b) => a.sort_order - b.sort_order);
         return { ...site, opportunities };
       }
-      async findPublishedHubStats() {
-        const publishedOpportunity = () => this.supabase.from(TABLE_OPPORTUNITIES).select("id", { count: "exact", head: true }).eq("is_admin_published", true);
+      async findPublishedSiteIdsByCategoryId(categoryId) {
+        const { data, error } = await this.supabase.from(TABLE_SITES).select("id").eq("is_admin_published", true).eq("category_id", categoryId);
+        if (error) {
+          throw new DatabaseError(`Error fetching published site ids for category: ${error.message}`, {
+            cause: error,
+            operation: "select"
+          });
+        }
+        const ids = [];
+        for (const row of data ?? []) {
+          if (row.id) ids.push(row.id);
+        }
+        return ids;
+      }
+      emptyPublishedHubStats() {
+        return {
+          siteCount: 0,
+          opportunityCount: 0,
+          freeOrFreemiumOpportunityCount: 0,
+          quickWinOpportunityCount: 0
+        };
+      }
+      async findPublishedHubStats(options2) {
+        const categorySlug = options2?.categorySlug?.trim();
+        let siteIdFilter;
+        let categoryId = null;
+        if (categorySlug) {
+          categoryId = await this.findCategoryIdBySlug(categorySlug);
+          if (!categoryId) {
+            return this.emptyPublishedHubStats();
+          }
+          const siteIds = await this.findPublishedSiteIdsByCategoryId(categoryId);
+          if (siteIds.length === 0) {
+            return this.emptyPublishedHubStats();
+          }
+          siteIdFilter = siteIds;
+        }
+        const publishedOpportunity = () => {
+          let query = this.supabase.from(TABLE_OPPORTUNITIES).select("id", { count: "exact", head: true }).eq("is_admin_published", true);
+          if (siteIdFilter) {
+            query = query.in("site_id", siteIdFilter);
+          }
+          return query;
+        };
+        let sitesQuery = this.supabase.from(TABLE_SITES).select("id", { count: "exact", head: true }).eq("is_admin_published", true);
+        if (categoryId) {
+          sitesQuery = sitesQuery.eq("category_id", categoryId);
+        }
         const [sitesResult, opportunitiesResult, freeOrFreemiumResult, quickWinsResult] = await Promise.all([
-          this.supabase.from(TABLE_SITES).select("id", { count: "exact", head: true }).eq("is_admin_published", true),
+          sitesQuery,
           publishedOpportunity(),
           publishedOpportunity().in("cost_tier", ["free", "freemium"]),
           publishedOpportunity().eq("cost_tier", "free").eq("effort", "easy")
@@ -20160,11 +20393,13 @@ var init_BlogService = __esm({
       /**
        * Update a blog post. Requires editor or admin role (enforced by route).
        * Post must contain id (controller merges from URL or body). No id validation here—same as updateListing; repo/DB surfaces errors.
+       * Preserves the existing URL slug when the title changes so published links stay valid.
        */
       async updateBlogPost(post, isPlatformAdmin) {
         const isUserApproved = post.is_user_published === true;
         const isAdminApproved = isPlatformAdmin && isUserApproved;
-        const slug = stringToSlug(post.title);
+        const { data: existingPost } = await this.blogRepository.findBlogPostByBlogId(post.id);
+        const slug = existingPost.slug;
         const updatePayload = {
           ...post,
           is_user_published: isUserApproved,
@@ -21751,6 +21986,7 @@ var init_LinkDirectoryService = __esm({
         await this.cacheInvalidator.invalidatePattern(`${CACHE_KEYS10.ADMIN_SITES_LIST}:*`);
         await this.cacheInvalidator.invalidatePattern(`${CACHE_KEYS10.PUBLISHED_BY_SLUG}:*`);
         await this.cacheInvalidator.invalidateKey(CACHE_KEYS10.PUBLISHED_HUB_STATS);
+        await this.cacheInvalidator.invalidatePattern(`${CACHE_KEYS10.PUBLISHED_HUB_STATS}:category:*`);
         for (const slug of options2?.siteSlugs ?? []) {
           await this.cacheInvalidator.invalidateKey(`${CACHE_KEYS10.PUBLISHED_BY_SLUG}:${slug}`);
         }
@@ -21819,9 +22055,12 @@ var init_LinkDirectoryService = __esm({
         if (this.cache) return this.cache.getOrSet(cacheKey, factory, LINK_DIRECTORY_CACHE_TTL_SEC);
         return factory();
       }
-      async getPublishedHubStats() {
-        const cacheKey = CACHE_KEYS10.PUBLISHED_HUB_STATS;
-        const factory = async () => this.linkDirectoryRepository.findPublishedHubStats();
+      async getPublishedHubStats(categorySlug) {
+        const trimmedCategorySlug = categorySlug?.trim();
+        const cacheKey = trimmedCategorySlug ? `${CACHE_KEYS10.PUBLISHED_HUB_STATS}:category:${trimmedCategorySlug}` : CACHE_KEYS10.PUBLISHED_HUB_STATS;
+        const factory = async () => this.linkDirectoryRepository.findPublishedHubStats(
+          trimmedCategorySlug ? { categorySlug: trimmedCategorySlug } : void 0
+        );
         if (this.cache) return this.cache.getOrSet(cacheKey, factory, LINK_DIRECTORY_CACHE_TTL_SEC);
         return factory();
       }
@@ -42943,9 +43182,10 @@ var init_LinkDirectoryController = __esm({
       constructor(linkDirectoryService2) {
         this.linkDirectoryService = linkDirectoryService2;
       }
-      getPublishedHubStats = async (_req, res, next) => {
+      getPublishedHubStats = async (req, res, next) => {
         try {
-          const stats = await this.linkDirectoryService.getPublishedHubStats();
+          const categorySlug = typeof req.query.categorySlug === "string" ? req.query.categorySlug.trim() : void 0;
+          const stats = await this.linkDirectoryService.getPublishedHubStats(categorySlug);
           res.status(200).json({
             success: true,
             data: stats
