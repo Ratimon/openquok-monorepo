@@ -24,8 +24,14 @@
 	let userId = $derived(page.data.currentUser?.id ?? '');
 
 	let initialized = $state(false);
-	let postFound = $state(true);
 	let topicChoices = $state<TopicChoice[]>([]);
+	const pageLoadError = $derived(adminBlogEditorPagePresenter.pageLoadErrorMessage);
+	const noPostFound = $derived(
+		initialized &&
+			Boolean(data.postId) &&
+			!pageLoadError &&
+			adminBlogEditorPagePresenter.blogPost == null
+	);
 
 	const formDefaults = $derived.by(() =>
 		initialized ? adminBlogEditorPagePresenter.getFormDefaults() : {}
@@ -37,15 +43,17 @@
 	onMount(async () => {
 		const id = data.postId;
 		if (!id) {
-			postFound = false;
 			initialized = true;
 			return;
 		}
-		const { postFound: found, topics } = await adminBlogEditorPagePresenter.init(id);
-		postFound = found !== false;
+		const { topics } = await adminBlogEditorPagePresenter.init(id);
 		topicChoices = createSortedTopicChoices(topics);
-		if (topicChoices.length === 0) {
-			toast.error('Could not load blog topics. Open Blog manager → Topics or refresh the page.');
+		if (
+			topicChoices.length === 0 &&
+			!adminBlogEditorPagePresenter.pageLoadErrorMessage &&
+			!adminBlogEditorPagePresenter.showToastMessage
+		) {
+			toast.error('No blog topics are configured. Open Blog manager → Topics or refresh the page.');
 		}
 		initialized = true;
 	});
@@ -53,7 +61,7 @@
 	$effect(() => {
 		if (adminBlogEditorPagePresenter.showToastMessage) {
 			const msg = adminBlogEditorPagePresenter.toastMessage;
-			if (msg && (msg.includes('error') || msg.includes('Error') || msg.includes('Failed'))) {
+			if (adminBlogEditorPagePresenter.toastIsError) {
 				toast.error(msg);
 			} else {
 				toast.success(msg || 'Saved.');
@@ -110,7 +118,8 @@
 				isPlatformAdmin={isPlatformAdmin}
 				isSubmitting={adminBlogEditorPagePresenter.submitting}
 				slugDisplay={slugDisplay}
-				noPostFound={!postFound}
+				noPostFound={noPostFound}
+				loadErrorMessage={pageLoadError}
 				onSave={handleSave}
 				onDiscard={handleDiscard}
 			/>

@@ -25,7 +25,7 @@ Each row is one rule. One request matches **one** rule, not every rule at once.
 
 | Area | Who it applies to | Default cap (production) |
 | --- | --- | --- |
-| Public blog, listings, and similar **read** pages | Visitors (by IP) | 600 requests per hour |
+| Public blog, listings, and similar **read** pages | Anonymous visitors (by IP); signed-in traffic uses the session row below instead | 600 requests per hour |
 | Signed-in **workspace API** | Your account (by user id) | 2000 requests per hour |
 | Other **anonymous** API calls | Visitors (by IP) | 120 requests per hour |
 | **Sign-in and password** routes | By IP | 50 requests per 15 minutes |

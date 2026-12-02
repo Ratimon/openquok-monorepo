@@ -25,6 +25,7 @@
 
 	let initialized = $state(false);
 	let topicChoices = $state<TopicChoice[]>([]);
+	const pageLoadError = $derived(adminBlogNewPostPagePresenter.pageLoadErrorMessage);
 
 	const formDefaults = $derived.by(() =>
 		initialized ? adminBlogNewPostPagePresenter.getFormDefaults() : {}
@@ -36,8 +37,12 @@
 	onMount(async () => {
 		const { topics } = await adminBlogNewPostPagePresenter.init(undefined);
 		topicChoices = createSortedTopicChoices(topics);
-		if (topicChoices.length === 0) {
-			toast.error('Could not load blog topics. Open Blog manager → Topics or refresh the page.');
+		if (
+			topicChoices.length === 0 &&
+			!adminBlogNewPostPagePresenter.pageLoadErrorMessage &&
+			!adminBlogNewPostPagePresenter.showToastMessage
+		) {
+			toast.error('No blog topics are configured. Open Blog manager → Topics or refresh the page.');
 		}
 		initialized = true;
 	});
@@ -45,7 +50,7 @@
 	$effect(() => {
 		if (adminBlogNewPostPagePresenter.showToastMessage) {
 			const msg = adminBlogNewPostPagePresenter.toastMessage;
-			if (msg && (msg.includes('error') || msg.includes('Error') || msg.includes('Failed'))) {
+			if (adminBlogNewPostPagePresenter.toastIsError) {
 				toast.error(msg);
 			} else {
 				toast.success(msg || 'Saved.');
@@ -105,6 +110,7 @@
 				isSubmitting={adminBlogNewPostPagePresenter.submitting}
 				slugDisplay={slugDisplay}
 				noPostFound={false}
+				loadErrorMessage={pageLoadError}
 				onSave={handleSave}
 				onDiscard={handleDiscard}
 			/>

@@ -42,6 +42,8 @@
 		isSubmitting: boolean;
 		slugDisplay?: string;
 		noPostFound?: boolean;
+		/** API or transport failure (e.g. rate limit); show instead of the generic not-found card. */
+		loadErrorMessage?: string | null;
 		onSave: (formData: BlogPostFormSchemaType) => void | Promise<void>;
 		onDiscard: () => void;
 	};
@@ -54,6 +56,7 @@
 		isSubmitting,
 		slugDisplay = '',
 		noPostFound = false,
+		loadErrorMessage = null,
 		onSave,
 		onDiscard
 	}: Props = $props();
@@ -363,7 +366,16 @@
 	}
 </script>
 
-{#if noPostFound}
+{#if loadErrorMessage}
+	<div class="flex size-full items-center">
+		<Alert variant="error" class="mx-auto max-w-lg">
+			<AlertTitle>Could not load blog editor</AlertTitle>
+			<AlertDescription class="font-mono text-sm whitespace-pre-wrap break-words">
+				{loadErrorMessage}
+			</AlertDescription>
+		</Alert>
+	</div>
+{:else if noPostFound}
 	<div class="flex size-full items-center">
 		<Alert variant="error" class="mx-auto max-w-md">
 			<AlertTitle>Blog post not found</AlertTitle>

@@ -104,6 +104,36 @@ describe("Rate limit", () => {
     });
 
     describe("Public read rate limiting", () => {
+        const makeJwt = (sub: string): string => {
+            const header = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString(
+                "base64url"
+            );
+            const body = Buffer.from(
+                JSON.stringify({
+                    sub,
+                    exp: Math.floor(Date.now() / 1000) + 3600,
+                })
+            ).toString("base64url");
+            return `${header}.${body}.signature`;
+        };
+
+        it("does not apply the public read bucket when a session JWT is present", async () => {
+            const token = makeJwt("880e8400-e29b-41d4-a716-446655440003");
+            const ip = "203.0.113.82";
+            await untilRateLimited(
+                () =>
+                    supertest(app)
+                        .get(`${apiPrefix}/company/information`)
+                        .set("X-Forwarded-For", ip),
+                publicReadLimit
+            );
+            const authedProbe = await supertest(app)
+                .get(`${apiPrefix}/company/information`)
+                .set("Authorization", `Bearer ${token}`)
+                .set("X-Forwarded-For", ip);
+            expect(authedProbe.status).not.toBe(429);
+        });
+
         it("returns 429 on public CMS GETs via the dedicated public read limiter", async () => {
             const limited = await untilRateLimited(
                 () =>

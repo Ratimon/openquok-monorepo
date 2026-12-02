@@ -212,7 +212,10 @@ const createRateLimiter = (options: RateLimitConfig): RateLimitRequestHandler =>
             res.status(429).json({
                 status: "error",
                 message: "Too many requests, please try again later.",
+                limiter: limiterName,
                 retryAfter: Math.ceil((options.windowMs as number) / 1000),
+                windowMs: options.windowMs as number,
+                max: options.max as number,
             });
         },
         standardHeaders: options.standardHeaders,
@@ -256,12 +259,9 @@ const buildRateLimiters = () => ({
             if (shouldSkipInfrastructurePaths(req)) return true;
             if (hasDedicatedRateLimiter(req, req.path)) return true;
             if (!isPublicReadGet(req, req.path)) return true;
-            if (
-                tryResolveUserIdFromRequest(req) &&
-                isPublicReadLinkDirectoryTaxonomyPath(req.path)
-            ) {
-                return true;
-            }
+            // Signed-in dashboard / secret-admin traffic is capped by sessionLimiter, not the
+            // anonymous public-read bucket (same CMS routes, credentials present).
+            if (tryResolveUserIdFromRequest(req)) return true;
             return false;
         },
     } as RateLimitConfig),

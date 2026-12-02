@@ -19,6 +19,9 @@ export class AdminBlogEditorPagePresenter {
 	public submitting = $state(false);
 	public showToastMessage = $state(false);
 	public toastMessage = $state('');
+	public toastIsError = $state(false);
+	/** Non-404 load failure (rate limit, 5xx, network) for the main error alert. */
+	public pageLoadErrorMessage = $state<string | null>(null);
 	/** After update: optional second toast for removed inline image storage cleanup. */
 	public showStorageInlineToast = $state(false);
 	public storageInlineToastMessage = $state('');
@@ -71,17 +74,25 @@ export class AdminBlogEditorPagePresenter {
 		return { deleted, failed };
 	}
 
-	/** Load a single post by id (for edit). Returns true if found, false if not found. */
+	private showErrorToast(message: string): void {
+		this.toastMessage = message;
+		this.toastIsError = true;
+		this.showToastMessage = true;
+	}
+
+	/** Load a single post by id (for edit). Returns true if found, false if not found or failed. */
 	async loadPostById(postId: string, fetch?: typeof globalThis.fetch): Promise<boolean> {
 		this.loadingPost = true;
+		this.pageLoadErrorMessage = null;
 		try {
 			const post = await this.blogRepository.getBlogPostById(postId, fetch);
 			this.blogPost = post;
 			return post != null;
 		} catch (error) {
 			this.blogPost = null;
-			this.toastMessage = userFacingApiErrorMessage(error, 'Could not load this blog post.');
-			this.showToastMessage = true;
+			const message = userFacingApiErrorMessage(error, 'Could not load this blog post.');
+			this.pageLoadErrorMessage = message;
+			this.showErrorToast(message);
 			return false;
 		} finally {
 			this.loadingPost = false;
@@ -97,8 +108,11 @@ export class AdminBlogEditorPagePresenter {
 			return topics;
 		} catch (error) {
 			this.topicChoices = [];
-			this.toastMessage = userFacingApiErrorMessage(error, 'Could not load blog topics.');
-			this.showToastMessage = true;
+			const message = userFacingApiErrorMessage(error, 'Could not load blog topics.');
+			if (!this.pageLoadErrorMessage) {
+				this.pageLoadErrorMessage = message;
+			}
+			this.showErrorToast(message);
 			return [];
 		} finally {
 			this.loadingTopics = false;
@@ -119,8 +133,9 @@ export class AdminBlogEditorPagePresenter {
 			const [, loadedTopics] = await Promise.all([loadPost, this.loadTopics(fetch)]);
 			topics = loadedTopics;
 		} catch (error) {
-			this.toastMessage = userFacingApiErrorMessage(error, 'Could not load the blog editor.');
-			this.showToastMessage = true;
+			const message = userFacingApiErrorMessage(error, 'Could not load the blog editor.');
+			this.pageLoadErrorMessage = message;
+			this.showErrorToast(message);
 			return { postFound: false, topics: [] };
 		}
 		const postFound = !postId || this.blogPost != null;
@@ -143,6 +158,7 @@ export class AdminBlogEditorPagePresenter {
 				: await this.blogRepository.createBlogPost(formData, fetch);
 
 			if (resultPm.ok) {
+				this.toastIsError = false;
 				const { deleted, failed } = await this.deleteOrphanedInlineBlogImages(
 					isUpdate ? (this.blogPost?.content ?? '') : '',
 					formData.content ?? '',
@@ -174,6 +190,7 @@ export class AdminBlogEditorPagePresenter {
 				}
 			} else {
 				this.toastMessage = resultPm.error ?? 'Something went wrong.';
+				this.toastIsError = true;
 				this.showToastMessage = true;
 			}
 		} finally {

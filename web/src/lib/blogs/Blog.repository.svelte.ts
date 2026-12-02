@@ -517,7 +517,7 @@ export class BlogRepository {
 		id: string,
 		fetch?: typeof globalThis.fetch
 	): Promise<BlogPostProgrammerModel | null> {
-		return withClientErrorFallback(async () => {
+		return withNotFoundFallback(async () => {
 			const { data: dto, ok } = await this.httpGateway.get<GetBlogPostResponseDto>(
 				this.config.endpoints.getPostById(id),
 				undefined,

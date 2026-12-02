@@ -117,7 +117,30 @@ export function userFacingApiErrorMessage(error: unknown, fallback: string): str
 	if (code && API_ERROR_CODE_MESSAGES[code]) {
 		return API_ERROR_CODE_MESSAGES[code];
 	}
-	return sanitizeUserFacingMessage(messageFromApiError(error, fallback), fallback);
+	const base = sanitizeUserFacingMessage(messageFromApiError(error, fallback), fallback);
+	if (error.status === 429 && typeof error.data === 'object' && error.data !== null) {
+		const body = error.data as Record<string, unknown>;
+		const parts = [base];
+		if (typeof body.limiter === 'string' && body.limiter.trim()) {
+			parts.push(`Limiter: ${body.limiter.trim()}.`);
+		}
+		if (typeof body.max === 'number' && typeof body.windowMs === 'number' && body.windowMs > 0) {
+			const hours = Math.round(body.windowMs / 3_600_000);
+			const windowLabel =
+				hours >= 1 && body.windowMs % 3_600_000 === 0
+					? `${hours}h`
+					: `${Math.round(body.windowMs / 60_000)}m`;
+			parts.push(`Cap: ${body.max} requests per ${windowLabel}.`);
+		}
+		if (typeof body.retryAfter === 'number' && body.retryAfter > 0) {
+			parts.push(`Retry after ~${body.retryAfter}s (or when the window resets).`);
+		}
+		if (error.request?.method && error.request?.url) {
+			parts.push(`Request: ${error.request.method} ${error.request.url}.`);
+		}
+		return parts.join(' ');
+	}
+	return base;
 }
 
 export function isApiError(error: unknown): error is ApiError {
