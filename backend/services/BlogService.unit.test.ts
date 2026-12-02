@@ -698,7 +698,7 @@ describe("BlogService", () => {
             repo.updateOne.mockResolvedValue({
                 savedBlogPostId: updatePostId,
                 title: validUpdatePayload.title,
-                slug: slugFromUpdatedTitle,
+                slug: slugFromTitle,
                 isAdminApproved: false,
                 isUserApproved: true,
             });
@@ -707,7 +707,7 @@ describe("BlogService", () => {
                     ...mockBlogPost,
                     id: updatePostId,
                     title: validUpdatePayload.title,
-                    slug: slugFromUpdatedTitle,
+                    slug: slugFromTitle,
                 },
             });
             const service = newBlogService(repo);
@@ -717,7 +717,7 @@ describe("BlogService", () => {
             );
             expect(result.id).toBe(updatePostId);
             expect(result.title).toBe(validUpdatePayload.title);
-            expect(result.slug).toBe(slugFromUpdatedTitle);
+            expect(result.slug).toBe(slugFromTitle);
             expect(result.isAdminApproved).toBe(false);
             expect(repo.updateOne).toHaveBeenCalledWith(
                 updatePostId,
@@ -725,7 +725,38 @@ describe("BlogService", () => {
                     title: validUpdatePayload.title,
                     is_admin_approved: false,
                 }),
-                slugFromUpdatedTitle,
+                slugFromTitle,
+                false,
+                expect.any(String)
+            );
+        });
+
+        it("preserves slug when title changes", async () => {
+            expect(slugFromUpdatedTitle).not.toBe(slugFromTitle);
+            repo.updateOne.mockResolvedValue({
+                savedBlogPostId: updatePostId,
+                title: validUpdatePayload.title,
+                slug: slugFromTitle,
+                isAdminApproved: false,
+                isUserApproved: true,
+            });
+            repo.findBlogPostByBlogId.mockResolvedValue({
+                data: {
+                    ...mockBlogPost,
+                    id: updatePostId,
+                    slug: slugFromTitle,
+                },
+            });
+            const service = newBlogService(repo);
+            const result = await service.updateBlogPost(
+                { ...validUpdatePayload, id: updatePostId },
+                false
+            );
+            expect(result.slug).toBe(slugFromTitle);
+            expect(repo.updateOne).toHaveBeenCalledWith(
+                updatePostId,
+                expect.any(Object),
+                slugFromTitle,
                 false,
                 expect.any(String)
             );
@@ -735,12 +766,12 @@ describe("BlogService", () => {
             repo.updateOne.mockResolvedValue({
                 savedBlogPostId: updatePostId,
                 title: validUpdatePayload.title,
-                slug: slugFromUpdatedTitle,
+                slug: slugFromTitle,
                 isAdminApproved: true,
                 isUserApproved: true,
             });
             repo.findBlogPostByBlogId.mockResolvedValue({
-                data: { ...mockBlogPost, id: updatePostId, slug: slugFromUpdatedTitle },
+                data: { ...mockBlogPost, id: updatePostId, slug: slugFromTitle },
             });
             const service = newBlogService(repo);
             await service.updateBlogPost(
@@ -750,7 +781,7 @@ describe("BlogService", () => {
             expect(repo.updateOne).toHaveBeenCalledWith(
                 updatePostId,
                 expect.objectContaining({ is_admin_approved: true }),
-                slugFromUpdatedTitle,
+                slugFromTitle,
                 true,
                 expect.any(String)
             );
@@ -760,7 +791,7 @@ describe("BlogService", () => {
             repo.updateOne.mockResolvedValue({
                 savedBlogPostId: updatePostId,
                 title: validUpdatePayload.title,
-                slug: slugFromUpdatedTitle,
+                slug: slugFromTitle,
                 isAdminApproved: false,
                 isUserApproved: true,
             });
@@ -769,7 +800,7 @@ describe("BlogService", () => {
                     ...mockBlogPost,
                     id: updatePostId,
                     title: validUpdatePayload.title,
-                    slug: slugFromUpdatedTitle,
+                    slug: slugFromTitle,
                 },
             });
             const invalidateKey = jest.fn().mockResolvedValue(undefined);
@@ -782,6 +813,7 @@ describe("BlogService", () => {
             } as never);
             await service.updateBlogPost({ ...validUpdatePayload, id: updatePostId }, false);
             expect(repo.findBlogPostByBlogId).toHaveBeenCalledWith(updatePostId);
+            expect(repo.findBlogPostByBlogId).toHaveBeenCalledTimes(2);
             expect(invalidateKey).toHaveBeenCalledWith(`blog:byBlogId:${updatePostId}`);
             expect(invalidateKey).toHaveBeenCalledWith("blog:published:authors");
             expect(invalidateKey).toHaveBeenCalledWith("blog:topics:active");

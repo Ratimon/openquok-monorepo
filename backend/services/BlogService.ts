@@ -379,6 +379,7 @@ export class BlogService {
     /**
      * Update a blog post. Requires editor or admin role (enforced by route).
      * Post must contain id (controller merges from URL or body). No id validation here—same as updateListing; repo/DB surfaces errors.
+     * Preserves the existing URL slug when the title changes so published links stay valid.
      */
     async updateBlogPost(
         post: BlogPostUpdateSchemaType,
@@ -386,7 +387,8 @@ export class BlogService {
     ): Promise<{ id: string; title: string; slug: string; isAdminApproved: boolean; isUserApproved: boolean }> {
         const isUserApproved = post.is_user_published === true;
         const isAdminApproved = isPlatformAdmin && isUserApproved;
-        const slug = stringToSlug(post.title);
+        const { data: existingPost } = await this.blogRepository.findBlogPostByBlogId(post.id!);
+        const slug = existingPost.slug;
         const updatePayload: BlogPostUpdateSchemaType = {
             ...post,
             is_user_published: isUserApproved,

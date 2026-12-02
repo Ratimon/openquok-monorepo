@@ -91,6 +91,8 @@
 	/** Frozen once per EditorBlog mount — prevents createForm from resetting when parent re-renders. */
 	const bootValues = untrack(() => snapshotBlogFormValues(initialValues));
 
+	const isEditingExistingPost = $derived(Boolean((bootValues.id ?? '').trim()));
+
 	let selectedTopicId = $state(untrack(() => (initialValues.topic_id ?? '').trim()));
 
 	$effect(() => {
@@ -546,7 +548,11 @@
 						{#snippet children(field)}
 							<div class="flex flex-col gap-2">
 								<Field.Label>Title</Field.Label>
-								<Field.Description>Post title; used to generate the URL slug.</Field.Description>
+								<Field.Description>
+									{isEditingExistingPost
+										? 'Post title. The public URL slug is fixed for this post so existing links keep working.'
+										: 'Post title; used to generate the URL slug when you create the post.'}
+								</Field.Description>
 								<input
 									id="blog-title"
 									type="text"
@@ -1051,7 +1057,7 @@
 							<h3 class="text-xl font-bold text-base-content">
 								Other</h3>
 							<p class="text-sm font-medium text-base-content/70">
-								Read-only slug for this post.</p>
+								Fixed public URL path — it does not change when you edit the title.</p>
 						</div>
 						<div class="divider"></div>
 						<div class="grid gap-4 sm:grid-cols-1 md:grid-cols-2">
