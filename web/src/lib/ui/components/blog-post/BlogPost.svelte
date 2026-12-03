@@ -13,9 +13,10 @@
 	import { isBlogAudienceCardComplete } from '$lib/blogs/utils/blogAudienceCard';
 
 	import AuthorInfo from '$lib/ui/components/blog-post/AuthorInfo.svelte';
+	import { Badge } from '$lib/ui/badge';
+	import BlogPostStartTrialFab from '$lib/ui/components/blog-post/BlogPostStartTrialFab.svelte';
 	import SidebarCtaBanner from '$lib/ui/templates/banners/SidebarCtaBanner.svelte';
 	import BlogPostAudienceCard from '$lib/ui/components/blog-post/BlogPostAudienceCard.svelte';
-	import { Badge } from '$lib/ui/badge';
 	import BlogLikeButton from '$lib/ui/components/blog-post/BlogLikeButton.svelte';
 	import BlogShare from '$lib/ui/components/blog-post/BlogShare.svelte';
 	import BlogViewPixel from '$lib/ui/components/blog-post/BlogViewPixel.svelte';
@@ -94,6 +95,7 @@
 </script>
 
 <div class={className}>
+	<BlogPostStartTrialFab />
 	<BlogViewPixel postId={post.id} {trackBlogView} />
 
 	<OneColSection class="rounded-md bg-base-200 py-4 text-base-content">

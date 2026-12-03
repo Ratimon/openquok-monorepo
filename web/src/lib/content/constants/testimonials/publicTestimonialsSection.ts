@@ -8,8 +8,8 @@ export type PublicTestimonialsSectionChrome = {
 
 /** ASD-STE100 copy shared across home, social-autopilot, and directory-submission landings. */
 export const PUBLIC_TESTIMONIALS_SECTION: PublicTestimonialsSectionChrome = {
-	subtitle: 'Customer reviews',
-	title: 'Builders rate OpenQuok for agentic scheduling',
+	subtitle: 'Verified reviews',
+	title: 'User reviews for AI social media scheduling',
 	description:
-		'These quotes come from LinkedIn Services and PeerPush. Each card links to the public review page so you can verify the source.'
+		'See how teams schedule posts, connect agents, and publish across channels in OpenQuok. Each card links to the full public review.'
 };
