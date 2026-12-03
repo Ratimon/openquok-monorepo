@@ -2,12 +2,23 @@ import type { MetaTagsProps } from 'svelte-meta-tags';
 
 import { CONFIG_SCHEMA_COMPANY } from '$lib/config/constants/config';
 import { resolveOrganizationSameAsUrls } from '$lib/config/utils/resolveOrganizationSameAsUrls';
-import { createOrganizationSEOSchema,
+import {
+	countPublicDocumentedAgentIntegrations,
+	countPublicSocialChannelsForHub
+} from '$lib/content/constants/about/aboutStats';
+import {
+	buildAboutPageStatBadges,
+	getAboutPageMetaDescription,
+	PUBLIC_ABOUT_PAGE_INTRO
+} from '$lib/content/constants/landing/aboutPage';
+import { createPublicHeroStatBadgesSEOSchema } from '$lib/content/utils/createPublicHeroStatBadgesSEOSchema';
+import {
+	createOrganizationSEOSchema,
 	organizationSchemaId
 } from '$lib/content/utils/createOrganizationSEOSchema';
 import { createMetaData } from '$lib/seo/createMetaData';
 import { buildCanonicalUrl, withCanonicalMetaTags } from '$lib/seo/buildCanonicalUrl';
-import { createJsonLdGraph } from '$lib/seo/jsonLdSchema';
+import { createJsonLdGraph, filterNonEmptyJsonLdNodes } from '$lib/seo/jsonLdSchema';
 
 export const ssr = true;
 
@@ -30,8 +41,11 @@ export async function load({ url, cookies, parent }) {
 		CONFIG_SCHEMA_COMPANY.RESPONSIBLE_PERSON.default;
 
 	const customTitle = 'About Us';
-	const customDescription =
-		'Learn about our engineering and product-focused team and how to contact us.';
+	const customDescription = getAboutPageMetaDescription();
+
+	const channelCount = countPublicSocialChannelsForHub();
+	const agentIntegrationCount = countPublicDocumentedAgentIntegrations();
+	const aboutStatBadges = buildAboutPageStatBadges({ channelCount, agentIntegrationCount });
 
 	const metaTags = (await createMetaData({
 		companyInformation: companyInformationPm,
@@ -67,27 +81,35 @@ export async function load({ url, cookies, parent }) {
 		]
 	});
 
-	const schemaData = createJsonLdGraph([
-		{
-			'@type': 'AboutPage',
-			'@id': `${canonical}#webpage`,
-			name: customTitle,
-			description: customDescription,
-			url: canonical,
-			mainEntity: {
-				'@id': organizationId
+	const schemaData = createJsonLdGraph(
+		filterNonEmptyJsonLdNodes([
+			{
+				'@type': 'AboutPage',
+				'@id': `${canonical}#webpage`,
+				name: customTitle,
+				description: customDescription,
+				url: canonical,
+				mainEntity: {
+					'@id': organizationId
+				},
+				about: {
+					'@id': organizationId
+				},
+				isPartOf: {
+					'@type': 'WebSite',
+					name: companyName,
+					url: url.origin
+				}
 			},
-			about: {
-				'@id': organizationId
-			},
-			isPartOf: {
-				'@type': 'WebSite',
-				name: companyName,
-				url: url.origin
-			}
-		},
-		organization
-	]);
+			organization,
+			createPublicHeroStatBadgesSEOSchema({
+				pageUrl: canonical,
+				pageOrigin: url.origin,
+				sectionName: 'OpenQuok at a glance',
+				badges: aboutStatBadges
+			}) ?? {}
+		])
+	);
 
 	return {
 		pageMetaTags,
@@ -99,6 +121,8 @@ export async function load({ url, cookies, parent }) {
 		supportEmail,
 		supportPhone,
 		companyAddress,
-		responsiblePerson
+		responsiblePerson,
+		aboutIntro: PUBLIC_ABOUT_PAGE_INTRO,
+		aboutStatBadges
 	};
 }

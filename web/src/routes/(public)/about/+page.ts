@@ -1,7 +1,11 @@
 import { browser } from '$app/environment';
 import type { MetaTagsProps } from 'svelte-meta-tags';
 
-export async function load({ parent, data }) {
+import type { PublicLandingHeroStatBadge } from '$lib/content/constants/marketing/publicLandingHeroStatBadges';
+
+import type { PageLoad } from './$types';
+
+export const load: PageLoad = async ({ parent, data }) => {
 	const { isLoggedIn: accurateIsLoggedIn } = await parent();
 
 	if (browser && data) {
@@ -16,6 +20,8 @@ export async function load({ parent, data }) {
 			schemaData: unknown;
 			isLoggedIn: boolean;
 			companyInformationPm: unknown;
+			aboutIntro: string;
+			aboutStatBadges: readonly PublicLandingHeroStatBadge[];
 		};
 
 		return {
@@ -28,7 +34,9 @@ export async function load({ parent, data }) {
 			supportEmail: serverData.supportEmail,
 			supportPhone: serverData.supportPhone,
 			companyAddress: serverData.companyAddress,
-			responsiblePerson: serverData.responsiblePerson
+			responsiblePerson: serverData.responsiblePerson,
+			aboutIntro: serverData.aboutIntro,
+			aboutStatBadges: serverData.aboutStatBadges
 		};
 	}
 

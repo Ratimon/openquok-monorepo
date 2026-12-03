@@ -4,6 +4,10 @@ import {
 	createPublicHeroStatBadgesSEOSchema,
 	PUBLIC_LANDING_HERO_STAT_BADGES_SECTION_ID
 } from '$lib/content/utils/createPublicHeroStatBadgesSEOSchema';
+import {
+	listItemsFromHeroStatBadgeSchema,
+	type HeroStatBadgesItemListNode
+} from '$lib/content/utils/heroStatBadgesItemList.test-helpers';
 
 const SAMPLE_BADGES = [
 	{ id: 'pick-directories', value: 'Your picks', label: 'Curated catalog' },
@@ -35,7 +39,9 @@ describe('createPublicHeroStatBadgesSEOSchema', () => {
 			numberOfItems: 2
 		});
 
-		const elements = (node as { itemListElement: unknown[] }).itemListElement;
+		const elements = listItemsFromHeroStatBadgeSchema(
+			node as unknown as HeroStatBadgesItemListNode | null
+		);
 		expect(elements[0]).toMatchObject({
 			'@type': 'ListItem',
 			position: 1,

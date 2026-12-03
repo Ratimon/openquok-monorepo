@@ -11,21 +11,23 @@
 		getOrganizationWebProfileUrl,
 		ORGANIZATION_WEB_PROFILES
 	} from '$lib/config/constants/organizationWebProfiles';
-	import { hostedMarketingHref } from '$lib/utils/hostedMarketingHref';
 	import { resolveExternalLinkPolicy } from '$lib/utils/externalLinkRel';
 	import { route } from '$lib/utils/path';
 
 	import JsonLdHead from '$lib/ui/components/seo/JsonLdHead.svelte';
 	import FeedbackDialog from '$lib/ui/components/feedback/FeedbackDialog.svelte';
 	import ExternalLink from '$lib/ui/links/ExternalLink.svelte';
+	import InternalLink from '$lib/ui/links/InternalLink.svelte';
 	import SocialFollowBar from '$lib/ui/social/SocialFollowBar.svelte';
+	import PublicLandingHeroStatBadges from '$lib/ui/templates/landing-page/PublicLandingHeroStatBadges.svelte';
+	import PublicHeroTitle from '$lib/ui/templates/titles/PublicHeroTitle.svelte';
 
 	// /roadmap
 	const rootPathPublicRoadmap = getRootPathPublicRoadmap();
 	const publicRoadmapPath = route(rootPathPublicRoadmap);
 	// /docs/help
-	const publicDocsHelpPath = route(`${getRootPathPublicDocs()}/help`);
-	let publicDocsHelpHref = $derived(hostedMarketingHref(publicDocsHelpPath, page.url.origin));
+	const rootPathPublicDocs = getRootPathPublicDocs();
+	const publicDocsHelpPath = route(`${rootPathPublicDocs}/help`);
 
 	type Props = { data: PageData };
 
@@ -34,6 +36,9 @@
 	let isLoggedIn = $derived(data.isLoggedIn);
 	let schemaData = $derived(data.schemaData);
 	let companyName = $derived(data.companyName || CONFIG_SCHEMA_COMPANY.NAME.default);
+	let aboutIntro = $derived(data.aboutIntro);
+	let aboutStatBadges = $derived(data.aboutStatBadges);
+	let heroTitle = $derived(`About ${companyName}`);
 	let supportEmail = $derived(
 		String(data.supportEmail || CONFIG_SCHEMA_COMPANY.SUPPORT_EMAIL.default)
 	);
@@ -61,30 +66,46 @@
 
 <JsonLdHead schemaData={schemaData} />
 
-<section class="py-2 px-4 text-center">
-	<div class="max-w-auto md:max-w-lg mx-auto">
-		<p class="!text-2xl flex justify-center space-x-2 font-black my-8">
-			About {companyName}
+<section class="px-4 py-8 md:py-12">
+	<header class="container mx-auto max-w-4xl space-y-6 px-4 text-center">
+		<PublicHeroTitle
+			title={heroTitle}
+			headingId="about-page-heading"
+			class="text-base-content sm:text-4xl lg:text-5xl"
+		/>
+		<p
+			class="mx-auto max-w-3xl text-base font-medium leading-relaxed text-pretty text-base-content/70 sm:text-lg"
+		>
+			{aboutIntro}
 		</p>
+	</header>
 
-		<p class="!text-xl flex justify-center space-x-2 my-8">
-			We are engineering and product focused team
-		</p>
+	<PublicLandingHeroStatBadges
+		badges={aboutStatBadges}
+		includeJsonLd={false}
+		ariaLabel="OpenQuok at a glance"
+		class="mt-4"
+	/>
 
-		<p class="mt-6 text-secondary">
+	<div class="container mx-auto mt-10 max-w-3xl space-y-2 px-4 text-center text-secondary">
+		<p>
 			See what we are planning, building, and shipping on our
-			<a class="underline" href={publicRoadmapPath}>roadmap</a>.
+			<InternalLink href={publicRoadmapPath} class="underline hover:text-base-content">
+				roadmap
+			</InternalLink>.
 		</p>
 
-		<div class="mt-6 space-y-2 text-secondary">
+		<div class="space-y-2">
 			<p>
 				Product help and support are in our
-				<a class="underline" href={publicDocsHelpHref}>Help documentation</a>.
+				<InternalLink href={publicDocsHelpPath} class="underline hover:text-base-content">
+					Help documentation
+				</InternalLink>.
 			</p>
 			<p>
 				Contact us at
 				<a
-					class="underline"
+					class="underline hover:text-base-content"
 					href={'mailto:' + supportEmail}
 					target="_blank"
 					rel="noreferrer"
@@ -93,7 +114,9 @@
 			{#if supportPhone}
 				<p>
 					Phone:
-					<a class="underline" href="tel:{supportPhone.replace(/\s+/g, '')}">{supportPhone}</a>
+					<a class="underline hover:text-base-content" href="tel:{supportPhone.replace(/\s+/g, '')}"
+						>{supportPhone}</a
+					>
 				</p>
 			{/if}
 			{#if companyAddress}
@@ -103,10 +126,8 @@
 			{/if}
 		</div>
 
-		<div class="mt-8 flex flex-col items-center gap-3">
-			<p class="text-secondary">
-				Follow us
-			</p>
+		<div class="flex flex-col items-center gap-3 pt-4">
+			<p>Follow us</p>
 			<SocialFollowBar
 				direction="horizontal"
 				size="sm"
@@ -114,10 +135,8 @@
 			/>
 		</div>
 
-		<div class="mt-8 flex flex-col items-center gap-3">
-			<p class="text-secondary">
-				Reviews & listings
-			</p>
+		<div class="flex flex-col items-center gap-3 pt-4">
+			<p>Reviews & listings</p>
 			<div
 				class="flex flex-row flex-wrap justify-center gap-x-4 gap-y-2 text-sm text-base-content/80"
 				aria-label="Reviews and software listings"
@@ -139,8 +158,6 @@
 				{/each}
 			</div>
 		</div>
-
-		<!-- to do : add testimonials -->
 	</div>
 
 	<FeedbackDialog

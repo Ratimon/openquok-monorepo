@@ -208,7 +208,12 @@ export function listAvailablePublicChannelCompareLabels(): string[] {
 	return labels;
 }
 
+/** Social posting catalog seeds only — same count as `listPublicChannelsForHub().length`. */
+export function countPublicSocialChannelsForHub(): number {
+	return listPublicChannelsForHub().length;
+}
+
 /** Social catalog seeds plus directory launch seeds — used for OpenQuok alternatives hub platform count. */
 export function countPublicOpenQuokHubPlatformTotal(): number {
-	return listPublicChannelsForHub().length + listPublicDirectoryChannelsForHub().length;
+	return countPublicSocialChannelsForHub() + listPublicDirectoryChannelsForHub().length;
 }

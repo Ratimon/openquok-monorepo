@@ -14,10 +14,17 @@
 	type Props = {
 		badges: readonly PublicLandingHeroStatBadge[];
 		ariaLabel?: string;
+		/** When false, skip in-component JSON-LD (page supplies `schemaData` from the server). */
+		includeJsonLd?: boolean;
 		class?: string;
 	};
 
-	let { badges, ariaLabel = 'Product highlights', class: className = '' }: Props = $props();
+	let {
+		badges,
+		ariaLabel = 'Product highlights',
+		includeJsonLd = true,
+		class: className = ''
+	}: Props = $props();
 
 	const schemaDocument = $derived.by(() => {
 		const node = createPublicHeroStatBadgesSEOSchema({
@@ -45,7 +52,7 @@
 </script>
 
 <svelte:head>
-	{#if schemaDocument}
+	{#if includeJsonLd && schemaDocument}
 		{@html jsonLdScriptHtml(schemaDocument)}
 	{/if}
 </svelte:head>
