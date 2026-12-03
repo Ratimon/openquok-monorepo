@@ -28,6 +28,7 @@
 	import PublicLandingHeroStatBadges from '$lib/ui/templates/landing-page/PublicLandingHeroStatBadges.svelte';
 	import PublicSocialAutopilotProductFeatureSections from '$lib/ui/templates/landing-page/PublicSocialAutopilotProductFeatureSections.svelte';
 	import PublicFaq from '$lib/ui/templates/faq/PublicFaq.svelte';
+	import PublicTestimonialsSection from '$lib/ui/templates/testimonials/PublicTestimonialsSection.svelte';
 	import SectionOuterContainer from '$lib/ui/layouts/SectionOuterContainer.svelte';
 	import StripedPattern from '$lib/ui/patterns/StripedPattern.svelte';
 	import WhoIsFor from '$lib/ui/templates/WhoIsFor.svelte';
@@ -49,6 +50,7 @@
 
 	let schemaData = $derived(data.schemaData);
 	let isLoggedIn = $derived(data.isLoggedIn ?? false);
+	let publicTestimonialsSectionVm = $derived(data.publicTestimonialsSectionVm);
 
 	const demoSubtitle = $derived(
 		landingPageConfigVm.DEMO_SUBTITLE ||
@@ -193,6 +195,12 @@
 		productLine="social"
 		{isLoggedIn}
 		cmsSection={{ subtitle: pricingSubtitle, title: pricingTitle, description: pricingDescription }}
+	/>
+
+	<PublicTestimonialsSection
+		heroTheme={landingHeroTheme}
+		itemsVm={publicTestimonialsSectionVm.itemsVm}
+		sectionVm={publicTestimonialsSectionVm.sectionVm}
 	/>
 
 	<div class="container mx-auto px-4">

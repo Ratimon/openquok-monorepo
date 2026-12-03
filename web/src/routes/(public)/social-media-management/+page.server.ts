@@ -1,4 +1,8 @@
 import type { MetaTagsProps } from 'svelte-meta-tags';
+import type {
+	PublicLandingSoftwareApplicationSchemaNode,
+	SoftwareApplicationWithId
+} from '$lib/content/utils/createPublicTestimonialsSEOSchema';
 
 import { getRootPathPublicSocialAutopilotLanding } from '$lib/area-public/constants/getRootPathPublicSocialAutopilotLanding';
 import { CONFIG_SCHEMA_COMPANY } from '$lib/config/constants/config';
@@ -12,13 +16,18 @@ import {
 	createPublicAudienceSectionSEOSchema,
 	withSchemaOrgAudience
 } from '$lib/content/utils/createPublicAudienceSEOSchema';
+import { loadPublicMarketingTestimonialsSection } from '$lib/content/server/loadPublicMarketingTestimonialsSection.server';
 import { createPublicFaqSEOSchema } from '$lib/content/utils/createPublicFaqSEOSchema';
+import {
+	attachReviewsToSoftwareApplicationNode,
+	createPublicTestimonialsSEOSchema
+} from '$lib/content/utils/createPublicTestimonialsSEOSchema';
 import { loadMergedLandingPageConfigVm } from '$lib/seo/loadPublicCmsLandingPage.server';
 import { buildSocialAutopilotLandingBreadcrumbItems } from '$lib/content/utils/buildPublicLandingBreadcrumbItems';
 import { createMetaData } from '$lib/seo/createMetaData';
 import { buildCanonicalUrl, withCanonicalMetaTags } from '$lib/seo/buildCanonicalUrl';
 import { createBreadcrumbListSchema } from '$lib/seo/buildPublicLandingBreadcrumbJsonLd';
-import { createJsonLdGraph, filterNonEmptyJsonLdNodes, type JsonLdGraphNode } from '$lib/seo/jsonLdSchema';
+import { createJsonLdGraph, filterNonEmptyJsonLdNodes } from '$lib/seo/jsonLdSchema';
 
 export const ssr = true;
 
@@ -33,7 +42,7 @@ function buildSocialAutopilotSoftwareApplicationSchema(params: {
 	audienceCards: readonly (typeof PUBLIC_SOCIAL_AUTOPILOT_LANDING_CONFIG.whoIsFor.audienceCards)[number][];
 	audienceSectionTitle: string;
 	audienceSectionSubtitle: string;
-}): JsonLdGraphNode {
+}): PublicLandingSoftwareApplicationSchemaNode {
 	const {
 		canonical,
 		origin,
@@ -47,25 +56,27 @@ function buildSocialAutopilotSoftwareApplicationSchema(params: {
 		audienceSectionSubtitle
 	} = params;
 
-	return withSchemaOrgAudience(
-		{
-			'@type': 'SoftwareApplication',
-			'@id': `${canonical}#software`,
-			name,
-			description,
-			url: canonical,
-			applicationCategory: 'BusinessApplication',
-			operatingSystem: 'Web',
-			softwareHelp: {
-				'@type': 'CreativeWork',
-				url: new URL(docsPath, origin).href
-			},
-			featureList: [...featureList],
-			keywords: keywords.join(', '),
-			mainEntityOfPage: {
-				'@id': `${canonical}#webpage`
-			}
+	const softwareNode = {
+		'@type': 'SoftwareApplication',
+		'@id': `${canonical}#software`,
+		name,
+		description,
+		url: canonical,
+		applicationCategory: 'BusinessApplication',
+		operatingSystem: 'Web',
+		softwareHelp: {
+			'@type': 'CreativeWork',
+			url: new URL(docsPath, origin).href
 		},
+		featureList: [...featureList],
+		keywords: keywords.join(', '),
+		mainEntityOfPage: {
+			'@id': `${canonical}#webpage`
+		}
+	} satisfies SoftwareApplicationWithId;
+
+	return withSchemaOrgAudience(
+		softwareNode,
 		{
 			cards: audienceCards,
 			sectionTitle: audienceSectionTitle,
@@ -123,6 +134,12 @@ export async function load({ url, cookies, parent, fetch }) {
 		}
 	});
 
+	const {
+		items: testimonialItems,
+		itemsVm: testimonialItemsVm,
+		sectionVm: testimonialsSectionVm
+	} = loadPublicMarketingTestimonialsSection();
+
 	const schemaData = createJsonLdGraph(
 		filterNonEmptyJsonLdNodes([
 			{
@@ -137,18 +154,22 @@ export async function load({ url, cookies, parent, fetch }) {
 					url: url.origin
 				}
 			},
-			buildSocialAutopilotSoftwareApplicationSchema({
-				canonical,
-				origin: url.origin,
-				name: softwareApplication.name,
-				description: customDescription,
-				docsPath: softwareApplication.docsPath,
-				keywords,
-				featureList: softwareApplication.featureList,
-				audienceCards: whoIsFor.audienceCards,
-				audienceSectionTitle: whoIsFor.audienceTitle,
-				audienceSectionSubtitle: whoIsFor.audienceSubtitle
-			}),
+			attachReviewsToSoftwareApplicationNode(
+				buildSocialAutopilotSoftwareApplicationSchema({
+					canonical,
+					origin: url.origin,
+					name: softwareApplication.name,
+					description: customDescription,
+					docsPath: softwareApplication.docsPath,
+					keywords,
+					featureList: softwareApplication.featureList,
+					audienceCards: whoIsFor.audienceCards,
+					audienceSectionTitle: whoIsFor.audienceTitle,
+					audienceSectionSubtitle: whoIsFor.audienceSubtitle
+				}),
+				testimonialItems,
+				canonical
+			),
 			createPublicAudienceSectionSEOSchema({
 				pageUrl: canonical,
 				sectionTitle: whoIsFor.audienceTitle,
@@ -172,7 +193,8 @@ export async function load({ url, cookies, parent, fetch }) {
 				pageUrl: canonical,
 				uploadDate: landingPageConfigVm.DEMO_YOUTUBE_UPLOAD_DATE
 			}),
-			createBreadcrumbListSchema(buildSocialAutopilotLandingBreadcrumbItems(), url.origin)
+			createBreadcrumbListSchema(buildSocialAutopilotLandingBreadcrumbItems(), url.origin),
+			...createPublicTestimonialsSEOSchema({ canonical, items: testimonialItems })
 		])
 	);
 
@@ -181,6 +203,10 @@ export async function load({ url, cookies, parent, fetch }) {
 		schemaData,
 		isLoggedIn,
 		landingPageConfigVm,
-		opportunitiesPreviewVm
+		opportunitiesPreviewVm,
+		publicTestimonialsSectionVm: {
+			itemsVm: testimonialItemsVm,
+			sectionVm: testimonialsSectionVm
+		}
 	};
 }

@@ -1,6 +1,7 @@
 import type { MetaTagsProps } from 'svelte-meta-tags';
 
 import type { PublicFaqItem } from '$lib/content/constants/faq';
+import type { PublicTestimonialsSectionPageVm } from '$lib/content/server/loadPublicMarketingTestimonialsSection.server';
 import type { Link } from '$lib/ui/nav-bars/Link';
 import type { PublicOpportunitiesPreviewVm } from '$lib/opportunities/server/loadAgentOpportunitiesPreview.server';
 import type { PageLoad } from './$types';
@@ -26,6 +27,7 @@ export const load: PageLoad = async ({ parent, data }) => {
 			publicFaqConfigVm: Record<string, string>;
 			publicFaqItemsVm: PublicFaqItem[];
 			opportunitiesPreviewVm: PublicOpportunitiesPreviewVm;
+			publicTestimonialsSectionVm: PublicTestimonialsSectionPageVm;
 			schemaData: Record<string, unknown>;
 		};
 
@@ -38,6 +40,7 @@ export const load: PageLoad = async ({ parent, data }) => {
 			publicFaqConfigVm: serverData.publicFaqConfigVm,
 			publicFaqItemsVm: serverData.publicFaqItemsVm,
 			opportunitiesPreviewVm: serverData.opportunitiesPreviewVm,
+			publicTestimonialsSectionVm: serverData.publicTestimonialsSectionVm,
 			schemaData: serverData.schemaData,
 			isLoggedIn: accurateIsLoggedIn,
 			currentUser,

@@ -1,4 +1,8 @@
 import type { MetaTagsProps } from 'svelte-meta-tags';
+import type {
+	PublicLandingSoftwareApplicationSchemaNode,
+	SoftwareApplicationWithId
+} from '$lib/content/utils/createPublicTestimonialsSEOSchema';
 
 import { getRootPathPublicDirectorySubmissionTool } from '$lib/area-public/constants/getRootPathPublicDirectorySubmissionTool';
 import { CONFIG_SCHEMA_COMPANY } from '$lib/config/constants/config';
@@ -8,14 +12,19 @@ import {
 	createPublicAudienceSectionSEOSchema,
 	withSchemaOrgAudience
 } from '$lib/content/utils/createPublicAudienceSEOSchema';
+import { loadPublicMarketingTestimonialsSection } from '$lib/content/server/loadPublicMarketingTestimonialsSection.server';
 import { createPublicFaqSEOSchema } from '$lib/content/utils/createPublicFaqSEOSchema';
+import {
+	attachReviewsToSoftwareApplicationNode,
+	createPublicTestimonialsSEOSchema
+} from '$lib/content/utils/createPublicTestimonialsSEOSchema';
 import { createPublicPricingSectionSEOSchema } from '$lib/content/utils/createPublicPricingSEOSchema';
 import { buildDirectorySubmissionToolLandingBreadcrumbItems } from '$lib/content/utils/buildPublicLandingBreadcrumbItems';
 import { createMetaData } from '$lib/seo/createMetaData';
 import { buildCanonicalUrl, withCanonicalMetaTags } from '$lib/seo/buildCanonicalUrl';
 import { createBreadcrumbListSchema } from '$lib/seo/buildPublicLandingBreadcrumbJsonLd';
 import { createPublicSetupStepsSEOSchema } from '$lib/seo/featuresOrderedHowToSchema';
-import { createJsonLdGraph, filterNonEmptyJsonLdNodes, type JsonLdGraphNode } from '$lib/seo/jsonLdSchema';
+import { createJsonLdGraph, filterNonEmptyJsonLdNodes } from '$lib/seo/jsonLdSchema';
 
 export const ssr = true;
 
@@ -30,7 +39,7 @@ function buildDirectorySubmissionSoftwareApplicationSchema(params: {
 	audienceCards: readonly (typeof PUBLIC_DIRECTORY_SUBMISSION_LANDING_CONFIG.whoIsFor.audienceCards)[number][];
 	audienceSectionTitle: string;
 	audienceSectionSubtitle: string;
-}): JsonLdGraphNode {
+}): PublicLandingSoftwareApplicationSchemaNode {
 	const {
 		canonical,
 		origin,
@@ -44,25 +53,27 @@ function buildDirectorySubmissionSoftwareApplicationSchema(params: {
 		audienceSectionSubtitle
 	} = params;
 
-	return withSchemaOrgAudience(
-		{
-			'@type': 'SoftwareApplication',
-			'@id': `${canonical}#software`,
-			name,
-			description,
-			url: canonical,
-			applicationCategory: 'BusinessApplication',
-			operatingSystem: 'Web',
-			softwareHelp: {
-				'@type': 'CreativeWork',
-				url: new URL(docsPath, origin).href
-			},
-			featureList: [...featureList],
-			keywords: keywords.join(', '),
-			mainEntityOfPage: {
-				'@id': `${canonical}#webpage`
-			}
+	const softwareNode = {
+		'@type': 'SoftwareApplication',
+		'@id': `${canonical}#software`,
+		name,
+		description,
+		url: canonical,
+		applicationCategory: 'BusinessApplication',
+		operatingSystem: 'Web',
+		softwareHelp: {
+			'@type': 'CreativeWork',
+			url: new URL(docsPath, origin).href
 		},
+		featureList: [...featureList],
+		keywords: keywords.join(', '),
+		mainEntityOfPage: {
+			'@id': `${canonical}#webpage`
+		}
+	} satisfies SoftwareApplicationWithId;
+
+	return withSchemaOrgAudience(
+		softwareNode,
 		{
 			cards: audienceCards,
 			sectionTitle: audienceSectionTitle,
@@ -113,6 +124,12 @@ export async function load({ url, cookies, parent }) {
 		}
 	});
 
+	const {
+		items: testimonialItems,
+		itemsVm: testimonialItemsVm,
+		sectionVm: testimonialsSectionVm
+	} = loadPublicMarketingTestimonialsSection();
+
 	const schemaData = createJsonLdGraph(
 		filterNonEmptyJsonLdNodes([
 			{
@@ -127,18 +144,22 @@ export async function load({ url, cookies, parent }) {
 					url: url.origin
 				}
 			},
-			buildDirectorySubmissionSoftwareApplicationSchema({
-				canonical,
-				origin: url.origin,
-				name: softwareApplication.name,
-				description: customDescription,
-				docsPath: softwareApplication.docsPath,
-				keywords,
-				featureList: softwareApplication.featureList,
-				audienceCards: whoIsFor.audienceCards,
-				audienceSectionTitle: whoIsFor.audienceTitle,
-				audienceSectionSubtitle: whoIsFor.audienceSubtitle
-			}),
+			attachReviewsToSoftwareApplicationNode(
+				buildDirectorySubmissionSoftwareApplicationSchema({
+					canonical,
+					origin: url.origin,
+					name: softwareApplication.name,
+					description: customDescription,
+					docsPath: softwareApplication.docsPath,
+					keywords,
+					featureList: softwareApplication.featureList,
+					audienceCards: whoIsFor.audienceCards,
+					audienceSectionTitle: whoIsFor.audienceTitle,
+					audienceSectionSubtitle: whoIsFor.audienceSubtitle
+				}),
+				testimonialItems,
+				canonical
+			),
 			createPublicAudienceSectionSEOSchema({
 				pageUrl: canonical,
 				sectionTitle: whoIsFor.audienceTitle,
@@ -163,13 +184,18 @@ export async function load({ url, cookies, parent }) {
 				pageUrl: canonical,
 				origin: url.origin
 			}),
-			createBreadcrumbListSchema(buildDirectorySubmissionToolLandingBreadcrumbItems(), url.origin)
+			createBreadcrumbListSchema(buildDirectorySubmissionToolLandingBreadcrumbItems(), url.origin),
+			...createPublicTestimonialsSEOSchema({ canonical, items: testimonialItems })
 		])
 	);
 
 	return {
 		pageMetaTags,
 		schemaData,
-		isLoggedIn
+		isLoggedIn,
+		publicTestimonialsSectionVm: {
+			itemsVm: testimonialItemsVm,
+			sectionVm: testimonialsSectionVm
+		}
 	};
 }

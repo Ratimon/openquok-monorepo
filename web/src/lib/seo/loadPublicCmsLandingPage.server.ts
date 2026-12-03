@@ -1,4 +1,9 @@
 import type { MetaTagsProps } from 'svelte-meta-tags';
+
+import type {
+	CompanyInformationProgrammerModel,
+	MarketingInformationProgrammerModel
+} from '$lib/area-public/publicInformation.types';
 import type { Link } from '$lib/ui/nav-bars/Link';
 import {
 	CONFIG_SCHEMA_COMPANY,
@@ -23,8 +28,13 @@ import {
 	createPublicAudienceSectionSEOSchema,
 	withSchemaOrgAudience
 } from '$lib/content/utils/createPublicAudienceSEOSchema';
+import { loadPublicMarketingTestimonialsSection } from '$lib/content/server/loadPublicMarketingTestimonialsSection.server';
 import { createPublicFaqSEOSchema } from '$lib/content/utils/createPublicFaqSEOSchema';
 import { createPublicPricingSectionSEOSchema } from '$lib/content/utils/createPublicPricingSEOSchema';
+import {
+	attachReviewsToSoftwareApplicationNode,
+	createPublicTestimonialsSEOSchema
+} from '$lib/content/utils/createPublicTestimonialsSEOSchema';
 import { buildPublicHomeLandingFaqItems } from '$lib/content/constants/marketing/publicMarketingLandingFaqs';
 import {
 	parsePublicFaqConfigModule,
@@ -34,6 +44,7 @@ import { loadAgentOpportunitiesPreviewStateless } from '$lib/opportunities/serve
 import { buildCanonicalUrl } from '$lib/seo/buildCanonicalUrl';
 import { PUBLIC_LANDING_SEO_KEYWORDS } from '$lib/seo/constants/publicLandingSeoKeywords';
 import { createMetaData, openGraphForPublicPage } from '$lib/seo/createMetaData';
+import { createWebSiteBlogSearchAction } from '$lib/seo/createWebSiteBlogSearchAction';
 import {
 	createJsonLdGraph,
 	filterNonEmptyJsonLdNodes,
@@ -63,8 +74,8 @@ export type LoadPublicCmsLandingPageParams = {
 	url: URL;
 	fetch: typeof globalThis.fetch;
 	baseMetaTags: MetaTagsProps;
-	companyInformationPm: { config?: Record<string, unknown> } | null;
-	marketingInformationPm: { config?: Record<string, unknown> } | null;
+	companyInformationPm: CompanyInformationProgrammerModel | null;
+	marketingInformationPm: MarketingInformationProgrammerModel | null;
 	footerNavigationLinks: Record<string, { label: string; href: string }[]>;
 	/** When true, emit `WebSite` at `{origin}/#website` (home only). */
 	includeWebSiteSchema?: boolean;
@@ -189,6 +200,12 @@ export async function loadPublicCmsLandingPage(params: LoadPublicCmsLandingPageP
 		cards: PUBLIC_LANDING_WHO_IS_FOR_CARDS
 	};
 
+	const {
+		items: testimonialItems,
+		itemsVm: testimonialItemsVm,
+		sectionVm: testimonialsSectionVm
+	} = loadPublicMarketingTestimonialsSection();
+
 	const webSiteNode: JsonLdGraphNode | null = includeWebSiteSchema
 		? {
 				'@type': 'WebSite',
@@ -197,11 +214,7 @@ export async function loadPublicCmsLandingPage(params: LoadPublicCmsLandingPageP
 				url: url.origin,
 				description: heroDescription,
 				publisher: { '@id': organizationId },
-				potentialAction: {
-					'@type': 'SearchAction',
-					target: `${url.origin}/blog?q={search_term_string}`,
-					'query-input': 'required name=search_term_string'
-				}
+				potentialAction: createWebSiteBlogSearchAction(url.origin)
 			}
 		: null;
 
@@ -220,22 +233,26 @@ export async function loadPublicCmsLandingPage(params: LoadPublicCmsLandingPageP
 					url: url.origin
 				}
 			},
-			withSchemaOrgAudience(
-				{
-					'@type': 'SoftwareApplication',
-					'@id': `${canonical}#software`,
-					name: companyName,
-					alternateName: 'openquok',
-					description: metaDescription,
-					url: canonical,
-					applicationCategory: 'BusinessApplication',
-					operatingSystem: 'Web',
-					publisher: { '@id': organizationId },
-					mainEntityOfPage: {
-						'@id': `${canonical}#webpage`
-					}
-				},
-				audienceSectionCopy,
+			attachReviewsToSoftwareApplicationNode(
+				withSchemaOrgAudience(
+					{
+						'@type': 'SoftwareApplication',
+						'@id': `${canonical}#software`,
+						name: companyName,
+						alternateName: 'openquok',
+						description: metaDescription,
+						url: canonical,
+						applicationCategory: 'BusinessApplication',
+						operatingSystem: 'Web',
+						publisher: { '@id': organizationId },
+						mainEntityOfPage: {
+							'@id': `${canonical}#webpage`
+						}
+					},
+					audienceSectionCopy,
+					canonical
+				),
+				testimonialItems,
 				canonical
 			),
 			createPublicAudienceSectionSEOSchema({
@@ -266,6 +283,7 @@ export async function loadPublicCmsLandingPage(params: LoadPublicCmsLandingPageP
 				pageUrl: canonical,
 				origin: url.origin
 			}),
+			...createPublicTestimonialsSEOSchema({ canonical, items: testimonialItems }),
 			...extraSchemaNodes
 		])
 	);
@@ -279,6 +297,10 @@ export async function loadPublicCmsLandingPage(params: LoadPublicCmsLandingPageP
 		publicFaqConfigVm,
 		publicFaqItemsVm,
 		opportunitiesPreviewVm,
+		publicTestimonialsSectionVm: {
+			itemsVm: testimonialItemsVm,
+			sectionVm: testimonialsSectionVm
+		},
 		schemaData
 	};
 }

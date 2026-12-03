@@ -87,6 +87,7 @@
 		{publicFaqConfigVm}
 		{publicFaqItemsVm}
 		{opportunitiesPreviewVm}
+		publicTestimonialsSectionVm={data.publicTestimonialsSectionVm}
 		{isLoggedIn}
 	/>
 </PublicArea>

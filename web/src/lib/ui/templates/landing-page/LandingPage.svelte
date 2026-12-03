@@ -3,6 +3,7 @@
 
 	import type { AudienceCard } from '$lib/ui/templates/WhoIsFor.svelte';
 	import type { PublicFaqItem } from '$lib/content/constants/faq';
+	import type { PublicTestimonialsSectionPageVm } from '$lib/content/server/loadPublicMarketingTestimonialsSection.server';
 	import type { PublicOpportunitiesPreviewVm } from '$lib/opportunities/server/loadAgentOpportunitiesPreview.server';
 
 	import { page } from '$app/state';
@@ -23,6 +24,7 @@
 	import HeroMain from '$lib/ui/templates/landing-page/HeroMain.svelte';
 	import PublicLandingCmsFeatureSections from '$lib/ui/templates/landing-page/PublicLandingCmsFeatureSections.svelte';
 	import PublicFaq from '$lib/ui/templates/faq/PublicFaq.svelte';
+	import PublicTestimonialsSection from '$lib/ui/templates/testimonials/PublicTestimonialsSection.svelte';
 	import AccentSplitCtaBanner from '$lib/ui/templates/banners/AccentSplitCtaBanner.svelte';
 	import CenteredDarkCtaBanner from '$lib/ui/templates/banners/CenteredDarkCtaBanner.svelte';
 	import IconTileGrid from '$lib/ui/templates/feature-grid/IconTileGrid.svelte';
@@ -38,6 +40,7 @@
 		publicFaqConfigVm?: Record<string, string>;
 		publicFaqItemsVm?: PublicFaqItem[];
 		opportunitiesPreviewVm: PublicOpportunitiesPreviewVm;
+		publicTestimonialsSectionVm: PublicTestimonialsSectionPageVm;
 		isLoggedIn?: boolean;
 		heroBreadcrumb?: Snippet;
 	};
@@ -47,6 +50,7 @@
 		publicFaqConfigVm = {},
 		publicFaqItemsVm = [],
 		opportunitiesPreviewVm,
+		publicTestimonialsSectionVm,
 		isLoggedIn = false,
 		heroBreadcrumb
 	}: Props = $props();
@@ -204,6 +208,12 @@
 	productLine="all"
 	{isLoggedIn}
 	cmsSection={{ subtitle: pricingSubtitle, title: pricingTitle, description: pricingDescription }}
+/>
+
+<PublicTestimonialsSection
+	heroTheme={landingHeroTheme}
+	itemsVm={publicTestimonialsSectionVm.itemsVm}
+	sectionVm={publicTestimonialsSectionVm.sectionVm}
 />
 
 <div class="container mx-auto px-4">

@@ -1,6 +1,7 @@
 import { browser } from '$app/environment';
 import type { MetaTagsProps } from 'svelte-meta-tags';
 
+import type { PublicTestimonialsSectionPageVm } from '$lib/content/server/loadPublicMarketingTestimonialsSection.server';
 import type { PublicOpportunitiesPreviewVm } from '$lib/opportunities/server/loadAgentOpportunitiesPreview.server';
 
 import type { PageLoad } from './$types';
@@ -15,6 +16,7 @@ export const load: PageLoad = async ({ parent, data }) => {
 			isLoggedIn: boolean;
 			landingPageConfigVm: Record<string, string>;
 			opportunitiesPreviewVm: PublicOpportunitiesPreviewVm;
+			publicTestimonialsSectionVm: PublicTestimonialsSectionPageVm;
 		};
 
 		return {
@@ -22,7 +24,8 @@ export const load: PageLoad = async ({ parent, data }) => {
 			schemaData: serverData.schemaData,
 			isLoggedIn: accurateIsLoggedIn,
 			landingPageConfigVm: serverData.landingPageConfigVm,
-			opportunitiesPreviewVm: serverData.opportunitiesPreviewVm
+			opportunitiesPreviewVm: serverData.opportunitiesPreviewVm,
+			publicTestimonialsSectionVm: serverData.publicTestimonialsSectionVm
 		};
 	}
 

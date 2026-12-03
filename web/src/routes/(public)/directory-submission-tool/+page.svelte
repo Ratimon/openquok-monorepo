@@ -25,6 +25,7 @@
 	import SimpleCardGrid from '$lib/ui/templates/feature-grid/SimpleCardGrid.svelte';
 	import SimpleLinkCard from '$lib/ui/templates/feature-grid/SimpleLinkCard.svelte';
 	import PublicFaq from '$lib/ui/templates/faq/PublicFaq.svelte';
+	import PublicTestimonialsSection from '$lib/ui/templates/testimonials/PublicTestimonialsSection.svelte';
 	import SectionOuterContainer from '$lib/ui/layouts/SectionOuterContainer.svelte';
 	import StripedPattern from '$lib/ui/patterns/StripedPattern.svelte';
 	import WhoIsFor from '$lib/ui/templates/WhoIsFor.svelte';
@@ -46,6 +47,7 @@
 
 	let schemaData = $derived(data.schemaData);
 	let isLoggedIn = $derived(data.isLoggedIn ?? false);
+	let publicTestimonialsSectionVm = $derived(data.publicTestimonialsSectionVm);
 
 	const faqHeroTheme: LandingHeroTheme = {
 		...landingHeroTheme,
@@ -242,6 +244,12 @@
 		presetId="directory-submission"
 		productLine="directory"
 		{isLoggedIn}
+	/>
+
+	<PublicTestimonialsSection
+		heroTheme={landingHeroTheme}
+		itemsVm={publicTestimonialsSectionVm.itemsVm}
+		sectionVm={publicTestimonialsSectionVm.sectionVm}
 	/>
 
 	<div class="container mx-auto max-w-5xl px-4">
