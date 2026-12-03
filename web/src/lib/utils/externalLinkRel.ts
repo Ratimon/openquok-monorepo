@@ -30,7 +30,8 @@ function hostnameOf(href: string): string | null {
 	}
 }
 
-function normalizeHrefForCompare(href: string): string | null {
+/** Lowercases host, strips hash/trailing slash for dedupe and profile URL matching. */
+export function normalizeHrefForCompare(href: string): string | null {
 	try {
 		const u = new URL(href.trim());
 		u.hash = '';

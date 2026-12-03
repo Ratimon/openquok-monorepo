@@ -1,6 +1,6 @@
 import type { ContactPoint, Organization } from 'schema-dts';
 
-import { resolveSocialSameAsUrls } from '$lib/config/constants/config';
+import { resolveOrganizationSameAsUrls } from '$lib/config/utils/resolveOrganizationSameAsUrls';
 
 export type CreateOrganizationSEOSchemaParams = {
 	/** Organization display name. */
@@ -9,7 +9,7 @@ export type CreateOrganizationSEOSchemaParams = {
 	url: string;
 	/** Site origin used for a stable `@id` (`{origin}/#organization`). */
 	origin: string;
-	/** Optional explicit `sameAs` URLs (defaults to marketing `SOCIAL_LINKS_*`). */
+	/** Optional explicit `sameAs` URLs (defaults to social + listing profiles). */
 	sameAs?: string[];
 	/** Support / contact email (plain address, not mailto). */
 	email?: string;
@@ -41,7 +41,7 @@ export function createOrganizationSEOSchema(
 		contactPoint
 	} = params;
 
-	const sameAs = sameAsOverride ?? resolveSocialSameAsUrls();
+	const sameAs = sameAsOverride ?? resolveOrganizationSameAsUrls();
 
 	const organization = {
 		'@type': 'Organization' as const,

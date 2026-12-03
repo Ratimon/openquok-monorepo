@@ -1,4 +1,12 @@
-/** Verified public reviews for home and marketing landings (LinkedIn Services + PeerPush). */
+/**
+ * Verified public reviews for home and marketing landings (LinkedIn Services + PeerPush).
+ *
+ * New platforms (Trustpilot, G2, Capterra, etc.): add a visible row here and in
+ * PublicTestimonialsSection before extending createPublicTestimonialsSEOSchema
+ * (PublicTestimonialSourcePlatform and PLATFORM_PUBLISHER).
+ */
+
+import { PEERPUSH_OPENQUOK_LISTING_URL } from '$lib/config/constants/organizationWebProfiles';
 
 export type PublicTestimonialItemId =
 	| 'pichaya-puttekulangkura'
@@ -29,13 +37,13 @@ export type PublicTestimonialItem = {
 	datePublished: string;
 	/** Path under `web/static` once avatar files ship; omit only for letter fallbacks. */
 	avatarSrc?: string;
+	/** Verified public profile URL for the reviewer; maps to Review `author` (`Person.url`) in JSON-LD. */
+	authorProfileUrl?: string;
 	source: PublicTestimonialSource;
 };
 
 const LINKEDIN_OPENQUOK_SERVICES_REVIEW_URL =
 	'https://www.linkedin.com/services/page/368ab4348a4875b2b3';
-
-const PEERPUSH_OPENQUOK_LISTING_URL = 'https://peerpush.com/p/openquok';
 
 export const PUBLIC_OPENQUOK_TESTIMONIALS: readonly PublicTestimonialItem[] = [
 	{

@@ -21,5 +21,6 @@ export {
 	type SocialLinkChannelId,
 	type SocialProfileLink
 } from '$lib/config/constants/config';
+export { resolveOrganizationSameAsUrls } from '$lib/config/utils/resolveOrganizationSameAsUrls';
 export type { ModuleConfigSchema } from '$lib/config/constants/types';
 export { buildModuleConfigFormSchema } from '$lib/config/config.types';

@@ -7,11 +7,17 @@
 	import { getRootPathPublicDocs } from '$lib/area-public/constants/getRootPathPublicDocs';
 	import { getRootPathPublicRoadmap } from '$lib/area-public/constants/getRootPathPublicRoadmap';
 	import { CONFIG_SCHEMA_COMPANY } from '$lib/config/constants/config';
+	import {
+		getOrganizationWebProfileUrl,
+		ORGANIZATION_WEB_PROFILES
+	} from '$lib/config/constants/organizationWebProfiles';
 	import { hostedMarketingHref } from '$lib/utils/hostedMarketingHref';
+	import { resolveExternalLinkPolicy } from '$lib/utils/externalLinkRel';
 	import { route } from '$lib/utils/path';
 
 	import JsonLdHead from '$lib/ui/components/seo/JsonLdHead.svelte';
 	import FeedbackDialog from '$lib/ui/components/feedback/FeedbackDialog.svelte';
+	import ExternalLink from '$lib/ui/links/ExternalLink.svelte';
 	import SocialFollowBar from '$lib/ui/social/SocialFollowBar.svelte';
 
 	// /roadmap
@@ -106,6 +112,32 @@
 				size="sm"
 				class="text-sm text-base-content/80 hover:text-base-content"
 			/>
+		</div>
+
+		<div class="mt-8 flex flex-col items-center gap-3">
+			<p class="text-secondary">
+				Reviews & listings
+			</p>
+			<div
+				class="flex flex-row flex-wrap justify-center gap-x-4 gap-y-2 text-sm text-base-content/80"
+				aria-label="Reviews and software listings"
+			>
+				{#each ORGANIZATION_WEB_PROFILES as profile (profile.id)}
+					{@const href = getOrganizationWebProfileUrl(profile)}
+					{@const policy = href ? resolveExternalLinkPolicy(href) : null}
+					{#if href && policy}
+						<ExternalLink
+							{href}
+							ariaLabel={`${profile.label} listing for ${companyName}`}
+							trusted={policy.trusted}
+							follow={policy.follow}
+							class="underline hover:text-base-content"
+						>
+							{profile.label}
+						</ExternalLink>
+					{/if}
+				{/each}
+			</div>
 		</div>
 
 		<!-- to do : add testimonials -->

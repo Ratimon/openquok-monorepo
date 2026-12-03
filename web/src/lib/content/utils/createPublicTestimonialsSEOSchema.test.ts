@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
+import { PEERPUSH_OPENQUOK_LISTING_URL } from '$lib/config/constants/organizationWebProfiles';
 import { PUBLIC_OPENQUOK_TESTIMONIALS } from '$lib/content/constants/testimonials/publicOpenQuokTestimonials';
+import { organizationSchemaId } from '$lib/content/utils/createOrganizationSEOSchema';
 import {
+	attachOrganizationEntityRefsToSoftwareApplication,
 	attachReviewsToSoftwareApplicationNode,
 	createPublicTestimonialsSEOSchema
 } from '$lib/content/utils/createPublicTestimonialsSEOSchema';
@@ -31,6 +34,7 @@ describe('createPublicTestimonialsSEOSchema', () => {
 				bestRating: 5
 			});
 			expect(node.author).toMatchObject({ '@type': 'Person', name: item.name });
+			expect(node.author).not.toHaveProperty('url');
 			const publisher = node.publisher as { '@type'?: string; name?: string; sameAs?: string };
 			if (item.source.platform === 'linkedin') {
 				expect(publisher).toMatchObject({
@@ -42,10 +46,38 @@ describe('createPublicTestimonialsSEOSchema', () => {
 				expect(publisher).toMatchObject({
 					'@type': 'Organization',
 					name: 'PeerPush',
-					sameAs: 'https://peerpush.com/'
+					sameAs: PEERPUSH_OPENQUOK_LISTING_URL
 				});
 			}
 		}
+	});
+
+	it('sets Person.url when authorProfileUrl is set', () => {
+		const profileUrl = 'https://www.linkedin.com/in/example-reviewer';
+		const items = [
+			{
+				...PUBLIC_OPENQUOK_TESTIMONIALS[0]!,
+				authorProfileUrl: profileUrl
+			}
+		];
+		const reviews = createPublicTestimonialsSEOSchema({ canonical, items });
+
+		expect(reviews[0]?.author).toMatchObject({
+			'@type': 'Person',
+			name: items[0]!.name,
+			url: profileUrl
+		});
+	});
+
+	it('omits Person.url when authorProfileUrl is blank', () => {
+		const items = [
+			{
+				...PUBLIC_OPENQUOK_TESTIMONIALS[0]!,
+				authorProfileUrl: '   '
+			}
+		];
+		const reviews = createPublicTestimonialsSEOSchema({ canonical, items });
+		expect(reviews[0]?.author).not.toHaveProperty('url');
 	});
 
 	it('uses page-specific canonical for itemReviewed and review @id fragments', () => {
@@ -53,6 +85,20 @@ describe('createPublicTestimonialsSEOSchema', () => {
 		const reviews = createPublicTestimonialsSEOSchema({ canonical: marketingCanonical });
 		expect(reviews[0]?.itemReviewed).toEqual({ '@id': `${marketingCanonical}#software` });
 		expect(reviews[0]?.['@id']).toBe(`${marketingCanonical}#review-pichaya-puttekulangkura`);
+	});
+
+	it('sets publisher and brand @id to organizationSchemaId', () => {
+		const orgId = organizationSchemaId('https://www.openquok.com');
+		const base = {
+			'@type': 'SoftwareApplication',
+			'@id': `${canonical}#software`,
+			name: 'OpenQuok'
+		} satisfies import('$lib/content/utils/createPublicTestimonialsSEOSchema').SoftwareApplicationWithId;
+
+		const withOrg = attachOrganizationEntityRefsToSoftwareApplication(base, orgId);
+
+		expect(withOrg.publisher).toEqual({ '@id': orgId });
+		expect(withOrg.brand).toEqual({ '@id': orgId });
 	});
 
 	it('merges aggregateRating and review refs onto SoftwareApplication', () => {
@@ -80,5 +126,24 @@ describe('createPublicTestimonialsSEOSchema', () => {
 			{ '@id': `${canonical}#review-nadthapon-sukeewadthana` },
 			{ '@id': `${canonical}#review-tea-tonight-app` }
 		]);
+	});
+
+	it('merges organization refs when organizationId is passed to attachReviewsToSoftwareApplicationNode', () => {
+		const orgId = organizationSchemaId('https://www.openquok.com');
+		const base = {
+			'@type': 'SoftwareApplication',
+			'@id': `${canonical}#software`,
+			name: 'OpenQuok'
+		} satisfies import('$lib/content/utils/createPublicTestimonialsSEOSchema').SoftwareApplicationWithId;
+
+		const merged = attachReviewsToSoftwareApplicationNode(
+			base,
+			PUBLIC_OPENQUOK_TESTIMONIALS,
+			canonical,
+			orgId
+		);
+
+		expect(merged.publisher).toEqual({ '@id': orgId });
+		expect(merged.brand).toEqual({ '@id': orgId });
 	});
 });

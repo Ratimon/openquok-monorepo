@@ -1,5 +1,7 @@
 import type { AggregateRating, Organization, Person, Rating, Review, SoftwareApplication } from 'schema-dts';
 
+import { PEERPUSH_OPENQUOK_LISTING_URL } from '$lib/config/constants/organizationWebProfiles';
+
 import type { ThingWithSchemaOrgAudience } from '$lib/content/utils/createPublicAudienceSEOSchema';
 
 import {
@@ -13,7 +15,7 @@ const PLATFORM_PUBLISHER: Record<
 	{ name: string; sameAs: string }
 > = {
 	linkedin: { name: 'LinkedIn', sameAs: 'https://www.linkedin.com/' },
-	peerpush: { name: 'PeerPush', sameAs: 'https://peerpush.com/' }
+	peerpush: { name: 'PeerPush', sameAs: PEERPUSH_OPENQUOK_LISTING_URL }
 };
 
 function buildReviewPublisher(platform: PublicTestimonialSourcePlatform): Organization {
@@ -23,6 +25,18 @@ function buildReviewPublisher(platform: PublicTestimonialSourcePlatform): Organi
 		name: meta.name,
 		sameAs: meta.sameAs
 	} satisfies Organization;
+}
+
+function buildReviewAuthor(item: PublicTestimonialItem): Person {
+	const profileUrl = item.authorProfileUrl?.trim();
+	const author: Person = {
+		'@type': 'Person',
+		name: item.name
+	};
+	if (profileUrl) {
+		author.url = profileUrl;
+	}
+	return author;
 }
 
 export type CreatePublicTestimonialsSEOSchemaParams = {
@@ -46,10 +60,7 @@ export function createPublicTestimonialsSEOSchema(
 			({
 				'@type': 'Review',
 				'@id': `${canonical}#review-${item.id}`,
-				author: {
-					'@type': 'Person',
-					name: item.name
-				} satisfies Person,
+				author: buildReviewAuthor(item),
 				reviewBody: item.quote,
 				reviewRating: {
 					'@type': 'Rating',
@@ -70,21 +81,43 @@ export type SoftwareApplicationWithId = SoftwareApplication & { '@id'?: string }
 export type PublicLandingSoftwareApplicationSchemaNode =
 	ThingWithSchemaOrgAudience<SoftwareApplicationWithId>;
 
+/** Links `SoftwareApplication` `publisher` and `brand` to the site `Organization` node. */
+export function attachOrganizationEntityRefsToSoftwareApplication<
+	T extends PublicLandingSoftwareApplicationSchemaNode
+>(
+	node: T,
+	organizationId: string
+): T & {
+	publisher: { '@id': string };
+	brand: { '@id': string };
+} {
+	return {
+		...node,
+		publisher: { '@id': organizationId },
+		brand: { '@id': organizationId }
+	};
+}
+
 /** Adds `aggregateRating` and `review` `@id` refs to an existing `SoftwareApplication` node. */
 export function attachReviewsToSoftwareApplicationNode(
 	existingNode: PublicLandingSoftwareApplicationSchemaNode,
 	items: readonly PublicTestimonialItem[],
-	canonical: string
+	canonical: string,
+	organizationId?: string
 ): PublicLandingSoftwareApplicationSchemaNode & {
 	aggregateRating: AggregateRating;
 	review: Array<{ '@id': string }>;
 } {
+	const softwareNode = organizationId
+		? attachOrganizationEntityRefsToSoftwareApplication(existingNode, organizationId)
+		: existingNode;
+
 	const reviewRefs = items.map((item) => ({ '@id': `${canonical}#review-${item.id}` }));
 	const ratingSum = items.reduce((sum, item) => sum + item.rating, 0);
 	const ratingValue = items.length > 0 ? ratingSum / items.length : 0;
 
 	return {
-		...existingNode,
+		...softwareNode,
 		aggregateRating: {
 			'@type': 'AggregateRating',
 			ratingValue,

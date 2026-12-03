@@ -12,8 +12,8 @@ import {
 	getLandingPageConfigDefaults,
 	getPublicFaqConfigDefaults,
 	PUBLIC_NAVBAR_LINKS,
-	resolveSocialSameAsUrls
 } from '$lib/config/constants/config';
+import { resolveOrganizationSameAsUrls } from '$lib/config/utils/resolveOrganizationSameAsUrls';
 import { configRepository } from '$lib/config/Config.repository.svelte';
 import { mergeModuleConfigDefaults } from '$lib/config/utils/mergeModuleConfigDefaults';
 import { normalizeConfigStringValue } from '$lib/config/utils/normalizeConfigStringValue';
@@ -183,7 +183,7 @@ export async function loadPublicCmsLandingPage(params: LoadPublicCmsLandingPageP
 		url: companyUrl,
 		origin: url.origin,
 		logo: new URL('/pwa/favicon.svg', url.origin).href,
-		sameAs: resolveSocialSameAsUrls(
+		sameAs: resolveOrganizationSameAsUrls(
 			marketingInformationPm?.config as Record<string, string> | undefined
 		)
 	});
@@ -227,6 +227,7 @@ export async function loadPublicCmsLandingPage(params: LoadPublicCmsLandingPageP
 				name: customTitle,
 				description: metaDescription,
 				url: canonical,
+				mainEntity: { '@id': `${canonical}#software` },
 				isPartOf: {
 					'@type': 'WebSite',
 					name: companyName,
@@ -244,7 +245,6 @@ export async function loadPublicCmsLandingPage(params: LoadPublicCmsLandingPageP
 						url: canonical,
 						applicationCategory: 'BusinessApplication',
 						operatingSystem: 'Web',
-						publisher: { '@id': organizationId },
 						mainEntityOfPage: {
 							'@id': `${canonical}#webpage`
 						}
@@ -253,7 +253,8 @@ export async function loadPublicCmsLandingPage(params: LoadPublicCmsLandingPageP
 					canonical
 				),
 				testimonialItems,
-				canonical
+				canonical,
+				organizationId
 			),
 			createPublicAudienceSectionSEOSchema({
 				pageUrl: canonical,

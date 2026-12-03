@@ -6,6 +6,11 @@ import type {
 
 import { getRootPathPublicSocialAutopilotLanding } from '$lib/area-public/constants/getRootPathPublicSocialAutopilotLanding';
 import { CONFIG_SCHEMA_COMPANY } from '$lib/config/constants/config';
+import { resolveOrganizationSameAsUrls } from '$lib/config/utils/resolveOrganizationSameAsUrls';
+import {
+	createOrganizationSEOSchema,
+	organizationSchemaId
+} from '$lib/content/utils/createOrganizationSEOSchema';
 import { getPublicMarketingLandingFaqSection } from '$lib/content/constants/marketing/publicMarketingLandingFaqs';
 import { createPublicPricingSectionSEOSchema } from '$lib/content/utils/createPublicPricingSEOSchema';
 import { SOCIAL_AUTOPILOT_OPPORTUNITIES_PREVIEW_SECTION } from '$lib/content/constants/agents';
@@ -103,6 +108,18 @@ export async function load({ url, cookies, parent, fetch }) {
 	const faqSection = getPublicMarketingLandingFaqSection('social-autopilot');
 
 	const companyName = companyInformationPm?.config?.NAME ?? CONFIG_SCHEMA_COMPANY.NAME.default;
+	const companyUrl = companyInformationPm?.config?.URL ?? CONFIG_SCHEMA_COMPANY.URL.default;
+
+	const organizationId = organizationSchemaId(url.origin);
+	const organization = createOrganizationSEOSchema({
+		name: companyName,
+		url: companyUrl,
+		origin: url.origin,
+		logo: new URL('/pwa/favicon.svg', url.origin).href,
+		sameAs: resolveOrganizationSameAsUrls(
+			marketingInformationPm?.config as Record<string, string> | undefined
+		)
+	});
 
 	const {
 		metaTitle: customTitle,
@@ -148,6 +165,7 @@ export async function load({ url, cookies, parent, fetch }) {
 				name: customTitle,
 				description: customDescription,
 				url: canonical,
+				mainEntity: { '@id': `${canonical}#software` },
 				isPartOf: {
 					'@type': 'WebSite',
 					name: companyName,
@@ -168,8 +186,10 @@ export async function load({ url, cookies, parent, fetch }) {
 					audienceSectionSubtitle: whoIsFor.audienceSubtitle
 				}),
 				testimonialItems,
-				canonical
+				canonical,
+				organizationId
 			),
+			organization,
 			createPublicAudienceSectionSEOSchema({
 				pageUrl: canonical,
 				sectionTitle: whoIsFor.audienceTitle,
