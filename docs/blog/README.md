@@ -23,6 +23,7 @@ Secret-admin **copy & paste** sources for [openquok.com/blog](https://www.openqu
 | `reddit-marketing-for-saas-…-copy-paste.md` | `reddit-marketing-for-saas-startups-a-practical-playbook` | 3 inline images; cross-link LinkedIn B2B guide |
 | `how-to-build-free-backlinks-…-copy-paste.md` | `how-to-build-free-backlinks-for-seo-with-openquok` | |
 | `how-to-choose-self-host-social-scheduler-stack-…-copy-paste.md` | `how-to-choose-self-host-social-scheduler-stack-openquok-vs-postiz-architecture` | |
+| `openquok-vs-postiz-two-open-source-schedulers-…-copy-paste.md` | `openquok-vs-postiz-two-open-source-schedulers-different-strengths` | 2 inline images; 12 FAQs incl. industry-style Postiz rows |
 | `gsc-track-b-blog-backlog-…-copy-paste.md` | Internal backlog | Not a public post |
 
 ## Live posts without a pack yet (CMS still has legacy URLs)
@@ -35,7 +36,7 @@ From [live audit](./live-audit-20261202-claude-agent-url.md) — add handoff pac
 | `claude-vs-openai-choose-openquok-and-the-right-agent-harness` | `href="/agents/claude-cowork"` |
 | `how-to-post-to-social-media-with-claude-fable-51` | agent + MCP + Path B heading |
 
-Other posts without packs: OpenQuok vs Postiz (short compare), AI agents for Reddit, etc.
+Other posts without packs: AI agents for Reddit, etc.
 
 ## CMS refresh priority (2026-12-02)
 
