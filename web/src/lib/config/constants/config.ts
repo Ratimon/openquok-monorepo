@@ -157,9 +157,9 @@ const publicFooterPayloadWizardLinks = buildPublicFooterPayloadWizardLinks(publi
 const appName = 'OpenQuok';
 const appTitle = 'OpenQuok | Agentic Social Media Scheduler & Directory Launches';
 const appDescription =
-	'Save hours on social scheduling and product directory launches. OpenQuok is an open-source, agentic scheduler—post, schedule, and share across channels. You approve on kanban. CLI, MCP, and API. Extension autofill for directory listings.';
+	'Agentic social media scheduler for teams and AI agents. Draft and schedule via MCP, CLI, and API; approve every post on one calendar before publish. Open source, self-host or cloud, 7-day trial. Directory launch with extension autofill.';
 const appKeywords =
-	'social media management, social media scheduler, agentic social media scheduler, open source social media scheduler, social media scheduling tool, schedule social media posts, multi-platform posting, content calendar, kanban review, content approval, MCP social media, self-hosted social media scheduler, OpenQuok';
+	'social media scheduler, agentic social media scheduler, schedule social media posts, social media scheduling tool, open source social media scheduler, self-hosted social media scheduler, social media management, content calendar, kanban review, content approval, MCP social media, Postiz alternative, OpenQuok';
 
 export const CONFIG_SCHEMA_BACKEND: ModuleConfigSchema = {
 	API_BASE_URL: {
