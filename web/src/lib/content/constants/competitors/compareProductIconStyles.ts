@@ -109,6 +109,12 @@ const BASE = {
 		cardContainerClass:
 			'bg-linear-to-br from-violet-600/22 via-purple-500/18 to-fuchsia-400/14 text-violet-50 ring-violet-500/28'
 	},
+	'bulk-publish': {
+		heroContainerClass:
+			'bg-linear-to-br from-orange-500/35 via-orange-400/25 to-amber-400/20 text-orange-50 ring-orange-500/40',
+		cardContainerClass:
+			'bg-linear-to-br from-orange-500/22 via-orange-400/18 to-amber-400/14 text-orange-50 ring-orange-500/28'
+	},
 	'claw-post': {
 		heroContainerClass:
 			'bg-linear-to-br from-red-500/30 via-rose-400/20 to-cyan-400/20 text-red-50 ring-red-400/35',

@@ -57,6 +57,7 @@ export const COMPARE_PRODUCT_WEBSITE_URLS = {
 	blastra: 'https://blastra.io/',
 	blotato: 'https://www.blotato.com',
 	breakreach: 'https://www.breakreach.com',
+	'bulk-publish': 'https://www.bulkpublish.com',
 	'claw-post': 'https://clawpost.net',
 	mixpost: 'https://mixpost.app',
 	openpost: 'https://openpo.st',
@@ -91,6 +92,7 @@ export const COMPARE_PRODUCT_WEBSITE_URLS = {
 	| 'blastra'
 	| 'blotato'
 	| 'breakreach'
+	| 'bulk-publish'
 	| 'claw-post'
 	| 'mixpost'
 	| 'openpost'

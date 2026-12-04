@@ -19,6 +19,7 @@ export type CompareProductSlug =
 	| 'blastra'
 	| 'blotato'
 	| 'breakreach'
+	| 'bulk-publish'
 	| 'claw-post'
 	| 'mixpost'
 	| 'openpost'

@@ -25,6 +25,7 @@ import { adaptlypostCompareProduct } from '$lib/content/constants/competitors/sc
 import { blotatoCompareProduct } from '$lib/content/constants/competitors/scheduler/blotato';
 import { bufferCompareProduct } from '$lib/content/constants/competitors/scheduler/buffer';
 import { breakreachCompareProduct } from '$lib/content/constants/competitors/scheduler/breakreach';
+import { bulkPublishCompareProduct } from '$lib/content/constants/competitors/scheduler/bulk-publish';
 import { clawPostCompareProduct } from '$lib/content/constants/competitors/scheduler/claw-post';
 import { hopperHqCompareProduct } from '$lib/content/constants/competitors/scheduler/hopper-hq';
 import { influenceCompareProduct } from '$lib/content/constants/competitors/scheduler/influence';
@@ -89,6 +90,7 @@ export { blastraCompareProduct } from '$lib/content/constants/competitors/submis
 export { boringlaunchCompareProduct } from '$lib/content/constants/competitors/submission/boringlaunch';
 export { bufferCompareProduct } from '$lib/content/constants/competitors/scheduler/buffer';
 export { breakreachCompareProduct } from '$lib/content/constants/competitors/scheduler/breakreach';
+export { bulkPublishCompareProduct } from '$lib/content/constants/competitors/scheduler/bulk-publish';
 export { clawPostCompareProduct } from '$lib/content/constants/competitors/scheduler/claw-post';
 export { postBridgeCompareProduct } from '$lib/content/constants/competitors/scheduler/post-bridge';
 export { postfastCompareProduct } from '$lib/content/constants/competitors/scheduler/postfast';
@@ -121,6 +123,7 @@ export const PUBLIC_COMPARE_PRODUCTS: readonly CompareProduct[] = [
 	launchdirectoriesCompareProduct,
 	launchrepoCompareProduct,
 	breakreachCompareProduct,
+	bulkPublishCompareProduct,
 	clawPostCompareProduct,
 	recurpostCompareProduct,
 	mixpostCompareProduct,
