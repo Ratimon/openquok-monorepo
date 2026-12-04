@@ -165,6 +165,16 @@ export type CompareProduct = {
 	};
 	/** Done-for-you directory vendors: bulk package copy when they do not publish a site list. */
 	directoryCoverageSummary?: string;
+	/** Optional SERP overrides for industry-style FAQ rows on alternatives and compare detail. */
+	competitorIndustryFaq?: CompareCompetitorIndustryFaqConfig;
+};
+
+/** Per-product tweaks for programmatic industry FAQ rows on alternatives and compare detail. */
+export type CompareCompetitorIndustryFaqConfig = {
+	/** Path on the vendor site for billing/cancel (joined with the product official website URL). */
+	cancelBillingPath?: string;
+	skipPatterns?: readonly ('expensive' | 'integrate' | 'feature')[];
+	extraItems?: readonly { title: string; description: string }[];
 };
 
 export type ComparePair = {

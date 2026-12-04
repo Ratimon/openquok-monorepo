@@ -113,6 +113,20 @@ describe('pSEO hub FAQ funnel links', () => {
 		expect(html).toContain(`href="${publicFaqHref.pricing}"`);
 	});
 
+	it('compare and alternatives hubs include worth-it industry-style FAQ with compare and alternatives funnel', () => {
+		const worthItTitle = 'How do I know if a social scheduler is worth it?';
+
+		const compareWorthIt = PUBLIC_COMPARE_HUB_FAQ.faqItems.find((item) => item.title === worthItTitle);
+		expect(compareWorthIt?.description).toContain(`href="${publicFaqHref.compareOpenquokBuffer}"`);
+		expect(compareWorthIt?.description).toContain(`href="${publicFaqHref.alternatives}"`);
+
+		const alternativesWorthIt = PUBLIC_ALTERNATIVES_HUB_FAQ.faqItems.find(
+			(item) => item.title === worthItTitle
+		);
+		expect(alternativesWorthIt?.description).toContain(`href="${publicFaqHref.alternatives}"`);
+		expect(alternativesWorthIt?.description).toContain(`href="${publicFaqHref.compareOpenquokBuffer}"`);
+	});
+
 	it('compare hub links OpenQuok vs Postiz blog from tailored copy', () => {
 		const html = PUBLIC_COMPARE_HUB_FAQ.faqItems.map((item) => item.description).join('\n');
 		expect(html).toContain(`href="${publicFaqHref.compareOpenquokPostiz}"`);

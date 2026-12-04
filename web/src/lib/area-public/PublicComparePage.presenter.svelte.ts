@@ -20,8 +20,10 @@ import {
 	type CompareDirectoryCoverageViewModel
 } from '$lib/content/constants/competitors/utils/compareChannelSections';
 import type { PublicFaqItem } from '$lib/content/constants/faq';
-import { buildCompareDetailSocialFaqItems } from '$lib/content/constants/faq/buildCompareDetailFaqItems';
-import { insertDirectoryLaunchDrGuaranteeFaqItems } from '$lib/content/constants/faq/marketing/directory-submission';
+import {
+	buildCompareDetailDirectoryFaqItems,
+	buildCompareDetailSocialFaqItems
+} from '$lib/content/constants/faq/buildCompareDetailFaqItems';
 import { PUBLIC_COMPARE_HUB } from '$lib/content/constants/hubs/compare';
 import type { IconName } from '$data/icons';
 
@@ -178,10 +180,10 @@ export class PublicComparePagePresenter {
 		}));
 
 		const faqItemIds = pair.faqItemIds?.length ? pair.faqItemIds : [];
+		const directoryCompetitorSlug =
+			leftProduct.slug === COMPARE_HUB_BASE_SLUG ? rightProduct.slug : leftProduct.slug;
 		const faqItems = isDirectoryLongForm
-			? insertDirectoryLaunchDrGuaranteeFaqItems(
-					faqItemIds.length ? resolvePublicFaqItemsByIds(faqItemIds) : []
-				)
+			? buildCompareDetailDirectoryFaqItems(directoryCompetitorSlug, faqItemIds)
 			: isCrossProductLine
 				? resolvePublicFaqItemsByIds(faqItemIds)
 				: buildCompareDetailSocialFaqItems(leftProduct.slug, rightProduct.slug, faqItemIds);

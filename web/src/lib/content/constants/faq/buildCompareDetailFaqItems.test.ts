@@ -35,4 +35,20 @@ describe('buildCompareDetailSocialFaqItems', () => {
 		expect(lead?.description).toContain('/alternatives/postiz');
 		expect(lead?.description).toContain(publicFaqHref.compareMixpostPostiz);
 	});
+
+	it('prepends industry FAQs about the competitor on OpenQuok vs Hootsuite', () => {
+		const items = buildCompareDetailSocialFaqItems('openquok', 'hootsuite');
+		const titles = items.map((item) => item.title);
+
+		expect(titles).toContain('Is Hootsuite worth it?');
+		expect(titles).toContain('How do I cancel Hootsuite?');
+	});
+
+	it('does not add industry FAQs on Buffer vs Hootsuite peer pair', () => {
+		const items = buildCompareDetailSocialFaqItems('buffer', 'hootsuite');
+		const titles = items.map((item) => item.title);
+
+		expect(titles).not.toContain('Is Hootsuite worth it?');
+		expect(titles).not.toContain('Is Buffer worth it?');
+	});
 });

@@ -76,9 +76,14 @@ export const PUBLIC_COMPARE_HUB_FAQ = {
 	faqSubtitle: 'Compare FAQ',
 	faqTitle: 'Product Comparison, answered',
 	faqDescription:
-		'How head-to-head pages work, where to start with Buffer or Later, directory submission comparisons, how pricing stacks up, and how to browse alternative directories.',
+		'How head-to-head pages work, how to tell if a scheduler is worth it, where to start with Buffer or Later, directory submission comparisons, how pricing stacks up, and how to browse alternative directories.',
 	faqItems: appendPublicGeneralFaqItems(
 		[
+		{
+			title: 'How do I know if a social scheduler is worth it?',
+			description:
+				`A tool is worth it when its plan limits, channels, and controls match how your team posts. Check seat or channel pricing, approval rules, and whether you need a public API or agent workflows. Read ${faqLink(publicFaqHref.compareOpenquokBuffer, 'OpenQuok vs Buffer')} for side-by-side list prices, or browse ${faqLink(publicFaqHref.alternatives, 'Alternatives')} to rank vendors before you open head-to-head pages.`
+		},
 		{
 			title: 'How do OpenQuok comparison pages work?',
 			description:

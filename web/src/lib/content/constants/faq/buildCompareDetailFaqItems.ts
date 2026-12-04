@@ -4,6 +4,8 @@ import {
 	isHighCtrPeerComparePair,
 	type CompareProductSlug
 } from '$lib/content/constants/competitors';
+import { buildCompetitorIndustryFaqItems } from '$lib/content/constants/faq/buildCompetitorIndustryFaqItems';
+import { insertDirectoryLaunchDrGuaranteeFaqItems } from '$lib/content/constants/faq/marketing/directory-submission';
 import { canonicalPeerComparePairKey } from '$lib/content/constants/competitors/utils/compareHubPairEmphasis';
 import {
 	PUBLIC_COMPARE_DETAIL_SOCIAL_FAQ_ITEM_IDS,
@@ -68,6 +70,32 @@ function buildPeerSchedulerCompareLeadFaqItem(
 	};
 }
 
+function resolveOpenquokPairCompetitorSlug(
+	leftSlug: CompareProductSlug,
+	rightSlug: CompareProductSlug
+): CompareProductSlug | null {
+	if (leftSlug === COMPARE_HUB_BASE_SLUG) return rightSlug;
+	if (rightSlug === COMPARE_HUB_BASE_SLUG) return leftSlug;
+	return null;
+}
+
+function buildIndustryFaqItemsForCompare(competitorSlug: CompareProductSlug): PublicFaqItem[] {
+	if (competitorSlug === COMPARE_HUB_BASE_SLUG) return [];
+	const product = getCompareProduct(competitorSlug);
+	if (!product) return [];
+	return buildCompetitorIndustryFaqItems(product, 'compare');
+}
+
+/** FAQs for directory long-form compare — industry rows for the competitor, then pair FAQs + DR guarantee. */
+export function buildCompareDetailDirectoryFaqItems(
+	competitorSlug: CompareProductSlug,
+	faqItemIds: readonly PublicFaqItemId[]
+): PublicFaqItem[] {
+	const base = faqItemIds.length ? resolvePublicFaqItemsByIds(faqItemIds) : [];
+	const industryItems = buildIndustryFaqItemsForCompare(competitorSlug);
+	return insertDirectoryLaunchDrGuaranteeFaqItems([...industryItems, ...base]);
+}
+
 /** FAQs for `/compare/openquok/{peer}` and symmetric social pairs — optional lead row per pair. */
 export function buildCompareDetailSocialFaqItems(
 	leftSlug: CompareProductSlug,
@@ -91,9 +119,12 @@ export function buildCompareDetailSocialFaqItems(
 		}
 	}
 
-	if (leadItems.length === 0) {
+	const competitorSlug = resolveOpenquokPairCompetitorSlug(leftSlug, rightSlug);
+	const industryItems = competitorSlug ? buildIndustryFaqItemsForCompare(competitorSlug) : [];
+
+	if (leadItems.length === 0 && industryItems.length === 0) {
 		return base;
 	}
 
-	return [...leadItems, ...base];
+	return [...leadItems, ...industryItems, ...base];
 }

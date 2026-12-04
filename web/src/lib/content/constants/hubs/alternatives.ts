@@ -83,9 +83,14 @@ export const PUBLIC_ALTERNATIVES_HUB_FAQ = {
 	faqSubtitle: 'Alternatives FAQ',
 	faqTitle: 'Product alternatives, answered',
 	faqDescription:
-		'How ranked alternative pages work, where to start for Buffer, Hootsuite, or Postiz, directory submission alternatives, and how they relate to head-to-head compare pages.',
+		'How ranked alternative pages work, how to tell if a scheduler is worth switching, where to start for Buffer, Hootsuite, or Postiz, directory submission alternatives, and how they relate to head-to-head compare pages.',
 	faqItems: appendPublicGeneralFaqItems(
 		[
+			{
+				title: 'How do I know if a social scheduler is worth it?',
+				description:
+					`A scheduler is worth it when you use enough channels and features to justify the fee. Compare list prices, workspace rules, and agent or API access to how you post today. Start on ${faqLink(publicFaqHref.alternatives, 'Alternatives')} to rank picks, then open ${faqLink(publicFaqHref.compareOpenquokBuffer, 'OpenQuok vs Buffer')} when you want a full feature table.`
+			},
 			{
 				title: 'Where should I start for OpenQuok alternatives?',
 				description:

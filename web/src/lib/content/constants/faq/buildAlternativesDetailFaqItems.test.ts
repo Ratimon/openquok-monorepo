@@ -11,6 +11,7 @@ describe('buildAlternativesDetailFaqItems', () => {
 			isDirectoryTarget: false
 		});
 
+		expect(items.map((item) => item.title)).toContain('Is Hootsuite worth it?');
 		expect(items[0]?.title).toBe('What are the best Hootsuite alternatives?');
 		expect(items[0]?.description).toContain('Hootsuite');
 		expect(items[0]?.description).not.toContain('Buffer or Hootsuite');
@@ -116,5 +117,6 @@ describe('buildAlternativesDetailFaqItems', () => {
 		expect(items[0]?.title).toBe('What are common OpenQuok alternatives?');
 		expect(items[0]?.description).not.toContain('Why switch from OpenQuok to OpenQuok');
 		expect(items[0]?.description).toContain(publicFaqHref.compare);
+		expect(items.map((item) => item.title)).not.toContain('Is OpenQuok worth it?');
 	});
 });

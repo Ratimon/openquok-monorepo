@@ -12,6 +12,7 @@ import {
 	resolvePublicFaqItemsByIds,
 	type PublicFaqItem
 } from '$lib/content/constants/faq';
+import { buildCompetitorIndustryFaqItems } from '$lib/content/constants/faq/buildCompetitorIndustryFaqItems';
 import { insertDirectoryLaunchDrGuaranteeFaqItems } from '$lib/content/constants/faq/marketing/directory-submission';
 import { getRootPathPublicAlternativesTarget } from '$lib/area-public/constants/getRootPathPublicAlternatives';
 import {
@@ -130,16 +131,24 @@ function buildEmphasizedPeerCompareFaqItem(
 	};
 }
 
+function resolveCompetitorIndustryFaqItems(targetSlug: CompareProductSlug): PublicFaqItem[] {
+	if (targetSlug === COMPARE_HUB_BASE_SLUG) return [];
+	const product = getCompareProduct(targetSlug);
+	if (!product) return [];
+	return buildCompetitorIndustryFaqItems(product, 'alternatives');
+}
+
 /** FAQs for `/alternatives/{slug}` — first row is tailored to the target product. */
 export function buildAlternativesDetailFaqItems(
 	params: BuildAlternativesDetailFaqItemsParams
 ): PublicFaqItem[] {
 	const switchItem = buildAlternativesSwitchFaqItem(params);
 	const isOpenQuokTarget = params.targetSlug === COMPARE_HUB_BASE_SLUG;
+	const industryItems = resolveCompetitorIndustryFaqItems(params.targetSlug);
 
 	if (params.isDirectoryTarget) {
 		const base = resolvePublicFaqItemsByIds(PUBLIC_COMPARE_DETAIL_DIRECTORY_FAQ_ITEM_IDS);
-		return insertDirectoryLaunchDrGuaranteeFaqItems([switchItem, ...base]);
+		return insertDirectoryLaunchDrGuaranteeFaqItems([switchItem, ...industryItems, ...base]);
 	}
 
 	const base = resolvePublicFaqItemsByIds(PUBLIC_ALTERNATIVES_DETAIL_SOCIAL_FAQ_ITEM_IDS);
@@ -156,5 +165,5 @@ export function buildAlternativesDetailFaqItems(
 				return item ? [item] : [];
 			})()
 		: [];
-	return [switchItem, ...emphasizedPeerItem, ...openSourcePeerItem, ...socialBase];
+	return [switchItem, ...emphasizedPeerItem, ...openSourcePeerItem, ...industryItems, ...socialBase];
 }
