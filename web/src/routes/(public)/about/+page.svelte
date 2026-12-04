@@ -136,10 +136,10 @@
 		</div>
 
 		<div class="flex flex-col items-center gap-3 pt-4">
-			<p>Reviews & listings</p>
+			<p>Please leave us a review at</p>
 			<div
 				class="flex flex-row flex-wrap justify-center gap-x-4 gap-y-2 text-sm text-base-content/80"
-				aria-label="Reviews and software listings"
+				aria-label="Review sites"
 			>
 				{#each ORGANIZATION_WEB_PROFILES as profile (profile.id)}
 					{@const href = getOrganizationWebProfileUrl(profile)}
