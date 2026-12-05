@@ -75,10 +75,10 @@
 	);
 
 	let totalLeftPlans = $derived(
-		scaleComparePlansToChannelTotal(leftPlansVm, leftPricingUnit, channelCount)
+		scaleComparePlansToChannelTotal(leftPlansVm, leftPricingUnit, channelCount, leftProductSlug)
 	);
 	let totalRightPlans = $derived(
-		scaleComparePlansToChannelTotal(rightPlansVm, rightPricingUnit, channelCount)
+		scaleComparePlansToChannelTotal(rightPlansVm, rightPricingUnit, channelCount, rightProductSlug)
 	);
 
 	let perChannelLeftPlans = $derived(
@@ -123,7 +123,8 @@
 			<div>
 				<p class="text-sm font-semibold text-base-content">Connected channels</p>
 				<p class="text-xs text-base-content/60">
-					Set how many social accounts you manage. We scale per-channel list prices to this count.
+					Set how many social accounts you manage. Buffer totals use annual billing (save 2 months) and
+					volume tiers above 10 channels; other per-channel tools use list rate × count.
 				</p>
 			</div>
 			<div class="flex items-center gap-2">
@@ -220,8 +221,8 @@
 		<div class="mt-12">
 			<h3 class="text-lg font-semibold text-base-content">List price per channel</h3>
 			<p class="mt-1 text-sm text-base-content/65">
-				Native per-channel list rates before volume discounts. OpenQuok flat plans are split across
-				{channelCount} channels for reference.
+				Per-channel list rates for non-Buffer vendors. Buffer uses marginal bands (cheaper above 10
+				channels). OpenQuok flat plans are split across {channelCount} channels for reference.
 			</p>
 			<div class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-2">
 				<div class="rounded-2xl border border-primary/15 bg-primary/5 p-6">

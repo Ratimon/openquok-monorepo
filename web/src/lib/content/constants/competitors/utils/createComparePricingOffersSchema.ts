@@ -71,14 +71,22 @@ function buildUnitPriceSpecification(
 	return undefined;
 }
 
-function offerDescription(plan: ComparePricingPlan, pricingUnit: ComparePricingUnit): string {
+function offerDescription(
+	plan: ComparePricingPlan,
+	pricingUnit: ComparePricingUnit,
+	productSlug: CompareProductSlug
+): string {
 	const parts = [
 		plan.tagline,
 		plan.pricePeriod === 'one_time' ? 'One-time USD license' : undefined,
 		plan.footnote
 	].filter(Boolean);
 	if (pricingUnit === 'per_channel' && plan.monthlyPrice != null && plan.monthlyPrice > 0) {
-		parts.push('List rate is per connected channel; Offer price reflects baseline channel count on this compare page.');
+		parts.push(
+			productSlug === 'buffer'
+				? 'Offer price reflects annual billing monthly equivalent, Buffer volume tiers above 10 channels, and baseline channel count on this compare page.'
+				: 'List rate is per connected channel; Offer price reflects baseline channel count on this compare page.'
+		);
 	}
 	return parts.join(' · ');
 }
@@ -99,7 +107,8 @@ export function createComparePricingOffers(
 	const scaledPlans = scaleComparePlansToChannelTotal(
 		product.pricingPlans,
 		pricingUnit,
-		baselineChannels
+		baselineChannels,
+		product.slug
 	);
 
 	const offerPageUrl = getCompareProductWebsiteUrl(product.slug);
@@ -122,7 +131,7 @@ export function createComparePricingOffers(
 		const offer: Offer = {
 			'@type': 'Offer',
 			name: `${plan.name}${nameSuffix}`,
-			description: offerDescription(scaled, pricingUnit),
+			description: offerDescription(scaled, pricingUnit, product.slug),
 			priceCurrency: 'USD',
 			price: formatOfferPrice(displayPrice),
 			url: offerPageUrl || canonical,

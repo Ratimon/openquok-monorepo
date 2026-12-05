@@ -32,13 +32,13 @@ const BUFFER_PRICING_PLANS: ComparePricingPlan[] = [
 		name: 'Essentials',
 		monthlyPrice: 6,
 		tagline: 'Best for creators who need unlimited scheduling and analytics per channel',
-		footnote: 'From $6/channel / month · lower on annual billing and volume tiers'
+		footnote: 'From $6/channel / month (channels 1–10) · $4 for channels 11–25 · annual billing saves 2 months'
 	},
 	{
 		name: 'Team',
 		monthlyPrice: 12,
 		tagline: 'Best for teams that need approvals, access controls, and unlimited members',
-		footnote: 'From $12/channel / month · lower on annual billing and volume tiers'
+		footnote: 'From $12/channel / month (channels 1–10) · $4 for channels 11–25 · annual billing saves 2 months'
 	}
 ];
 

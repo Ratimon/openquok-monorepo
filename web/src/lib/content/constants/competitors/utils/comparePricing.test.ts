@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+	bufferAnnualBillingMonthlyEquivalent,
+	bufferMarginalMonthlyListTotal,
 	expressFlatComparePlansPerChannel,
 	formatAlternativesHubPriceRange,
 	getOpenQuokSoloCompareChannelCount,
@@ -17,7 +19,7 @@ describe('comparePricing', () => {
 		).toBe(baseline);
 	});
 
-	it('scales Buffer Essentials to total monthly at N channels', () => {
+	it('scales Buffer Essentials with volume tiers and annual monthly equivalent at N channels', () => {
 		const plans = [
 			{
 				name: 'Essentials',
@@ -26,8 +28,15 @@ describe('comparePricing', () => {
 				footnote: 'From $6/channel / month'
 			}
 		];
-		const scaled = scaleComparePlansToChannelTotal(plans, 'per_channel', 15);
-		expect(scaled[0]?.monthlyPrice).toBe(90);
+		expect(bufferMarginalMonthlyListTotal(15, 'Essentials')).toBe(80);
+		expect(bufferAnnualBillingMonthlyEquivalent(15, 'Essentials')).toBeCloseTo(66.67, 2);
+		const scaled = scaleComparePlansToChannelTotal(plans, 'per_channel', 15, 'buffer');
+		expect(scaled[0]?.monthlyPrice).toBeCloseTo(66.67, 2);
+	});
+
+	it('matches Buffer essentials annual display at 11 channels', () => {
+		expect(bufferAnnualBillingMonthlyEquivalent(11, 'Essentials')).toBeCloseTo(53.33, 2);
+		expect(bufferAnnualBillingMonthlyEquivalent(11, 'Team')).toBeCloseTo(103.33, 2);
 	});
 
 	it('scales Hopper HQ Grow per-account list price to channel total', () => {

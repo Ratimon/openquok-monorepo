@@ -5,6 +5,100 @@ import type {
 } from '$lib/content/constants/competitors/types';
 import { planLimitsForTier } from 'openquok-common';
 
+/** Buffer marginal volume bands (USD / channel / month, monthly billing list). Verified Nov 2025 pricing. */
+const BUFFER_ESSENTIALS_VOLUME_BANDS = [
+	{ throughChannel: 10, monthlyUsd: 6 },
+	{ throughChannel: 25, monthlyUsd: 4 },
+	{ throughChannel: 50, monthlyUsd: 3 },
+	{ throughChannel: Number.POSITIVE_INFINITY, monthlyUsd: 1 }
+] as const;
+
+const BUFFER_TEAM_VOLUME_BANDS = [
+	{ throughChannel: 10, monthlyUsd: 12 },
+	{ throughChannel: 25, monthlyUsd: 4 },
+	{ throughChannel: 50, monthlyUsd: 3 },
+	{ throughChannel: Number.POSITIVE_INFINITY, monthlyUsd: 2 }
+] as const;
+
+/** Annual billing on Buffer is “save 2 months” — monthly equivalent = list subtotal × 10/12. */
+const BUFFER_ANNUAL_MONTHLY_EQUIVALENT_FACTOR = 10 / 12;
+
+function sumBufferMarginalMonthlyList(
+	channelCount: number,
+	bands: readonly { throughChannel: number; monthlyUsd: number }[]
+): number {
+	if (channelCount < 1) return 0;
+
+	let total = 0;
+	let previousCap = 0;
+	for (const band of bands) {
+		const capped = Math.min(channelCount, band.throughChannel);
+		const channelsInBand = capped - previousCap;
+		if (channelsInBand > 0) {
+			total += channelsInBand * band.monthlyUsd;
+		}
+		previousCap = band.throughChannel;
+		if (channelCount <= band.throughChannel) {
+			break;
+		}
+	}
+	return total;
+}
+
+function resolveBufferVolumeBands(planName: string) {
+	const normalized = planName.toLowerCase();
+	if (normalized.includes('team')) {
+		return BUFFER_TEAM_VOLUME_BANDS;
+	}
+	if (normalized.includes('essentials')) {
+		return BUFFER_ESSENTIALS_VOLUME_BANDS;
+	}
+	return null;
+}
+
+/** Buffer paid-plan monthly total with marginal volume tiers (monthly billing list, before annual discount). */
+export function bufferMarginalMonthlyListTotal(channelCount: number, planName: string): number | null {
+	const bands = resolveBufferVolumeBands(planName);
+	if (!bands) {
+		return null;
+	}
+	return sumBufferMarginalMonthlyList(channelCount, bands);
+}
+
+/** Monthly equivalent when paying Buffer annually (matches buffer.com yearly toggle). */
+export function bufferAnnualBillingMonthlyEquivalent(channelCount: number, planName: string): number | null {
+	const list = bufferMarginalMonthlyListTotal(channelCount, planName);
+	if (list == null) {
+		return null;
+	}
+	return Math.round(list * BUFFER_ANNUAL_MONTHLY_EQUIVALENT_FACTOR * 100) / 100;
+}
+
+function scaleBufferPlansToChannelTotal(
+	plans: ComparePricingPlan[],
+	channelCount: number
+): ComparePricingPlan[] {
+	return plans.map((plan) => {
+		if (plan.monthlyPrice == null || plan.monthlyPrice === 0) {
+			return { ...plan };
+		}
+
+		const listSubtotal = bufferMarginalMonthlyListTotal(channelCount, plan.name);
+		if (listSubtotal == null) {
+			return { ...plan };
+		}
+
+		const monthlyEquivalent = bufferAnnualBillingMonthlyEquivalent(channelCount, plan.name) ?? listSubtotal;
+		const yearlyBilled = Math.round(listSubtotal * 10 * 100) / 100;
+
+		return {
+			...plan,
+			monthlyPrice: monthlyEquivalent,
+			footnote: `${channelCount} channels · ~$${formatUsd(yearlyBilled)} billed yearly (save 2 months) · volume tiers above 10 channels`
+		};
+	});
+}
+
 /** Connected social accounts included on OpenQuok Solo (baseline for compare pricing). */
 export function getOpenQuokSoloCompareChannelCount(): number {
 	const solo = planLimitsForTier('SOLO');
@@ -79,10 +173,15 @@ export function formatAlternativesHubPriceRange(plans: ComparePricingPlan[]): st
 export function scaleComparePlansToChannelTotal(
 	plans: ComparePricingPlan[],
 	unit: ComparePricingUnit,
-	channelCount: number
+	channelCount: number,
+	productSlug?: CompareProductSlug
 ): ComparePricingPlan[] {
 	if (unit !== 'per_channel' || channelCount < 1) {
 		return plans.map((plan) => ({ ...plan }));
+	}
+
+	if (productSlug === 'buffer') {
+		return scaleBufferPlansToChannelTotal(plans, channelCount);
 	}
 
 	return plans.map((plan) => {

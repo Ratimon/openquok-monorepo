@@ -24,6 +24,7 @@ Secret-admin **copy & paste** sources for [openquok.com/blog](https://www.openqu
 | `how-to-build-free-backlinks-…-copy-paste.md` | `how-to-build-free-backlinks-for-seo-with-openquok` | |
 | `how-to-choose-self-host-social-scheduler-stack-…-copy-paste.md` | `how-to-choose-self-host-social-scheduler-stack-openquok-vs-postiz-architecture` | |
 | `openquok-vs-postiz-two-open-source-schedulers-…-copy-paste.md` | `openquok-vs-postiz-two-open-source-schedulers-different-strengths` | 2 inline images; 12 FAQs incl. industry-style Postiz rows |
+| `best-buffer-alternatives-for-teams-…-copy-paste.md` | `best-buffer-alternatives-for-teams-that-approve-ai-content-before-posting` | 3 inline images; 9 FAQs; pricing ↔ compare volume tiers |
 | `gsc-track-b-blog-backlog-…-copy-paste.md` | Internal backlog | Not a public post |
 
 ## Live posts without a pack yet (CMS still has legacy URLs)
