@@ -25,6 +25,7 @@ Secret-admin **copy & paste** sources for [openquok.com/blog](https://www.openqu
 | `how-to-choose-self-host-social-scheduler-stack-…-copy-paste.md` | `how-to-choose-self-host-social-scheduler-stack-openquok-vs-postiz-architecture` | |
 | `openquok-vs-postiz-two-open-source-schedulers-…-copy-paste.md` | `openquok-vs-postiz-two-open-source-schedulers-different-strengths` | 2 inline images; 12 FAQs incl. industry-style Postiz rows |
 | `best-buffer-alternatives-for-teams-…-copy-paste.md` | `best-buffer-alternatives-for-teams-that-approve-ai-content-before-posting` | 3 inline images; 9 FAQs; pricing ↔ compare volume tiers |
+| `openquok-vs-hootsuite-social-os-…-copy-paste.md` | `openquok-vs-hootsuite-social-os-and-per-seat-pricing-different-strengths` | Live sync 2026-12-05; 3 inline images; hero `0.809277…jpg`; 12 FAQs |
 | `gsc-track-b-blog-backlog-…-copy-paste.md` | Internal backlog | Not a public post |
 
 ## Live posts without a pack yet (CMS still has legacy URLs)
