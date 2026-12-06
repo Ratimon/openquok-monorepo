@@ -18,11 +18,11 @@ export const redditPublicApiPostingPlatform: PublicApiPlatformPageViewModel =
 		capability: 'posting',
 		formatExamples: PUBLIC_API_FORMAT_EXAMPLES_BY_PLATFORM[SLUG].posting,
 		heroDescription:
-			'Queue Reddit markdown drafts with POST /public/posts after you add a manual Reddit channel. Due rows move to awaiting member — OpenQuok does not publish to Reddit from the backend.',
-		metaTitle: 'Reddit Posting API — Schedule Drafts with POST /public/posts',
+			'Post to Reddit through POST /public/posts — queue markdown, media, and optional subreddit or title after. You still confirm or submit on reddit.com, not from the API.',
+		metaTitle: 'Reddit Posting API',
 		metaDescription:
-			'Schedule Reddit posts with OpenQuok POST /public/posts. Markdown body, optional subreddit and title, and media for handoff — you finish on reddit.com when due.',
+			'Post to Reddit with OpenQuok POST /public/posts. Markdown, optional subreddit and title, and media — finish the submit on reddit.com when due.',
 		faqDescription:
-			'Manual dashboard connect, optional extension assist at due time, and provider settings for subreddit and title — built for your automation, not server-side Reddit publish.',
+			'Connect a manual Reddit channel, create posts with POST /public/posts, and use the extension at due time if you want — no server-side Reddit publish.',
 		keywords: KEYWORDS
 	});
