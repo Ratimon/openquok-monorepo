@@ -31,12 +31,12 @@ export const xToolSurfaceMeta: ToolSurfaceChannelMeta = {
 	},
 	skillBuilder: {
 		metaDescription:
-			'Free X skill builder. Text posts, reply chains, cross-account reposts, and global plugs — export SKILL.md for agents.',
-		hubDescription: 'x.replies, cross-account reposts, and plugs:upsert recipes.',
+			'Free X skill builder. Tweets, publish-as-article HTML workflows, reply chains, cross-account reposts, and global plugs — export SKILL.md for agents.',
+		hubDescription: 'Articles, x.replies, cross-account reposts, and plugs:upsert recipes.',
 		heroLead:
-			'Pre-loaded X posts:create and x.replies payloads plus plugs:upsert for auto-repost and auto-reply rules.',
+			'Pre-loaded X posts:create payloads for tweets and articles, x.replies chains, and plugs:upsert for auto-repost and auto-reply rules.',
 		faqTitle: 'How do I build an X agent skill?',
 		faqBodyLead:
-			'Review recipes on this page, connect X OAuth in OpenQuok, and export SKILL.md matching CLI examples.'
+			'Review recipes on this page, connect X OAuth in OpenQuok, and export SKILL.md matching CLI examples. Article recipes need X Premium on the connected profile.'
 	}
 };

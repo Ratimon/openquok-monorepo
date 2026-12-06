@@ -17,6 +17,7 @@ import { RefreshIntegrationService } from "backend/services/RefreshIntegrationSe
 
 import { publishFollowUpRepliesIfConfigured } from "../providers/scheduledPublish/publishFollowUpReplies.js";
 import { publishThreadFinisherIfConfigured } from "../providers/scheduledPublish/publishThreadFinisher.js";
+import { resolvePendingProviderPublish } from "../providers/scheduledPublish/resolvePendingProviderPublish.js";
 import {
     parsePostsJsonColumn,
     parseProviderSettingsFromPostRow,
@@ -939,12 +940,45 @@ async function publishRootForRow(
     for (let attempt = 0; attempt < PUBLISH_ATTEMPTS; attempt++) {
         const record = integrationRowToRecord(intRow);
         try {
-            const results: PostResponse[] = await social.post(
-                intRow.internal_id,
-                intRow.token,
-                postDetails,
-                record
-            );
+            let results: PostResponse[];
+            if (typeof social.postPending === "function") {
+                logger.info({
+                    msg: "[Orchestrator] scheduled post: provider postPending",
+                    postId,
+                    organizationId,
+                    provider: intRow.provider_identifier,
+                });
+                results = await social.postPending(
+                    intRow.internal_id,
+                    intRow.token,
+                    postDetails,
+                    record
+                );
+                const [first] = results;
+                if (first?.status === "pending" && first.pendingData != null) {
+                    if (
+                        typeof social.checkPostStatus !== "function" ||
+                        typeof social.finalizePost !== "function"
+                    ) {
+                        throw new Error(
+                            "Provider returned pending publish but does not implement checkPostStatus/finalizePost"
+                        );
+                    }
+                    results = await resolvePendingProviderPublish({
+                        social,
+                        accessToken: intRow.token,
+                        integration: record,
+                        pendingResponse: first,
+                    });
+                }
+            } else {
+                results = await social.post(
+                    intRow.internal_id,
+                    intRow.token,
+                    postDetails,
+                    record
+                );
+            }
             const { releaseId, releaseUrl } = firstPostResponse(results);
             await deps.postsRepository.updatePostRowPublishResult(postId, {
                 state: "PUBLISHED",

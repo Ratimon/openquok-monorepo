@@ -139,6 +139,7 @@
     "nodemailer": "^8.0.1",
     "openquok-common": "workspace:*",
     "openquok-orchestrator": "workspace:*",
+    "parse5": "^7.3.0",
     "rate-limit-redis": "^4.3.1",
     "redis": "^5.11.0",
     "sharp": "^0.35.1",

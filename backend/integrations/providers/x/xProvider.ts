@@ -3,6 +3,7 @@ import type {
     AuthTokenDetails,
     GenerateAuthUrlResponse,
     IntegrationRecord,
+    PendingCheckResponse,
     PostDetails,
     PostResponse,
     SocialProvider,
@@ -29,6 +30,7 @@ import { uploadXMediaForSettings } from "./xMediaUpload";
 import {
     buildTweetPayload,
     buildTweetText,
+    resolveXMaxCaptionLength,
     resolveXSettings,
     validateTweetWeightedLength,
 } from "./xPublish";
@@ -40,6 +42,14 @@ import {
     X_GLOBAL_PLUG_CATALOG,
     X_INTERNAL_PLUG_CATALOG,
 } from "./xPlugs";
+import type { XPendingData } from "./xPendingTypes";
+import {
+    runBlockingXPublish,
+    validateXCreatePost,
+    xCheckPostStatus,
+    xFinalizePost,
+    xPostPending,
+} from "./xPendingPublish";
 
 /** X (Twitter) OAuth 1.0a provider. */
 export class XProvider implements SocialProvider {
@@ -51,7 +61,7 @@ export class XProvider implements SocialProvider {
     scopes = ["tweet.read", "tweet.write", "users.read", "offline.access"];
 
     rules =
-        "Posts support plain text with up to four images or one video. Standard accounts have a 280 weighted character limit; Verified (Premium) accounts may use up to 4000. Thread replies chain as quote-less replies. OAuth tokens are long-lived — reconnect on auth errors.";
+        "Posts support plain text with up to four images or one video. Standard accounts have a 280 weighted character limit; Verified (Premium) accounts may use up to 4000. Long-form articles (X Premium) use HTML bodies up to 100,000 characters with images only; set post_type to article with article_title and article_status (draft or published). Thread replies chain as quote-less replies. OAuth tokens are long-lived — reconnect on auth errors.";
 
     globalPlugCatalog(): GlobalPlugCatalogEntryDto[] {
         return X_GLOBAL_PLUG_CATALOG;
@@ -66,10 +76,47 @@ export class XProvider implements SocialProvider {
     }
 
     validateCreatePost(input: ValidateCreatePostInput): string | null {
-        if (input.mediaCount > 4) {
-            return "X allows up to four images or one video per post.";
-        }
-        return null;
+        return validateXCreatePost({
+            mediaCount: input.mediaCount,
+            message: input.message,
+            rawMessage: input.rawMessage,
+            providerSettings: input.providerSettings,
+        });
+    }
+
+    async postPending(
+        _userId: string,
+        accessToken: string,
+        postDetails: PostDetails[],
+        integration: IntegrationRecord
+    ): Promise<PostResponse[]> {
+        const client = createXUserClient(accessToken);
+        const verified = this.readVerifiedFromIntegration(integration);
+        const maxLen = resolveXMaxCaptionLength(
+            verified,
+            resolveXSettings(postDetails[0]?.settings)
+        );
+        return withXErrorMapping(() => xPostPending(client, postDetails, maxLen));
+    }
+
+    async checkPostStatus(
+        accessToken: string,
+        pendingData: unknown,
+        _integration: IntegrationRecord
+    ): Promise<PendingCheckResponse> {
+        const client = createXUserClient(accessToken);
+        return withXErrorMapping(() => xCheckPostStatus(client, pendingData as XPendingData));
+    }
+
+    async finalizePost(
+        accessToken: string,
+        pendingData: unknown,
+        integration: IntegrationRecord
+    ): Promise<PendingCheckResponse> {
+        const client = createXUserClient(accessToken);
+        return withXErrorMapping(() =>
+            xFinalizePost(client, accessToken, pendingData as XPendingData, integration)
+        );
     }
 
     async post(
@@ -78,34 +125,15 @@ export class XProvider implements SocialProvider {
         postDetails: PostDetails[],
         integration: IntegrationRecord
     ): Promise<PostResponse[]> {
-        if (!postDetails.length) return [];
-
         const client = createXUserClient(accessToken);
         const verified = this.readVerifiedFromIntegration(integration);
-        const maxLen = this.maxLength(verified);
-        const out: PostResponse[] = [];
-
-        for (const detail of postDetails) {
-            const settings = resolveXSettings(detail.settings);
-            const text = buildTweetText(detail.message, settings);
-            validateTweetWeightedLength(text, maxLen);
-
-            const mediaIds = await withXErrorMapping(() =>
-                uploadXMediaForSettings(client, detail.settings)
-            );
-            const payload = buildTweetPayload(text, settings, mediaIds);
-            const tweet = await withXErrorMapping(() => client.v2.tweet(payload));
-            const tweetId = tweet.data.id;
-
-            out.push({
-                id: detail.id,
-                postId: tweetId,
-                status: "success",
-                releaseURL: xReleaseUrl(integration.name || integration.internal_id, tweetId),
-            });
-        }
-
-        return out;
+        const maxLen = resolveXMaxCaptionLength(
+            verified,
+            resolveXSettings(postDetails[0]?.settings)
+        );
+        return withXErrorMapping(() =>
+            runBlockingXPublish(client, accessToken, postDetails, integration, maxLen)
+        );
     }
 
     async comment(
@@ -123,7 +151,7 @@ export class XProvider implements SocialProvider {
         const settings = resolveXSettings(first.settings);
         const text = buildTweetText(first.message, settings);
         const verified = this.readVerifiedFromIntegration(integration);
-        const maxLen = this.maxLength(verified);
+        const maxLen = resolveXMaxCaptionLength(verified, settings);
         validateTweetWeightedLength(text, maxLen);
 
         const replyToId = (lastCommentId ?? postId ?? "").trim();

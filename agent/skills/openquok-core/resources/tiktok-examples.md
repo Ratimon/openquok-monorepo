@@ -29,6 +29,7 @@ Run `integrations:settings` for `output.rules`, `output.maxLength`, and allow-li
 | Schedule a TikTok video | [tiktok-video-direct-post.json](./examples/tiktok-video-direct-post.json) |
 | Schedule a photo carousel | [tiktok-photo-carousel.json](./examples/tiktok-photo-carousel.json) |
 | Send content to inbox instead of direct publish | [tiktok-upload-inbox.json](./examples/tiktok-upload-inbox.json) |
+| User did not say inbox vs direct post (or private `SELF_ONLY` draft) | Ask first — [SKILL.md](../SKILL.md) **Rule 3** (platform handoff) |
 | Queue a private slideshow draft (finish in TikTok app) | [tiktok-private-draft.json](./examples/tiktok-private-draft.json) |
 | Find inbox/private drafts on the kanban board | [Kanban after upload](#kanban-after-upload) |
 | Leave a human checklist for manual TikTok steps | [Review notes (`--note`)](#review-notes-note) |

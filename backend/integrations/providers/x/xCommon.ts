@@ -1,3 +1,5 @@
+import { createHmac, randomBytes } from "crypto";
+
 import { TwitterApi } from "twitter-api-v2";
 
 import { config } from "../../../config/GlobalConfig";
@@ -53,4 +55,62 @@ export function createXUserClient(storedToken: string): TwitterApi {
 
 export function xReleaseUrl(_username: string, tweetId: string): string {
     return `https://x.com/i/status/${tweetId}`;
+}
+
+/** Opens the in-app X article editor for a draft created via the Articles API. */
+export function xArticleDraftEditUrl(draftId: string): string {
+    const id = String(draftId ?? "").trim();
+    if (!id) {
+        return "https://x.com/compose/articles";
+    }
+    return `https://x.com/compose/articles/edit/${id}`;
+}
+
+function oauthPercentEncode(value: string): string {
+    return encodeURIComponent(value)
+        .replace(/!/g, "%21")
+        .replace(/\*/g, "%2A")
+        .replace(/'/g, "%27")
+        .replace(/\(/g, "%28")
+        .replace(/\)/g, "%29");
+}
+
+/** OAuth 1.0a Authorization header for unsigned JSON POST bodies (X Articles API). */
+export function signXOAuth1(
+    method: string,
+    url: string,
+    accessToken: string,
+    accessSecret: string
+): string {
+    const { apiKey, apiSecret } = xOAuth();
+    const params: Record<string, string> = {
+        oauth_consumer_key: apiKey,
+        oauth_nonce: randomBytes(16).toString("hex"),
+        oauth_signature_method: "HMAC-SHA1",
+        oauth_timestamp: String(Math.floor(Date.now() / 1000)),
+        oauth_token: accessToken,
+        oauth_version: "1.0",
+    };
+
+    const paramString = Object.keys(params)
+        .sort()
+        .map((key) => `${oauthPercentEncode(key)}=${oauthPercentEncode(params[key]!)}`)
+        .join("&");
+
+    const baseString = [
+        method.toUpperCase(),
+        oauthPercentEncode(url.split("?")[0] ?? url),
+        oauthPercentEncode(paramString),
+    ].join("&");
+
+    const signingKey = `${oauthPercentEncode(apiSecret)}&${oauthPercentEncode(accessSecret)}`;
+    params.oauth_signature = createHmac("sha1", signingKey).update(baseString).digest("base64");
+
+    return (
+        "OAuth " +
+        Object.keys(params)
+            .sort()
+            .map((key) => `${oauthPercentEncode(key)}="${oauthPercentEncode(params[key]!)}"`)
+            .join(", ")
+    );
 }

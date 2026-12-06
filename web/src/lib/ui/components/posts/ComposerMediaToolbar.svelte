@@ -22,6 +22,7 @@
 		attachComposerMediaFromFiles,
 		attachComposerMediaFromLocalFiles
 	} from '$lib/posts/utils/composer/mediaDrop';
+	import { composerInlineImageUrlFromMedia } from '$lib/ui/components/posts/composer-editor/insertComposerInlineImage';
 	import {
 		getComposerToolbarVisibility,
 		getFollowUpCommentToolbarVisibility,
@@ -118,6 +119,9 @@
 		toolbarContext?: 'main-post' | 'follow-up-comment';
 		/** Follow-up replies: hide attach buttons when the network is text-only. */
 		allowMediaAttach?: boolean;
+		/** X articles: insert an image into the HTML body at the cursor. */
+		allowInlineBodyImages?: boolean;
+		onInsertInlineBodyImage?: (imageUrl: string) => boolean;
 	}
 
 	let {
@@ -162,7 +166,9 @@
 		onUndoHistory = undefined,
 		onRedoHistory = undefined,
 		toolbarContext = 'main-post',
-		allowMediaAttach = true
+		allowMediaAttach = true,
+		allowInlineBodyImages = false,
+		onInsertInlineBodyImage = undefined
 	}: ComposerMediaToolbarProps = $props();
 
 	type MediaGenerationProps = ComponentProps<typeof MediaGenerationModal>;
@@ -175,6 +181,7 @@
 	let designOpen = $state(false);
 	let deviceAttachOpen = $state(false);
 	let libraryOpen = $state(false);
+	let inlineBodyLibraryOpen = $state(false);
 	const mediaAtCap = $derived(maxMediaItems != null && items.length >= maxMediaItems);
 	let signatureOpen = $state(false);
 	let aiWriterOpen = $state(false);
@@ -308,6 +315,24 @@
 	function onAttachFromLibrary(added: PostMediaProgrammerModel[]) {
 		if (!added.length || mediaAtCap) return;
 		items = [...items, ...added];
+	}
+
+	function onAttachInlineImageFromLibrary(added: PostMediaProgrammerModel[]) {
+		const first = added[0];
+		if (!first) return;
+		const url = composerInlineImageUrlFromMedia(first);
+		if (!url) {
+			toast.error('Choose an uploaded image with a public URL to insert in the article.');
+			inlineBodyLibraryOpen = false;
+			return;
+		}
+		const ok = onInsertInlineBodyImage?.(url) ?? false;
+		if (ok) {
+			toast.success('Image inserted in article.');
+		} else {
+			toast.error('Could not insert the image in the article body.');
+		}
+		inlineBodyLibraryOpen = false;
 	}
 
 	const attachedMediaPaths = $derived(items.map((m) => m.path));
@@ -561,6 +586,32 @@
 				</button>
 			{/snippet}
 		</ComposerMediaTooltip>
+		{#if allowInlineBodyImages}
+			<ComposerMediaTooltip label="Insert image in article body">
+				{#snippet trigger({ props })}
+					<button
+						{...props}
+						type="button"
+						class="{iconBtn} relative"
+						disabled={disabled || uploadBusy || !onInsertInlineBodyImage || !organizationId?.trim()}
+						onclick={composeTooltipTriggerClick(props, () => {
+							inlineBodyLibraryOpen = true;
+						})}
+						aria-label="Insert image in article body"
+					>
+						<span class="relative inline-flex size-6 items-center justify-center">
+							<AbstractIcon name={icons.Image.name} class="size-6" width="24" height="24" />
+							<span
+								class="bg-primary text-primary-content ring-base-100 absolute -right-1 -bottom-1 flex size-3.5 items-center justify-center rounded-full ring-2"
+								aria-hidden="true"
+							>
+								<AbstractIcon name={icons.Plus.name} class="size-2.5" width="10" height="10" />
+							</span>
+						</span>
+					</button>
+				{/snippet}
+			</ComposerMediaTooltip>
+		{/if}
 		<!-- 3: design / canvas modal -->
 		<ComposerMediaTooltip label={photoEditorTooltipLabel}>
 			{#snippet trigger({ props })}
@@ -951,6 +1002,16 @@
 			attachedPaths={attachedMediaPaths}
 			onAttach={onAttachFromLibrary}
 		/>
+		{#if allowInlineBodyImages}
+			<MediaLibraryModal
+				bind:open={inlineBodyLibraryOpen}
+				{organizationId}
+				disabled={disabled || uploadBusy}
+				mediaLocked={false}
+				attachedPaths={[]}
+				onAttach={onAttachInlineImageFromLibrary}
+			/>
+		{/if}
 	{/if}
 
 </div>

@@ -4,6 +4,8 @@ import { stripHtmlToPlainText } from '$lib/utils/plainTextFromHtml';
 export type StripComposerBodyOptions = {
 	/** Trim the transformed body (default `true`). */
 	trim?: boolean;
+	/** When true, keep sanitized `img` tags (X long-form articles). */
+	inlineImages?: boolean;
 };
 
 const COMPOSER_HTML_TAG_RE = /<[a-z][\s\S]*>/i;
@@ -50,18 +52,22 @@ function collapseComposerWhitespace(text: string): string {
 		.trim();
 }
 
-function stripDisallowedComposerHtmlTags(html: string): string {
+function stripDisallowedComposerHtmlTags(html: string, allowedTags: Set<string>): string {
 	return html.replace(/<\/?([a-z][a-z0-9]*)\b[^>]*>/gi, (match, tagName: string) => {
 		const tag = tagName.toLowerCase();
-		return ALLOWED_COMPOSER_HTML_TAGS.has(tag) ? match : '';
+		return allowedTags.has(tag) ? match : '';
 	});
 }
 
-function sanitizeComposerHtml(html: string): string {
+function sanitizeComposerHtml(html: string, options?: StripComposerBodyOptions): string {
 	if (!html.trim()) return '';
 	if (!looksLikeHtml(html)) {
 		return html;
 	}
+
+	const allowedTags = options?.inlineImages
+		? new Set([...ALLOWED_COMPOSER_HTML_TAGS, 'img'])
+		: ALLOWED_COMPOSER_HTML_TAGS;
 
 	let out = html
 		.replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
@@ -70,7 +76,7 @@ function sanitizeComposerHtml(html: string): string {
 		.replace(/<(iframe|object|embed|form|input|meta|link)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
 		.replace(/<(iframe|object|embed|form|input|meta|link)\b[^>]*\/?>/gi, '');
 
-	out = stripDisallowedComposerHtmlTags(out);
+	out = stripDisallowedComposerHtmlTags(out, allowedTags);
 	return out.replace(/\s+href\s*=\s*(?=\s|>)/gi, '');
 }
 
@@ -125,7 +131,7 @@ export function stripComposerBodyForEditor(
 			out = htmlToMarkdown(raw);
 			break;
 		case 'html':
-			out = sanitizeComposerHtml(raw);
+			out = sanitizeComposerHtml(raw, options);
 			break;
 		default:
 			out = stripHtmlToPlainText(raw);

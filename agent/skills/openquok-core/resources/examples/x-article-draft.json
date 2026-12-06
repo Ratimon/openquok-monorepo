@@ -1,0 +1,13 @@
+{
+  "scheduledAt": "2026-02-10T09:00:00.000Z",
+  "status": "scheduled",
+  "body": "<p>Work in progress.</p><h2>Outline</h2><p>Polish in the X app before publishing on the timeline.</p>",
+  "integrationIds": ["<integration-id>"],
+  "providerSettingsByIntegrationId": {
+    "<integration-id>": {
+      "post_type": "article",
+      "article_title": "Draft ship notes",
+      "article_status": "draft"
+    }
+  }
+}

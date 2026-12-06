@@ -7,6 +7,7 @@ import {
     parseAdditionalSettings,
 } from "../integrations/additionalSettings.js";
 import { blueskyGraphemeLength, validateBlueskyText } from "../../integrations/providers/bluesky/blueskyText.js";
+import { resolveXSettings, isXArticleSettings, resolveXMaxCaptionLength } from "../../integrations/providers/x/xPublish.js";
 import { stripComposerBodyForEditor } from "./stripComposerBodyForEditor.js";
 
 const CROSS_ACCOUNT_PLUG_BUCKETS = ["threads", "x", "linkedin"] as const;
@@ -60,10 +61,18 @@ function pushCaptionText(out: CaptionTextWithLabel[], text: unknown, label: stri
  * Caption length after editor stripping: plain string length, or X weighted length when
  * `providerIdentifier` is `x`.
  */
-export function measureProviderCaptionLength(providerIdentifier: string, strippedText: string): number {
+export function measureProviderCaptionLength(
+    providerIdentifier: string,
+    strippedText: string,
+    options?: { providerSettings?: unknown }
+): number {
     const text = typeof strippedText === "string" ? strippedText : "";
     const id = providerIdentifier.trim().toLowerCase();
     if (id === "x") {
+        const xSettings = resolveXSettings(options?.providerSettings ?? {});
+        if (isXArticleSettings(xSettings)) {
+            return text.length;
+        }
         return twitterText.parseTweet(text).weightedLength;
     }
     if (id === "bluesky") {
@@ -75,9 +84,14 @@ export function measureProviderCaptionLength(providerIdentifier: string, strippe
 /** Channel caption cap, including X Verified (4000) vs standard (280). */
 export function resolveProviderMaxLength(
     provider: Pick<SocialProvider, "maxLength">,
-    additionalSettingsJson: string | null | undefined
+    additionalSettingsJson: string | null | undefined,
+    options?: { providerIdentifier?: string; providerSettings?: unknown }
 ): number {
     const verified = isVerifiedFromAdditionalSettings(parseAdditionalSettings(additionalSettingsJson));
+    const providerId = options?.providerIdentifier?.trim().toLowerCase() ?? "";
+    if (providerId === "x") {
+        return resolveXMaxCaptionLength(verified, resolveXSettings(options?.providerSettings ?? {}));
+    }
     return provider.maxLength(verified);
 }
 
@@ -86,12 +100,21 @@ export function validateProviderCaptionLength(input: {
     provider: Pick<SocialProvider, "maxLength" | "editor" | "name">;
     additionalSettings?: string | null;
     message: string;
+    rawMessage?: string;
+    providerSettings?: unknown;
     label?: string;
 }): string | null {
-    const stripped = stripComposerBodyForEditor(input.provider.editor ?? "normal", input.message ?? "");
-    if (!stripped) return null;
-
     const providerId = input.providerIdentifier.trim().toLowerCase();
+    const xSettings = providerId === "x" ? resolveXSettings(input.providerSettings ?? {}) : undefined;
+    const isArticle = xSettings ? isXArticleSettings(xSettings) : false;
+    const bodySource =
+        isArticle && typeof input.rawMessage === "string" && input.rawMessage.trim()
+            ? input.rawMessage
+            : input.message;
+    const stripped = isArticle
+        ? stripComposerBodyForEditor("html", bodySource ?? "", { inlineImages: true })
+        : stripComposerBodyForEditor(input.provider.editor ?? "normal", bodySource ?? "");
+    if (!stripped) return null;
     if (providerId === "bluesky") {
         const blueskyError = validateBlueskyText(stripped);
         if (blueskyError) {
@@ -102,8 +125,13 @@ export function validateProviderCaptionLength(input: {
         return null;
     }
 
-    const used = measureProviderCaptionLength(input.providerIdentifier, stripped);
-    const max = resolveProviderMaxLength(input.provider, input.additionalSettings);
+    const used = measureProviderCaptionLength(input.providerIdentifier, stripped, {
+        providerSettings: input.providerSettings,
+    });
+    const max = resolveProviderMaxLength(input.provider, input.additionalSettings, {
+        providerIdentifier: input.providerIdentifier,
+        providerSettings: input.providerSettings,
+    });
     if (used <= max) return null;
 
     const label = (input.label ?? `${input.provider.name} caption`).trim() || `${input.provider.name} caption`;
@@ -163,14 +191,17 @@ export function validateScheduledCaptionsForIntegration(input: {
     provider: Pick<SocialProvider, "maxLength" | "editor" | "name">;
     additionalSettings?: string | null;
     mainMessage: string;
+    mainRawMessage?: string;
     providerSettings?: Record<string, unknown> | null;
 }): string | null {
-    const { providerIdentifier, provider, additionalSettings, mainMessage, providerSettings } = input;
-    const shared = { providerIdentifier, provider, additionalSettings };
+    const { providerIdentifier, provider, additionalSettings, mainMessage, mainRawMessage, providerSettings } =
+        input;
+    const shared = { providerIdentifier, provider, additionalSettings, providerSettings };
 
     const mainError = validateProviderCaptionLength({
         ...shared,
         message: mainMessage,
+        rawMessage: mainRawMessage,
         label: `${provider.name} caption`,
     });
     if (mainError) return mainError;

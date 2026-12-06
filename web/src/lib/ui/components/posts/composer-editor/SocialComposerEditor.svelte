@@ -9,6 +9,7 @@
 		buildComposerEditorExtensions,
 		type ComposerMentionExtensionConfig
 	} from '$lib/ui/components/posts/composer-editor/buildComposerEditorExtensions';
+	import { insertComposerInlineImage } from '$lib/ui/components/posts/composer-editor/insertComposerInlineImage';
 	import { plainTextToComposerHtml } from '$lib/ui/components/posts/composer-editor/plainTextToComposerHtml';
 	import { cn } from '$lib/ui/helpers/common';
 
@@ -22,6 +23,8 @@
 		class?: string;
 		onHistoryChange?: (state: { canUndo: boolean; canRedo: boolean }) => void;
 		mentionConfig?: ComposerMentionExtensionConfig | null;
+		/** X article mode: allow inline `<img>` in the HTML body. */
+		inlineImages?: boolean;
 	};
 
 	let {
@@ -33,7 +36,8 @@
 		comments = false,
 		class: className = '',
 		onHistoryChange = undefined,
-		mentionConfig = null
+		mentionConfig = null,
+		inlineImages = false
 	}: Props = $props();
 
 	let element = $state.raw<HTMLElement | undefined>();
@@ -70,7 +74,9 @@
 		const initial = plainTextToComposerHtml(content || '');
 		editor = new Editor({
 			element,
-			extensions: buildComposerEditorExtensions(mode, placeholder, mentionConfig),
+			extensions: buildComposerEditorExtensions(mode, placeholder, mentionConfig, {
+				inlineImages
+			}),
 			content: initial,
 			editable: !disabled,
 			editorProps: {
@@ -155,6 +161,11 @@
 		editor?.chain().focus().redo().run();
 	}
 
+	export function insertInlineImageAtCursor(imageUrl: string): boolean {
+		if (!editor) return false;
+		return insertComposerInlineImage(editor, imageUrl);
+	}
+
 	onDestroy(() => {
 		editor?.destroy();
 		editor = undefined;
@@ -211,5 +222,13 @@
 	:global(.social-composer-editor .ProseMirror .composer-mention) {
 		color: oklch(var(--p));
 		font-weight: 500;
+	}
+
+	:global(.social-composer-editor .ProseMirror img.composer-inline-image) {
+		display: block;
+		max-width: 100%;
+		height: auto;
+		margin: 0.5rem 0;
+		border-radius: 0.375rem;
 	}
 </style>

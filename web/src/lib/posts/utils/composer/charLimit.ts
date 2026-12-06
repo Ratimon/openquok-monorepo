@@ -7,6 +7,10 @@ import {
 } from './blueskyGraphemeLength';
 import { xMaxCharactersForChannel, xWeightedLength } from './xWeightedLength';
 import { getLaunchProviderConfig } from '$lib/ui/components/posts/providers';
+import {
+	isXArticleLaunchSettings,
+	readXLaunchSettings
+} from '$lib/ui/components/posts/providers/x/xLaunchSettings';
 
 type ChannelCharLimitSource = Pick<
 	CreateSocialPostChannelViewModel,
@@ -14,10 +18,13 @@ type ChannelCharLimitSource = Pick<
 >;
 
 /** Maximum caption length for one connected channel (X uses verified-aware limits). */
-export function maxCharactersForChannel(channel: ChannelCharLimitSource | null | undefined): number {
+export function maxCharactersForChannel(
+	channel: ChannelCharLimitSource | null | undefined,
+	providerSettings?: Record<string, unknown>
+): number {
 	if (!channel) return getLaunchProviderConfig(null).maximumCharacters;
 	const id = (channel.identifier ?? '').toLowerCase();
-	if (id === 'x') return xMaxCharactersForChannel(channel);
+	if (id === 'x') return xMaxCharactersForChannel(channel, providerSettings);
 	return getLaunchProviderConfig(channel.identifier).maximumCharacters;
 }
 
@@ -25,12 +32,14 @@ export function maxCharactersForChannel(channel: ChannelCharLimitSource | null |
 export function computeSoftCharLimitAcrossSelected(args: {
 	selectedIds: string[];
 	baseSocialChannelsVm: CreateSocialPostChannelViewModel[];
+	providerSettingsByIntegrationId?: Record<string, Record<string, unknown>>;
 }): number {
 	let min: number | null = null;
 	for (const id of args.selectedIds) {
 		const ch = args.baseSocialChannelsVm.find((c) => c.id === id);
 		if (!ch) continue;
-		const limit = maxCharactersForChannel(ch);
+		const settings = args.providerSettingsByIntegrationId?.[id];
+		const limit = maxCharactersForChannel(ch, settings);
 		min = min === null ? limit : Math.min(min, limit);
 	}
 	return min ?? getLaunchProviderConfig(null).maximumCharacters;
@@ -72,11 +81,19 @@ function resolveChannelScheduleBody(args: {
 
 function measureChannelCaptionLength(
 	channel: Pick<CreateSocialPostChannelViewModel, 'identifier' | 'editor'>,
-	rawBody: string
+	rawBody: string,
+	providerSettings?: Record<string, unknown>
 ): number {
-	const stripped = stripComposerBodyForEditor(channel.editor ?? 'normal', rawBody);
 	const id = (channel.identifier ?? '').toLowerCase();
-	if (id === 'x') return xWeightedLength(stripped);
+	if (id === 'x') {
+		const xSettings = readXLaunchSettings(providerSettings ?? {});
+		if (isXArticleLaunchSettings(xSettings)) {
+			return stripComposerBodyForEditor('html', rawBody, { inlineImages: true }).length;
+		}
+		const stripped = stripComposerBodyForEditor('normal', rawBody);
+		return xWeightedLength(stripped);
+	}
+	const stripped = stripComposerBodyForEditor(channel.editor ?? 'normal', rawBody);
 	if (id === 'bluesky') return blueskyGraphemeLength(stripped);
 	return stripped.length;
 }
@@ -88,6 +105,7 @@ export function validateScheduledCaptionsForChannels(args: {
 	baseSocialChannelsVm: CreateSocialPostChannelViewModel[];
 	globalBody: string;
 	bodiesByIntegrationId: Record<string, string>;
+	providerSettingsByIntegrationId?: Record<string, Record<string, unknown>>;
 }): string | null {
 	for (const id of args.selectedIds) {
 		const ch = args.baseSocialChannelsVm.find((c) => c.id === id);
@@ -112,8 +130,9 @@ export function validateScheduledCaptionsForChannels(args: {
 			continue;
 		}
 
-		const limit = maxCharactersForChannel(ch);
-		const used = measureChannelCaptionLength(ch, rawBody);
+		const channelSettings = args.providerSettingsByIntegrationId?.[id];
+		const limit = maxCharactersForChannel(ch, channelSettings);
+		const used = measureChannelCaptionLength(ch, rawBody, channelSettings);
 		if (used > limit) {
 			const label = (ch.name ?? ch.identifier ?? 'Channel').trim() || 'Channel';
 			return `${label} caption exceeds ${limit} characters (${used}/${limit}).`;

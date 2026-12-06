@@ -32,6 +32,7 @@ Full JSON body: `openquok posts:create --json ./examples/<file>.json` with `prov
 | Instagram | `post_type`, `is_trial_reel`, `graduation_strategy`, `collaborators` | `instagram.*` (camelCase in web UI) |
 | Threads follow-ups / finisher / plug | — | `threads.replies`, `threads.enabled`, `threads.message`, `threads.internalEngagementPlug`, `threads.crossAccountPlugs` |
 | Instagram follow-up comments | — | `instagram.replies` (text only) |
+| X article (Premium) | `post_type`, `article_title`, `article_status`, `article_cover` | `x.postType`, `x.articleTitle`, `x.articleStatus`, `x.articleCover` |
 | X follow-ups / finisher / compose / cross-account repost | `who_can_reply_post`, `made_with_ai`, `paid_partnership`, `community` | `x.replies`, `x.enabled`, `x.message`, `x.whoCanReplyPost`, `x.communityUrl`, `x.crossAccountPlugs`, … |
 | LinkedIn / LinkedIn Page follow-up comments | — | `linkedin.replies` (text only; `linkedin-page` uses the same bucket) |
 | Facebook Page follow-up comments | — | `facebook.replies` (optional one image per reply; no video) |
@@ -45,6 +46,19 @@ Full JSON body: `openquok posts:create --json ./examples/<file>.json` with `prov
 Backend publish helpers accept **flat API keys** and **nested web buckets** where noted in each channel doc. For **scheduled follow-up replies**, always nest under the provider bucket in `--providerSettingsByIntegrationId` — that is what the worker reads at publish time (not a top-level `replies` key).
 
 Copy-paste JSON payloads: [examples/EXAMPLES.md](./examples/EXAMPLES.md).
+
+## X articles: OpenQuok `status` vs `article_status`
+
+| Field | Values | Meaning |
+| --- | --- | --- |
+| Top-level `status` / `posts:create -t` | `draft` \| `scheduled` | **OpenQuok row** only. `draft` = stay in workspace; `scheduled` = run publish at `scheduledAt` / `-s`. |
+| `article_status` / `x.articleStatus` | `draft` \| `published` | **X article** only (requires `post_type: article` + `article_title`). At publish time: `draft` → save in X app drafts; `published` → publish on X timeline. |
+
+Example: schedule an article that lands in **X drafts** Friday 9am — use `"status": "scheduled"`, a future `scheduledAt`, and `"article_status": "draft"`. Do **not** use top-level `"status": "draft"` alone if the goal is an X-side draft at a specific time (that only holds the row in OpenQuok).
+
+Recipes: [x-article.json](./examples/x-article.json) (published on X), [x-article-draft.json](./examples/x-article-draft.json) (draft on X). Draft articles cannot use `x.replies`.
+
+**Agents:** **Rule 3** in [SKILL.md](../SKILL.md) — ask before `posts:create` when X/TikTok handoff is unspecified; **always warn** on Reddit (member browser handoff + browser extension install links).
 
 ## Scheduled follow-up replies
 
@@ -182,7 +196,7 @@ Returns `output.rules`, `output.maxLength`, `output.tools` (allow-listed `integr
 | LinkedIn | [linkedin-examples.md](./linkedin-examples.md) | `post_as_images_carousel`, `carousel_name` (≥2 images, no video), `linkedin.replies` |
 | LinkedIn Page | [linkedin-page-examples.md](./linkedin-page-examples.md) | Same carousel keys + `linkedin.replies` + Page analytics |
 | TikTok | [tiktok-examples.md](./tiktok-examples.md) | `privacy_level`, `content_posting_method`, toggles, `title` |
-| X | [x-examples.md](./x-examples.md) | `x.replies`, finisher, reply audience, community, labels, `crossAccountPlugs` |
+| X | [x-examples.md](./x-examples.md) | `post_type`, article fields, `x.replies`, finisher, reply audience, community, labels, `crossAccountPlugs` |
 | Dev.to | [devto-examples.md](./devto-examples.md) | `title`, `tags`, `canonical`, `organization`, `series`, `mainImage` + analytics |
 | Bluesky | [bluesky-examples.md](./bluesky-examples.md) | `bluesky.replies`, link card, quote, thread gate |
 | Skool | [skool-examples.md](./skool-examples.md) | `title`, `group`, `label`, `skool.replies` (extension connect) |

@@ -18,9 +18,9 @@ export const xPublicApiPostingPlatform: PublicApiPlatformPageViewModel = buildPu
 	formatExamples: PUBLIC_API_FORMAT_EXAMPLES_BY_PLATFORM[SLUG].posting,
 	heroPlatformLabel: 'Twitter / X',
 	heroDescription:
-		'Publish to Twitter/X through one simple API for apps, automations, and AI workflows. Post tweets, thread replies, and media with reply audience and cross-account repost settings.',
+		'Publish to Twitter/X through one simple API. Post tweets, publish as long-form X articles with an HTML body, thread replies, and media with reply audience and cross-account repost settings.',
 	metaTitle: 'X Posting API',
 	metaDescription:
-		'Post to X with OpenQuok POST /public/posts. Tweets, scheduled thread replies, media, and cross-account reposts from one JSON payload.',
-	keywords: KEYWORDS
+		'Post to X with OpenQuok POST /public/posts. Tweets, publish-as-article HTML payloads, thread replies, media, and cross-account reposts from one JSON body.',
+	keywords: [...KEYWORDS, 'X article API', 'post X articles API']
 });

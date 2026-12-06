@@ -40,6 +40,7 @@ import {
 	THREADS_GLOBAL_AUTO_PLUG_PAYLOAD,
 	THREADS_TEXT_ONLY_PAYLOAD,
 	TIKTOK_VIDEO_DIRECT_POST_PAYLOAD,
+	X_ARTICLE_PAYLOAD,
 	X_CROSS_ACCOUNT_REPOST_PAYLOAD,
 	X_GLOBAL_AUTO_PLUG_PAYLOAD,
 	X_GLOBAL_AUTO_REPOST_PAYLOAD,
@@ -249,6 +250,13 @@ const CHANNEL_RECIPES: Record<string, readonly SkillBuilderChannelRecipe[]> = {
 			examplePayload: { ...X_TEXT_ONLY_PAYLOAD }
 		},
 		{
+			id: 'x-article',
+			label: 'Long-form article',
+			prompt:
+				'Schedule an X Premium article with HTML body, article_title, article_status, and optional article_cover (images only).',
+			examplePayload: { ...X_ARTICLE_PAYLOAD }
+		},
+		{
 			id: 'x-reply-chain',
 			label: 'Reply chain',
 			prompt: 'Schedule a main thread and follow-up replies under x.replies.',
@@ -387,7 +395,7 @@ const CHANNEL_HUB_DESCRIPTIONS: Record<string, string> = {
 	youtube: 'Video uploads — title, privacy, and tags.',
 	tiktok: 'Direct video posts with privacy controls.',
 	linkedin: 'Profile and company Page text posts; Page global plugs.',
-	x: 'Text posts, reply threads, cross-account reposts, and global plugs.',
+	x: 'Tweets, publish as long-form X articles (HTML body), reply threads, cross-account reposts, and global plugs.',
 	devto: 'Markdown articles with title, tags, cover, series, and canonical URL.',
 	bluesky: 'Text posts, up to four images per post, one video per post, and follow-up replies.',
 	skool:

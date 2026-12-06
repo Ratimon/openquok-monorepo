@@ -58,8 +58,27 @@ export type PostResponse = {
     id: string;
     postId: string;
     releaseURL: string;
+    /** Provider publish phase; `'pending'` means the workflow must poll via {@link SocialProvider.checkPostStatus}. */
     status: string;
+    /** Opaque provider state for pending publish; not interpreted by generic code. */
+    pendingData?: unknown;
 };
+
+/**
+ * Returned by {@link SocialProvider.checkPostStatus} and {@link SocialProvider.finalizePost}.
+ *
+ * - `pending` — platform still processing; poll again later.
+ * - `ready` — processing finished; call `finalizePost` for remaining mutations.
+ * - `completed` — post fully published (`postId` / `releaseURL` set).
+ *
+ * After `finalizePost` mutations succeed on the platform, `checkPostStatus` must return
+ * `completed` (not `ready`) so retries do not duplicate publishes, unless the finalize step
+ * is idempotent.
+ */
+export type PendingCheckResponse =
+    | { status: "pending"; pendingData: unknown }
+    | { status: "ready"; pendingData: unknown }
+    | { status: "completed"; postId: string; releaseURL: string };
 
 export type PostDetails<T = unknown> = {
     id: string;
@@ -121,6 +140,18 @@ export interface ISocialMediaIntegration {
         postDetails: PostDetails[],
         integration: IntegrationRecord
     ): Promise<PostResponse[]>;
+
+    /**
+     * Like `post`, but may return `status: 'pending'` with `pendingData` for providers that
+     * upload or transcode asynchronously before the final publish step.
+     */
+    postPending?(
+        id: string,
+        accessToken: string,
+        postDetails: PostDetails[],
+        integration: IntegrationRecord
+    ): Promise<PostResponse[]>;
+
     comment?(
         id: string,
         postId: string,
@@ -229,4 +260,23 @@ export interface SocialProvider extends IAuthenticator, ISocialMediaIntegration 
      * `"No additional settings required"`.
      */
     settingsSchema?: () => unknown;
+
+    /**
+     * Poll async publish progress after `postPending`. Omit when the provider does not use pending publish.
+     */
+    checkPostStatus?(
+        accessToken: string,
+        pendingData: unknown,
+        integration: IntegrationRecord
+    ): Promise<PendingCheckResponse>;
+
+    /**
+     * Run remaining publish mutations after `checkPostStatus` returns `ready`.
+     * Pair with `postPending` / `checkPostStatus` on the same provider.
+     */
+    finalizePost?(
+        accessToken: string,
+        pendingData: unknown,
+        integration: IntegrationRecord
+    ): Promise<PendingCheckResponse>;
 }

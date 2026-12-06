@@ -1,8 +1,8 @@
 ---
 title: X
-description: OpenQuok MCP examples for X — tweets, media, and multi-part threads.
+description: OpenQuok MCP examples for X — tweets, long-form articles, media, and multi-part threads.
 order: 8
-lastUpdated: 2026-09-10
+lastUpdated: 2026-12-06
 ---
 
 <script>
@@ -14,9 +14,13 @@ import { Badge, Callout, CardGrid, LinkCard } from '$lib/ui/components/docs/mdx/
 | Property | Value |
 | --- | --- |
 | Provider identifier | <Badge text="x" variant="default" /> |
-| Max content length | 280 weighted (4000 when Verified) |
-| Required attachments | None — text-only posts publish |
-| OAuth setup | <a href="/docs/social-integration/x">X setup guide</a> |
+| Max content length | 280 weighted (4000 when Verified); **100,000** for articles |
+| Required attachments | None for standard posts; articles need title and status in settings |
+| Settings reference | <a href="/docs/public-api-providers/x">X provider settings</a> |
+
+<Callout type="note" title="Reply audience in settings">
+<p>To allow anyone to reply, <strong>omit</strong> <Badge text="who_can_reply_post" variant="param" />. Do not send <Badge text="everyone" variant="default" /> — OpenQuok ignores that value. Use <Badge text="following" variant="default" />, <Badge text="mentionedUsers" variant="default" />, <Badge text="subscribers" variant="default" />, or <Badge text="verified" variant="default" /> when you need a limit. <Badge text="subscribers" variant="default" /> and <Badge text="verified" variant="default" /> need X Premium on the connected account.</p>
+</Callout>
 
 ## Schedule a post to X
 
@@ -31,8 +35,25 @@ The agent calls <Badge text="integrationList" variant="default" />, optionally <
   "socialPost": [
     {
       "integration": "<x-integration-id>",
-      "postsAndComments": ["Excited to announce our new feature!"],
-      "settings": { "who_can_reply_post": "everyone" }
+      "postsAndComments": ["Excited to announce our new feature!"]
+    }
+  ]
+}
+```
+
+### Restrict who can reply
+
+Add <Badge text="settings" variant="param" /> only when you need a limit:
+
+```json
+{
+  "type": "schedule",
+  "date": "2026-06-27T10:00:00.000Z",
+  "socialPost": [
+    {
+      "integration": "<x-integration-id>",
+      "postsAndComments": ["Team-only update."],
+      "settings": { "who_can_reply_post": "following" }
     }
   ]
 }
@@ -50,8 +71,7 @@ The agent calls <Badge text="integrationList" variant="default" />, optionally <
     {
       "integration": "<x-integration-id>",
       "postsAndComments": ["Launch day."],
-      "attachments": ["https://example.com/launch.jpg"],
-      "settings": { "who_can_reply_post": "everyone" }
+      "attachments": ["https://example.com/launch.jpg"]
     }
   ]
 }
@@ -61,11 +81,78 @@ The agent calls <Badge text="integrationList" variant="default" />, optionally <
 <p>Instead of a public URL in your prompt, attach the image directly in your MCP client chat — then ask the agent to schedule the tweet with that file and your caption.</p>
 </Callout>
 
+## Schedule a long-form article (X Premium)
+
+> Schedule an X article for next Monday at 9am UTC with title "January ship notes", publish it on X (not a draft), body HTML with an opening paragraph and a section heading "What shipped", and use uploadFromUrl for a cover image.
+
+The connected X account must have X Premium article access. Use **one** string in <Badge text="postsAndComments" variant="param" /> for the HTML body. Pass article fields in <Badge text="settings" variant="param" />:
+
+```json
+{
+  "type": "schedule",
+  "date": "2026-06-30T09:00:00.000Z",
+  "socialPost": [
+    {
+      "integration": "<x-integration-id>",
+      "postsAndComments": [
+        "<p>We shipped three improvements this month.</p><h2>What shipped</h2><p>Scheduling, articles, and faster uploads.</p>"
+      ],
+      "settings": {
+        "post_type": "article",
+        "article_title": "January ship notes",
+        "article_status": "published",
+        "article_cover": { "path": "media/cover.jpg" }
+      }
+    }
+  ]
+}
+```
+
+<Callout type="warning" title="X Premium required">
+<p>Articles fail when the connected profile lacks article access on X. Reconnect the channel after the account has Premium.</p>
+</Callout>
+
+<Callout type="note" title="Articles vs threads">
+<p>Do not add extra strings to <Badge text="postsAndComments" variant="param" /> for an article unless you publish with <Badge text="article_status: published" variant="param" /> and you intend follow-up tweets. Extra strings become <Badge text="x.replies" variant="param" />. <strong>Draft</strong> articles cannot have replies. See <a href="/docs/public-api-providers/x#long-form-articles-x-premium">X provider settings — articles</a>.</p>
+</Callout>
+
+## Schedule an article as draft on X
+
+> Schedule an X Premium article for Friday at 9am UTC titled "February draft notes" with HTML body and save it as a **draft on X** (not on the public timeline). I will finish editing in X on the web later.
+
+Use <Badge text="type: schedule" variant="param" /> with a future <Badge text="date" variant="param" />. Set <Badge text="article_status: draft" variant="param" /> — not the same as an OpenQuok-only draft row. At the due time OpenQuok creates the article in the X drafts flow.
+
+```json
+{
+  "type": "schedule",
+  "date": "2026-06-27T09:00:00.000Z",
+  "socialPost": [
+    {
+      "integration": "<x-integration-id>",
+      "postsAndComments": [
+        "<p>Work in progress.</p><h2>Outline</h2><p>Polish in the X app before publishing.</p>"
+      ],
+      "settings": {
+        "post_type": "article",
+        "article_title": "February draft notes",
+        "article_status": "draft"
+      }
+    }
+  ]
+}
+```
+
+<Callout type="note" title="Not for standard tweets">
+<p>Only <strong>Article</strong> mode supports a draft on X. Regular tweets cannot be scheduled into the X compose draft tray through OpenQuok. That draft is available on <strong>X for web</strong>, not in the X <strong>mobile</strong> app — see <a href="/docs/public-api-providers/x#openquok-draft-vs-scheduled-vs-draft-on-x">X provider settings</a>.</p>
+</Callout>
+
+Terminology: <a href="/docs/public-api-providers/x#openquok-draft-vs-scheduled-vs-draft-on-x">OpenQuok draft vs scheduled vs draft on X</a>.
+
 ## Create a thread
 
 > Draft a three-part X thread: hook, two lessons learned, and a call to action.
 
-Add multiple items to <Badge text="postsAndComments" variant="param" /> — the first string is the root tweet; the rest become replies:
+Add multiple items to <Badge text="postsAndComments" variant="param" />. The first string is the root tweet. The rest become same-account replies (with <Badge text="delaySeconds: 0" variant="param" /> unless you set <Badge text="x.replies" variant="param" /> in settings):
 
 ```json
 {
@@ -78,8 +165,7 @@ Add multiple items to <Badge text="postsAndComments" variant="param" /> — the 
         "Thread: 5 things I learned this week",
         "1. Consistency beats intensity",
         "2. Start before you're ready"
-      ],
-      "settings": { "who_can_reply_post": "everyone" }
+      ]
     }
   ]
 }
@@ -180,6 +266,7 @@ Call <Badge text="plugsActivate" variant="default" /> with <Badge text="activate
 ## Related
 
 <CardGrid>
+<LinkCard title="X provider settings" description="post_type, articles, reply audience, and x.replies field tables" href="/docs/public-api-providers/x" />
 <LinkCard title="X setup" description="OAuth 1.0a Native App credentials and callback URLs" href="/docs/social-integration/x" />
 <LinkCard title="CLI examples" description="openquok posts:create recipes for threads and analytics" href="/docs/cli-examples/x" />
 <LinkCard title="Cross-account plugs" description="Other connected X accounts repost after publish" href="/docs/automations/cross-account-plugs" />

@@ -8,9 +8,15 @@ import {
 	buildComposerMentionExtension,
 	type ComposerMentionExtensionConfig
 } from '$lib/ui/components/posts/composer-editor/buildComposerMentionExtension';
+import { ComposerInlineImage } from '$lib/ui/components/posts/composer-editor/composerInlineImageExtension';
 import { validateComposerLinkHref } from '$lib/ui/components/posts/composer-editor/validateComposerLinkHref';
 
 export type { ComposerMentionExtensionConfig };
+
+export type BuildComposerEditorExtensionsOptions = {
+	/** Enable inline `<img>` for X long-form articles. */
+	inlineImages?: boolean;
+};
 
 const HISTORY_DEPTH = 100;
 const HISTORY_GROUP_DELAY_MS = 100;
@@ -51,7 +57,8 @@ const richStarterKit = StarterKit.configure({
 export function buildComposerEditorExtensions(
 	mode: IntegrationEditorMode,
 	placeholder = 'Write something…',
-	mentionConfig: ComposerMentionExtensionConfig | null = null
+	mentionConfig: ComposerMentionExtensionConfig | null = null,
+	options?: BuildComposerEditorExtensionsOptions
 ): Extensions {
 	const placeholderExt = Placeholder.configure({ placeholder });
 	const history = historyExtension();
@@ -61,6 +68,9 @@ export function buildComposerEditorExtensions(
 	}
 
 	const extensions: Extensions = [richStarterKit, placeholderExt, history];
+	if (options?.inlineImages) {
+		extensions.push(ComposerInlineImage);
+	}
 	const mentionExtension = mentionConfig ? buildComposerMentionExtension(mentionConfig) : null;
 	if (mentionExtension) extensions.push(mentionExtension);
 

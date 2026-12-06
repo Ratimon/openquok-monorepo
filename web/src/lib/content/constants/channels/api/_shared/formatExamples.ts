@@ -28,6 +28,7 @@ import threadsWithImage from '$openquok-core-examples/threads-with-image.json?ra
 import tiktokPhotoCarousel from '$openquok-core-examples/tiktok-photo-carousel.json?raw';
 import tiktokUploadInbox from '$openquok-core-examples/tiktok-upload-inbox.json?raw';
 import tiktokVideoDirectPost from '$openquok-core-examples/tiktok-video-direct-post.json?raw';
+import xArticle from '$openquok-core-examples/x-article.json?raw';
 import xCrossAccountRepost from '$openquok-core-examples/x-cross-account-repost.json?raw';
 import xFollowUpReplies from '$openquok-core-examples/x-follow-up-replies.json?raw';
 import xFollowUpReplyWithImage from '$openquok-core-examples/x-follow-up-reply-with-image.json?raw';
@@ -118,6 +119,12 @@ const X_ROWS = [
 		id: 'tweet',
 		label: 'Tweet',
 		requestJson: X_TEXT_TWEET_JSON
+	},
+	{
+		id: 'article',
+		label: 'Article',
+		requestJson: xArticle,
+		sourceFile: 'x-article.json'
 	},
 	{
 		id: 'thread',

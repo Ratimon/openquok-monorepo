@@ -482,6 +482,7 @@ export class PostsService {
                     provider,
                     additionalSettings: integrationRowById.get(integrationId)?.additional_settings,
                     mainMessage: publishMessage,
+                    mainRawMessage: rawMessage,
                     providerSettings: providerSettingsByIntegrationId?.[integrationId],
                 });
                 if (captionError) {

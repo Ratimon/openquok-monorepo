@@ -10,7 +10,9 @@
 	import LinkedInPreview from '$lib/ui/components/posts/providers/linkedin/LinkedInPreview.svelte';
 	import ThreadsPreview from '$lib/ui/components/posts/providers/threads/ThreadsPreview.svelte';
 	import TiktokPreview from '$lib/ui/components/posts/providers/tiktok/TiktokPreview.svelte';
-	import XPreview from '$lib/ui/components/posts/providers/x/XPreview.svelte';
+	import XPreview, {
+		type XHtmlBodyPreviewMode
+	} from '$lib/ui/components/posts/providers/x/XPreview.svelte';
 	import YoutubePreview from '$lib/ui/components/posts/providers/youtube/YoutubePreview.svelte';
 	import DevtoPreview from '$lib/ui/components/posts/providers/devto/DevtoPreview.svelte';
 	import RedditPreview from '$lib/ui/components/posts/providers/reddit/RedditPreview.svelte';
@@ -35,6 +37,10 @@
 		/** Per-channel provider settings used by previews that render title/cover/tags. */
 		providerSettings?: Record<string, unknown>;
 		crossAccountPlugs?: CrossAccountPlugPreviewItem[];
+		/** X articles / HTML composer bodies — forwarded to {@link XPreview}. */
+		xHtmlBodyPreviewMode?: XHtmlBodyPreviewMode;
+		/** Blob preview for deferred X / YouTube / Dev.to cover images until draft save. */
+		providerDeferredCoverPreviewUrl?: string | null;
 	};
 
 	let {
@@ -49,7 +55,9 @@
 		previewMetaLabel = null,
 		weightedCharCount,
 		providerSettings = {},
-		crossAccountPlugs = []
+		crossAccountPlugs = [],
+		xHtmlBodyPreviewMode = 'formatted',
+		providerDeferredCoverPreviewUrl = null
 	}: Props = $props();
 
 	const identifier = $derived((channel?.identifier ?? '').toLowerCase());
@@ -123,6 +131,7 @@
 		{threadFinisher}
 		{previewMetaLabel}
 		{providerSettings}
+		thumbnailPreviewUrlOverride={providerDeferredCoverPreviewUrl}
 	/>
 {:else if identifier === 'tiktok'}
 	<TiktokPreview
@@ -162,6 +171,8 @@
 		{previewMetaLabel}
 		{providerSettings}
 		crossAccountPlugs={effectiveCrossAccountPlugs}
+		htmlBodyPreviewMode={xHtmlBodyPreviewMode}
+		articleCoverPreviewUrlOverride={providerDeferredCoverPreviewUrl}
 	/>
 {:else if identifier === 'bluesky'}
 	<BlueskyPreview
@@ -186,6 +197,7 @@
 		{threadFinisher}
 		{previewMetaLabel}
 		{providerSettings}
+		coverPreviewUrlOverride={providerDeferredCoverPreviewUrl}
 	/>
 {:else if identifier === 'skool'}
 	<SkoolPreview

@@ -74,6 +74,36 @@ openquok posts:create -c "…" -s "2026-01-01T12:00:00Z" -i "<uuid>" -m "$(media
 
 Verify upload stdout with `jq` (require `data.id` and `data.filePath`). Pass `filePath` as `media[].path`. Use `openquok upload` for local videos (it switches to direct-to-storage multipart above ~4 MB). Do not `curl` `POST /public/upload` for clips over ~4 MB — the hosted API returns HTTP 413. Remote assets: `openquok upload-from-url "https://…"`.
 
+**3 — Platform handoff (confirm or warn before `posts:create`).** OpenQuok `-t draft` / `"status": "draft"` is a **workspace** row only — nothing is sent to a social network until you **schedule** (and for Reddit, scheduling still does not auto-post). Below: **choices** you must confirm (X, TikTok) and **mandatory member handoff** you must disclose (Reddit).
+
+| Channel | Handoff | Settings / action |
+| --- | --- | --- |
+| **X** long-form article | User **chooses** draft in the **X app** vs publish on the **timeline** | `post_type: article` + `article_status: draft` \| `published` (+ `article_title`). Standard tweets have no X compose-draft tray via OpenQuok. |
+| **TikTok** | User **chooses** **creator inbox** vs **direct to profile** | `content_posting_method: UPLOAD` \| `DIRECT_POST`. Private profile draft (add sound, then go public) is `DIRECT_POST` + `privacy_level: SELF_ONLY` — not the same as inbox. |
+| **Reddit** | **Member handoff** (not a setting) — OpenQuok **never** posts from the server | At due time the row becomes **AWAITING_MEMBER**. A human submits on **reddit.com** (clicks Post), then marks complete in OpenQuok. Recommend the **browser extension** for copy, open submit, autofill, and media download. |
+
+**X / TikTok — when to ask:** schedule or publish to X or TikTok without a clear handoff choice in the same thread. **Do not** run `posts:create` until they answer.
+
+**Skip the X/TikTok ask** when they already said: inbox / `UPLOAD`, direct post / `DIRECT_POST`, `SELF_ONLY`, X article + draft or published / `article_status`, or standard X tweet only. Also skip when they only want an **OpenQuok** draft (`-t draft`) — clarify that is not an X, TikTok, or Reddit publish yet.
+
+**If X and unclear whether they want an article:** ask standard **post (tweet)** vs **Premium article** first; if article, ask **draft on X** vs **published on timeline**.
+
+**Reddit — always warn** before `posts:create` (and remind after success). Do not imply the post will appear on Reddit when the CLI returns. Skip repeating the full extension pitch only if they already confirmed they use the extension or will complete handoff in the dashboard without it.
+
+**Fill-in question (X article — one message before create):**
+
+> For this scheduled X **article**, should it land as a **draft in the X app** (`article_status: draft`) so you can edit and publish from X later, or **publish on your timeline** when the due time hits (`article_status: published`)? (OpenQuok **Save as draft** / `-t draft` only keeps the row here — it does not create an X draft.)
+
+**Fill-in question (TikTok — one message before create):**
+
+> For this TikTok post, should OpenQuok **send it to your creator inbox** (`UPLOAD` — you finish sound/edits in the app) or **post directly to your profile** (`DIRECT_POST`)? If you need a **private profile draft** first (add trending audio, then switch public), say that — that is `DIRECT_POST` with `privacy_level: SELF_ONLY`, not inbox upload.
+
+**Fill-in notice (Reddit — before create, and again after schedule):**
+
+> Reddit posts **do not auto-publish** from OpenQuok. When this row is due, status becomes **awaiting member** — you (or a teammate) open reddit.com, submit the post yourself, then mark it complete in the dashboard. Install the **OpenQuok browser extension** to speed that up (copy, open submit, autofill, download attachments): [openquok.com/browser-extension](https://www.openquok.com/browser-extension). Store installs: [Chrome](https://chromewebstore.google.com/detail/openquok-social-media-sch/diloknijkhhggpfhenpoccnjbcjdoedn) · [Edge](https://microsoftedge.microsoft.com/addons/detail/openquok-social-media-sc/jgcefbibloanooalkjkgafakgkpbcdmn) · [Firefox](https://addons.mozilla.org/en-US/firefox/addon/openquok-scheduler-directory/).
+
+Recipes: [resources/x-examples.md](./resources/x-examples.md), [resources/tiktok-examples.md](./resources/tiktok-examples.md#inbox-vs-private-draft), [resources/reddit-examples.md](./resources/reddit-examples.md).
+
 ---
 
 ## Authentication
@@ -119,6 +149,7 @@ Details: [resources/command-reference.md](./resources/command-reference.md#authe
 | 2 | `openquok integrations:groups` when the workspace uses business profiles; then `integrations:list` (optionally `--group <id>`) → `integrations:settings <uuid>` per channel |
 | 3 | `integrations:trigger <uuid> <method> -d '{}'` when `output.tools` requires it |
 | 4 | `upload` / `upload-from-url` for media; ask user for file or direct image URL if missing in chat |
+| 4b | **Rule 3:** confirm X/TikTok handoff when unspecified; **warn** on Reddit member + extension handoff before and after `posts:create` |
 | 5 | `posts:create` / `posts:status` / `posts:reschedule`; use `posts:status` to flip draft ↔ scheduled at the same time; use `posts:reschedule` to move the publish slot; agent drafts: `-t draft` + `--note`; TikTok inbox/private drafts: `--note` with finish-in-app checklist; update with `posts:review-todo` |
 | 6 | `analytics:platform` / `analytics:post` with `-d 7` \| `30` \| `90` |
 | 7 | Missing release id: `posts:missing` → `posts:connect --release-id` |
@@ -213,11 +244,11 @@ Provider settings overview: [resources/provider-settings.md](./resources/provide
 | TikTok | `tiktok` | direct publish, inbox upload (`UPLOAD`), private `SELF_ONLY` drafts, privacy, toggles, analytics | [tiktok-examples.md](./resources/tiktok-examples.md) |
 | LinkedIn | `linkedin` | personal profile posts, images, video, text comments, internal plugs | [linkedin-examples.md](./resources/linkedin-examples.md) |
 | LinkedIn Page | `linkedin-page` | Page picker, document carousel, internal + global plugs, Page + post analytics | [linkedin-page-examples.md](./resources/linkedin-page-examples.md) |
-| X | `x` | text/media, thread replies, finisher, reply settings, internal + global plugs, analytics | [x-examples.md](./resources/x-examples.md) |
+| X | `x` | text/media, Premium HTML articles (`post_type`, `article_*`, schedule `article_status: draft` for X app drafts vs `published` on timeline), thread replies, finisher, reply settings, internal + global plugs, analytics | [x-examples.md](./resources/x-examples.md) |
 | Dev.to | `devto` | markdown article, title/tags/cover/canonical/org/series, `tags` + `organizations` tools, analytics | [devto-examples.md](./resources/devto-examples.md) |
 | Bluesky | `bluesky` | text/media (≤4 images or 1 MP4), follow-up replies (`bluesky.replies`), mentions | [bluesky-examples.md](./resources/bluesky-examples.md) |
 | Skool | `skool` | title/group/label, images, follow-up comments (`skool.replies`); extension connect in dashboard | [skool-examples.md](./resources/skool-examples.md) |
-| Reddit | `reddit` | markdown body, optional subreddit/title, media handoff; manual dashboard connect; **awaiting member** at due time — no server publish | [reddit-examples.md](./resources/reddit-examples.md) |
+| Reddit | `reddit` | markdown body, optional subreddit/title, media handoff; manual dashboard connect; **awaiting member** at due time — Rule 3 extension notice; no server publish | [reddit-examples.md](./resources/reddit-examples.md) |
 
 Threads publish failures: [threads-publish.md](./resources/threads-publish.md).
 
@@ -249,4 +280,5 @@ Threads publish failures: [threads-publish.md](./resources/threads-publish.md).
 | Analytics rejected | `-d` must be **7**, **30**, or **90** |
 | Env key ignored | `auth:logout` if disk credentials exist |
 | Old CLI / wrong verify host | Compare `openquok --version` with the current release on the [CLI package page](https://www.npmjs.com/package/@openquok/auto-cli); reinstall or upgrade the binary there — skill install does not update it |
-| Reddit still not published after `posts:create` | Expected — due rows stay **AWAITING_MEMBER** until a member posts on reddit.com and marks complete; extension optional ([reddit-examples.md](./resources/reddit-examples.md)) |
+| Reddit still not published after `posts:create` | Expected — Rule 3: remind user of member handoff + extension links ([reddit-examples.md](./resources/reddit-examples.md)); row stays **AWAITING_MEMBER** until someone posts on reddit.com and marks complete |
+| Post went live but user wanted X/TikTok draft or inbox | Rule 3: ask before create — X `article_status: draft` vs `published`; TikTok `UPLOAD` vs `DIRECT_POST` (private draft = `SELF_ONLY` + direct) |

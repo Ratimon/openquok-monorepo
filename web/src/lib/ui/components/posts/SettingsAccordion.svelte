@@ -6,6 +6,9 @@
 		DevtoTagOption,
 		TiktokContentPostingMethod,
 		TiktokPrivacyLevel,
+		XArticleCover,
+		XArticleStatus,
+		XPostType,
 		XReplySetting,
 		YoutubeTagOption
 	} from '$lib/ui/components/posts/providers/provider.types';
@@ -79,6 +82,10 @@
 			crossAccountPlugs?: CrossAccountPlugState[];
 		};
 		x: {
+			postType?: XPostType;
+			articleTitle?: string;
+			articleStatus?: XArticleStatus;
+			articleCover?: XArticleCover;
 			whoCanReplyPost?: XReplySetting;
 			communityUrl?: string;
 			madeWithAi?: boolean;
@@ -146,6 +153,9 @@
 		crossAccountPlugDefinitionsOverride?: CrossAccountPlugDefinition[];
 		/** Landing cross-account bento: only render cross-account plug controls. */
 		panelScope?: 'full' | 'crossAccountPlugsOnly';
+		deferredCoverPreviewUrl?: string | null;
+		onStageDeferredProviderCover?: (file: File) => void;
+		onClearDeferredProviderCover?: () => void;
 	};
 
 	let {
@@ -160,7 +170,10 @@
 		embedded = false,
 		compactEditors = false,
 		crossAccountPlugDefinitionsOverride = undefined,
-		panelScope = 'full'
+		panelScope = 'full',
+		deferredCoverPreviewUrl = null,
+		onStageDeferredProviderCover = undefined,
+		onClearDeferredProviderCover = undefined
 	}: Props = $props();
 
 	const identifier = $derived((channel.identifier ?? '').toLowerCase());
@@ -203,6 +216,10 @@
 	let liCrossAccountPlugs = $state<CrossAccountPlugState[]>([]);
 	let xCrossAccountPlugs = $state<CrossAccountPlugState[]>([]);
 
+	let xPostType = $state<XPostType>('post');
+	let xArticleTitle = $state('');
+	let xArticleStatus = $state<XArticleStatus | ''>('');
+	let xArticleCover = $state<XArticleCover | undefined>(undefined);
 	let xWhoCanReply = $state<XReplySetting | ''>('');
 	let xCommunityUrl = $state('');
 	let xMadeWithAi = $state(false);
@@ -390,6 +407,17 @@
 			liCrossAccountPlugs = [];
 		}
 		if (s.x && typeof s.x === 'object') {
+			const pt = (s.x as { postType?: unknown }).postType;
+			xPostType = pt === 'article' ? 'article' : 'post';
+			xArticleTitle =
+				typeof (s.x as { articleTitle?: unknown }).articleTitle === 'string'
+					? (s.x as { articleTitle: string }).articleTitle
+					: '';
+			const as = (s.x as { articleStatus?: unknown }).articleStatus;
+			xArticleStatus = as === 'draft' || as === 'published' ? as : '';
+			const cover = (s.x as { articleCover?: { path?: string } }).articleCover;
+			xArticleCover =
+				cover && typeof cover.path === 'string' ? { path: cover.path } : undefined;
 			const who = (s.x as { whoCanReplyPost?: unknown }).whoCanReplyPost;
 			xWhoCanReply =
 				who === 'following' ||
@@ -414,6 +442,31 @@
 				: [];
 		} else {
 			const flat = s as Record<string, unknown>;
+			const flatPostType = flat.post_type ?? flat.postType;
+			xPostType = flatPostType === 'article' ? 'article' : 'post';
+			xArticleTitle =
+				typeof flat.article_title === 'string'
+					? flat.article_title
+					: typeof flat.articleTitle === 'string'
+						? flat.articleTitle
+						: '';
+			const flatArticleStatus = flat.article_status ?? flat.articleStatus;
+			xArticleStatus =
+				flatArticleStatus === 'draft' || flatArticleStatus === 'published'
+					? flatArticleStatus
+					: '';
+			const flatCover = flat.article_cover ?? flat.articleCover;
+			if (typeof flatCover === 'string' && flatCover.trim()) {
+				xArticleCover = { path: flatCover.trim() };
+			} else if (
+				flatCover &&
+				typeof flatCover === 'object' &&
+				typeof (flatCover as { path?: string }).path === 'string'
+			) {
+				xArticleCover = { path: (flatCover as { path: string }).path };
+			} else {
+				xArticleCover = undefined;
+			}
 			const flatWho = flat.who_can_reply_post ?? flat.whoCanReplyPost;
 			xWhoCanReply =
 				flatWho === 'following' ||
@@ -573,14 +626,21 @@
 			const activeXCrossPlugs = xCrossAccountPlugs.filter(
 				(p) => p.enabled && p.integrationIds.length > 0
 			);
+			const articleMode = xPostType === 'article';
+			const title = xArticleTitle.trim();
 			next = {
 				x: {
-					...(xWhoCanReply ? { whoCanReplyPost: xWhoCanReply } : {}),
-					communityUrl: xCommunityUrl.trim(),
-					...(xMadeWithAi ? { madeWithAi: true } : {}),
-					...(xPaidPartnership ? { paidPartnership: true } : {}),
-					enabled: xFinisherEnabled,
-					message: xFinisherMessage,
+					postType: xPostType,
+					...(articleMode && title ? { articleTitle: title } : {}),
+					...(articleMode ? { articleStatus: xArticleStatus || 'published' } : {}),
+					...(articleMode && xArticleCover?.path ? { articleCover: xArticleCover } : {}),
+					...(!articleMode && xWhoCanReply ? { whoCanReplyPost: xWhoCanReply } : {}),
+					...(!articleMode ? { communityUrl: xCommunityUrl.trim() } : {}),
+					...(!articleMode && xMadeWithAi ? { madeWithAi: true } : {}),
+					...(!articleMode && xPaidPartnership ? { paidPartnership: true } : {}),
+					...(!articleMode
+						? { enabled: xFinisherEnabled, message: xFinisherMessage }
+						: { enabled: false, message: xFinisherMessage }),
 					...(activeXCrossPlugs.length ? { crossAccountPlugs: activeXCrossPlugs } : {})
 				}
 			};
@@ -702,6 +762,9 @@
 			{organizationId}
 			{uploadUid}
 			{disabled}
+			{deferredCoverPreviewUrl}
+			onStageDeferredCover={onStageDeferredProviderCover}
+			onClearDeferredCover={onClearDeferredProviderCover}
 		/>
 	{:else if identifier === 'tiktok'}
 		<TiktokSettings
@@ -736,18 +799,30 @@
 	{:else if identifier === 'x'}
 		{#if panelScope !== 'crossAccountPlugsOnly'}
 			<XSettings
+				bind:postType={xPostType}
+				bind:articleTitle={xArticleTitle}
+				bind:articleStatus={xArticleStatus}
+				bind:articleCover={xArticleCover}
 				bind:whoCanReplyPost={xWhoCanReply}
 				bind:communityUrl={xCommunityUrl}
 				bind:madeWithAi={xMadeWithAi}
 				bind:paidPartnership={xPaidPartnership}
-			/>
-			<ThreadFinisher
-				bind:enabled={xFinisherEnabled}
-				bind:message={xFinisherMessage}
+				{organizationId}
+				{uploadUid}
 				{disabled}
-				compact={compactEditors}
-				softCharLimit={280}
+				{deferredCoverPreviewUrl}
+				onStageDeferredCover={onStageDeferredProviderCover}
+				onClearDeferredCover={onClearDeferredProviderCover}
 			/>
+			{#if xPostType !== 'article'}
+				<ThreadFinisher
+					bind:enabled={xFinisherEnabled}
+					bind:message={xFinisherMessage}
+					{disabled}
+					compact={compactEditors}
+					softCharLimit={280}
+				/>
+			{/if}
 		{/if}
 		<CrossAccountPlugs
 			currentChannel={channel}
@@ -767,6 +842,9 @@
 			bind:mainImage={dtMainImage}
 			{organizationId}
 			integrationId={channel.id}
+			{deferredCoverPreviewUrl}
+			onStageDeferredCover={onStageDeferredProviderCover}
+			onClearDeferredCover={onClearDeferredProviderCover}
 			{uploadUid}
 			{disabled}
 		/>

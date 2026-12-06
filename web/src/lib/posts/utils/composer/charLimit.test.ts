@@ -9,6 +9,7 @@ import {
 } from '$lib/posts/utils/composer/charLimit';
 import { BLUESKY_MAX_GRAPHEMES } from '$lib/posts/utils/composer/blueskyGraphemeLength';
 import {
+	X_ARTICLE_MAX_CHARACTERS,
 	X_STANDARD_MAX_CHARACTERS,
 	X_VERIFIED_MAX_CHARACTERS
 } from '$lib/posts/utils/composer/xWeightedLength';
@@ -53,6 +54,14 @@ describe('maxCharactersForChannel', () => {
 		expect(maxCharactersForChannel(channel({ id: 'bs-1', identifier: 'bluesky' }))).toBe(
 			BLUESKY_MAX_GRAPHEMES
 		);
+	});
+
+	it('returns 100k for X articles', () => {
+		expect(
+			maxCharactersForChannel(channel({ id: 'x-1', identifier: 'x', editor: 'html' }), {
+				x: { postType: 'article' }
+			})
+		).toBe(X_ARTICLE_MAX_CHARACTERS);
 	});
 });
 

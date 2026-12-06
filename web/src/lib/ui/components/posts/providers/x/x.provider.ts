@@ -10,7 +10,10 @@ import {
 	xWeightedLength
 } from '$lib/posts/utils/composer/xWeightedLength';
 
-import { readXLaunchSettings } from '$lib/ui/components/posts/providers/x/xLaunchSettings';
+import {
+	isXArticleLaunchSettings,
+	readXLaunchSettings
+} from '$lib/ui/components/posts/providers/x/xLaunchSettings';
 
 export const X_MAX_IMAGES = 4;
 export const X_MAX_VIDEO_DURATION_SECONDS = 140;
@@ -54,21 +57,42 @@ export function checkXLaunchMediaValidity(
 	media: { path: string }[],
 	settings: XLaunchProviderSettings
 ): true | string {
-	if (media.length > X_MAX_IMAGES) {
+	const articleMode = isXArticleLaunchSettings(settings);
+
+	if (articleMode) {
+		if (!settings.articleTitle?.trim()) {
+			return 'X article title is required when post type is article.';
+		}
+		if (!settings.articleStatus) {
+			return 'X article status (draft or published) is required when post type is article.';
+		}
+		const hasVideo = media.some((m) => isVideoPath(m.path));
+		if (hasVideo) {
+			return 'X articles only support images.';
+		}
+		for (const item of media) {
+			if (isVideoPath(item.path)) continue;
+			if (mediaExtFromPath(item.path) === 'gif') {
+				return 'GIF images are not supported on X articles.';
+			}
+		}
+	} else if (media.length > X_MAX_IMAGES) {
 		return `X allows up to ${X_MAX_IMAGES} images or one video per post.`;
 	}
 
 	const hasVideo = media.some((m) => isVideoPath(m.path));
 	const hasImage = media.some((m) => isImagePath(m.path));
 
-	if (hasVideo && hasImage) {
-		return 'X does not support mixing images and video in one post.';
-	}
-	if (hasVideo && media.length > 1) {
-		return 'X allows one video per post.';
+	if (!articleMode) {
+		if (hasVideo && hasImage) {
+			return 'X does not support mixing images and video in one post.';
+		}
+		if (hasVideo && media.length > 1) {
+			return 'X allows one video per post.';
+		}
 	}
 
-	if (settings.communityUrl?.trim()) {
+	if (settings.communityUrl?.trim() && !articleMode) {
 		const id = settings.communityUrl.match(/\/communities\/(\d+)/i)?.[1] ?? settings.communityUrl.trim();
 		if (!/^\d+$/.test(id) && !settings.communityUrl.includes('communities/')) {
 			return 'Community URL must be a valid X community link.';
@@ -92,7 +116,17 @@ export const xProvider: LaunchProviderConfig = {
 	postComment: 'POST',
 	checkValidity: (ctx) => {
 		const { media, settings } = xCheckContext(ctx);
-		return checkXLaunchMediaValidity(media, settings);
+		const sync = checkXLaunchMediaValidity(media, settings);
+		if (sync !== true) return sync;
+
+		if (
+			isXArticleLaunchSettings(settings) &&
+			settings.articleStatus === 'draft' &&
+			ctx.threadReplies?.some((reply) => (reply.message ?? '').trim().length > 0)
+		) {
+			return 'A draft X article cannot have thread replies; publish the article or remove follow-ups.';
+		}
+		return true;
 	},
 	checkValidityAsync: async (ctx) => {
 		const { media, settings } = xCheckContext(ctx);

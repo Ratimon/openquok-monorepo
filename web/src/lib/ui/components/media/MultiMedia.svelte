@@ -34,6 +34,8 @@
 		guestMode?: boolean;
 		/** Signed-in composer: open alt / video poster settings for strip item at index. */
 		onOpenComposerMediaSettings?: (index: number) => void;
+		/** X articles: insert strip image into the HTML body. */
+		onInsertInlineImageInBody?: (index: number) => void;
 	};
 
 	let {
@@ -48,7 +50,8 @@
 		publishDateIso = null,
 		maxMediaItems = null,
 		guestMode = false,
-		onOpenComposerMediaSettings
+		onOpenComposerMediaSettings,
+		onInsertInlineImageInBody
 	}: Props = $props();
 
 	let previewUrl = $state('');
@@ -390,6 +393,21 @@
 								<AbstractIcon name={icons.ChevronDown.name} class="size-4" width="16" height="16" />
 							</button>
 						</div>
+						{#if typeof onInsertInlineImageInBody === 'function' && !isVideo}
+							<button
+								type="button"
+								class="bg-base-100/95 text-base-content ring-base-100 absolute bottom-1 left-1 z-[2] flex h-6 w-6 items-center justify-center rounded-full shadow-sm ring-2 hover:bg-base-100"
+								disabled={disabled}
+								onclick={(e) => {
+									e.stopPropagation();
+									onInsertInlineImageInBody(index);
+								}}
+								aria-label="Insert in article body"
+								title="Insert in article body"
+							>
+								<AbstractIcon name={icons.Image.name} class="size-3.5" width="14" height="14" />
+							</button>
+						{/if}
 						{#if settingsAvailable}
 							<button
 								type="button"

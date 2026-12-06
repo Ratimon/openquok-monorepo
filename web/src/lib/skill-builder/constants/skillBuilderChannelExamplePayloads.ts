@@ -230,6 +230,24 @@ export const X_TEXT_ONLY_PAYLOAD = {
 	integrationIds: ['<integration-id>']
 } as const;
 
+export const X_ARTICLE_PAYLOAD = {
+	scheduledAt: '2026-01-15T10:00:00.000Z',
+	status: 'scheduled',
+	body: '<p>Opening paragraph for the article.</p><h2>Section</h2><p>More detail in HTML.</p>',
+	integrationIds: ['<integration-id>'],
+	providerSettingsByIntegrationId: {
+		'<integration-id>': {
+			post_type: 'article',
+			article_title: 'Ship notes for January',
+			article_status: 'published',
+			article_cover: {
+				id: '<media-id>',
+				path: 'media/cover.jpg'
+			}
+		}
+	}
+} as const;
+
 export const X_REPLY_CHAIN_PAYLOAD = {
 	scheduledAt: '2026-01-01T12:00:00.000Z',
 	status: 'scheduled',

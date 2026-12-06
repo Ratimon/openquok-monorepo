@@ -70,6 +70,11 @@ import type { UpsertSetPresenter } from '$lib/sets/UpsertSet.presenter.svelte';
 
 import { getLaunchProviderConfig } from '$lib/ui/components/posts/providers';
 import {
+	isXArticleLaunchSettings,
+	readXLaunchSettings
+} from '$lib/ui/components/posts/providers/x/xLaunchSettings';
+import { usesRichComposerEditor } from '$lib/ui/components/posts/composer-editor';
+import {
 	composerBodyForEditorMode,
 	computeSoftCharLimitAcrossSelected,
 	createComposerTextHistory,
@@ -83,7 +88,15 @@ import {
 	type ComposerTextHistory,
 	type ComposerTextSnapshot
 } from '$lib/posts/utils/composer';
+import {
+	buildProviderCoverPathPatch,
+	createDeferredProviderCoverPending,
+	deferredProviderCoverKindForIdentifier,
+	type DeferredProviderCoverPending,
+	revokeDeferredProviderCoverPending
+} from '$lib/posts/utils/composer/deferredProviderCover';
 import { revokeLocalMediaPreviewUrls } from '$lib/posts/utils/composer/mediaDrop';
+import { uploadSocialPostComposerMediaFiles } from '$lib/posts/Post.repository.svelte';
 import {
 	datetimeLocalToIso,
 	isoToDatetimeLocalValue,
@@ -155,6 +168,8 @@ export class CreateSocialPostPresenter {
 	customEditingUnlocked = $state(false);
 	settingsOpen = $state(false);
 	providerSettingsByIntegrationId = $state<Record<string, Record<string, unknown>>>({});
+	/** Staged cover/thumbnail files (X article, YouTube, Dev.to) until draft save or schedule. */
+	deferredProviderCoversByIntegrationId = $state<Record<string, DeferredProviderCoverPending>>({});
 
 	globalBody = $state('');
 	bodiesByIntegrationId = $state<Record<string, string>>({});
@@ -209,14 +224,35 @@ export class CreateSocialPostPresenter {
 		})
 	);
 
+	focusedXLaunchSettings = $derived(
+		readXLaunchSettings(
+			this.focusedIntegrationId
+				? (this.providerSettingsByIntegrationId[this.focusedIntegrationId] ?? {})
+				: {}
+		)
+	);
+
+	composerInlineImagesEnabled = $derived(
+		this.mode === 'custom' &&
+			!this.editorLocked &&
+			this.customEditingUnlocked &&
+			(this.focusedProviderIdentifier ?? '').toLowerCase() === 'x' &&
+			isXArticleLaunchSettings(this.focusedXLaunchSettings) &&
+			usesRichComposerEditor(this.composerEditorMode)
+	);
+
 	softCharLimit = $derived.by(() => {
 		if (this.mode === 'global' && this.selectedIds.length > 0) {
 			return computeSoftCharLimitAcrossSelected({
 				selectedIds: this.selectedIds,
-				baseSocialChannelsVm: this.baseSocialChannelsVm
+				baseSocialChannelsVm: this.baseSocialChannelsVm,
+				providerSettingsByIntegrationId: this.providerSettingsByIntegrationId
 			});
 		}
-		return maxCharactersForChannel(this.focusedChannelVm);
+		const settings = this.focusedIntegrationId
+			? (this.providerSettingsByIntegrationId[this.focusedIntegrationId] ?? {})
+			: {};
+		return maxCharactersForChannel(this.focusedChannelVm, settings);
 	});
 	minimumCharacters = $derived(this.providerConfig.minimumCharacters);
 	postComment = $derived(this.providerConfig.postComment);
@@ -250,7 +286,9 @@ export class CreateSocialPostPresenter {
 		stripComposerBodyForEditor(this.composerEditorMode, this.editorBody)
 	);
 	usesWeightedCharCount = $derived.by(() => {
-		if ((this.focusedProviderIdentifier ?? '').toLowerCase() === 'x') return true;
+		if ((this.focusedProviderIdentifier ?? '').toLowerCase() === 'x') {
+			return !isXArticleLaunchSettings(this.focusedXLaunchSettings);
+		}
 		return (
 			this.mode === 'global' &&
 			this.selectedIds.length > 0 &&
@@ -267,6 +305,12 @@ export class CreateSocialPostPresenter {
 		);
 	});
 	charCount = $derived.by(() => {
+		if (
+			(this.focusedProviderIdentifier ?? '').toLowerCase() === 'x' &&
+			isXArticleLaunchSettings(this.focusedXLaunchSettings)
+		) {
+			return stripComposerBodyForEditor('html', this.editorBody, { inlineImages: true }).length;
+		}
 		if (this.usesWeightedCharCount) {
 			return xWeightedLength(this.charCountText);
 		}
@@ -622,6 +666,82 @@ export class CreateSocialPostPresenter {
 		this.updateProviderSettingsForIntegration(this.focusedIntegrationId, next);
 	}
 
+	deferredProviderCoverPreviewUrl(integrationId: string | null | undefined): string | null {
+		const id = integrationId?.trim();
+		if (!id) return null;
+		return this.deferredProviderCoversByIntegrationId[id]?.previewUrl ?? null;
+	}
+
+	stageDeferredProviderCover(integrationId: string, file: File): void {
+		const id = integrationId.trim();
+		if (!id) return;
+		const ch = this.baseSocialChannelsVm.find((c) => c.id === id);
+		const kind = deferredProviderCoverKindForIdentifier(ch?.identifier ?? '');
+		if (!kind) return;
+		this.clearDeferredProviderCover(id);
+		try {
+			const pending = createDeferredProviderCoverPending(kind, file);
+			this.deferredProviderCoversByIntegrationId = {
+				...this.deferredProviderCoversByIntegrationId,
+				[id]: pending
+			};
+		} catch {
+			toast.error('Could not preview this image in the browser.');
+		}
+	}
+
+	clearDeferredProviderCover(integrationId: string): void {
+		const id = integrationId.trim();
+		if (!id) return;
+		const pending = this.deferredProviderCoversByIntegrationId[id];
+		if (!pending) return;
+		revokeDeferredProviderCoverPending(pending);
+		const { [id]: _removed, ...rest } = this.deferredProviderCoversByIntegrationId;
+		this.deferredProviderCoversByIntegrationId = rest;
+	}
+
+	private revokeAllDeferredProviderCovers(): void {
+		for (const pending of Object.values(this.deferredProviderCoversByIntegrationId)) {
+			revokeDeferredProviderCoverPending(pending);
+		}
+		this.deferredProviderCoversByIntegrationId = {};
+	}
+
+	private async flushDeferredProviderCovers(
+		workspaceId: string
+	): Promise<{ ok: true } | { ok: false; message: string }> {
+		const entries = Object.entries(this.deferredProviderCoversByIntegrationId);
+		if (entries.length === 0) return { ok: true };
+
+		const selected = new Set(this.selectedIds);
+		const nextDeferred = { ...this.deferredProviderCoversByIntegrationId };
+
+		for (const [integrationId, pending] of entries) {
+			if (!selected.has(integrationId)) continue;
+
+			const transfer = new DataTransfer();
+			transfer.items.add(pending.file);
+			const batch = await uploadSocialPostComposerMediaFiles(transfer.files, workspaceId);
+			if (!batch.ok) {
+				return { ok: false, message: batch.message };
+			}
+			const path = batch.items[0]?.path?.trim();
+			if (!path) {
+				return { ok: false, message: 'Cover upload did not return a storage path.' };
+			}
+
+			this.updateProviderSettingsForIntegration(
+				integrationId,
+				buildProviderCoverPathPatch(pending.kind, path)
+			);
+			revokeDeferredProviderCoverPending(pending);
+			delete nextDeferred[integrationId];
+		}
+
+		this.deferredProviderCoversByIntegrationId = nextDeferred;
+		return { ok: true };
+	}
+
 	/** Patch provider settings for a specific integration (global or custom mode). */
 	updateProviderSettingsForIntegration(
 		integrationId: string,
@@ -955,6 +1075,11 @@ export class CreateSocialPostPresenter {
 		}
 		this.busy = true;
 		try {
+			const flushed = await this.flushDeferredProviderCovers(workspaceId);
+			if (!flushed.ok) {
+				toast.error(flushed.message);
+				return false;
+			}
 			const payload = buildPostUpsertPayload(this.buildPersistInput(workspaceId, 'draft'));
 			const persistDraftPmResult = this.editingPostGroup
 				? await this.postsRepository.updatePostGroup(this.editingPostGroup, payload)
@@ -1049,7 +1174,8 @@ export class CreateSocialPostPresenter {
 			selectedIds: this.selectedIds,
 			baseSocialChannelsVm: this.baseSocialChannelsVm,
 			globalBody: this.globalBody,
-			bodiesByIntegrationId: this.bodiesByIntegrationId
+			bodiesByIntegrationId: this.bodiesByIntegrationId,
+			providerSettingsByIntegrationId: this.providerSettingsByIntegrationId
 		});
 		if (captionLengthError) {
 			toast.error(captionLengthError);
@@ -1057,6 +1183,11 @@ export class CreateSocialPostPresenter {
 		}
 		this.busy = true;
 		try {
+			const flushed = await this.flushDeferredProviderCovers(workspaceId);
+			if (!flushed.ok) {
+				toast.error(flushed.message);
+				return false;
+			}
 			const payload = buildPostUpsertPayload(
 				this.buildPersistInput(workspaceId, 'scheduled', opts.scheduledLocal)
 			);
@@ -1251,6 +1382,7 @@ export class CreateSocialPostPresenter {
 
 	private resetForm(): void {
 		this.revokeAllComposerMediaPreviewUrls();
+		this.revokeAllDeferredProviderCovers();
 
 		this.mode = 'global';
 		this.focusedIntegrationId = null;

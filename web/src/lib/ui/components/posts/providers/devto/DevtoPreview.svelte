@@ -13,6 +13,7 @@
 		threadFinisher?: { enabled: boolean; message: string } | null;
 		previewMetaLabel?: string | null;
 		providerSettings?: Record<string, unknown>;
+		coverPreviewUrlOverride?: string | null;
 	};
 </script>
 
@@ -32,7 +33,8 @@
 		mediaUrls = [],
 		mediaStoragePaths = [],
 		previewMetaLabel = null,
-		providerSettings = {}
+		providerSettings = {},
+		coverPreviewUrlOverride = null
 	}: DevtoPreviewProps = $props();
 
 	const settings = $derived(readDevtoLaunchSettings(providerSettings));
@@ -42,7 +44,9 @@
 	const timeLabel = $derived(previewMetaLabel?.trim() || 'Just now');
 	const title = $derived(settings.title.trim() || 'Untitled article');
 	const series = $derived(settings.series?.trim() || '');
-	const coverUrl = $derived(resolveCoverUrl(settings, mediaUrls));
+	const coverUrl = $derived(
+		coverPreviewUrlOverride?.trim() || resolveCoverUrl(settings, mediaUrls)
+	);
 	const coverStoragePath = $derived(
 		settings.mainImage?.path?.trim() || mediaStoragePaths[0] || ''
 	);

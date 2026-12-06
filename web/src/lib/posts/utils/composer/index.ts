@@ -50,5 +50,6 @@ export {
 	isXVerifiedChannel,
 	parseXAdditionalSettings,
 	xMaxCharactersForChannel,
+	X_ARTICLE_MAX_CHARACTERS,
 	xWeightedLength
 } from './xWeightedLength';

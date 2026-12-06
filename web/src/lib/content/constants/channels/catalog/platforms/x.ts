@@ -24,19 +24,21 @@ export const xChannel = {
 	platformId: 'x',
 	platformLabel: 'X',
 	icon: icons.X.name,
-	heroTitle: 'Schedule X tweets, re-tweets and thread replies',
+	heroTitle: 'Schedule X tweets, publish as articles, and thread replies',
 	heroDescription:
-		'Connect an X profile with OAuth. Queue tweets and thread replies on the calendar. Tune who can reply and community settings per post. Publish from the dashboard, public API, or CLI.',
+		'Connect an X profile with OAuth. Schedule tweets, publish as long-form X articles, and thread replies on the calendar. Tune who can reply and community settings per tweet. Publish from the dashboard, public API, or CLI.',
 	metaTitle: 'X Post Scheduler',
 	metaDescription:
-		'Schedule X posts with OpenQuok. Connect X with OAuth. Queue text and media. Chain thread replies. Publish from the dashboard, API, or CLI.',
+		'Schedule X posts and publish-as-article content with OpenQuok. Connect with OAuth. Queue tweets, media, and thread replies. Publish from the dashboard, API, or CLI.',
 	hubDescription:
-		'Weighted 280-character tweets (4000 for Verified). Up to four images or one video. Scheduled thread replies.',
+		'Weighted tweets (280 or 4000 Verified). Publish as X articles up to 100,000 characters in HTML (X Premium). Media posts and scheduled thread replies.',
 	keywords: [
 		...SHARED_CHANNEL_SEO_KEYWORDS,
 		'X post scheduler',
 		'Twitter scheduler',
 		'schedule X posts',
+		'X article scheduler',
+		'schedule X articles',
 		'X content calendar',
 		'X thread scheduler',
 		'X API scheduler',
@@ -53,9 +55,9 @@ export const xChannel = {
 		},
 		{
 			subtitle: 'Post editor',
-			title: 'Schedule thread replies on X, keep the conversation, on schedule',
+			title: 'Publish as X articles — edit in HTML — schedule thread replies',
 			description:
-				'A strong tweet deserves a conversation. You do not need another tab open on X. Add follow-up replies in the composer with delays. Preview text and media before you schedule. Chain the full thread from one draft.',
+				'Switch post type to Article in Settings. Edit the body in HTML (up to 100,000 characters). Set title, draft or published status on X, and optional cover. For standard tweets, add follow-up replies in the composer with delays. Preview text and media before you schedule.',
 			bentoId: 'x-post-editor',
 			mediaOnRight: false
 		},
@@ -129,7 +131,17 @@ export const xChannel = {
 		{
 			title: 'Does OpenQuok respect X character limits?',
 			description:
-				`Yes. The post editor uses weighted character counting (280 for standard accounts, 4000 when Verified is enabled on the channel). Check the preview before scheduling. Tighten copy in the ${faqLink(xLinks.humanizer.toolChannel, 'X humanizer tool')} when you cross-post from longer networks.`
+				`Yes. Standard tweets use weighted counting (280, or 4000 when Verified is on the channel). Long-form articles use up to 100,000 characters of HTML when post type is article. Check the preview before scheduling. Tighten copy in the ${faqLink(xLinks.humanizer.toolChannel, 'X humanizer tool')} when you cross-post from longer networks.`
+		},
+		{
+			title: 'Can I publish as an X long-form article?',
+			description:
+				`Yes. Set post type to article in X Settings. Write the body in the HTML editor. Add article title and choose draft or published on X. Optionally attach a cover image and inline pictures in the body. Articles accept images only on the media strip and cover — no video. See ${faqLink(faqHrefDocs('platforms/per-channel-settings'), 'X per-channel settings')} and ${faqLink(faqHrefDocs('public-api-providers/x'), 'X API settings')}.`
+		},
+		{
+			title: 'Do X articles require X Premium?',
+			description:
+				`Yes. X only allows entitled Premium accounts to create and publish articles through the API. If publish fails with an article authorization error, reconnect a profile that has X Premium. Standard tweets and thread replies do not require article access. See ${faqLink(faqHrefDocs('public-api-providers/x'), 'X API settings')} and ${faqLink(publicFaqHref.cliX, 'X CLI examples')} for article payloads.`
 		},
 		{
 			title: 'Which X settings can I control before publishing?',

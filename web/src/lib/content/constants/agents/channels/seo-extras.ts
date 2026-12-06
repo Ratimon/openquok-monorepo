@@ -46,7 +46,7 @@ const HOST_PLATFORM_SEO_EXTRAS: Readonly<
 		Discord: ['Hermes Discord agent schedule posts']
 	},
 	'grok-bot': {
-		X: ['Grok Bot X scheduling', 'xAI agent schedule X posts']
+		X: ['Grok Bot X scheduling', 'xAI agent schedule X posts', 'schedule X Premium articles from Grok Bot']
 	},
 	dots: {
 		LinkedIn: ['Dots LinkedIn scheduling', 'ChatGPT dot LinkedIn drafts'],

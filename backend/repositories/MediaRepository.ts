@@ -33,7 +33,8 @@ export type MediaListResult = {
     pageSize: number;
 };
 
-export function publicUrlForObjectKey(key: string): string | null {
+/** Origin used for public media URLs (R2 public base or local `/uploads` on the app origin). */
+export function configuredPublicMediaBaseUrl(): string | null {
     const storage = config.storage as {
         provider?: string;
         r2?: { publicBaseUrl?: string };
@@ -44,8 +45,27 @@ export function publicUrlForObjectKey(key: string): string | null {
         provider === "local"
             ? `${String(server.frontendDomainUrl ?? server.backendDomainUrl ?? "").trim().replace(/\/+$/, "")}/uploads`
             : storage.r2?.publicBaseUrl?.trim().replace(/\/+$/, "");
+    return base || null;
+}
+
+export function publicUrlForObjectKey(key: string): string | null {
+    const base = configuredPublicMediaBaseUrl();
     if (!base) return null;
     return `${base}/${key.replace(/^\/+/, "")}`;
+}
+
+/** Maps a hosted public media URL back to an object key, when it matches {@link configuredPublicMediaBaseUrl}. */
+export function objectKeyFromPublicMediaUrl(
+    url: string,
+    baseOverride?: string | null
+): string | null {
+    const trimmed = url.trim();
+    if (!/^https?:\/\//i.test(trimmed)) return null;
+    const base = (baseOverride ?? configuredPublicMediaBaseUrl())?.replace(/\/+$/, "");
+    if (!base) return null;
+    if (!trimmed.startsWith(`${base}/`)) return null;
+    const key = trimmed.slice(base.length + 1).split("?")[0]?.split("#")[0]?.trim();
+    return key || null;
 }
 
 export function mediaKindForPath(path: string): MediaListItemDto["kind"] {

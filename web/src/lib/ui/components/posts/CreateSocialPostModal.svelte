@@ -248,6 +248,16 @@
 					{composerTextHistory}
 					{composerHistoryKey}
 					composerEditorMode={presenter.composerEditorMode}
+					composerInlineImagesEnabled={presenter.composerInlineImagesEnabled}
+					getDeferredProviderCoverPreviewUrl={presenter.deferredProviderCoverPreviewUrl.bind(
+						presenter
+					)}
+					onStageDeferredProviderCoverForIntegration={presenter.stageDeferredProviderCover.bind(
+						presenter
+					)}
+					onClearDeferredProviderCoverForIntegration={presenter.clearDeferredProviderCover.bind(
+						presenter
+					)}
 				/>
 			</div>
 

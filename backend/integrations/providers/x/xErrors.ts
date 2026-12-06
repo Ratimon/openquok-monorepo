@@ -41,6 +41,9 @@ export function mapXApiError(err: unknown): Error {
         if (lower.includes("video") && (lower.includes("140") || lower.includes("2 minute") || lower.includes("duration"))) {
             return new Error("X videos must be 140 seconds or shorter for this account.");
         }
+        if (lower.includes("not authorized to create or publish articles")) {
+            return new Error("Publishing X articles requires an X Premium subscription.");
+        }
 
         if (detail) {
             return new Error(String(detail));
@@ -65,6 +68,9 @@ export function mapXApiError(err: unknown): Error {
         }
         if (lower.includes("video") && (lower.includes("140") || lower.includes("2 minute") || lower.includes("duration"))) {
             return new Error("X videos must be 140 seconds or shorter for this account.");
+        }
+        if (lower.includes("not authorized to create or publish articles")) {
+            return new Error("Publishing X articles requires an X Premium subscription.");
         }
         return err;
     }

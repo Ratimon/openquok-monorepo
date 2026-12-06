@@ -7,7 +7,7 @@
 	import MediaLibraryModal from '$lib/ui/components/media/MediaLibraryModal.svelte';
 	import YoutubeTags from '$lib/ui/components/posts/providers/youtube/YoutubeTags.svelte';
 	import { Dropzone } from '$lib/ui/dropzone';
-	import { uploadSocialPostComposerMediaFiles } from '$lib/posts';
+	import { DEFERRED_PROVIDER_COVER_HINT } from '$lib/posts/utils/composer/deferredProviderCover';
 	import { toast } from '$lib/ui/sonner';
 
 	const YOUTUBE_THUMBNAIL_MAX_BYTES = 2 * 1024 * 1024;
@@ -21,6 +21,9 @@
 		organizationId?: string | null;
 		uploadUid?: string;
 		disabled?: boolean;
+		deferredCoverPreviewUrl?: string | null;
+		onStageDeferredCover?: (file: File) => void;
+		onClearDeferredCover?: () => void;
 	};
 
 	let {
@@ -31,12 +34,17 @@
 		thumbnail = $bindable<{ path: string } | undefined>(undefined),
 		organizationId = null,
 		uploadUid = '',
-		disabled = false
+		disabled = false,
+		deferredCoverPreviewUrl = null,
+		onStageDeferredCover = undefined,
+		onClearDeferredCover = undefined
 	}: Props = $props();
 
 	let mediaLibraryOpen = $state(false);
-	let uploadBusy = $state(false);
 	let dropzoneFiles = $state<FileList | null>(null);
+
+	const hasDeferredCover = $derived(Boolean(deferredCoverPreviewUrl?.trim()));
+	const hasCommittedThumbnail = $derived(Boolean(thumbnail?.path?.trim()));
 
 	function validateThumbnailFile(file: File): string | null {
 		if (!file.type.toLowerCase().startsWith('image/')) {
@@ -48,36 +56,28 @@
 		return null;
 	}
 
-	async function ingestThumbnailFiles(files: FileList | null) {
-		if (!files?.length || disabled || uploadBusy) return;
+	function ingestThumbnailFiles(files: FileList | null) {
+		if (!files?.length || disabled) return;
 		const file = files[0];
 		const validationError = validateThumbnailFile(file);
 		if (validationError) {
 			toast.error(validationError);
 			return;
 		}
-		if (!uploadUid) {
-			toast.error('Upload is not available. Try choosing from the media library.');
+		if (!onStageDeferredCover) {
+			toast.error('Thumbnail attach is not available in this preview.');
 			return;
 		}
-		uploadBusy = true;
-		try {
-			const transfer = new DataTransfer();
-			transfer.items.add(file);
-			const batch = await uploadSocialPostComposerMediaFiles(transfer.files, uploadUid);
-			if (!batch.ok) {
-				toast.error(batch.message);
-				return;
-			}
-			const first = batch.items[0];
-			if (first?.path) {
-				thumbnail = { path: first.path };
-				toast.success('Thumbnail attached.');
-			}
-		} finally {
-			uploadBusy = false;
-			dropzoneFiles = null;
-		}
+		onClearDeferredCover?.();
+		thumbnail = undefined;
+		onStageDeferredCover(file);
+		toast.success('Thumbnail ready — save draft or schedule to upload.');
+		dropzoneFiles = null;
+	}
+
+	function removeThumbnail() {
+		thumbnail = undefined;
+		onClearDeferredCover?.();
 	}
 </script>
 
@@ -126,12 +126,23 @@
 
 	<div class="space-y-2">
 		<div class="text-xs font-medium text-base-content/70">Custom thumbnail (optional, max 2 MB)</div>
-		{#if thumbnail?.path}
-			<p class="text-xs text-base-content/60 break-all">{thumbnail.path}</p>
+		{#if hasDeferredCover || hasCommittedThumbnail}
+			{#if deferredCoverPreviewUrl?.trim()}
+				<div class="overflow-hidden rounded-lg border border-base-300 bg-base-200/40">
+					<img
+						src={deferredCoverPreviewUrl}
+						alt="Thumbnail preview"
+						class="max-h-40 w-full object-cover"
+					/>
+				</div>
+				<p class="text-xs text-base-content/55">{DEFERRED_PROVIDER_COVER_HINT}</p>
+			{:else if thumbnail?.path}
+				<p class="text-xs text-base-content/60 break-all">{thumbnail.path}</p>
+			{/if}
 			<button
 				type="button"
 				class="text-xs text-error hover:underline"
-				onclick={() => (thumbnail = undefined)}
+				onclick={removeThumbnail}
 				{disabled}
 			>
 				Remove thumbnail
@@ -140,31 +151,27 @@
 			<Dropzone
 				accept="image/*"
 				bind:files={dropzoneFiles}
-				disabled={disabled || uploadBusy}
+				disabled={disabled}
 				class="border-primary/25 hover:border-primary/40 bg-base-200/50 h-36 min-h-32 cursor-pointer border-dashed disabled:cursor-not-allowed disabled:opacity-50"
 				onChange={(e) => {
 					const input = e.currentTarget as HTMLInputElement;
-					void ingestThumbnailFiles(input.files);
+					ingestThumbnailFiles(input.files);
 					input.value = '';
 				}}
 				onDrop={(e) => {
 					const list = e.dataTransfer?.files ?? null;
-					void ingestThumbnailFiles(list);
+					ingestThumbnailFiles(list);
 				}}
 			>
 				<div class="text-base-content/80 pointer-events-none flex flex-col items-center gap-2 px-4 text-center">
-					{#if uploadBusy}
-						<span class="loading loading-spinner loading-md text-primary"></span>
-						<span class="text-sm font-medium">Uploading…</span>
-					{:else}
-						<span class="relative inline-flex size-10 items-center justify-center text-primary">
-							<AbstractIcon name={icons.Images.name} class="size-10" width="40" height="40" />
-						</span>
-						<div class="space-y-1">
-							<p class="text-sm font-medium">Drag and drop a thumbnail here</p>
-							<p class="text-base-content/60 text-xs">or click to browse (max 2 MB)</p>
-						</div>
-					{/if}
+					<span class="relative inline-flex size-10 items-center justify-center text-primary">
+						<AbstractIcon name={icons.Images.name} class="size-10" width="40" height="40" />
+					</span>
+					<div class="space-y-1">
+						<p class="text-sm font-medium">Drag and drop a thumbnail here</p>
+						<p class="text-base-content/60 text-xs">or click to browse (max 2 MB)</p>
+						<p class="text-base-content/50 text-[11px]">{DEFERRED_PROVIDER_COVER_HINT}</p>
+					</div>
 				</div>
 			</Dropzone>
 			<div class="flex items-center gap-3">
@@ -176,7 +183,7 @@
 				type="button"
 				class="border-base-300 bg-base-100 hover:bg-base-200 w-full rounded-md border px-3 py-2 text-sm"
 				onclick={() => (mediaLibraryOpen = true)}
-				disabled={disabled || uploadBusy}
+				{disabled}
 			>
 				Choose from media library
 			</button>
@@ -193,6 +200,7 @@
 	onAttach={(items) => {
 		const first = items[0];
 		if (first?.path) {
+			onClearDeferredCover?.();
 			thumbnail = { path: first.path };
 		}
 		mediaLibraryOpen = false;

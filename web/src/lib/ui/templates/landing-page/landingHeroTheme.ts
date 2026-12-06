@@ -204,6 +204,7 @@ const LANDING_HERO_TITLE_HIGHLIGHT_WORDS = [
 	'reels',
 	'tweets',
 	'X',
+	'X articles',
 	'Reel',
 	'Reels',
 	'Story',

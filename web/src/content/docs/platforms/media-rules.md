@@ -2,7 +2,7 @@
 title: Media rules
 description: Composer media and caption rules for social channels — and how directory launch limits differ on My Products.
 order: 2
-lastUpdated: 2026-10-28
+lastUpdated: 2026-12-05
 sidebar:
   label: Media rules
 ---
@@ -23,7 +23,7 @@ The **Characters** column is the main caption or body. The same cap applies to e
 
 | Display name | Channel key | Main-post media | Characters |
 | --- | --- | --- | --- |
-| **X** | <Badge text="x" variant="param" /> | Text-only OK; **≤4 images** <strong>or</strong> **one video** (never mixed); video **≤140 seconds** | **280** or **4,000** |
+| **X** | <Badge text="x" variant="param" /> | Text-only OK; **≤4 images** or **one video** (never mixed; **≤140 s**). **Article** (X Premium): images only — no video | **280** / **4,000** (verified) / **100,000** (article) |
 | **Threads** | <Badge text="threads" variant="param" /> | Text-only OK; one attachment or a carousel | **500** |
 | **Facebook Page** | <Badge text="facebook" variant="param" /> | Text-only OK; photos and/or video; optional link URL in Settings on text-only posts | **63,206** |
 | **Instagram (Business)** | <Badge text="instagram-business" variant="param" /> | **≥1** attachment required when scheduled; **story** or **trial reel** = **1** item; **carousel ≤10**; story video **≤60 s**; reel video **≤180 s** | **2,200** |
@@ -38,11 +38,11 @@ The **Characters** column is the main caption or body. The same cap applies to e
 | **Reddit** | <Badge text="reddit" variant="param" /> | Text-only OK; images on the media strip via <Badge text="upload" variant="default" /> / <Badge text="media[].path" variant="param" /> — OpenQuok stores files for handoff; the extension can <strong>Download</strong> at due time; **no** server upload to Reddit’s API | **10,000** (body) |
 
 <Callout type="note">
-<p> On X, the limit depends on the post type: <strong>280</strong> characters for a standard post, <strong>4,000</strong> when the connected account is verified, and up to <strong>100,000</strong> in long-form <strong>article</strong> mode on the platform. OpenQuok schedules standard and verified posts only — it uses the <strong>280</strong> or <strong>4,000</strong> cap from the table.</p>
+<p>On X, the character cap depends on <strong>post type</strong> in Settings: <strong>280</strong> (standard tweet), <strong>4,000</strong> when the connected account is verified, or up to <strong>100,000</strong> for long-form <strong>articles</strong> (<Badge text="post_type: article" variant="param" />). Articles require X Premium on the connected account. Set <Badge text="article_title" variant="param" /> and <Badge text="article_status" variant="param" /> (<Badge text="draft" variant="default" /> or <Badge text="published" variant="default" />). See <a href="/docs/platforms/per-channel-settings">Per-channel settings → X</a> and <a href="/docs/public-api-providers/x">X Settings</a>.</p>
 </Callout>
 
-<Callout type="warning">
-<p>OpenQuok does not ship article mode. The post editor uses <strong>weighted</strong> counting, while links and mentions can cost more than one character. See <a href="/docs/creating-posts/writing-the-post#character-count">Writing the post → Character count</a>.</p>
+<Callout type="note">
+<p>For standard X posts, the composer uses <strong>weighted</strong> counting — links and mentions can cost more than one character. Article bodies use plain HTML length (not weighted). See <a href="/docs/creating-posts/writing-the-post#character-count">Writing the post → Character count</a>.</p>
 </Callout>
 
 <Callout type="tip">
@@ -64,7 +64,7 @@ Connect methods are in <a href="/docs/platforms/connect-rules">Connect rules</a>
 
 | Channel key | Media on follow-ups |
 | --- | --- |
-| <Badge text="threads" variant="param" />, <Badge text="x" variant="param" />, <Badge text="bluesky" variant="param" /> | Yes |
+| <Badge text="threads" variant="param" />, <Badge text="x" variant="param" /> (not on <strong>draft</strong> articles), <Badge text="bluesky" variant="param" /> | Yes |
 | <Badge text="instagram-business" variant="param" />, <Badge text="instagram-standalone" variant="param" />, <Badge text="linkedin" variant="param" />, <Badge text="linkedin-page" variant="param" /> | Text only |
 | <Badge text="facebook" variant="param" /> | One image per follow-up (no video) |
 | <Badge text="youtube" variant="param" />, <Badge text="tiktok" variant="param" />, <Badge text="devto" variant="param" /> | Follow-ups not supported |
@@ -79,6 +79,7 @@ Terminology for thread replies vs comments is in <a href="/docs/platforms">Platf
 | --- | --- | --- |
 | <Badge text="youtube" variant="param" /> | Custom thumbnail | Optional still image for the video |
 | <Badge text="devto" variant="param" /> | Cover image | Optional hero image for the article |
+| <Badge text="x" variant="param" /> | Article cover | Optional hero image when <Badge text="post_type" variant="param" /> is <Badge text="article" variant="default" /> (Settings — not required on the media strip) |
 
 ## Social posting — caption editors
 
@@ -88,7 +89,7 @@ Each channel uses one caption editor mode when you unlock it in per-channel mode
 | --- | --- |
 | **Standard** | <Badge text="threads" variant="param" />, <Badge text="facebook" variant="param" />, <Badge text="instagram-business" variant="param" />, <Badge text="instagram-standalone" variant="param" />, <Badge text="linkedin" variant="param" />, <Badge text="linkedin-page" variant="param" />, <Badge text="youtube" variant="param" />, <Badge text="tiktok" variant="param" />, <Badge text="bluesky" variant="param" />, <Badge text="skool" variant="param" /> |
 | **Markdown** | <Badge text="devto" variant="param" />, <Badge text="reddit" variant="param" /> |
-| **HTML** | <Badge text="x" variant="param" /> (published as plain text after strip) |
+| **HTML** | <Badge text="x" variant="param" /> (standard posts publish as plain text after strip; <strong>article</strong> mode keeps sanitized HTML with optional inline <code>&lt;img&gt;</code>) |
 
 <Callout type="note">
 <p>Toolbar details are in <a href="/docs/creating-posts/writing-the-post#editor-by-platform">Writing the post → Editor by platform</a>.</p>

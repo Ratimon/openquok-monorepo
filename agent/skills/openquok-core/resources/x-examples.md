@@ -12,8 +12,9 @@ Run `integrations:settings` for `output.maxLength` (280 or 4000 when Verified) a
 | Feature | Supported | Notes |
 | --- | --- | --- |
 | Text-only post | Yes | Weighted 280 chars (4000 Verified) |
-| Up to 4 images | Yes | Upload first (Rule 2); JPEG/PNG/GIF |
-| One video | Yes | MP4/MOV; ≤140s UI validation |
+| Long-form article | Yes | X Premium; `post_type: article` + `article_title` + `article_status`; HTML body up to 100,000 chars; images only |
+| Up to 4 images | Yes | Upload first (Rule 2); JPEG/PNG/GIF (standard posts) |
+| One video | Yes | MP4/MOV; ≤140s UI validation (standard posts only) |
 | Thread replies | Yes | `x.replies[]` with `delaySeconds`; optional `media` (up to 4 images per reply) |
 | Thread finisher | Yes | `x.enabled` + `x.message` |
 | Who can reply | Yes | `who_can_reply_post` / `x.whoCanReplyPost` |
@@ -30,6 +31,9 @@ Run `integrations:settings` for `output.maxLength` (280 or 4000 when Verified) a
 | --- | --- |
 | Post text only | [Simple text post](#simple-text-post) |
 | Post with images | [Post with images](#post-with-images) |
+| Schedule an X Premium article (publish on X) | [x-article.json](./examples/x-article.json) |
+| Schedule an article into **X app drafts** at due time | [x-article-draft.json](./examples/x-article-draft.json) |
+| User did not say draft on X vs timeline publish | Ask first — [SKILL.md](../SKILL.md) **Rule 3** (platform handoff) |
 | Schedule a reply chain | [x-follow-up-replies.json](./examples/x-follow-up-replies.json) |
 | Attach images on a follow-up reply | [x-follow-up-reply-with-image.json](./examples/x-follow-up-reply-with-image.json) |
 | End with a finisher reply | [Thread finisher](#thread-finisher) |
@@ -44,6 +48,10 @@ Use nested keys under `x` in `--providerSettingsByIntegrationId` (matches compos
 
 | Key | Shape | When |
 | --- | --- | --- |
+| `post_type` / `x.postType` | `"post"` \| `"article"` | Long-form article mode (Premium) |
+| `article_title` / `x.articleTitle` | string | Required when `post_type` is `article` |
+| `article_status` / `x.articleStatus` | `"draft"` \| `"published"` | Required for articles; draft cannot use `x.replies` |
+| `article_cover` / `x.articleCover` | `{ "id", "path" }` or path string | Optional article hero image |
 | `x.replies` | `[{ "id": "…", "message": "…", "delaySeconds": 60, "media": [...] }]` | Follow-up replies after root tweet |
 | `x.enabled` | `true` \| `false` | Enable thread finisher |
 | `x.message` | string | Finisher text when `enabled` is true |
@@ -75,6 +83,31 @@ openquok posts:create \
   -c "Hello from OpenQuok!" \
   -i "$X_ID"
 ```
+
+## Long-form article (X Premium)
+
+```bash
+openquok posts:create --json ./examples/x-article.json
+```
+
+Upload cover with Rule 2 before `posts:create`. Article bodies are HTML; strip/cover media must be images only (no GIF/video on articles).
+
+### OpenQuok draft vs scheduled vs draft on X
+
+| Meaning | CLI / JSON | When X receives content |
+| --- | --- | --- |
+| OpenQuok workspace draft | `-t draft` or `"status": "draft"` | Never, until you schedule |
+| Scheduled job | `-t schedule` + `-s <iso>` or `"status": "scheduled"` + `scheduledAt` | At that due time |
+| Draft **on X** (articles only) | `article_status: "draft"` with `post_type: "article"` | At scheduled due time → X app drafts, not the public timeline |
+| Published **on X** | `article_status: "published"` | At scheduled due time → publish on X timeline |
+
+Standard tweets have no `article_status`. Do not confuse `-t draft` (OpenQuok only) with `article_status: draft` (X article drafts).
+
+```bash
+openquok posts:create --json ./examples/x-article-draft.json
+```
+
+Human docs: [public-api-providers/x — draft on X](../../../web/src/content/docs/public-api-providers/x.md#openquok-draft-vs-scheduled-vs-draft-on-x).
 
 ## Post with images
 

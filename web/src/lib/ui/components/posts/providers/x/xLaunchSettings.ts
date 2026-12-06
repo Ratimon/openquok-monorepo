@@ -1,4 +1,9 @@
-import type { XLaunchProviderSettings, XReplySetting } from '$lib/ui/components/posts/providers/provider.types';
+import type {
+	XArticleStatus,
+	XLaunchProviderSettings,
+	XPostType,
+	XReplySetting
+} from '$lib/ui/components/posts/providers/provider.types';
 
 import { normalizeXCommunityUrlInput } from '$lib/utils/normalizeHttpUrlInput';
 
@@ -35,6 +40,36 @@ function normalizeReplySetting(raw: string): XReplySetting | undefined {
 	return REPLY_SETTING_VALUES.has(normalized) ? normalized : undefined;
 }
 
+function normalizePostType(raw: string): XPostType | undefined {
+	const normalized = raw.trim() as XPostType;
+	return normalized === 'post' || normalized === 'article' ? normalized : undefined;
+}
+
+function normalizeArticleStatus(raw: string): XArticleStatus | undefined {
+	const normalized = raw.trim() as XArticleStatus;
+	return normalized === 'draft' || normalized === 'published' ? normalized : undefined;
+}
+
+function readArticleCover(source: Record<string, unknown>): XLaunchProviderSettings['articleCover'] {
+	const raw = source.article_cover ?? source.articleCover;
+	if (typeof raw === 'string' && raw.trim()) {
+		return { path: raw.trim() };
+	}
+	if (isPlainObject(raw)) {
+		const path = readString(raw, 'path');
+		const id = readString(raw, 'id');
+		if (path || id) {
+			return { ...(path ? { path } : {}), ...(id ? { id } : {}) };
+		}
+	}
+	return undefined;
+}
+
+/** True when compose settings target an X long-form article (Premium). */
+export function isXArticleLaunchSettings(settings: XLaunchProviderSettings): boolean {
+	return settings.postType === 'article';
+}
+
 /** Parses community URLs such as `https://x.com/i/communities/123456789`. */
 export function parseXCommunityIdFromUrl(url: string): string | undefined {
 	const trimmed = url.trim();
@@ -57,6 +92,20 @@ function mergeXSettings(target: XLaunchProviderSettings, source: Record<string, 
 
 	if (readBoolean(source, 'made_with_ai', 'madeWithAi')) target.madeWithAi = true;
 	if (readBoolean(source, 'paid_partnership', 'paidPartnership')) target.paidPartnership = true;
+
+	const postTypeRaw = readString(source, 'post_type', 'postType');
+	const postType = postTypeRaw ? normalizePostType(postTypeRaw) : undefined;
+	if (postType) target.postType = postType;
+
+	const articleTitle = readString(source, 'article_title', 'articleTitle');
+	if (articleTitle) target.articleTitle = articleTitle;
+
+	const articleStatusRaw = readString(source, 'article_status', 'articleStatus');
+	const articleStatus = articleStatusRaw ? normalizeArticleStatus(articleStatusRaw) : undefined;
+	if (articleStatus) target.articleStatus = articleStatus;
+
+	const articleCover = readArticleCover(source);
+	if (articleCover) target.articleCover = articleCover;
 
 	if (source.enabled === true || source.enabled === 'true') target.enabled = true;
 	if (source.enabled === false || source.enabled === 'false') target.enabled = false;

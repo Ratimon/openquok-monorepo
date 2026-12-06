@@ -39,6 +39,7 @@ Settings mechanics: [provider-settings.md](./provider-settings.md). JSON recipes
 | List Reddit rows awaiting member action | `openquok posts:list \| jq '.items[] \| select(.identifier=="reddit" and .state=="AWAITING_MEMBER")'` |
 | See typed settings schema | `openquok integrations:settings "$REDDIT_ID"` |
 | Complete the post on reddit.com | Tell the human: open the dashboard or extension handoff — **you** click Post on reddit.com, then mark complete. Do **not** assume `posts:create` means publish succeeded. |
+| Schedule Reddit via CLI/API | **Rule 3** in [SKILL.md](../SKILL.md): warn before and after create — no server publish; extension links in skill |
 | Complete handoff via org API key only | **Not available** — member-browser handoff completion uses dashboard session (`Bearer` token), not `opo_` public routes. Schedule with the API/CLI; human finishes in the browser. |
 
 ## Provider settings
@@ -54,6 +55,15 @@ Flat JSON on `--settings` or inside `--providerSettingsByIntegrationId` for the 
 | `reddit.title` | string | Same as `title` |
 
 **Rules:** Body text and markdown links live in the composer caption (`body` / `-c`), not in `title`. When `subreddit` or `title` is set, validation requires a valid community/profile and a non-empty title. After the scheduled time, status becomes **AWAITING_MEMBER** until a member posts on reddit.com and marks the row complete.
+
+## Browser extension (member handoff)
+
+Not optional connect like Skool — the extension **assists** due-time handoff (copy, open submit, autofill, download media). Tell the user before and after `posts:create` ([SKILL.md Rule 3](../SKILL.md)):
+
+- Overview: [openquok.com/browser-extension](https://www.openquok.com/browser-extension)
+- [Chrome Web Store](https://chromewebstore.google.com/detail/openquok-social-media-sch/diloknijkhhggpfhenpoccnjbcjdoedn)
+- [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/openquok-social-media-sc/jgcefbibloanooalkjkgafakgkpbcdmn)
+- [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/openquok-scheduler-directory/)
 
 ## Run an example
 

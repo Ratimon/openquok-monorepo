@@ -5,12 +5,26 @@ import twitterText from "twitter-text";
 import { stripComposerBodyForEditor } from "../../../utils/content/stripComposerBodyForEditor.js";
 import type { XReplySettings } from "./xCommon";
 
+export type XPostType = "post" | "article";
+export type XArticleStatus = "draft" | "published";
+
+export type XArticleCover = {
+    path?: string;
+    id?: string;
+};
+
 export type XResolvedSettings = {
     who_can_reply?: XReplySettings;
     community_id?: string;
     made_with_ai?: boolean;
     paid_partnership?: boolean;
+    post_type?: XPostType;
+    article_title?: string;
+    article_status?: XArticleStatus;
+    article_cover?: XArticleCover;
 };
+
+export const X_ARTICLE_MAX_LENGTH = 100_000;
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
     return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -60,6 +74,31 @@ function readReplySetting(source: Record<string, unknown>): XReplySettings | und
     );
 }
 
+function readPostType(source: Record<string, unknown>): XPostType | undefined {
+    const raw = readString(source, "post_type") ?? readString(source, "postType");
+    if (raw === "article" || raw === "post") return raw;
+    return undefined;
+}
+
+function readArticleStatus(source: Record<string, unknown>): XArticleStatus | undefined {
+    const raw = readString(source, "article_status") ?? readString(source, "articleStatus");
+    if (raw === "draft" || raw === "published") return raw;
+    return undefined;
+}
+
+function readArticleCover(source: Record<string, unknown>): XArticleCover | undefined {
+    const raw = source.article_cover ?? source.articleCover;
+    if (typeof raw === "string" && raw.trim()) {
+        return { path: raw.trim() };
+    }
+    if (isPlainObject(raw)) {
+        const path = readString(raw, "path");
+        const id = readString(raw, "id");
+        if (path || id) return { ...(path ? { path } : {}), ...(id ? { id } : {}) };
+    }
+    return undefined;
+}
+
 function readCommunityId(source: Record<string, unknown>): string | undefined {
     const direct = readString(source, "community_id") ?? readString(source, "communityId");
     if (direct) return parseXCommunityIdFromUrl(direct) ?? direct;
@@ -84,6 +123,18 @@ function mergeResolvedSettings(
     const paidPartnership =
         readBoolean(source, "paid_partnership") ?? readBoolean(source, "paidPartnership");
     if (typeof paidPartnership === "boolean") target.paid_partnership = paidPartnership;
+
+    const postType = readPostType(source);
+    if (postType) target.post_type = postType;
+
+    const articleTitle = readString(source, "article_title") ?? readString(source, "articleTitle");
+    if (articleTitle) target.article_title = articleTitle;
+
+    const articleStatus = readArticleStatus(source);
+    if (articleStatus) target.article_status = articleStatus;
+
+    const articleCover = readArticleCover(source);
+    if (articleCover) target.article_cover = articleCover;
 
     return target;
 }
@@ -113,11 +164,28 @@ export function resolveXSettings(settings: unknown): XResolvedSettings {
         mergeResolvedSettings(out, xRoot);
     }
 
+    if (out.post_type === "article" && !out.article_status) {
+        // Composer rows saved before articleStatus was persisted should still publish when scheduled.
+        out.article_status = "published";
+    }
+
     return out;
 }
 
-export function buildTweetText(message: string, _settings?: XResolvedSettings): string {
+export function isXArticleSettings(settings?: XResolvedSettings): boolean {
+    return settings?.post_type === "article";
+}
+
+export function buildTweetText(message: string, settings?: XResolvedSettings): string {
+    if (isXArticleSettings(settings)) {
+        return stripComposerBodyForEditor("html", message ?? "", { inlineImages: true });
+    }
     return stripComposerBodyForEditor("normal", message ?? "");
+}
+
+export function resolveXMaxCaptionLength(verified: boolean, settings?: XResolvedSettings): number {
+    if (isXArticleSettings(settings)) return X_ARTICLE_MAX_LENGTH;
+    return verified ? 4000 : 280;
 }
 
 export function validateTweetWeightedLength(text: string, maxLength: number): void {

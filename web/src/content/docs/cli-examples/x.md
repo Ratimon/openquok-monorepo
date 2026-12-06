@@ -2,7 +2,7 @@
 title: X
 description: CLI examples for X posts in OpenQuok.
 order: 8
-lastUpdated: 2026-07-09
+lastUpdated: 2026-12-06
 ---
 
 <script>
@@ -14,8 +14,8 @@ import { Badge, Callout, CardGrid, LinkCard } from '$lib/ui/components/docs/mdx/
 | Property | Value |
 | --- | --- |
 | Provider identifier | <Badge text="x" variant="default" /> |
-| Max content length | 280 weighted (4000 when Verified) |
-| Required attachments | None — text-only posts publish |
+| Max content length | 280 weighted (4000 when Verified); **100,000** plain/HTML for articles |
+| Required attachments | None for standard posts — text-only OK; articles require title and status in settings |
 | OAuth | OAuth 1.0a (Native App, Read + Write) |
 | OAuth setup | <a href="/docs/social-integration/x">X setup guide</a> |
 
@@ -143,6 +143,61 @@ openquok posts:create \
 ```
 
 Flat CLI keys are also accepted (e.g. <Badge text="who_can_reply_post" variant="param" />, <Badge text="made_with_ai" variant="param" />).
+
+## Long-form article (X Premium)
+
+Set <Badge text="post_type" variant="param" /> to <Badge text="article" variant="default" /> with <Badge text="article_title" variant="param" /> and <Badge text="article_status" variant="param" /> (<Badge text="draft" variant="default" /> or <Badge text="published" variant="default" />). The caption is HTML (up to **100,000** characters). Media on the strip and optional cover must be **images only** (JPEG/PNG).
+
+```bash
+COVER=$(openquok upload ./cover.jpg | jq -c '{path: .data.filePath}')
+
+openquok posts:create \
+  -s "2026-01-15T10:00:00Z" \
+  -t schedule \
+  -c "<p>Opening.</p><h2>Section</h2><p>Details.</p>" \
+  -i "$X_ID" \
+  --providerSettingsByIntegrationId "$(jq -nc --arg id "$X_ID" --argjson cover "$COVER" '
+    {
+      ($id): {
+        post_type: "article",
+        article_title: "Ship notes for January",
+        article_status: "published",
+        article_cover: $cover
+      }
+    }
+  ')"
+```
+
+<Callout type="note" title="Draft on X vs OpenQuok draft">
+<p><Badge text="-t draft" variant="param" /> on <Badge text="posts:create" variant="default" /> keeps the row in OpenQuok only — X never receives the article until you reschedule with <Badge text="-t schedule" variant="param" />. To <strong>schedule</strong> an article that lands in <strong>X drafts</strong> at the due time, use <Badge text="-t schedule" variant="param" />, a future <Badge text="-s" variant="param" /> time, and <Badge text="article_status: draft" variant="param" />. See <a href="/docs/public-api-providers/x#openquok-draft-vs-scheduled-vs-draft-on-x">OpenQuok draft vs scheduled vs draft on X</a>.</p>
+</Callout>
+
+### Schedule an article as draft on X
+
+```bash
+openquok posts:create \
+  -s "2026-02-10T09:00:00Z" \
+  -t schedule \
+  -c "<p>Work in progress.</p><h2>Notes</h2><p>Finish on X before publishing.</p>" \
+  -i "$X_ID" \
+  --providerSettingsByIntegrationId "$(jq -nc --arg id "$X_ID" '
+    {
+      ($id): {
+        post_type: "article",
+        article_title: "Draft ship notes",
+        article_status: "draft"
+      }
+    }
+  ')"
+```
+
+At the scheduled time OpenQuok creates the article in X’s web article composer — not on the public timeline (drafts are not shown in the X mobile app). Terminology: <a href="/docs/public-api-providers/x#openquok-draft-vs-scheduled-vs-draft-on-x">OpenQuok draft vs scheduled vs draft on X</a>.
+
+<Callout type="note" title="Draft vs follow-ups">
+<p><Badge text="article_status: draft" variant="param" /> cannot be combined with <Badge text="x.replies" variant="param" />. Use <Badge text="published" variant="default" /> when you need a reply chain after the article.</p>
+</Callout>
+
+Field reference: <a href="/docs/public-api-providers/x">X Settings</a>.
 
 ## Cross-account repost
 

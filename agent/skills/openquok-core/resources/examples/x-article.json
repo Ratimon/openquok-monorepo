@@ -1,0 +1,17 @@
+{
+  "scheduledAt": "2026-01-15T10:00:00.000Z",
+  "status": "scheduled",
+  "body": "<p>Opening paragraph for the article.</p><h2>Section</h2><p>More detail in HTML.</p>",
+  "integrationIds": ["<integration-id>"],
+  "providerSettingsByIntegrationId": {
+    "<integration-id>": {
+      "post_type": "article",
+      "article_title": "Ship notes for January",
+      "article_status": "published",
+      "article_cover": {
+        "id": "<media-id>",
+        "path": "media/cover.jpg"
+      }
+    }
+  }
+}

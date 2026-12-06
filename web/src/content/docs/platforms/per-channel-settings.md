@@ -2,7 +2,7 @@
 title: Per-channel settings
 description: Composer Settings for social networks — and where directory launch stores per-site fields instead.
 order: 3
-lastUpdated: 2026-10-22
+lastUpdated: 2026-12-06
 sidebar:
   label: Per-channel settings
 ---
@@ -37,11 +37,27 @@ Channel key: <Badge text="x" variant="param" />
 
 | Setting | Purpose |
 | --- | --- |
-| **Who can reply** | Limit replies to following, mentioned users, subscribers, or verified accounts |
-| **Community** | Post into an X community (paste the community URL) |
-| **Made with AI** | Disclosure when content was AI-generated |
-| **Paid partnership** | Paid partnership disclosure |
-| **Thread finisher** | Optional closing reply after all scheduled follow-ups |
+| **Post type** | <strong>Post</strong> (standard tweet) or <strong>Article</strong> (long-form HTML on X Premium) |
+| **Article title** | Required when post type is <strong>Article</strong> |
+| **Article status** | <strong>Save as draft on X</strong> or <strong>Publish immediately</strong> (on X) — required for articles; applies when OpenQuok publishes at the scheduled due time, not when you save in the composer |
+| **Article cover** | Optional hero image uploaded in Settings (JPEG/PNG; not GIF) |
+| **Who can reply** | Limit replies to following, mentioned users, subscribers, or verified accounts — <strong>Post</strong> only |
+| **Community** | Post into an X community (paste the community URL) — <strong>Post</strong> only |
+| **Made with AI** | Disclosure when content was AI-generated — <strong>Post</strong> only |
+| **Paid partnership** | Paid partnership disclosure — <strong>Post</strong> only |
+| **Thread finisher** | Optional closing reply after all scheduled follow-ups — <strong>Post</strong> only |
+
+<Callout type="note">
+<p><strong>Article</strong> mode hides reply audience, community, disclosure toggles, and thread finisher. The caption editor stays on the <strong>HTML</strong> row with up to <strong>100,000</strong> characters; only <strong>images</strong> are allowed on the media strip and cover (no video). X Premium on the connected account is required. API keys: <Badge text="post_type" variant="param" />, <Badge text="article_title" variant="param" />, <Badge text="article_status" variant="param" />, <Badge text="article_cover" variant="param" /> — see <a href="/docs/public-api-providers/x">X Settings</a>.</p>
+</Callout>
+
+<Callout type="tip" title="Schedule an article into X drafts">
+<p><strong>Save as draft</strong> in the composer footer only keeps the post in OpenQuok — it does not create anything on X. To schedule work that lands in <strong>X’s article composer</strong> at a due time: pick <strong>Article</strong>, set <strong>Article status</strong> to <strong>Save as draft on X</strong>, write the HTML body, then <strong>Add to calendar</strong> with your publish time. At that time OpenQuok sends the article to X as a draft (not on the public timeline). Choose <strong>Publish immediately</strong> under Article status when the scheduled run should publish on X instead. Draft-on-X articles cannot use follow-up replies — use Published or remove follow-ups. Details: <a href="/docs/public-api-providers/x#openquok-draft-vs-scheduled-vs-draft-on-x">OpenQuok draft vs scheduled vs draft on X</a>.</p>
+</Callout>
+
+<Callout type="note" title="Where to find the draft on X">
+<p><strong>Save as draft on X</strong> opens the draft in <strong>X on the web</strong> (link from OpenQuok after publish). It is <strong>not</strong> listed in the X <strong>mobile</strong> app’s drafts — edit in a browser, or use <strong>Publish immediately</strong> for a timeline post on web and mobile.</p>
+</Callout>
 
 ### TikTok
 

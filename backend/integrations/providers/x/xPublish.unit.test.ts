@@ -1,4 +1,10 @@
-import { parseXCommunityIdFromUrl, resolveXSettings, buildTweetPayload, buildTweetText } from "./xPublish.js";
+import {
+    parseXCommunityIdFromUrl,
+    resolveXSettings,
+    buildTweetPayload,
+    buildTweetText,
+    resolveXMaxCaptionLength,
+} from "./xPublish.js";
 
 describe("resolveXSettings", () => {
     it("reads flat CLI keys", () => {
@@ -82,5 +88,54 @@ describe("buildTweetPayload", () => {
 describe("buildTweetText", () => {
     it("strips HTML to plain text", () => {
         expect(buildTweetText("<p>Hello <strong>world</strong></p>", {})).toBe("Hello world");
+    });
+
+    it("keeps sanitized HTML for articles", () => {
+        const html = '<p>Hi</p><img src="https://cdn.example.com/a.jpg" />';
+        const out = buildTweetText(html, { post_type: "article" });
+        expect(out).toContain("<p>");
+        expect(out).toContain("<img");
+    });
+});
+
+describe("resolveXMaxCaptionLength", () => {
+    it("uses 100k for articles", () => {
+        expect(resolveXMaxCaptionLength(false, { post_type: "article" })).toBe(100_000);
+    });
+});
+
+describe("resolveXSettings articles", () => {
+    it("reads article fields from nested x bucket", () => {
+        expect(
+            resolveXSettings({
+                providerSettings: {
+                    x: {
+                        postType: "article",
+                        articleTitle: "My article",
+                        articleStatus: "published",
+                        articleCover: { path: "media/cover.jpg" },
+                    },
+                },
+            })
+        ).toEqual({
+            post_type: "article",
+            article_title: "My article",
+            article_status: "published",
+            article_cover: { path: "media/cover.jpg" },
+        });
+    });
+
+    it("defaults article status to published when post type is article only", () => {
+        expect(
+            resolveXSettings({
+                providerSettings: {
+                    x: { postType: "article", articleTitle: "T" },
+                },
+            })
+        ).toEqual({
+            post_type: "article",
+            article_title: "T",
+            article_status: "published",
+        });
     });
 });

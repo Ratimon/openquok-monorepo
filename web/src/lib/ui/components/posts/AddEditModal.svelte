@@ -56,6 +56,11 @@
 	import SelectTargets from '$lib/ui/components/posts/SelectTargets.svelte';
 	import SettingsAccordion from '$lib/ui/components/posts/SettingsAccordion.svelte';
 	import ShowAllProviders from '$lib/ui/components/posts/providers/ShowAllProviders.svelte';
+	import type { XHtmlBodyPreviewMode } from '$lib/ui/components/posts/providers/x/XPreview.svelte';
+	import {
+		isXArticleLaunchSettings,
+		readXLaunchSettings
+	} from '$lib/ui/components/posts/providers/x/xLaunchSettings';
 	import SignInToComposerActionModal from '$lib/ui/components/posts/SignInToComposerActionModal.svelte';
 	import ThreadRepliesEditor from '$lib/ui/components/posts/thread/ThreadRepliesEditor.svelte';
 
@@ -139,6 +144,12 @@
 		composerTextHistory?: ComposerTextHistory;
 		composerHistoryKey?: string;
 		composerEditorMode?: IntegrationEditorMode;
+		composerInlineImagesEnabled?: boolean;
+		getDeferredProviderCoverPreviewUrl?: (
+			integrationId: string | null | undefined
+		) => string | null;
+		onStageDeferredProviderCoverForIntegration?: (integrationId: string, file: File) => void;
+		onClearDeferredProviderCoverForIntegration?: (integrationId: string) => void;
 	};
 
 	let {
@@ -202,7 +213,11 @@
 		isLoggedIn = false,
 		composerTextHistory = undefined,
 		composerHistoryKey = 'global',
-		composerEditorMode = 'normal'
+		composerEditorMode = 'normal',
+		composerInlineImagesEnabled = false,
+		getDeferredProviderCoverPreviewUrl = undefined,
+		onStageDeferredProviderCoverForIntegration = undefined,
+		onClearDeferredProviderCoverForIntegration = undefined
 	}: Props = $props();
 
 	let guestLockOpen = $state(false);
@@ -315,6 +330,13 @@
 		previewChannel?.id ?? `global-${selectedIds.slice().sort().join(',') || 'none'}`
 	);
 
+	let xHtmlBodyPreviewMode = $state<XHtmlBodyPreviewMode>('formatted');
+
+	$effect(() => {
+		previewChannelKey;
+		xHtmlBodyPreviewMode = 'formatted';
+	});
+
 	/** Keep preview URLs in sync with strip items (survives per-network channel switches). */
 	const effectivePreviewMediaUrls = $derived(
 		postMediaItems.length > 0 ? postMediaPreviewUrls(postMediaItems) : mediaUrls
@@ -326,6 +348,21 @@
 			providerSettingsByIntegrationId,
 			previewProviderSettings
 		)
+	);
+
+	const showXPreviewBodyToggle = $derived.by(() => {
+		if ((previewChannel?.identifier ?? '').toLowerCase() !== 'x') return false;
+		const xSettings = readXLaunchSettings(effectivePreviewProviderSettings);
+		if (isXArticleLaunchSettings(xSettings)) return true;
+		return composerEditorMode === 'html' || /<[a-z][\s\S]*>/i.test(previewText);
+	});
+
+	const focusedDeferredCoverPreviewUrl = $derived(
+		getDeferredProviderCoverPreviewUrl?.(focusedIntegrationId) ?? null
+	);
+
+	const previewDeferredProviderCoverUrl = $derived(
+		getDeferredProviderCoverPreviewUrl?.(previewChannel?.id ?? null) ?? null
 	);
 
 	const previewThreadRepliesVm = $derived(
@@ -615,6 +652,35 @@
 			onRequestCustomize={onRequestCustomize}
 		/>
 
+		{#if mode === 'custom' && focusedIntegrationId}
+			{@const focused = socialChannels.find((c) => c.id === focusedIntegrationId)}
+			{#if focused}
+				<div class="mb-3">
+					<SettingsAccordion
+						bind:open={settingsOpen}
+						channel={focused}
+						allChannels={socialChannels}
+						value={providerSettings}
+						onChange={onProviderSettingsChange}
+						organizationId={organizationId}
+						uploadUid={uploadUid}
+						disabled={settingsDisabled}
+						deferredCoverPreviewUrl={focusedDeferredCoverPreviewUrl}
+						onStageDeferredProviderCover={
+							onStageDeferredProviderCoverForIntegration && focusedIntegrationId
+								? (file) => onStageDeferredProviderCoverForIntegration(focusedIntegrationId, file)
+								: undefined
+						}
+						onClearDeferredProviderCover={
+							onClearDeferredProviderCoverForIntegration && focusedIntegrationId
+								? () => onClearDeferredProviderCoverForIntegration(focusedIntegrationId)
+								: undefined
+						}
+					/>
+				</div>
+			{/if}
+		{/if}
+
 		<!-- Wrapper: editor + add-post button -->
 		<div class="min-w-0 rounded-lg border border-base-300 bg-base-100/30 p-3">
 			<EditorPost
@@ -648,6 +714,7 @@
 				{composerTextHistory}
 				{composerHistoryKey}
 				{composerEditorMode}
+				{composerInlineImagesEnabled}
 				locked={editorLocked}
 				lockMessage={editorLockMessage}
 				onUnlock={onEditorUnlock}
@@ -669,24 +736,6 @@
 				</div>
 			{/if}
 		</div>
-
-		{#if mode === 'custom' && focusedIntegrationId}
-			{@const focused = socialChannels.find((c) => c.id === focusedIntegrationId)}
-			{#if focused}
-				<div class="mt-3">
-					<SettingsAccordion
-						bind:open={settingsOpen}
-						channel={focused}
-						allChannels={socialChannels}
-						value={providerSettings}
-						onChange={onProviderSettingsChange}
-						organizationId={organizationId}
-						uploadUid={uploadUid}
-						disabled={settingsDisabled}
-					/>
-				</div>
-			{/if}
-		{/if}
 
 		{#if onChangeThreadReplies}
 			<ThreadRepliesEditor
@@ -722,10 +771,28 @@
 	</div>
 	<div class="min-h-0 min-w-0">
 		<div class="bg-base-200/20 flex min-h-[200px] flex-col lg:min-h-0">
-			<div class="border-base-300 flex items-center justify-between border-b px-4 py-3 sm:px-6">
+			<div class="border-base-300 flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-6">
 				<div class="text-base-content/90 text-base font-medium">
 					Post Preview
 				</div>
+				{#if showXPreviewBodyToggle}
+					<div class="join" role="group" aria-label="Preview body format">
+						<button
+							type="button"
+							class="btn btn-xs join-item {xHtmlBodyPreviewMode === 'formatted' ? 'btn-primary' : 'btn-ghost'}"
+							onclick={() => (xHtmlBodyPreviewMode = 'formatted')}
+						>
+							Normal text
+						</button>
+						<button
+							type="button"
+							class="btn btn-xs join-item {xHtmlBodyPreviewMode === 'html' ? 'btn-primary' : 'btn-ghost'}"
+							onclick={() => (xHtmlBodyPreviewMode = 'html')}
+						>
+							HTML
+						</button>
+					</div>
+				{/if}
 			</div>
 			<div class="flex justify-center p-4 sm:p-6">
 				<div class="w-full min-w-0 max-w-full">
@@ -748,6 +815,8 @@
 					previewMetaLabel={previewScheduleMetaLabel}
 					providerSettings={effectivePreviewProviderSettings}
 					crossAccountPlugs={previewCrossAccountPlugs}
+					{xHtmlBodyPreviewMode}
+					providerDeferredCoverPreviewUrl={previewDeferredProviderCoverUrl}
 				/>
 				{/key}
 				</div>

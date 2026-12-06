@@ -25,6 +25,8 @@
 		providerSupportsComposerMentions,
 		snapshotFromTextarea
 	} from '$lib/posts/utils/composer';
+	import { composerInlineImageUrlFromMedia } from '$lib/ui/components/posts/composer-editor/insertComposerInlineImage';
+	import { isVideoMediaPath } from '$lib/medias/utils/mediaDisplay';
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import AbstractModal from '$lib/ui/modals/AbstractModal.svelte';
@@ -97,6 +99,8 @@
 		composerHistoryKey?: string;
 		/** Global → `normal`; per-channel unlock uses the channel catalog `editor` field. */
 		composerEditorMode?: IntegrationEditorMode;
+		/** X article mode: TipTap inline images + insert-from-library action. */
+		composerInlineImagesEnabled?: boolean;
 	}
 
 	let {
@@ -143,7 +147,8 @@
 		onOpenComposerMediaSettings = undefined,
 		composerTextHistory = undefined,
 		composerHistoryKey = 'global',
-		composerEditorMode = 'normal'
+		composerEditorMode = 'normal',
+		composerInlineImagesEnabled = false
 	}: EditorPostProps = $props();
 
 	let applyingComposerHistory = $state(false);
@@ -170,7 +175,7 @@
 	const usesRichEditor = $derived(usesRichComposerEditor(mountedEditorMode));
 	const richTiptapEditor = $derived(richComposerEditorRef?.getEditor() ?? null);
 	const richEditorInstanceKey = $derived(
-		`${mountedEditorMode}-${focusedIntegrationId ?? 'none'}`
+		`${mountedEditorMode}-${focusedIntegrationId ?? 'none'}-${composerInlineImagesEnabled ? 'inline-img' : 'no-inline-img'}`
 	);
 	const richMentionConfig = $derived.by(() => {
 		if (
@@ -246,6 +251,25 @@
 
 	function canAcceptComposerMediaDrop(): boolean {
 		return !locked && !defineSetScopeOverlay && composerAllowsMedia && !busy && !mediaAtCap;
+	}
+
+	function insertStripImageInArticle(index: number) {
+		const item = postMediaItems[index];
+		if (!item || isVideoMediaPath(item.path)) {
+			toast.error('Only images can be inserted in an X article body.');
+			return;
+		}
+		const url = composerInlineImageUrlFromMedia(item);
+		if (!url) {
+			toast.error('Upload the image first so it has a public URL, then try again.');
+			return;
+		}
+		const ok = richComposerEditorRef?.insertInlineImageAtCursor(url) ?? false;
+		if (ok) {
+			toast.success('Image inserted in article.');
+		} else {
+			toast.error('Could not insert the image in the article body.');
+		}
 	}
 
 	function onComposerDragOver(e: DragEvent) {
@@ -529,6 +553,7 @@
 								{compact}
 								comments={isCommentEditor}
 								mentionConfig={richMentionConfig}
+								inlineImages={composerInlineImagesEnabled}
 								onHistoryChange={onRichHistoryChange}
 							/>
 						{/key}
@@ -593,6 +618,9 @@
 							{isLoggedIn}
 							toolbarContext={isCommentEditor ? 'follow-up-comment' : 'main-post'}
 							allowMediaAttach={composerAllowsMedia}
+							allowInlineBodyImages={composerInlineImagesEnabled && usesRichEditor}
+							onInsertInlineBodyImage={(url) =>
+								richComposerEditorRef?.insertInlineImageAtCursor(url) ?? false}
 							onBeforeTextEdit={recordBeforeComposerEdit}
 							onAfterTextEdit={recordAfterComposerEdit}
 							onInsertSignature={(sig) => {
@@ -667,6 +695,9 @@
 				{maxMediaItems}
 				{guestMode}
 				onOpenComposerMediaSettings={guestMode ? undefined : onOpenComposerMediaSettings}
+				onInsertInlineImageInBody={
+					composerInlineImagesEnabled && usesRichEditor ? insertStripImageInArticle : undefined
+				}
 			/>
 		</div>
 		{#if scheduleValidationMessage}

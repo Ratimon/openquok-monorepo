@@ -85,6 +85,8 @@ Shared recipes — use the same JSON with `instagram-standalone` or `instagram-b
 
 | File | Scenario |
 | --- | --- |
+| [x-article.json](./x-article.json) | X Premium article — publish on X at schedule time (`article_status: published`) |
+| [x-article-draft.json](./x-article-draft.json) | Scheduled article → **draft on X** at due time (`article_status: draft`) |
 | [x-follow-up-replies.json](./x-follow-up-replies.json) | Quote-less reply chain via `x.replies` (text only) |
 | [x-follow-up-reply-with-image.json](./x-follow-up-reply-with-image.json) | Follow-up reply with image on `x.replies[]` |
 | [x-cross-account-repost.json](./x-cross-account-repost.json) | Internal plug — `x.crossAccountPlugs` (repost from other X channels) |

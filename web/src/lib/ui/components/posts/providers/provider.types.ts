@@ -58,7 +58,20 @@ export type LinkedInLaunchProviderSettings = {
 
 export type XReplySetting = 'following' | 'mentionedUsers' | 'subscribers' | 'verified';
 
+export type XPostType = 'post' | 'article';
+
+export type XArticleStatus = 'draft' | 'published';
+
+export type XArticleCover = {
+	path?: string;
+	id?: string;
+};
+
 export type XLaunchProviderSettings = {
+	postType?: XPostType;
+	articleTitle?: string;
+	articleStatus?: XArticleStatus;
+	articleCover?: XArticleCover;
 	whoCanReplyPost?: XReplySetting;
 	communityUrl?: string;
 	madeWithAi?: boolean;

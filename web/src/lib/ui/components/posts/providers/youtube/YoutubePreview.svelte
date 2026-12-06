@@ -12,6 +12,7 @@
 		threadFinisher?: { enabled: boolean; message: string } | null;
 		previewMetaLabel?: string | null;
 		providerSettings?: Record<string, unknown>;
+		thumbnailPreviewUrlOverride?: string | null;
 	};
 </script>
 
@@ -33,7 +34,8 @@
 		threadReplies = [],
 		threadFinisher = null,
 		previewMetaLabel = null,
-		providerSettings = {}
+		providerSettings = {},
+		thumbnailPreviewUrlOverride = null
 	}: YoutubePreviewProps = $props();
 
 	const settings = $derived(readYoutubeLaunchSettings(providerSettings));
@@ -43,7 +45,9 @@
 	const primaryVideo = $derived(mediaUrls[0] ?? '');
 	const primaryStoragePath = $derived(mediaStoragePaths[0] ?? '');
 	const title = $derived(settings.title.trim() || 'Video title');
-	const posterUrl = $derived(resolveThumbnailUrl(settings.thumbnail?.path));
+	const posterUrl = $derived(
+		thumbnailPreviewUrlOverride?.trim() || resolveThumbnailUrl(settings.thumbnail?.path)
+	);
 
 	/** YouTube watch layout: max-w 340px · player 16:9 contain · title + channel row below. */
 
