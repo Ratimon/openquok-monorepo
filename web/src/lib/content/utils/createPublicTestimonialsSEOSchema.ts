@@ -47,13 +47,14 @@ export type CreatePublicTestimonialsSEOSchemaParams = {
 
 /**
  * JSON-LD `Review` nodes for public landing testimonial sections.
+ * Linked from `SoftwareApplication.review` via `@id` only — omit `itemReviewed` on
+ * each node to avoid Google Review snippet directional-conflict warnings.
  * @see https://schema.org/Review
  */
 export function createPublicTestimonialsSEOSchema(
 	params: CreatePublicTestimonialsSEOSchemaParams
 ): Review[] {
 	const { canonical, items = PUBLIC_OPENQUOK_TESTIMONIALS } = params;
-	const softwareId = `${canonical}#software`;
 
 	return items.map(
 		(item) =>
@@ -69,7 +70,6 @@ export function createPublicTestimonialsSEOSchema(
 				} satisfies Rating,
 				datePublished: item.datePublished,
 				url: item.source.reviewUrl,
-				itemReviewed: { '@id': softwareId },
 				publisher: buildReviewPublisher(item.source.platform)
 			}) satisfies Review
 	);

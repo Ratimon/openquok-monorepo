@@ -27,7 +27,7 @@ describe('createPublicTestimonialsSEOSchema', () => {
 				datePublished: item.datePublished,
 				url: item.source.reviewUrl
 			});
-			expect(node.itemReviewed).toEqual({ '@id': `${canonical}#software` });
+			expect(node).not.toHaveProperty('itemReviewed');
 			expect(node.reviewRating).toMatchObject({
 				'@type': 'Rating',
 				ratingValue: 5,
@@ -80,10 +80,9 @@ describe('createPublicTestimonialsSEOSchema', () => {
 		expect(reviews[0]?.author).not.toHaveProperty('url');
 	});
 
-	it('uses page-specific canonical for itemReviewed and review @id fragments', () => {
+	it('uses page-specific canonical for review @id fragments', () => {
 		const marketingCanonical = 'https://www.openquok.com/social-media-management';
 		const reviews = createPublicTestimonialsSEOSchema({ canonical: marketingCanonical });
-		expect(reviews[0]?.itemReviewed).toEqual({ '@id': `${marketingCanonical}#software` });
 		expect(reviews[0]?.['@id']).toBe(`${marketingCanonical}#review-pichaya-puttekulangkura`);
 	});
 
