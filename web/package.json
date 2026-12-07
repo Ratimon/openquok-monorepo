@@ -82,7 +82,7 @@
 		"mdsvex": "^0.12.7",
 		"nanoid": "^5.1.9",
 		"openquok-common": "workspace:*",
-		"parse5": "^8.0.0",
+		"parse5": "^7.3.0",
 		"posthog-js": "^1.375.0",
 		"preact": "^10.29.1",
 		"runed": "^0.37.1",

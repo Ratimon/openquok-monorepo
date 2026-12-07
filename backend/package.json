@@ -22,7 +22,7 @@
     "check:x-oauth": "node scripts/check-x-oauth.mjs",
     "build": "rm -rf dist && pnpm exec tsc -p ./tsconfig.build.json && pnpm exec tsc-alias -p ./tsconfig.build.json --resolve-full-paths --resolve-full-extension .js && cp config/loadBackendDotenv.cjs dist/config/loadBackendDotenv.cjs && mkdir -p dist/static && cp static/routes-manifest.json dist/static/routes-manifest.json && cp static/sitemap-programmatic-paths.json dist/static/sitemap-programmatic-paths.json",
     "build:js": "pnpm exec tsup",
-    "build:vercel": "pnpm run build && pnpm run build:js && sh scripts/vercel-clean-after-build.sh",
+    "build:vercel": "pnpm run build && pnpm run build:js && node scripts/verify-vercel-bundle.mjs && sh scripts/vercel-clean-after-build.sh",
     "start": "node dist/app.js",
     "test:unit": "cross-env NODE_ENV=development NODE_OPTIONS=--max-old-space-size=5120 node scripts/run-unit-tests.mjs",
     "test:unit:trial-browser": "cross-env NODE_ENV=development NODE_OPTIONS=--max-old-space-size=5120 node scripts/run-unit-tests.mjs services/TrialBrowserService.unit.test.ts",

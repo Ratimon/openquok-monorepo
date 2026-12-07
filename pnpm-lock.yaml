@@ -9,6 +9,7 @@ overrides:
   mkdirp: ^1.0.4
   uuid: ^8.3.2
   node-domexception: ^2.0.2
+  parse5: 7.3.0
 
 importers:
 
@@ -191,7 +192,7 @@ importers:
         specifier: workspace:*
         version: link:../orchestrator
       parse5:
-        specifier: ^7.3.0
+        specifier: 7.3.0
         version: 7.3.0
       rate-limit-redis:
         specifier: ^4.3.1
@@ -575,8 +576,8 @@ importers:
         specifier: workspace:*
         version: link:../common
       parse5:
-        specifier: ^8.0.0
-        version: 8.0.0
+        specifier: 7.3.0
+        version: 7.3.0
       posthog-js:
         specifier: ^1.375.0
         version: 1.375.0
@@ -8159,9 +8160,6 @@ packages:
 
   parse5@7.3.0:
     resolution: {integrity: sha512-IInvU7fabl34qmi9gY8XOVxhYyMyuH2xUNpb2q8/Y+7552KlejkRvqvD19nMoUW/uQGGbqNpA6Tufu5FL5BZgw==}
-
-  parse5@8.0.0:
-    resolution: {integrity: sha512-9m4m5GSgXjL4AjumKzq1Fgfp3Z8rsvjRNbnkVwfu2ImRqE5D0LnY2QfDen18FSY9C573YU5XxSapdHZTZ2WolA==}
 
   parseley@0.12.1:
     resolution: {integrity: sha512-e6qHKe3a9HWr0oMRVDTRhKce+bRO8VGQR3NyVwcjwrbhMmFCX9KszEV35+rn4AdilFAq9VPxP/Fe1wC9Qjd2lw==}
@@ -17672,7 +17670,7 @@ snapshots:
       http-proxy-agent: 7.0.2
       https-proxy-agent: 7.0.6
       is-potential-custom-element-name: 1.0.1
-      parse5: 8.0.0
+      parse5: 7.3.0
       saxes: 6.0.0
       symbol-tree: 3.2.4
       tough-cookie: 6.0.2
@@ -18965,10 +18963,6 @@ snapshots:
       pngjs: 3.4.0
 
   parse5@7.3.0:
-    dependencies:
-      entities: 6.0.1
-
-  parse5@8.0.0:
     dependencies:
       entities: 6.0.1
 

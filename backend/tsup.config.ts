@@ -15,7 +15,7 @@ export default defineConfig({
 	target: "node20",
 	platform: "node",
 	/** Workspace packages are ESM (`"type": "module"`); CJS output must not `require()` them — bundle them in. */
-	/** ESM-only parse5 v8 breaks CJS `require()` on Vercel; bundle v7 and keep it in the graph. */
+	/** ESM-only parse5 v8 breaks CJS `require()` on Vercel — bundle v7; root pnpm override pins 7.3.0. */
 	noExternal: ["openquok-common", "parse5"],
 	external: [
 		"sharp",
