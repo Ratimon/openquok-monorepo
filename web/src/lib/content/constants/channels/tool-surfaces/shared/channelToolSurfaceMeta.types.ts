@@ -12,6 +12,8 @@ export type ToolSurfaceChannelMeta = {
 		hubDescription: string;
 		seoIntroHeading: string;
 		seoIntroParagraph: string;
+		/** When set, replaces the single `seoIntroParagraph` in the merged SEO intro. */
+		seoIntroParagraphs?: readonly string[];
 		highlights: readonly ChannelToolSeoIntroHighlight[];
 		/** Optional official analytics / help URL for a second FAQ item. */
 		officialInsightsHref?: string;

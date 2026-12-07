@@ -40,6 +40,12 @@ function channelBenchmarkSourcesFaqDescription(
 		);
 	}
 
+	if (channelSlug === 'x') {
+		return (
+			`The table on this page matches our open-source X timetable (reviewed ${BENCHMARK_SLOTS_LAST_REVIEWED}). We built it from public timing research — not from X’s servers and not from your account. Many summaries agree on Tuesday through Thursday but disagree on morning versus afternoon peaks, so treat each row as a test. Weekend rows are optional comparisons. See ${sourceLink} for the exact hours. Change cadence or content type above to show more or fewer slots.`
+		);
+	}
+
 	return (
 		`These ${platformLabel} times come from OpenQuok’s open timetable (reviewed ${BENCHMARK_SLOTS_LAST_REVIEWED}). We wrote the ${platformLabel} rows from public research. We do not use your ${platformLabel} analytics. Times use your audience’s local clock. See ${sourceLink} for the source. Change cadence or content type above to show more or fewer slots.`
 	);

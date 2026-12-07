@@ -80,14 +80,15 @@ const PLATFORM_WINDOWS: Record<string, readonly DayWindow[]> = {
 		{ weekday: 6, times: [{ hour: 9, minute: 0 }, { hour: 10, minute: 0 }, { hour: 12, minute: 0 }] },
 		{ weekday: 7, times: [{ hour: 9, minute: 0 }, { hour: 10, minute: 0 }, { hour: 11, minute: 0 }] }
 	],
-	// News / conversation: morning check-in, lunch, late afternoon (platform studies split AM vs PM).
+	// News / conversation: Tue–Thu weighted; morning, lunch, and afternoon bands (public research splits AM vs PM).
+	// Weekend rows are optional A/B slots — aggregate timing summaries often rank Saturday lowest.
 	x: [
 		{ weekday: 1, times: [{ hour: 9, minute: 0 }, { hour: 12, minute: 0 }, { hour: 17, minute: 0 }] },
-		{ weekday: 2, times: [{ hour: 9, minute: 0 }, { hour: 10, minute: 0 }, { hour: 15, minute: 0 }] },
+		{ weekday: 2, times: [{ hour: 9, minute: 0 }, { hour: 12, minute: 0 }, { hour: 15, minute: 0 }] },
 		{ weekday: 3, times: [{ hour: 10, minute: 0 }, { hour: 12, minute: 0 }, { hour: 17, minute: 0 }] },
 		{ weekday: 4, times: [{ hour: 9, minute: 0 }, { hour: 13, minute: 0 }, { hour: 17, minute: 0 }] },
 		{ weekday: 5, times: [{ hour: 9, minute: 0 }, { hour: 11, minute: 0 }, { hour: 13, minute: 0 }] },
-		{ weekday: 6, times: [{ hour: 9, minute: 0 }, { hour: 11, minute: 0 }, { hour: 18, minute: 0 }] },
+		{ weekday: 6, times: [{ hour: 11, minute: 0 }, { hour: 13, minute: 0 }, { hour: 18, minute: 0 }] },
 		{ weekday: 7, times: [{ hour: 11, minute: 0 }, { hour: 13, minute: 0 }, { hour: 18, minute: 0 }] }
 	],
 	threads: [

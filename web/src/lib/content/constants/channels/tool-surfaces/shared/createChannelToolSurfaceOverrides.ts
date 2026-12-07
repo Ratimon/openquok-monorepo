@@ -63,7 +63,10 @@ export function createBestTimeContentOverrideFromMeta(
 		hubDescription: bestTime.hubDescription,
 		seoIntro: {
 			heading: bestTime.seoIntroHeading,
-			paragraphs: [bestTime.seoIntroParagraph],
+			paragraphs:
+				bestTime.seoIntroParagraphs && bestTime.seoIntroParagraphs.length > 0
+					? [...bestTime.seoIntroParagraphs]
+					: [bestTime.seoIntroParagraph],
 			highlights: bestTime.highlights,
 			benchmarkTableCaption: `Full week · audience local time · reviewed ${BENCHMARK_SLOTS_LAST_REVIEWED}`,
 			benchmarkTableRows,
