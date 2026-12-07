@@ -77,6 +77,8 @@ Install guides: <a href="/docs/installation/chrome-extension">Chrome extension</
 <LinkCard title="Firefox extension" description="Firefox Add-ons install; sidebar UI" href="/docs/installation/firefox-extension" />
 <LinkCard title="SEO & marketing defaults" description="Meta tags, keywords, and social links (CONFIG_SCHEMA_MARKETING)" href="/docs/configuration-web/seo" />
 <LinkCard title="AI crawlers & robots.txt" description="Cloudflare AI Crawl Control and Claude/Gemini visibility" href="/docs/configuration-web/ai-crawlers-and-robots" />
+<LinkCard title="WebMCP (browser)" description="Enable and verify in-browser MCP on your web build (Chromium preview flag, VITE_WEB_MCP_ENABLED)" href="/docs/configuration-web/webmcp" />
+<LinkCard title="Marketing catalog MCP" description="Read-only /mcp tools for hubs, pricing, and compare pages " href="/docs/configuration-web/marketing-mcp-tools" />
 <LinkCard title="Config defaults" description="Backend URL, company, landing, and navigation schema defaults" href="/docs/configuration-web/config-defaults" />
 <LinkCard title="PWA configuration" description="Edit web-config.json for app name and icon metadata" href="/docs/configuration-web/pwa" />
 <LinkCard title="Configuration - Agent" description="CLI auth server API, BROWSER_ORIGIN, and OAuth callback" href="/docs/configuration-agent" />

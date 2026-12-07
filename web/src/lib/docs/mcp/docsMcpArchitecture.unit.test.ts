@@ -11,13 +11,13 @@ import { describe, expect, it } from 'vitest';
 import { getMcpClientConfig, resolveMcpBaseUrl } from '$lib/developers/utils/getMcpClientConfig';
 import { docsSite } from '$lib/docs/constants/config';
 
+import { WEB_ORIGIN_MCP_TOOL_IDS } from './webOriginMcpToolIds';
+
 const thisDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(thisDir, '../../../../..');
 const backendMcpDir = join(repoRoot, 'backend/mcp');
 const webDocsMcpLib = thisDir;
 const webDocsMcpRoute = join(repoRoot, 'web/src/routes/mcp/+server.ts');
-
-const DOCS_MCP_TOOL_IDS = ['search_docs', 'read_page', 'get_site_overview', 'submit_feedback'] as const;
 
 function walkTsSources(dir: string, out: string[] = []): string[] {
 	for (const name of readdirSync(dir)) {
@@ -37,7 +37,7 @@ describe('docs MCP architecture (web origin only)', () => {
 		const sources = walkTsSources(backendMcpDir);
 		for (const file of sources) {
 			const content = readFileSync(file, 'utf8');
-			for (const toolId of DOCS_MCP_TOOL_IDS) {
+			for (const toolId of WEB_ORIGIN_MCP_TOOL_IDS) {
 				expect(content, `${file} must not reference docs MCP tool ${toolId}`).not.toContain(
 					toolId
 				);

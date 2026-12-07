@@ -1,115 +1,186 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 
-import { getRawContent } from '$lib/docs/content';
-import { docsConfig } from '$lib/docs/constants';
-import { absoluteDocsUrl, docsPagePath } from '$lib/docs/utils/site/docShareUrls';
-import { buildLlmsTxt } from '$lib/docs/utils/site/buildLlmsTxt';
+import {
+	createServerCatalogMcpDeps,
+	executeGetBuildBacklinksSite,
+	executeGetListing,
+	executeGetPricingSummary,
+	executeListComparePages,
+	executeSearchBuildBacklinksSites,
+	executeSearchBuildingBlocks,
+	executeSearchPlaybooks
+} from '$lib/catalog-mcp';
 
-import { buildDocsFeedbackGithubIssueUrl } from './buildDocsFeedbackGithubIssueUrl';
-import { mcpJsonResult } from './mcpJsonResult';
-import { normalizeDocPageRef } from './normalizeDocPageRef';
-import { searchDocs } from './searchDocs';
+import {
+	WEB_ORIGIN_MCP_SERVER_INSTRUCTIONS,
+	webOriginCatalogMcpToolDescriptions,
+	webOriginDocsMcpToolDescriptions,
+	webOriginMcpParamDescriptions
+} from '$lib/mcp/webOriginMcpToolCopy';
+
+import {
+	createServerDocsToolDeps,
+	executeGetSiteOverview,
+	executeReadPage,
+	executeSearchDocs,
+	executeSubmitFeedback
+} from './docsToolExecutors';
+import { docsToolResultToMcp } from './mcpJsonResult';
 
 export type DocsMcpServerDeps = {
 	siteUrl: string;
 };
 
-const DOCS_MCP_INSTRUCTIONS =
-	'OpenQuok documentation MCP: search and read published docs, fetch the site overview (llms.txt), ' +
-	'or submit feedback. Scheduling and workspace automation use the product MCP on the API host with an opo_ API key.';
-
 export function createDocsMcpServer(deps: DocsMcpServerDeps): McpServer {
+	const docsDeps = createServerDocsToolDeps(deps.siteUrl);
+	const catalogDeps = createServerCatalogMcpDeps(deps.siteUrl);
+	const p = webOriginMcpParamDescriptions;
 	const server = new McpServer(
-		{ name: 'openquok-documentation', version: '1.0.0' },
-		{ instructions: DOCS_MCP_INSTRUCTIONS }
+		{ name: 'openquok-web', version: '1.0.0' },
+		{ instructions: WEB_ORIGIN_MCP_SERVER_INSTRUCTIONS }
 	);
 
 	server.registerTool(
 		'search_docs',
 		{
-			description:
-				'Search the published documentation catalog by title, description, and slug. Returns canonical URLs and short metadata.',
+			description: webOriginDocsMcpToolDescriptions.search_docs,
 			inputSchema: {
-				query: z.string().min(1).describe('Search terms'),
-				language: z
-					.string()
-					.optional()
-					.describe('Optional locale code (e.g. en, es). Omit for all locales.')
+				query: z.string().min(1).describe(p.query),
+				language: z.string().optional().describe(p.docsLanguage)
 			}
 		},
-		async ({ query, language }) => {
-			const results = searchDocs(query, deps.siteUrl, language);
-			return mcpJsonResult({ query, results });
-		}
+		async ({ query, language }) =>
+			docsToolResultToMcp(executeSearchDocs({ query, language }, docsDeps))
 	);
 
 	server.registerTool(
 		'read_page',
 		{
-			description:
-				'Return raw markdown for a docs page. Pass a slug (e.g. getting-started-for-mcp) or a /docs/… path.',
+			description: webOriginDocsMcpToolDescriptions.read_page,
 			inputSchema: {
-				path: z.string().min(1).describe('Doc slug or /docs/… URL path')
+				path: z.string().min(1).describe(p.docsPath)
 			}
 		},
-		async ({ path }) => {
-			const { slug, locale } = normalizeDocPageRef(path);
-			const markdown = await getRawContent(slug, locale);
-			if (!markdown.trim()) {
-				return {
-					content: [{ type: 'text', text: `No documentation found for path: ${path}` }],
-					isError: true
-				};
-			}
-			const resolvedLocale = locale ?? docsConfig.i18n?.defaultLocale ?? 'en';
-			return mcpJsonResult({
-				path,
-				slug,
-				locale: resolvedLocale,
-				url: absoluteDocsUrl(docsPagePath(slug, locale), deps.siteUrl),
-				markdown
-			});
-		}
+		async ({ path }) => docsToolResultToMcp(await executeReadPage({ path }, docsDeps))
 	);
 
 	server.registerTool(
 		'get_site_overview',
 		{
-			description: 'Return the same curated index as /llms.txt (product links + docs sections).'
+			description: webOriginDocsMcpToolDescriptions.get_site_overview
 		},
-		async () => {
-			const body = await buildLlmsTxt(deps.siteUrl);
-			return mcpJsonResult({ siteUrl: deps.siteUrl, body });
-		}
+		async () => docsToolResultToMcp(await executeGetSiteOverview(docsDeps))
 	);
 
 	server.registerTool(
 		'submit_feedback',
 		{
-			description:
-				'Log documentation feedback and return a GitHub new-issue URL (no server-side persistence in v1).',
+			description: webOriginDocsMcpToolDescriptions.submit_feedback,
 			inputSchema: {
-				path: z.string().min(1).describe('Docs path or URL the feedback relates to'),
-				message: z.string().min(1).describe('Feedback message')
+				path: z.string().min(1).describe(p.feedbackPath),
+				message: z.string().min(1).describe(p.feedbackMessage)
 			}
 		},
 		async ({ path, message }) => {
-			const githubIssueUrl = buildDocsFeedbackGithubIssueUrl(
-				docsConfig.site.social.github ?? '',
-				path,
-				message
-			);
-
 			console.info('[docs-mcp] submit_feedback', { path, messageLength: message.length });
-
-			return mcpJsonResult({
-				path,
-				message,
-				logged: true,
-				githubIssueUrl
-			});
+			return docsToolResultToMcp(executeSubmitFeedback({ path, message }, docsDeps));
 		}
+	);
+
+	server.registerTool(
+		'search_playbooks',
+		{
+			description: webOriginCatalogMcpToolDescriptions.search_playbooks,
+			inputSchema: {
+				query: z.string().optional().describe(p.query),
+				limit: z.number().int().min(1).max(50).optional().describe(p.limit),
+				categorySlug: z.string().optional().describe(p.categorySlug),
+				tagSlugs: z.array(z.string()).optional().describe(p.tagSlugs)
+			}
+		},
+		async (input) => docsToolResultToMcp(await executeSearchPlaybooks(input, catalogDeps))
+	);
+
+	server.registerTool(
+		'search_building_blocks',
+		{
+			description: webOriginCatalogMcpToolDescriptions.search_building_blocks,
+			inputSchema: {
+				query: z.string().optional().describe(p.query),
+				limit: z.number().int().min(1).max(50).optional().describe(p.limit),
+				categorySlug: z.string().optional().describe(p.categorySlug),
+				tagSlugs: z.array(z.string()).optional().describe(p.tagSlugs),
+				extensionType: z.string().optional().describe(p.extensionType)
+			}
+		},
+		async (input) => docsToolResultToMcp(await executeSearchBuildingBlocks(input, catalogDeps))
+	);
+
+	server.registerTool(
+		'get_listing',
+		{
+			description: webOriginCatalogMcpToolDescriptions.get_listing,
+			inputSchema: {
+				slug: z.string().min(1).describe(p.listingSlug),
+				kind: z
+					.enum(['playbook', 'building_block', 'auto'])
+					.optional()
+					.describe(p.listingKind)
+			}
+		},
+		async (input) => docsToolResultToMcp(await executeGetListing(input, catalogDeps))
+	);
+
+	server.registerTool(
+		'search_build_backlinks_sites',
+		{
+			description: webOriginCatalogMcpToolDescriptions.search_build_backlinks_sites,
+			inputSchema: {
+				query: z.string().optional().describe(p.query),
+				limit: z.number().int().min(1).max(50).optional().describe(p.limit),
+				categorySlug: z.string().optional().describe(p.categorySlug),
+				tagSlugs: z.array(z.string()).optional().describe(p.tagSlugs),
+				sort: z.string().optional().describe(p.sort)
+			}
+		},
+		async (input) =>
+			docsToolResultToMcp(await executeSearchBuildBacklinksSites(input, catalogDeps))
+	);
+
+	server.registerTool(
+		'get_build_backlinks_site',
+		{
+			description: webOriginCatalogMcpToolDescriptions.get_build_backlinks_site,
+			inputSchema: {
+				slug: z.string().min(1).describe(p.buildBacklinksSiteKey)
+			}
+		},
+		async ({ slug }) =>
+			docsToolResultToMcp(await executeGetBuildBacklinksSite({ slug }, catalogDeps))
+	);
+
+	server.registerTool(
+		'get_pricing_summary',
+		{
+			description: webOriginCatalogMcpToolDescriptions.get_pricing_summary,
+			inputSchema: {
+				period: z.string().optional().describe(p.pricingPeriod),
+				productLine: z.string().optional().describe(p.productLine)
+			}
+		},
+		async (input) => docsToolResultToMcp(executeGetPricingSummary(input, catalogDeps))
+	);
+
+	server.registerTool(
+		'list_compare_pages',
+		{
+			description: webOriginCatalogMcpToolDescriptions.list_compare_pages,
+			inputSchema: {
+				category: z.string().optional().describe(p.compareCategory)
+			}
+		},
+		async (input) => docsToolResultToMcp(executeListComparePages(input, catalogDeps))
 	);
 
 	return server;

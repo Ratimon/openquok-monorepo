@@ -20,14 +20,26 @@ export function absoluteUrl(path: string): string {
 	return `${base}${p}`;
 }
 
-/** Path for static assets (respects SvelteKit base path). Absolute http(s) URLs are returned unchanged. */
+/**
+ * Configured deploy base (`/myapp`), not Kit's per-page relative `..` segments when `paths.relative` is on.
+ * Prepending relative `base` to `/sign-up` or `/pwa/favicon.svg` breaks prerender link crawling on nested routes.
+ */
+export function configuredAppBasePath(): string {
+	const kitBase = base;
+	if (kitBase.length > 0 && !kitBase.startsWith('.') && kitBase !== '/') {
+		return kitBase;
+	}
+	return '';
+}
+
+/** Path for static assets and same-origin links. Absolute http(s) URLs are returned unchanged. */
 export function url(p: string): string {
 	const trimmed = p.trim();
 	if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
 		return trimmed;
 	}
 	const path = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
-	return `${base}${path}`;
+	return `${configuredAppBasePath()}${path}`;
 }
 
 /** Normalize path for comparison (ensure leading slash, no trailing except root). */

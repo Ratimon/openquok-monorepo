@@ -118,6 +118,7 @@ describe('hostedMarketingHref', () => {
 	it('leaves non-marketing paths unchanged', () => {
 		expect(hostedMarketingHref('/account', SELF_HOST_ORIGIN, { isDev: false })).toBe('/account');
 		expect(hostedMarketingHref('/sign-in', HOSTED_ORIGIN, { isDev: false })).toBe('/sign-in');
+		expect(hostedMarketingHref('/sign-up', HOSTED_ORIGIN, { isDev: false })).toBe('/sign-up');
 		expect(hostedMarketingHref('https://discord.gg/example', SELF_HOST_ORIGIN, { isDev: false })).toBe(
 			'https://discord.gg/example'
 		);
@@ -125,6 +126,13 @@ describe('hostedMarketingHref', () => {
 });
 
 describe('hostedMarketingAnchorAttrs', () => {
+	it('keeps app routes root-absolute for anchors (not ../sign-up on nested SSR)', () => {
+		expect(hostedMarketingAnchorAttrs('/sign-up', HOSTED_ORIGIN, { isDev: false })).toEqual({
+			href: '/sign-up',
+			external: false
+		});
+	});
+
 	it('does not mark hosted or DEV links as external', () => {
 		expect(hostedMarketingAnchorAttrs('/docs', HOSTED_ORIGIN, { isDev: false })).toEqual({
 			href: '/docs',

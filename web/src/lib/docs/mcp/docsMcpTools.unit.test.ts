@@ -8,6 +8,7 @@ import { docsConfig } from '$lib/docs/constants';
 import { buildLlmsTxt } from '$lib/docs/utils/site/buildLlmsTxt';
 
 import { createDocsMcpServer } from './createDocsMcpServer';
+import { WEB_ORIGIN_MCP_TOOL_IDS } from './webOriginMcpToolIds';
 
 const SITE = 'https://docs.example.test';
 
@@ -57,12 +58,7 @@ describe('docs MCP tools (read_page, get_site_overview, submit_feedback)', () =>
 		await withDocsMcpClient(async (client) => {
 			const result = await client.request({ method: 'tools/list', params: {} }, ListToolsResultSchema);
 			const names = result.tools.map((t) => t.name).sort();
-			expect(names).toEqual([
-				'get_site_overview',
-				'read_page',
-				'search_docs',
-				'submit_feedback'
-			]);
+			expect(names).toEqual([...WEB_ORIGIN_MCP_TOOL_IDS].sort());
 		});
 	});
 

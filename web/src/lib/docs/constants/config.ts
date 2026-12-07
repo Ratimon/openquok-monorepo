@@ -15,6 +15,11 @@ export const docsSite = {
 	 * When set, docs share menus can offer one-click Cursor MCP install for the full docs catalog.
 	 */
 	docsMcpPath: '/mcp',
+	/**
+	 * Chromium WebMCP preview only. Production: set VITE_WEB_MCP_ENABLED=true at build time to roll out.
+	 */
+	webMcpEnabled:
+		import.meta.env.VITE_WEB_MCP_ENABLED === 'true' || import.meta.env.DEV,
 	social: {
 		/** Repo URL for sidebar GitHub + “Edit this page” links. */
 		github: 'https://github.com/Ratimon/openquok-monorepo'

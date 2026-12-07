@@ -13,7 +13,9 @@ import { Badge, Callout, CardGrid, DocsExternalLink, LinkCard, Steps } from '$li
 
 The web app exposes <Badge text="/robots.txt" variant="path" />, <Badge text="/llms.txt" variant="path" />, and <Badge text="/llms-full.txt" variant="path" /> so bots can find public docs and marketing pages. Sign-in and workspace URLs stay off-limits.
 
-<Badge text="/mcp" variant="path" /> on the <strong>website</strong> is docs-only (no API key). Workspace automation uses <Badge text="/mcp" variant="path" /> on the **API** — same path, different host.
+<Badge text="/mcp" variant="path" /> on the <strong>website</strong> is read-only (docs + marketing catalog tools; no API key). Workspace automation uses <Badge text="/mcp" variant="path" /> on the **API** — same path, different host. Catalog tool names are also listed in <Badge text="/llms.txt" variant="path" />; see <a href="/docs/configuration-web/marketing-mcp-tools">Marketing catalog MCP tools</a>.
+
+On Chromium builds with WebMCP enabled, the same documentation tools can also register in the browser tab on <Badge text="/docs" variant="path" /> (see <a href="/docs/configuration-web/webmcp">WebMCP on documentation pages</a>). That path is optional and separate from crawlers reading <Badge text="/llms.txt" variant="path" /> or HTTP <Badge text="/mcp" variant="path" />.
 
 If an AI visibility checker says Claude or Gemini cannot see you, read live <Badge text="/robots.txt" variant="path" /> first. On Cloudflare, turning off <strong>block training in robots.txt</strong> (managed robots) fixes this more often than changing OpenQuok settings alone.
 

@@ -527,6 +527,7 @@ export class GetListingPresenter {
 		skip?: number;
 		searchTerm?: string | null;
 		tagSlugs?: string[] | null;
+		categorySlug?: string | null;
 		fetch?: typeof globalThis.fetch;
 	}): Promise<{ stacks: StackCardViewModel[]; count: number }> {
 		const result = await this.listingRepository.getPublishedListings({
@@ -534,6 +535,7 @@ export class GetListingPresenter {
 			skip: params.skip ?? 0,
 			searchTerm: params.searchTerm,
 			tagSlugs: params.tagSlugs,
+			categorySlug: params.categorySlug,
 			listingKind: 'stack',
 			fetch: params.fetch
 		});

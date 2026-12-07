@@ -5,9 +5,11 @@
 	import { page } from '$app/state';
 
 	import { publicLayoutPagePresenter } from '$lib/area-public/index';
+	import { docsConfig } from '$lib/docs/constants';
 
 	import JsonLdHead from '$lib/ui/components/seo/JsonLdHead.svelte';
 	import PublicArea from '$lib/ui/templates/PublicArea.svelte';
+	import WebMcpPublicHost from '$lib/webmcp/WebMcpPublicHost.svelte';
 
 	type Props = {
 		children: Snippet;
@@ -57,6 +59,8 @@
 	let headerNavigationSchemaData = $derived(
 		data?.headerNavigationSchemaData ?? page.data?.headerNavigationSchemaData
 	);
+
+	let publicWebMcpEnabled = $derived(docsConfig.site.webMcpEnabled === true);
 </script>
 
 <JsonLdHead schemaData={headerNavigationSchemaData} />
@@ -81,3 +85,7 @@
 >
 	{@render children?.()}
 </PublicArea>
+
+{#if publicWebMcpEnabled}
+	<WebMcpPublicHost />
+{/if}

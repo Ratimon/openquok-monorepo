@@ -1,0 +1,481 @@
+{
+  "generatedAt": "2026-12-07T13:14:28.514Z",
+  "entries": [
+    {
+      "kind": "build_backlinks",
+      "slug": "alternativeto",
+      "title": "AlternativeTo",
+      "description": "Software alternatives directory. Submit a free listing on a review queue, or pay to expedite. OpenQuok fills manage-item; optional Priority or Finish tiers stay manual checkout.",
+      "excerpt": "Software alternatives directory. Submit a free listing on a review queue, or pay to expedite. OpenQuok fills manage-item; optional Priority or Finish tiers stay manual checkout.",
+      "ownerUsername": null,
+      "categorySlug": "launch-platforms",
+      "tagSlugs": [
+        "high-dr"
+      ]
+    },
+    {
+      "kind": "build_backlinks",
+      "slug": "awesome-selfhosted",
+      "title": "Awesome Selfhosted",
+      "description": "Community-maintained catalog of self-hosted software — submit via pull request.",
+      "excerpt": "Community-maintained catalog of self-hosted software — submit via pull request.",
+      "ownerUsername": null,
+      "categorySlug": "maker-dev-directory",
+      "tagSlugs": [
+        "community-moderated",
+        "high-dr"
+      ]
+    },
+    {
+      "kind": "build_backlinks",
+      "slug": "bluesky",
+      "title": "Bluesky",
+      "description": "Decentralized social network with posts, profiles, and threads.",
+      "excerpt": "Decentralized social network with posts, profiles, and threads.",
+      "ownerUsername": null,
+      "categorySlug": "social-platforms",
+      "tagSlugs": [
+        "community-moderated",
+        "high-dr"
+      ]
+    },
+    {
+      "kind": "build_backlinks",
+      "slug": "chrome-web-store",
+      "title": "Chrome Web Store",
+      "description": "List a Chrome extension on the Web Store. Point Official URL, homepage, and privacy fields at your site to earn backlinks on the live listing page.",
+      "excerpt": "List a Chrome extension on the Web Store. Point Official URL, homepage, and privacy fields at your site to earn backlinks on the live listing page.",
+      "ownerUsername": null,
+      "categorySlug": "maker-dev-directory",
+      "tagSlugs": [
+        "high-dr"
+      ]
+    },
+    {
+      "kind": "build_backlinks",
+      "slug": "dev-to",
+      "title": "Dev.to",
+      "description": "Developer blogging — profile and articles with contextual links.",
+      "excerpt": "Developer blogging — profile and articles with contextual links.",
+      "ownerUsername": null,
+      "categorySlug": "social-platforms",
+      "tagSlugs": [
+        "community-moderated",
+        "high-dr"
+      ]
+    },
+    {
+      "kind": "build_backlinks",
+      "slug": "devhunt",
+      "title": "DevHunt",
+      "description": "Launch platform for developer tools. Free listing with a permanent page, or a $49 launch week for a dofollow link. No badge required.",
+      "excerpt": "Launch platform for developer tools. Free listing with a permanent page, or a $49 launch week for a dofollow link. No badge required.",
+      "ownerUsername": null,
+      "categorySlug": "launch-platforms",
+      "tagSlugs": [
+        "high-dr"
+      ]
+    },
+    {
+      "kind": "build_backlinks",
+      "slug": "facebook",
+      "title": "Facebook",
+      "description": "Pages, profiles, posts, and comments for brand visibility.",
+      "excerpt": "Pages, profiles, posts, and comments for brand visibility.",
+      "ownerUsername": null,
+      "categorySlug": "social-platforms",
+      "tagSlugs": [
+        "high-dr"
+      ]
+    },
+    {
+      "kind": "build_backlinks",
+      "slug": "fazier",
+      "title": "Fazier",
+      "description": "Product launch and company pages for startups. OpenQuok fills the forms. You sign in and finish badges, comments, or payment on Fazier.",
+      "excerpt": "Product launch and company pages for startups. OpenQuok fills the forms. You sign in and finish badges, comments, or payment on Fazier.",
+      "ownerUsername": null,
+      "categorySlug": "launch-platforms",
+      "tagSlugs": [
+        "high-dr"
+      ]
+    },
+    {
+      "kind": "build_backlinks",
+      "slug": "firefox-add-ons",
+      "title": "Firefox Add-ons (AMO)",
+      "description": "Publish a Firefox add-on on addons.mozilla.org (AMO). Set Homepage and Support site on the developer hub. Add links in About this extension. Add a privacy policy when you collect user data.",
+      "excerpt": "Publish a Firefox add-on on addons.mozilla.org (AMO). Set Homepage and Support site on the developer hub. Add links in About this extension. Add a privacy policy when you collect user data.",
+      "ownerUsername": null,
+      "categorySlug": "maker-dev-directory",
+      "tagSlugs": [
+        "high-dr"
+      ]
+    },
+    {
+      "kind": "build_backlinks",
+      "slug": "github",
+      "title": "GitHub",
+      "description": "Profiles, project sites, and package pages on github.com — each surface has different link rules.",
+      "excerpt": "Profiles, project sites, and package pages on github.com — each surface has different link rules.",
+      "ownerUsername": null,
+      "categorySlug": "social-platforms",
+      "tagSlugs": [
+        "github",
+        "high-dr"
+      ]
+    },
+    {
+      "kind": "build_backlinks",
+      "slug": "indiehub",
+      "title": "IndieHub",
+      "description": "Indie product launch directory. Paid Basic and Pro listings with dofollow links and no reciprocal badge. OpenQuok fills step 1 (Details); you pay and publish on IndieHub.",
+      "excerpt": "Indie product launch directory. Paid Basic and Pro listings with dofollow links and no reciprocal badge. OpenQuok fills step 1 (Details); you pay and publish on IndieHub.",
+      "ownerUsername": null,
+      "categorySlug": "launch-platforms",
+      "tagSlugs": []
+    },
+    {
+      "kind": "build_backlinks",
+      "slug": "instagram",
+      "title": "Instagram",
+      "description": "Visual discovery — bio link and feed posts for brands and creators.",
+      "excerpt": "Visual discovery — bio link and feed posts for brands and creators.",
+      "ownerUsername": null,
+      "categorySlug": "social-platforms",
+      "tagSlugs": [
+        "high-dr"
+      ]
+    },
+    {
+      "kind": "build_backlinks",
+      "slug": "linkedin",
+      "title": "LinkedIn",
+      "description": "LinkedIn B2B backlinks for enterprise, distributor, and partner buyers — profile, Services, Featured, Projects, Company Page, custom button, and posts.",
+      "excerpt": "LinkedIn B2B backlinks for enterprise, distributor, and partner buyers — profile, Services, Featured, Projects, Company Page, custom button, and posts.",
+      "ownerUsername": null,
+      "categorySlug": "social-platforms",
+      "tagSlugs": [
+        "high-dr"
+      ]
+    },
+    {
+      "kind": "build_backlinks",
+      "slug": "microsoft-edge-addons",
+      "title": "Microsoft Edge Add-ons",
+      "description": "Publish an extension on Edge Add-ons through Partner Center. Set Website and Support contact on Properties. Set Privacy Policy URL on Privacy.",
+      "excerpt": "Publish an extension on Edge Add-ons through Partner Center. Set Website and Support contact on Properties. Set Privacy Policy URL on Privacy.",
+      "ownerUsername": null,
+      "categorySlug": "maker-dev-directory",
+      "tagSlugs": [
+        "high-dr"
+      ]
+    },
+    {
+      "kind": "build_backlinks",
+      "slug": "nick-launches",
+      "title": "Nick Launches",
+      "description": "Product launch directory with a free listing path and paid featured launches. OpenQuok fills the submit form; you verify the badge, pick a plan, and finish review on Nick Launches.",
+      "excerpt": "Product launch directory with a free listing path and paid featured launches. OpenQuok fills the submit form; you verify the badge, pick a plan, and finish review on Nick Launches.",
+      "ownerUsername": null,
+      "categorySlug": "launch-platforms",
+      "tagSlugs": [
+        "high-dr"
+      ]
+    },
+    {
+      "kind": "build_backlinks",
+      "slug": "open-launch",
+      "title": "Open Launch",
+      "description": "Launch and list startup projects on open-launch.com.",
+      "excerpt": "Launch and list startup projects on open-launch.com.",
+      "ownerUsername": null,
+      "categorySlug": "launch-platforms",
+      "tagSlugs": []
+    },
+    {
+      "kind": "build_backlinks",
+      "slug": "peerpush",
+      "title": "PeerPush",
+      "description": "Product discovery for people and AI with structured listings and a builder community.",
+      "excerpt": "Product discovery for people and AI with structured listings and a builder community.",
+      "ownerUsername": null,
+      "categorySlug": "launch-platforms",
+      "tagSlugs": [
+        "high-dr"
+      ]
+    },
+    {
+      "kind": "build_backlinks",
+      "slug": "randomsaas",
+      "title": "Random SaaS",
+      "description": "SaaS discovery directory with a free listing queue and a $19 Premium path for a permanent dofollow link.",
+      "excerpt": "SaaS discovery directory with a free listing queue and a $19 Premium path for a permanent dofollow link.",
+      "ownerUsername": null,
+      "categorySlug": "launch-platforms",
+      "tagSlugs": []
+    },
+    {
+      "kind": "build_backlinks",
+      "slug": "reddit",
+      "title": "Reddit",
+      "description": "Community posts, profiles, and Q&A threads — follow each subreddit's self-promotion rules.",
+      "excerpt": "Community posts, profiles, and Q&A threads — follow each subreddit's self-promotion rules.",
+      "ownerUsername": null,
+      "categorySlug": "social-platforms",
+      "tagSlugs": [
+        "community-moderated",
+        "high-dr"
+      ]
+    },
+    {
+      "kind": "build_backlinks",
+      "slug": "skool",
+      "title": "Skool",
+      "description": "Creator communities. Add a profile URL or link in public group posts when rules allow it.",
+      "excerpt": "Creator communities. Add a profile URL or link in public group posts when rules allow it.",
+      "ownerUsername": null,
+      "categorySlug": "social-platforms",
+      "tagSlugs": [
+        "community-moderated"
+      ]
+    },
+    {
+      "kind": "build_backlinks",
+      "slug": "startupinspire",
+      "title": "StartupInspire",
+      "description": "Startup directory with a free listing path and a €5 Starter plan for instant approval. OpenQuok autofills the dashboard startup form; checkout and publish stay on StartupInspire.",
+      "excerpt": "Startup directory with a free listing path and a €5 Starter plan for instant approval. OpenQuok autofills the dashboard startup form; checkout and publish stay on StartupInspire.",
+      "ownerUsername": null,
+      "categorySlug": "launch-platforms",
+      "tagSlugs": []
+    },
+    {
+      "kind": "build_backlinks",
+      "slug": "threads",
+      "title": "Threads",
+      "description": "Text-first social posts from Meta — profiles and threads for brand",
+      "excerpt": "Text-first social posts from Meta — profiles and threads for brand",
+      "ownerUsername": null,
+      "categorySlug": "social-platforms",
+      "tagSlugs": [
+        "high-dr"
+      ]
+    },
+    {
+      "kind": "build_backlinks",
+      "slug": "tiktok",
+      "title": "Tiktok",
+      "description": "Short-form video — bio link for mobile-first audiences.",
+      "excerpt": "Short-form video — bio link for mobile-first audiences.",
+      "ownerUsername": null,
+      "categorySlug": "social-platforms",
+      "tagSlugs": [
+        "high-dr"
+      ]
+    },
+    {
+      "kind": "build_backlinks",
+      "slug": "tinylaunch",
+      "title": "TinyLaunch",
+      "description": "Startup launch platform with free Standard queue slots and paid Premium launches.",
+      "excerpt": "Startup launch platform with free Standard queue slots and paid Premium launches.",
+      "ownerUsername": null,
+      "categorySlug": "launch-platforms",
+      "tagSlugs": [
+        "high-dr"
+      ]
+    },
+    {
+      "kind": "build_backlinks",
+      "slug": "trustpilot",
+      "title": "Trustpilot",
+      "description": "Review site with a free Business company profile. OpenQuok autofills company settings. You verify domain and business email on Trustpilot.",
+      "excerpt": "Review site with a free Business company profile. OpenQuok autofills company settings. You verify domain and business email on Trustpilot.",
+      "ownerUsername": null,
+      "categorySlug": "social-platforms",
+      "tagSlugs": [
+        "high-dr"
+      ]
+    },
+    {
+      "kind": "build_backlinks",
+      "slug": "uneed",
+      "title": "Uneed",
+      "description": "Launch directory with paid product features and a free maker profile.",
+      "excerpt": "Launch directory with paid product features and a free maker profile.",
+      "ownerUsername": null,
+      "categorySlug": "launch-platforms",
+      "tagSlugs": [
+        "high-dr"
+      ]
+    },
+    {
+      "kind": "build_backlinks",
+      "slug": "x",
+      "title": "X",
+      "description": "Short posts and profile — bio link and post URLs for real-time reach.",
+      "excerpt": "Short posts and profile — bio link and post URLs for real-time reach.",
+      "ownerUsername": null,
+      "categorySlug": "social-platforms",
+      "tagSlugs": [
+        "community-moderated",
+        "high-dr"
+      ]
+    },
+    {
+      "kind": "build_backlinks",
+      "slug": "youtube",
+      "title": "Youtube",
+      "description": "Video channel — About links and descriptions for massive reach.",
+      "excerpt": "Video channel — About links and descriptions for massive reach.",
+      "ownerUsername": null,
+      "categorySlug": "social-platforms",
+      "tagSlugs": [
+        "community-moderated",
+        "high-dr"
+      ]
+    },
+    {
+      "kind": "building_block",
+      "slug": "bloom-mcp",
+      "title": "Bloom MCP",
+      "description": "Bloom MCP is the brand layer for agents — onboard a brand from a website or Instagram handle, then generate, edit, resize, and adapt on-brand images from chat in Cursor, Claude, Codex, OpenClaw, Hermes, and other MCP clients.",
+      "excerpt": "Onboard your brand once, then generate and edit on-brand images from any MCP client — website or Instagram URL in, campaign-ready assets out.",
+      "ownerUsername": "openquok",
+      "categorySlug": "creative-media",
+      "tagSlugs": [
+        "claude-code",
+        "codex",
+        "cursor",
+        "hermes",
+        "instagram",
+        "openclaw",
+        "vscode-copilot"
+      ]
+    },
+    {
+      "kind": "building_block",
+      "slug": "capcut-edit",
+      "title": "Capcut Edit",
+      "description": "Edit CapCut / JianYing video projects — read and write subtitles, timing, speed, volume, templates, animations (fade/ken-burns), and cut long-form to shorts. Use when the user mentions capcut, jianying, subtitles, video editing, draft_content.json, draft_info.json, or cutting videos.",
+      "excerpt": "Edit CapCut / JianYing video projects — read and write subtitles, timing, speed, volume, templates, animations (fade/ken-burns), and cut long-form to shorts. Us",
+      "ownerUsername": "openquok",
+      "categorySlug": "creative-media",
+      "tagSlugs": [
+        "amp",
+        "antigravity-cli",
+        "claude",
+        "codex",
+        "cursor",
+        "devin-desktop",
+        "hermes",
+        "instagram",
+        "openclaw",
+        "tiktok",
+        "vscode-copilot",
+        "warp",
+        "youtube"
+      ]
+    },
+    {
+      "kind": "building_block",
+      "slug": "openquok-core",
+      "title": "OpenQuok Core",
+      "description": "Schedule and manage social posts with the openquok CLI — authenticate, upload media, create drafts and scheduled posts, and read channel analytics for integrations in your OpenQuok workspace.",
+      "excerpt": "Schedule and manage social posts with the openquok CLI — authenticate, upload media, create drafts and scheduled posts, and read channel analytics for integrati",
+      "ownerUsername": "openquok",
+      "categorySlug": "social-publishing",
+      "tagSlugs": []
+    },
+    {
+      "kind": "building_block",
+      "slug": "openquok-documentary-animation-documentary-studio",
+      "title": "OpenQuok Documentary Animation Studio",
+      "description": "Run a faceless animated or documentary YouTube channel with Remotion: 51 catalog styles, Design DNA, research-to-script, TTS, chunked long renders, Shorts, and upload metadata. Human uploads only; optional openquok-core for scheduling after approval.",
+      "excerpt": "Faceless YouTube studio in your agent: 51 animation styles, Design DNA, Remotion pipeline, chunked long render — optional openquok-core to schedule after human approval.",
+      "ownerUsername": "openquok",
+      "categorySlug": "social-growth",
+      "tagSlugs": [
+        "youtube",
+        "claude",
+        "claude-code",
+        "openclaw",
+        "cursor"
+      ]
+    },
+    {
+      "kind": "building_block",
+      "slug": "openquok-explainer-map-channel-studio",
+      "title": "OpenQuok Explainer Map Channel Studio",
+      "description": "Run a faceless map explainer YouTube channel with Remotion: 56 catalog styles (m01–m44, m49–m60), Design DNA (skins, looks, mascots), open-data bake (OSM, DEM, GIBS), cinema 3D terrain, history kit, chunked long renders, Shorts, and upload metadata. Human uploads only; optional openquok-core for scheduling after approval.",
+      "excerpt": "Faceless map explainer studio in your agent: 56 map styles, open-data bakes, cinema 3D + history kits, Remotion pipeline, chunked long render — optional openquok-core to schedule after human approval.",
+      "ownerUsername": "openquok",
+      "categorySlug": "social-growth",
+      "tagSlugs": [
+        "youtube",
+        "claude",
+        "claude-code",
+        "openclaw",
+        "cursor"
+      ]
+    },
+    {
+      "kind": "building_block",
+      "slug": "openquok-tiktok-slideshow",
+      "title": "OpenQuok TikTok Slideshow",
+      "description": "Generate TikTok photo-carousel slideshows with a locked character (AI images + text overlays) and post via the openquok CLI. Research any niche, lock face/body reference images, generate portrait frames, overlay text, then draft or schedule through openquok-core.",
+      "excerpt": "Research a channel, lock a character, generate portrait slides, overlay text, and post via openquok-core. Install with --copy so scripts/ are real files.",
+      "ownerUsername": "openquok",
+      "categorySlug": "social-publishing",
+      "tagSlugs": [
+        "tiktok"
+      ]
+    },
+    {
+      "kind": "building_block",
+      "slug": "revenuecat-mcp",
+      "title": "RevenueCat MCP",
+      "description": "RevenueCat MCP exposes subscription catalog and customer entitlement data to AI agents — inspect products, offerings, and subscriber state from Cursor, Claude Code, Codex, or VS Code Copilot over HTTP MCP.",
+      "excerpt": "Wire subscription metrics and entitlement state into your agent — products, offerings, and customer data over HTTP MCP from Cursor, Claude Code, Codex, or VS Code.",
+      "ownerUsername": "openquok",
+      "categorySlug": "analytics-metrics",
+      "tagSlugs": [
+        "claude-code",
+        "codex",
+        "cursor",
+        "vscode-copilot"
+      ]
+    },
+    {
+      "kind": "playbook",
+      "slug": "chatgpt-video-edit-publish",
+      "title": "ChatGPT Video Edit & Publish",
+      "description": "Use ChatGPT as the editor agent: connect OpenQuok MCP, draft scripts and shot lists, generate or refine video (Sora and/or CapCut CLI), then upload and schedule posts while you review on the calendar or kanban. Requires openquok-core (MCP) plus CapCut CLI when you edit local CapCut drafts.",
+      "excerpt": "Brief in ChatGPT, edit video with CapCut CLI or Sora, then schedule via OpenQuok MCP — you approve before anything goes live.",
+      "ownerUsername": "openquok",
+      "categorySlug": "creative-media",
+      "tagSlugs": [
+        "chatgpt",
+        "codex",
+        "instagram",
+        "tiktok",
+        "youtube"
+      ]
+    },
+    {
+      "kind": "playbook",
+      "slug": "viral-tiktok-carousel",
+      "title": "Viral TikTok Carousel",
+      "description": "Publish a TikTok photo carousel with OpenQuok Core, review performance after it goes live, then layer RevenueCat subscription context on top of your channel analytics. Generate portrait slideshow images with OpenAI GPT Image 1.5 before scheduling — the model proven TikTok marketing playbooks use for photorealistic slides. Requires openquok-core and RevenueCat MCP — see Prerequisites in the exported SKILL.md.",
+      "excerpt": "Schedule viral-style carousels with GPT Image 1.5 slides, the openquok CLI, channel analytics, and RevenueCat subscriber context. Install openquok-core + RevenueCat MCP first.",
+      "ownerUsername": "openquok",
+      "categorySlug": "social-growth",
+      "tagSlugs": [
+        "openquok-core",
+        "revenuecat-mcp",
+        "tiktok"
+      ]
+    }
+  ]
+}

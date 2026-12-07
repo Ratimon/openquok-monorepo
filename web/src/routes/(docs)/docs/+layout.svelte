@@ -13,7 +13,7 @@
 		SOCIAL_FOLLOW_BAR_LINKS,
 		resolveSocialProfileHref
 	} from '$lib/config/constants/config';
-	import { docsSite, docsSidebarWidthCss } from '$lib/docs/constants';
+	import { docsConfig, docsSite, docsSidebarWidthCss } from '$lib/docs/constants';
 	import { isOpenapiReferenceChrome } from '$lib/docs/utils/openapi/openapiDocsLayout';
 	import { ensureDefaultTheme } from '$lib/ui/daisyui/ThemeSwitcher.svelte';
 
@@ -23,6 +23,7 @@
 	import DocsSidebarLeft from '$lib/ui/components/docs/layout/DocsSidebarLeft.svelte';
 	import DocsSidebarRight from '$lib/ui/components/docs/layout/DocsSidebarRight.svelte';
 	import * as Sidebar from '$lib/ui/sidebar-main/index.js';
+	import WebMcpDocsHostLoader from '$lib/webmcp/WebMcpDocsHostLoader.svelte';
 	import Footer from '$lib/ui/templates/Footer.svelte';
 
 	type Props = { data: LayoutData; children: Snippet };
@@ -108,10 +109,16 @@
 		return out;
 	});
 
+	let webMcpEnabled = $derived(docsConfig.site.webMcpEnabled === true);
+
 	onMount(() => {
 		ensureDefaultTheme('forest');
 	});
 </script>
+
+{#if webMcpEnabled}
+	<WebMcpDocsHostLoader />
+{/if}
 
 <section class="flex min-h-svh flex-col">
 	<a

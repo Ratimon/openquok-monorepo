@@ -76,7 +76,9 @@ const config = {
 		prerender: {
 			// Docs i18n markdown routes can overlap (e.g. `/docs/es/markdown` matches both `[lang=lang]` and `[...slug]`).
 			// Prefer continuing the build while keeping visibility in logs.
-			handleEntryGeneratorMismatch: 'warn'
+			handleEntryGeneratorMismatch: 'warn',
+			// Default Kit concurrency is 1; docs `entries()` are hundreds of pages.
+			concurrency: 4
 		},
 		alias: {
 			'web-config': './src/web-config.json',

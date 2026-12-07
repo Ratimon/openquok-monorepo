@@ -13,17 +13,20 @@
 		"clean": "rm -rf node_modules && rm -f pnpm-lock.yaml && pnpm install",
 		"clean:kit": "rm -rf .svelte-kit node_modules/.vite",
 		"generate:docs-mcp-index": "node ./scripts/generate-docs-mcp-index.mjs",
+		"generate:catalog-mcp-index": "node ./scripts/generate-catalog-mcp-index.mjs",
+		"generate:mcp-indexes": "pnpm run generate:docs-mcp-index && pnpm run generate:catalog-mcp-index",
 		"build:vite": "NODE_OPTIONS=--max-old-space-size=8192 node ./scripts/vite-build.mjs",
-		"dev": "pnpm run generate_icon && pnpm run generate:docs-mcp-index && NODE_ENV=development NODE_OPTIONS=--max-http-header-size=65536 vite dev",
+		"dev": "pnpm run generate_icon && pnpm run generate:mcp-indexes && NODE_ENV=development NODE_OPTIONS=--max-http-header-size=65536 vite dev",
 		"dev:clean": "pnpm run clean:kit && pnpm run dev",
-		"build": "pnpm run generate:docs-mcp-index && NODE_OPTIONS=--max-old-space-size=8192 node ./scripts/vite-build.mjs && node ./scripts/pagefind-index.mjs",
+		"build": "pnpm run generate:mcp-indexes && NODE_OPTIONS=--max-old-space-size=8192 node ./scripts/vite-build.mjs && node ./scripts/pagefind-index.mjs",
 		"preview": "NODE_OPTIONS=--max-http-header-size=65536 vite preview",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"test:pseo-registry": "vitest run src/lib/content/constants/_dev/programmatic-landing/publicProgrammaticLandingRegistry.test.ts",
 		"test:unit": "vitest",
-		"test": "pnpm run generate:docs-mcp-index && npm run test:unit -- --run",
+		"test": "pnpm run generate:mcp-indexes && npm run test:unit -- --run",
+		"test:webmcp-e2e": "node ./scripts/webmcp-e2e-smoke.mjs",
 		"verify:ai-robots": "node ./scripts/verify-ai-robots.mjs",
 		"fix:ai-robots": "node ./scripts/disable-cloudflare-managed-robots.mjs",
 		"lint": "eslint ."
@@ -120,6 +123,7 @@
 		"globals": "^17.3.0",
 		"jsdom": "^27.2.0",
 		"pagefind": "^1.3.0",
+		"playwright": "^1.57.0",
 		"postcss": "^8.5.6",
 		"pwag": "^0.4.0",
 		"rehype-slug": "^6.0.0",
@@ -130,6 +134,7 @@
 		"typescript": "^5.9.3",
 		"typescript-eslint": "^8.54.0",
 		"vite": "^7.3.1",
-		"vitest": "^4.0.18"
+		"vitest": "^4.0.18",
+		"webmcp-types": "^0.2.1"
 	}
 }

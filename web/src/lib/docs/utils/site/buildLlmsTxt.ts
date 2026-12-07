@@ -67,6 +67,12 @@ export async function buildLlmsTxt(siteUrl: string): Promise<string> {
 	lines.push(
 		`- [Building blocks](${siteUrl}/building-blocks): Skills and MCP servers for agent workflows.`
 	);
+	lines.push(
+		`- [Build backlinks](${siteUrl}/build-backlinks): Directory opportunities for SEO and launch outreach.`
+	);
+	lines.push(
+		`Read-only web MCP (${siteUrl}/mcp): documentation tools plus catalog tools — search_playbooks, search_building_blocks, get_listing, search_build_backlinks_sites, get_build_backlinks_site, get_pricing_summary, list_compare_pages.`
+	);
 	lines.push('');
 
 	const localePages = await eachLocaleDocPages();

@@ -1,0 +1,50 @@
+# Web: WebMCP (browser documentation tools)
+
+WebMCP registers **read-only documentation tools** in the browser tab. It complements HTTP `/mcp` on the web origin; it does **not** replace product MCP on the API (`opo_`).
+
+## Scope (PR1+)
+
+- **Docs**: `WebMcpDocsHost.svelte` on `(docs)/docs/+layout.svelte` when `docsSite.webMcpEnabled` is true — four documentation tools.
+- **Public marketing**: `WebMcpProvider.svelte` on `(public)/+layout.svelte` when the same flag is true — catalog tools (PR2), global pSEO tools (`navigate_to_page`, `list_public_channels`, `get_public_channel`, `list_agent_integrations`), and route-scoped `get_public_page_context` on channel/agent/hub landings.
+- **HTTP `/mcp` tool ids** (docs + catalog): `WEB_ORIGIN_MCP_TOOL_IDS` in `web/src/lib/docs/mcp/webOriginMcpToolIds.ts`. Browser-only pSEO tools are **not** on HTTP `/mcp`.
+- **No** workspace/product tools, auth routes, or `opo_` tokens in browser tool code.
+
+## Shared executors
+
+Put tool logic in `web/src/lib/docs/mcp/docsToolExecutors.ts` (`execute*` functions + `DocsToolExecutorDeps`).
+
+| Adapter | Deps factory | Transport |
+| --- | --- | --- |
+| HTTP MCP | `createServerDocsToolDeps` | `createDocsMcpServer` → `docsToolResultToMcp` |
+| WebMCP | `createBrowserDocsToolDeps` | `registerDocsWebMcpTools` → plain JSON return |
+
+Do not duplicate search/read/llms/feedback logic in route handlers or Svelte components.
+
+## Registration
+
+- `registerWebMcpTool.svelte.ts` — single tool + `AbortController` cleanup.
+- `registerDocsWebMcpTools.ts` — all documentation tools.
+- Guard with `isWebMcpAvailable()`; feature-detect `document.modelContext`.
+- Use `webmcp-types` (in `web/tsconfig.json`); do not hand-roll `document.modelContext` declarations.
+- Svelte: register in `$effect` and return the cleanup from `registerDocsWebMcpTools`.
+
+## Rollout
+
+- `webMcpEnabled`: `import.meta.env.VITE_WEB_MCP_ENABLED === 'true' || import.meta.env.DEV` in `web/src/lib/docs/constants/config.ts` (`docsSite`).
+- Lazy-load `WebMcpDocsHost` from the docs layout so production bundles omit WebMCP when the flag is false.
+
+## Docs and tests
+
+- Contributor-facing: `web/src/content/docs/configuration-web/webmcp.md`.
+- Architecture: `docsMcpArchitecture.unit.test.ts` uses `WEB_ORIGIN_MCP_TOOL_IDS`; backend `mcp/` must not reference web-origin tool ids.
+- Executor unit tests: `docsToolExecutors.unit.test.ts`; integration: `docsMcpTools.unit.test.ts`.
+- Data-driven evals: `webOriginMcpEvals.ts` + `webOriginMcpEvals.unit.test.ts` (docs search probes, catalog JSON index coverage, pricing tiers, compare pairs).
+- Optional Playwright smoke: `WEBMCP_E2E=1 pnpm --filter ./web run test:webmcp-e2e` (workflow `webmcp-e2e.yml`, `continue-on-error`).
+
+## Catalog MCP (HTTP + public WebMCP)
+
+- Executors: `web/src/lib/catalog-mcp/` (`catalogToolExecutors`, `pricingToolExecutors`, `compareToolExecutors`). HTTP wiring: `createDocsMcpServer`.
+- Build index: `web/scripts/generate-catalog-mcp-index.mjs` → `catalog-mcp/generated/searchIndex.json`; text-only `search_*` uses index first, API when filtered.
+- Browser wiring: `registerCatalogWebMcpTools` + `createBrowserCatalogMcpDeps` from `WebMcpProvider`.
+- pSEO executors: `web/src/lib/webmcp/pseoToolExecutors.ts`; registration split in `registerPublicPseoWebMcpTools` and `registerRouteScopedWebMcpTools`.
+- Never register catalog or docs tools under `backend/mcp/`.

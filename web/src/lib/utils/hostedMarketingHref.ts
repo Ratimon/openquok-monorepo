@@ -228,5 +228,6 @@ export function resolveHostedMarketingUrlForPage(
 	options?: HostedMarketingHrefOptions
 ): string {
 	const resolved = hostedMarketingHref(path, marketingOriginForPrerender(runtimeOrigin), options);
-	return url(resolved);
+	if (isAbsoluteHttpUrl(resolved)) return resolved;
+	return toRelativeHref(resolved);
 }

@@ -44,6 +44,11 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
 	});
 }
 
+console.error(
+	'[openquok-build] vite build — after client "✓ built", SvelteKit prerenders routes and runs the adapter. ' +
+		'Prefer redirecting logs to a file (`> build.log 2>&1`) over `| tee` on chunk-heavy output (pipe backpressure can stall stdout).'
+);
+
 const viteArgs = ['build', ...process.argv.slice(2)];
 const vite = spawn(process.execPath, [viteBin, ...viteArgs], {
 	stdio: 'inherit',

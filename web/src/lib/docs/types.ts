@@ -56,6 +56,8 @@ export interface SiteConfig {
 	url?: string;
 	/** HTTP MCP path on the docs origin (e.g. `/mcp`) for Cursor one-click install. */
 	docsMcpPath?: string;
+	/** Register documentation tools via WebMCP in the browser (Chromium preview). Off in production until rollout. */
+	webMcpEnabled?: boolean;
 	logo?: string;
 	logoDark?: string;
 	favicon?: string;

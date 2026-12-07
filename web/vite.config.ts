@@ -16,107 +16,12 @@ const devHttpsKeyPath = path.join(webRoot, '.cert/localhost-key.pem');
 const devHttpsEnabled =
 	fs.existsSync(devHttpsKeyPath) && fs.existsSync(devHttpsCertPath);
 
-/** After the last `/node_modules/`, yields npm scope+name or package name (pnpm-safe). */
-function npmPackageChunkLabel(id: string): string | undefined {
-	const normalized = id.replace(/\\/g, '/');
-	const marker = '/node_modules/';
-	const i = normalized.lastIndexOf(marker);
-	if (i === -1) return undefined;
-	const tail = normalized.slice(i + marker.length);
-	const segments = tail.split('/');
-	const head = segments[0];
-	if (!head || head === '.pnpm') return undefined;
-	if (head.startsWith('@')) {
-		const pkg = `${head}/${segments[1] ?? ''}`;
-		return `npm-${pkg.replace(/^@/, '').replace('/', '-')}`;
-	}
-	return `npm-${head}`;
-}
-
-/** Packages that Rollup folds into async doc/mermaid chunks — per-package manual chunks stay empty. */
-function skipLazyDocVendorPackage(label: string): boolean {
-	const pkg = label.slice(4);
-	return (
-		pkg.startsWith('d3-') ||
-		pkg === 'd3' ||
-		pkg.startsWith('micromark') ||
-		pkg.includes('cjk') ||
-		pkg === 'get-east-asian-width' ||
-		pkg.includes('emoji') ||
-		pkg === 'skin-tone' ||
-		pkg === 'ts-dedent' ||
-		pkg === 'braintree-sanitize-url' ||
-		pkg.startsWith('cytoscape') ||
-		pkg === 'elkjs' ||
-		pkg === 'dompurify' ||
-		pkg === 'shiki' ||
-		pkg.startsWith('shiki-') ||
-		pkg.startsWith('shikijs') ||
-		pkg === 'katex' ||
-		pkg === 'khroma' ||
-		pkg === 'lodash-es' ||
-		pkg === 'stylis' ||
-		pkg === 'uuid' ||
-		pkg === 'mermaid' ||
-		pkg.includes('dagre') ||
-		pkg === 'robust-predicates' ||
-		pkg === 'delaunator' ||
-		pkg === 'internmap' ||
-		pkg === 'cose-base' ||
-		pkg === 'layout-base' ||
-		pkg.includes('layerstack')
-	);
-}
-
-type ModuleGraphInfo = {
-	dynamicImporters: readonly string[];
-	importers: readonly string[];
-};
-
-const VISITING = Symbol('visiting');
-
 /**
- * True when a module is only reachable via `import()` (e.g. lazy docs, mermaid).
- * Assigning manual chunk names to those deps creates empty chunks because Rollup
- * keeps them inside the async boundary instead.
+ * Split only large, eagerly loaded vendor graphs. Do not assign one Rollup chunk per npm
+ * package — that balloons the client manifest (~1000+ chunks), slows `vite build`, and
+ * makes SvelteKit's post-client prerender phase look hung (minimal log output).
  */
-function isOnlyDynamicallyImported(
-	id: string,
-	getModuleInfo: (id: string) => ModuleGraphInfo | null,
-	cache = new Map<string, boolean | typeof VISITING>()
-): boolean {
-	const cached = cache.get(id);
-	if (cached === true || cached === false) return cached;
-	if (cached === VISITING) return false;
-
-	const info = getModuleInfo(id);
-	if (!info) {
-		cache.set(id, false);
-		return false;
-	}
-
-	if (info.dynamicImporters.length > 0) {
-		cache.set(id, true);
-		return true;
-	}
-
-	if (info.importers.length === 0) {
-		cache.set(id, false);
-		return false;
-	}
-
-	cache.set(id, VISITING);
-	const onlyDynamic = info.importers.every((importer) =>
-		isOnlyDynamicallyImported(importer, getModuleInfo, cache)
-	);
-	cache.set(id, onlyDynamic);
-	return onlyDynamic;
-}
-
-function resolveClientManualChunks(
-	id: string,
-	api: { getModuleInfo: (id: string) => ModuleGraphInfo | null }
-): string | undefined {
+function resolveClientManualChunks(id: string): string | undefined {
 	if (!id.includes('node_modules')) return;
 
 	if (id.includes('konva')) return 'vendor-konva';
@@ -130,13 +35,29 @@ function resolveClientManualChunks(
 		return 'vendor-tanstack-form';
 	if (id.includes('parse5')) return 'vendor-parse5';
 	if (id.includes('@internationalized')) return 'vendor-intl';
+}
 
-	if (isOnlyDynamicallyImported(id, api.getModuleInfo)) return;
-
-	const label = npmPackageChunkLabel(id);
-	if (label && skipLazyDocVendorPackage(label)) return;
-
-	return label;
+/** Log build phases on stderr so progress is visible when stdout is piped or blocked. */
+function buildProgressLogging(): Plugin {
+	let bundlePasses = 0;
+	return {
+		name: 'openquok-build-progress',
+		apply: 'build',
+		buildStart() {
+			process.stderr.write(
+				'[openquok-build] Vite started (SSR + client). After client "✓ built", SvelteKit prerender and the adapter still run.\n'
+			);
+		},
+		closeBundle: {
+			order: 'post',
+			handler() {
+				bundlePasses += 1;
+				process.stderr.write(
+					`[openquok-build] Rollup bundle ${bundlePasses} closed — Kit may prerender docs next (often 15–30+ min, one URL per log line).\n`
+				);
+			}
+		}
+	};
 }
 
 /** Client-only vendor splits; SSR would emit empty manual chunks for lazy-loaded deps. */
@@ -243,6 +164,7 @@ export default defineConfig({
 	plugins: [
 		tailwindcss(),
 		sveltekit(),
+		buildProgressLogging(),
 		clientVendorChunks(),
 		stubHeavyClientDepsForSsr(),
 		stubDisallowedShikiLangsForClient()

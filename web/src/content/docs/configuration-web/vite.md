@@ -2,7 +2,7 @@
 title: Vite (SvelteKit)
 description: Set web environment variables for local and production.
 order: 0.5
-lastUpdated: 2026-11-12
+lastUpdated: 2026-12-07
 ---
 
 <script>
@@ -74,6 +74,18 @@ For deployment, ensure <Badge text="web/.env.production.local" variant="envWeb" 
 </Callout>
 
 Stripe subscription price ids are configured on the **web** (`VITE_PUBLIC_STRIPE_PRICE_ID_SOLO_MONTHLY`, and so on). See <a href="/docs/configuration-backend/stripe">Stripe billing</a>.
+
+<h3 id="production-build-phases">Production build phases</h3>
+
+From <Badge text="web/" variant="path" />, <Badge text="pnpm build" variant="path" /> (or <Badge text="pnpm run build:vite" variant="path" />) runs <Badge text="generate:mcp-indexes" variant="path" />, then Vite, then <Badge text="pagefind-index.mjs" variant="path" />.
+
+<Callout type="note">
+<p>Client Rollup finishing (<code>✓ built in …</code>) is <strong>not</strong> the end of the build. SvelteKit then prerenders docs and marketing routes, runs the adapter, and (full <code>pnpm build</code>) indexes search. That phase can take <strong>15–30+ minutes</strong> with sparse console output (<code>Prerendering</code> and one line per URL).</p>
+<p>If logs stop after the client chunk table, the build may still be running. Watch progress with <code>find .svelte-kit/output/prerendered -type f | wc -l</code>, or read <code>[openquok-build]</code> lines on <strong>stderr</strong> from <Badge text="web/scripts/vite-build.mjs" variant="path" />.</p>
+<p>Avoid piping huge client chunk output through <code>| tee</code> — when the pipe buffer fills, Vite can block on <code>stdout</code> and look hung. Prefer <code>pnpm run build:vite &gt; /tmp/vite-build.log 2&gt;&amp;1</code> or <code>stdbuf -oL</code> with <code>tee</code>.</p>
+<p>Only one build at a time: <Badge text=".svelte-kit/.build.lock" variant="path" /> from <Badge text="vite-build.mjs" variant="path" />. Remove the lock only when no <code>vite build</code> process is active.</p>
+<p><Badge text="NODE_OPTIONS=--max-old-space-size=8192" variant="envRuntime" /> is set in <Badge text="web/package.json" variant="path" /> for production builds.</p>
+</Callout>
 
 </Steps>
 
