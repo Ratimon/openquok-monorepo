@@ -6,6 +6,7 @@ import {
 	executeGetBuildBacklinksSite,
 	executeGetListing,
 	executeGetPricingSummary,
+	executeListAlternativesPages,
 	executeListComparePages,
 	executeSearchBuildBacklinksSites,
 	executeSearchBuildingBlocks,
@@ -181,6 +182,17 @@ export function createDocsMcpServer(deps: DocsMcpServerDeps): McpServer {
 			}
 		},
 		async (input) => docsToolResultToMcp(executeListComparePages(input, catalogDeps))
+	);
+
+	server.registerTool(
+		'list_alternatives_pages',
+		{
+			description: webOriginCatalogMcpToolDescriptions.list_alternatives_pages,
+			inputSchema: {
+				category: z.string().optional().describe(p.compareCategory)
+			}
+		},
+		async (input) => docsToolResultToMcp(executeListAlternativesPages(input, catalogDeps))
 	);
 
 	return server;

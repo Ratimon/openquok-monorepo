@@ -3,6 +3,7 @@ import {
 	executeGetBuildBacklinksSite,
 	executeGetListing,
 	executeGetPricingSummary,
+	executeListAlternativesPages,
 	executeListComparePages,
 	executeSearchBuildBacklinksSites,
 	executeSearchBuildingBlocks,
@@ -208,6 +209,27 @@ function defineCatalogWebMcpTools(siteUrl: string): WebMcpToolDefinition[] {
 			async execute(input) {
 				return catalogResultToWeb(
 					executeListComparePages(
+						{
+							category: typeof input.category === 'string' ? input.category : undefined
+						},
+						deps
+					)
+				);
+			}
+		},
+		{
+			name: 'list_alternatives_pages',
+			description: webOriginCatalogMcpToolDescriptions.list_alternatives_pages,
+			inputSchema: {
+				type: 'object',
+				properties: {
+					category: { type: 'string', description: p.compareCategory }
+				}
+			},
+			annotations: { readOnlyHint: true },
+			async execute(input) {
+				return catalogResultToWeb(
+					executeListAlternativesPages(
 						{
 							category: typeof input.category === 'string' ? input.category : undefined
 						},

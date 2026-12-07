@@ -7,5 +7,6 @@ export {
 	executeSearchPlaybooks
 } from './catalogToolExecutors';
 export { executeGetPricingSummary } from './pricingToolExecutors';
+export { executeListAlternativesPages } from './alternativesToolExecutors';
 export { executeListComparePages } from './compareToolExecutors';
 export type { CatalogMcpServerDeps, CatalogToolResult } from './catalogToolTypes';

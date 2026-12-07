@@ -5,6 +5,7 @@ import {
 	getRootPathPublicCreatorBuildingBlock,
 	getRootPathPublicCreatorPlaybook
 } from '$lib/area-public/constants/getRootPathPublicCreators';
+import { getRootPathPublicAlternativesTarget } from '$lib/area-public/constants/getRootPathPublicAlternatives';
 import { getRootPathPublicComparePair } from '$lib/area-public/constants/getRootPathPublicCompare';
 import type { CompareProductSlug } from '$lib/content/constants/competitors/types';
 import { route } from '$lib/utils/path';
@@ -44,5 +45,10 @@ export function absoluteComparePairUrl(
 	productB: CompareProductSlug
 ): string {
 	const path = route(getRootPathPublicComparePair(productA, productB));
+	return `${siteUrl.replace(/\/$/, '')}${path}`;
+}
+
+export function absoluteAlternativesTargetUrl(siteUrl: string, targetSlug: string): string {
+	const path = route(getRootPathPublicAlternativesTarget(targetSlug));
 	return `${siteUrl.replace(/\/$/, '')}${path}`;
 }

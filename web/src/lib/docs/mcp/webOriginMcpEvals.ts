@@ -1,6 +1,10 @@
 import { PAID_SUBSCRIPTION_TIERS } from 'openquok-common';
 
-import { executeGetPricingSummary, executeListComparePages } from '$lib/catalog-mcp';
+import {
+	executeGetPricingSummary,
+	executeListAlternativesPages,
+	executeListComparePages
+} from '$lib/catalog-mcp';
 import { createServerCatalogMcpDeps } from '$lib/catalog-mcp/createCatalogMcpDeps';
 import { loadCatalogSearchIndex } from '$lib/catalog-mcp/loadCatalogSearchIndex';
 import { listCatalogIndexSlugs } from '$lib/catalog-mcp/searchCatalogIndex';
@@ -230,6 +234,26 @@ export function runComparePagesEval(siteUrl = EVAL_SITE_URL): WebOriginMcpEvalFa
 	return [];
 }
 
+export function runAlternativesPagesEval(siteUrl = EVAL_SITE_URL): WebOriginMcpEvalFailure[] {
+	const deps = createServerCatalogMcpDeps(siteUrl);
+	const result = executeListAlternativesPages({}, deps);
+	if (!result.ok) {
+		return [{ id: 'alternatives:list', message: result.message }];
+	}
+	if (result.data.pages.length === 0) {
+		return [{ id: 'alternatives:empty', message: 'list_alternatives_pages returned no pages' }];
+	}
+	if (!result.data.hubUrl.endsWith('/alternatives')) {
+		return [
+			{
+				id: 'alternatives:hub',
+				message: `list_alternatives_pages hubUrl must end with /alternatives (got ${result.data.hubUrl})`
+			}
+		];
+	}
+	return [];
+}
+
 const PINNED_DOCS_SEARCH_EVALS: WebOriginMcpEvalCase[] = [
 	{ id: 'docs:mcp-intro', slug: 'getting-started-for-mcp', query: 'MCP setup' },
 	{ id: 'docs:webmcp', slug: 'configuration-web/webmcp', query: 'webmcp' },
@@ -253,6 +277,7 @@ export function runAllWebOriginMcpEvals(options?: {
 		...runDocsSearchEvals(docsCases, siteUrl),
 		...runCatalogIndexCoverageEval(),
 		...runPricingSummaryEval(siteUrl),
-		...runComparePagesEval(siteUrl)
+		...runComparePagesEval(siteUrl),
+		...runAlternativesPagesEval(siteUrl)
 	];
 }

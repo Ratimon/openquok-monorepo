@@ -18,7 +18,9 @@ export const webOriginCatalogMcpToolDescriptions = {
 	get_build_backlinks_site:
 		'Get full details for one Build Backlinks site, including placement options.',
 	get_pricing_summary: 'See OpenQuok plan prices and how many comparison pages exist.',
-	list_compare_pages: 'List OpenQuok vs competitor comparison page URLs.'
+	list_compare_pages: 'List OpenQuok vs competitor comparison page URLs.',
+	list_alternatives_pages:
+		'List competitor alternatives directory pages (e.g. Buffer alternatives) with links to OpenQuok compare pages.'
 } as const;
 
 export const webOriginPseoMcpToolDescriptions = {
@@ -56,5 +58,5 @@ export const webOriginMcpParamDescriptions = {
 
 export const WEB_ORIGIN_MCP_SERVER_INSTRUCTIONS =
 	'Read-only tools on the OpenQuok website: search and read docs, browse marketing playbooks and extensions, ' +
-	'explore Build Backlinks opportunities, check pricing, and list comparison pages. ' +
+	'explore Build Backlinks opportunities, check pricing, list comparison pages, and list alternatives directory pages. ' +
 	'For scheduling and workspace automation, use the product MCP on the API host with an API key.';
