@@ -1,12 +1,26 @@
 import { describe, expect, it } from 'vitest';
 
+import { preloadDocsRegistry } from '$lib/docs/content';
+import { docsSidebarGeneral } from '$lib/docs/constants';
 import {
 	docsTabHref,
+	generateNavigationFromSidebar,
 	getDocsTabIdFromPathname,
 	getDocsTabIdFromSlug,
 	isDocsNavItemActive,
 	resolveDocsLocaleFromPathname
 } from '$lib/docs/navigation';
+
+describe('generateNavigationFromSidebar', () => {
+	it('includes section index pages (e.g. saved Overview) alongside child pages', async () => {
+		await preloadDocsRegistry();
+		const nav = generateNavigationFromSidebar(docsSidebarGeneral);
+		const saved = nav.find((section) => section.title === 'Saved');
+		expect(saved?.items.some((item) => item.href === '/docs/saved' && item.title === 'Overview')).toBe(
+			true
+		);
+	});
+});
 
 describe('resolveDocsLocaleFromPathname', () => {
 	it('returns es for localized docs paths', () => {

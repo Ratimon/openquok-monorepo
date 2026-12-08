@@ -1,12 +1,7 @@
 import type { DocPage, DocsDocTabId, NavItem, SidebarSection } from '$lib/docs/types';
 
 import { docsConfig, docsSidebarMerged, docsTabs } from '$lib/docs/constants';
-import {
-	getAllDocs,
-	getDocsByDirectory,
-	isDocSectionHubSlug,
-	localizedDocSlugsOnDisk
-} from '$lib/docs/content';
+import { getAllDocs, getDocsByDirectory, localizedDocSlugsOnDisk } from '$lib/docs/content';
 import { httpMethodBadgeLabel } from '$lib/docs/utils/openapi/openapiDocsLayout';
 
 export function generateNavigationFromSidebar(
@@ -18,10 +13,7 @@ export function generateNavigationFromSidebar(
 	for (const section of sections) {
 		if (section.autogenerate) {
 			const docs = getDocsByDirectory(section.autogenerate.directory, locale);
-			const slugsInSection = docs.map((doc) => doc.slug);
-			const items: NavItem[] = docs
-				.filter((doc) => !isDocSectionHubSlug(doc.slug, slugsInSection))
-				.map((doc) => ({
+			const items: NavItem[] = docs.map((doc) => ({
 				title: doc.meta.sidebar?.label ?? doc.meta.title,
 				href: doc.href,
 				order: doc.meta.order,
@@ -361,19 +353,13 @@ export function getPrevNext(
 ): { prev?: NavItem; next?: NavItem } {
 	const tabId = getDocsTabIdFromSlug(currentSlug);
 	const ordered = getOrderedDocsForTab(tabId, locale);
-	const allSlugs = ordered.map((doc) => doc.slug);
 	const index = ordered.findIndex((doc) => doc.slug === currentSlug);
 	if (index === -1) return {};
 
-	let prevIndex = index - 1;
-	while (prevIndex >= 0 && isDocSectionHubSlug(ordered[prevIndex]!.slug, allSlugs)) {
-		prevIndex -= 1;
-	}
-
 	return {
 		prev:
-			prevIndex >= 0
-				? { title: ordered[prevIndex]!.meta.title, href: ordered[prevIndex]!.href }
+			index > 0
+				? { title: ordered[index - 1]!.meta.title, href: ordered[index - 1]!.href }
 				: undefined,
 		next:
 			index < ordered.length - 1
