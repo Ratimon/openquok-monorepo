@@ -94,6 +94,15 @@ pnpm web:check
 pnpm --filter ./web lint
 ```
 
+When you touch web-origin MCP (<Badge text="web/src/lib/docs/mcp/" variant="path" />, <Badge text="catalog-mcp/" variant="path" />, or <Badge text="webmcp/" variant="path" />), regenerate indexes if catalog data changed and run the web unit suite:
+
+```bash
+pnpm --filter ./web run generate:mcp-indexes
+pnpm --filter ./web test
+```
+
+See <a href="/docs/getting-started-for-dev/architecture#web-origin-mcp">Web-origin MCP</a> and <Badge text=".cursor/rules/web-webmcp.mdc" variant="path" />.
+
 **Orchestrator / agent** — when you changed worker or CLI code:
 
 ```bash

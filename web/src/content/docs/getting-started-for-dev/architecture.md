@@ -2,7 +2,7 @@
 title: Project Architecture
 description: OpenQuok's architecture — project layout and key files for OpenQuok.
 order: 1
-lastUpdated: 2026-11-15
+lastUpdated: 2026-12-09
 ---
 
 <script>
@@ -117,7 +117,9 @@ See <a href="/docs/developer-guidelines/orchestrator-workflows">Orchestrator wor
 
 <h3 id="programmatic-clients">Programmatic clients</h3>
 
-The CLI, Node SDK, and hosted MCP server call <Badge text="/api/v1/public/*" variant="path" />. The CLI may use the device-flow auth server in <Badge text="agent/server/" variant="path" /> for login — see <a href="/docs/configuration-agent/architecture">Auth server architecture</a>.
+The CLI, Node SDK, and **API-hosted** MCP server call <Badge text="/api/v1/public/*" variant="path" /> with an <Badge text="opo_" variant="default" /> key for workspace tools. The CLI may use the device-flow auth server in <Badge text="agent/server/" variant="path" /> for login — see <a href="/docs/configuration-agent/architecture">Auth server architecture</a>.
+
+The website also offers read-only MCP for docs and public marketing pages (no <Badge text="opo_" variant="default" /> key). See <a href="#web-origin-mcp">Agents and docs on the website</a> under the web package.
 
 <h3 id="browser-extension">Browser extension</h3>
 
@@ -328,6 +330,8 @@ The SvelteKit app root:
 - web/
   - package.json
   - web-config.json
+  - scripts/
+    - generate-catalog-mcp-index.mjs
   - static/
   - src/
     - content/
@@ -339,9 +343,12 @@ The SvelteKit app root:
       - area-admin/
       - area-protected/
       - area-public/
+      - catalog-mcp/
       - core/
+      - docs/
+        - mcp/
       - ui/
-      - …
+      - webmcp/
     - params/
     - routes/
       - (auth)/
@@ -365,6 +372,19 @@ The SvelteKit app root:
 - **Theming (DaisyUI)** — Styling favors **semantic DaisyUI + Tailwind** tokens (<Badge text="bg-base-100" variant="param" />, <Badge text="text-base-content" variant="param" />, <Badge text="border-base-300" variant="param" />, <Badge text="primary" variant="param" />, and  etc.) so theme presets swap via CSS variables instead of hand-maintained color pairs per component.
 - <Badge text="src/content/" variant="path" /> — In-app docs Markdown.
 - <Badge text="static/" variant="path" /> — Public assets (favicon, PWA icons, doc images under <Badge text="docs/_assets/" variant="path" />).
+
+<h4 id="web-origin-mcp">Agents and docs on the website (MCP)</h4>
+
+An AI assistant can connect to OpenQuok in two different ways. **Workspace MCP** runs on the API. It schedules posts and manages channels. You need an <Badge text="opo_" variant="default" /> API key. See <a href="/docs/getting-started-for-mcp">Introduction to OpenQuok MCP</a>.
+
+The **website** offers a second, read-only connection. It helps assistants search this docs site, open a page, or look up public catalog content (playbooks, pricing, compare pages, and similar). No API key is required.
+
+- **HTTP** — Point your MCP client at your site origin plus <Badge text="/mcp" variant="path" /> (the same host as <Badge text="/docs" variant="path" />).
+- **WebMCP (browser)** — Optional Chromium preview. The assistant can use the same read-only tools while you view <Badge text="/docs" variant="path" /> or a public marketing page. Workspace tools are not available in the tab.
+
+To enable or test WebMCP on your build, use <a href="/docs/configuration-web/webmcp">WebMCP</a> and <a href="/docs/configuration-web/marketing-mcp-tools">marketing catalog MCP</a> under Configuration - Web.
+
+<p><strong>Contributors</strong> — Implementation lives under <Badge text="web/src/lib/docs/mcp/" variant="path" />, <Badge text="web/src/lib/catalog-mcp/" variant="path" />, and <Badge text="web/src/lib/webmcp/" variant="path" />. Product MCP stays in <Badge text="backend/mcp/" variant="path" /> only. Follow <Badge text=".cursor/rules/web-webmcp.mdc" variant="path" />; run <Badge text="pnpm --filter ./web run generate:mcp-indexes" variant="path" /> and web unit tests when you change catalog or tool behavior. See <a href="/docs/developer-guidelines/submit-a-pr">Submit a pull request</a>.</p>
 
 #### Marketing copy (programmatic SEO)
 
@@ -504,10 +524,12 @@ Sidebar tabs and section order are declared in <Badge text="src/lib/docs/constan
 
 The documentation engine:
 
-- <Badge text="constants/config.ts" variant="path" /> — Defines docs site metadata, <code>docsTabs</code> (General, Cloud, Self-hosting, CLI, MCP, Public API, Add OpenQuok to your app, Contributing), i18n, and assembles `docsConfig`
+- <Badge text="constants/config.ts" variant="path" /> — Defines docs site metadata, <code>docsTabs</code> (General, Cloud, Self-hosting, CLI, MCP, Public API, Add OpenQuok to your app, Contributing), <Badge text="docsMcpPath" variant="param" />, <Badge text="webMcpEnabled" variant="param" />, i18n, and assembles `docsConfig`
 - <Badge text="content.ts" variant="path" /> — Content loader that discovers and parses markdown files
 - <Badge text="navigation.ts" variant="path" /> — Generates sidebar navigation and maps paths/slugs to the active tab
 - <Badge text="types.ts" variant="path" /> — TypeScript types for docs, navigation, and config
+- <Badge text="mcp/" variant="path" /> — Streamable HTTP <Badge text="/mcp" variant="path" /> handler, shared <Badge text="docsToolExecutors.ts" variant="path" />, <Badge text="webOriginMcpEvals.ts" variant="path" />, and <Badge text="webOriginMcpToolIds.ts" variant="path" /> (canonical id list for HTTP and tests)
+- <Badge text="utils/site/buildLlmsTxt.ts" variant="path" /> — <Badge text="llms.txt" variant="path" /> includes web-origin MCP tool summaries for crawlers
 - <Badge text="utils/ui/tocState.svelte.ts" variant="path" /> — Table of contents state management
 
 ### <Badge text="src/lib/ui/components/docs/" variant="path" />
@@ -600,7 +622,9 @@ Documentation UI (layouts, MDX helpers, search, nav):
 | <Badge text="vercel.json" variant="path" /> | Vercel adapter and deployment settings |
 | <Badge text="tsconfig.json" variant="path" /> | TypeScript for the SvelteKit app |
 | <Badge text="eslint.config.js" variant="path" /> | ESLint rules for web sources |
-| <Badge text="src/lib/docs/constants/config.ts" variant="path" /> | Docs site title, sidebar tabs/sections, social links, locales; assembles `docsConfig` |
+| <Badge text="scripts/generate-catalog-mcp-index.mjs" variant="path" /> | Build-time JSON index for catalog <Badge text="search_*" variant="default" /> MCP tools |
+| <Badge text="scripts/webmcp-e2e-smoke.mjs" variant="path" /> | Optional Chromium WebMCP smoke (see <Badge text="test:webmcp-e2e" variant="param" /> script) |
+| <Badge text="src/lib/docs/constants/config.ts" variant="path" /> | Docs site title, sidebar tabs/sections, <Badge text="docsMcpPath" variant="param" />, <Badge text="webMcpEnabled" variant="param" />, locales; assembles `docsConfig` |
 | <Badge text="src/data/docs.ts" variant="path" /> | Docs site social URLs and shared docs data |
 
 ## Related Section(s)
@@ -612,6 +636,8 @@ Documentation UI (layouts, MDX helpers, search, nav):
 <LinkCard title="Supabase backup" description="Layers 1–3 and cutover scripts under .backups/" href="/docs/configuration-backend/supabase-backup" />
 <LinkCard title="Maintenance mode" description="Cross-stack write-freeze for cutover windows" href="/docs/installation/maintenance-mode" />
 <LinkCard title="Documentation contribution" description="Tabs, sidebar config, and how to author docs pages" href="/docs/documentation-contribution" />
+<LinkCard title="WebMCP (browser)" description="Enable in-browser MCP on docs and public pages" href="/docs/configuration-web/webmcp" />
+<LinkCard title="Marketing catalog MCP" description="HTTP /mcp tools for hubs, pricing, and compare" href="/docs/configuration-web/marketing-mcp-tools" />
 <LinkCard title="Adding a social provider" description="Channel catalog, pSEO routes, bento, and footer wiring" href="/docs/contribution-opportunities/add-provider" />
 <LinkCard title="Adding a directory channel" description="Auto-launch fixtures, extension autofill, and migration sync" href="/docs/contribution-opportunities/add-directory" />
 </CardGrid>

@@ -2,7 +2,7 @@
 title: Overview - Developer Guidelines
 description: OpenQuok's developer guidelines — fork the repo, submit code PRs, security, RBAC, and theming conventions.
 order: 0
-lastUpdated: 2026-07-05
+lastUpdated: 2026-12-09
 sidebar:
   label: Overview
 ---
@@ -36,6 +36,7 @@ Conventions for code contributions — pull requests, security, RBAC, theming, n
 <LinkCard title="DaisyUI theming" description="Semantic color classes, theme-safe UI tokens, and shadcn-to-DaisyUI mapping" href="/docs/developer-guidelines/daisyui-theme" />
 <LinkCard title="Notifications" description="In-app notifications + notification email (immediate vs digest), workers, and troubleshooting" href="/docs/developer-guidelines/notifications" />
 <LinkCard title="Orchestrator workflows" description="Flowcraft integration refresh, notification email, scheduled posts—in-process or BullMQ" href="/docs/developer-guidelines/orchestrator-workflows" />
+<LinkCard title="Web-origin MCP" description="HTTP /mcp, shared executors, WebMCP hosts, and tests in the web package" href="/docs/getting-started-for-dev/architecture#web-origin-mcp" />
 </CardGrid>
 
 ## Related Section(s)

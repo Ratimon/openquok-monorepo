@@ -33,4 +33,6 @@ Use the sidebar or jump to a guide below.
 <LinkCard title="Publish listings" description="Share building blocks and playbooks on the OpenQuok catalog" href="/docs/publish-listings" />
 <LinkCard title="Developer guidelines" description="Conventions for auth, RBAC, SSR safety, and secrets handling" href="/docs/developer-guidelines" />
 <LinkCard title="Configuration - Web" description="Vite env vars and web configuration" href="/docs/configuration-web" />
+<LinkCard title="WebMCP (browser)" description="In-browser MCP on docs and public marketing pages" href="/docs/configuration-web/webmcp" />
+<LinkCard title="Project architecture" description="Monorepo layout including web-origin MCP" href="/docs/getting-started-for-dev/architecture#web-origin-mcp" />
 </CardGrid>
