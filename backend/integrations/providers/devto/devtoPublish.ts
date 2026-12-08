@@ -20,7 +20,7 @@ type DevtoErrorBody = {
 
 export type DevtoCreateArticleBody = {
     title: string;
-    published: true;
+    published: boolean;
     body_markdown: string;
     tags?: string[];
     canonical_url?: string;
@@ -123,7 +123,7 @@ export function buildDevtoArticlePayload(
     validateDevtoTitle(settings.title);
     const article: DevtoCreateArticleBody = {
         title: settings.title,
-        published: true,
+        published: settings.published,
         body_markdown: typeof bodyMarkdown === "string" ? bodyMarkdown : "",
     };
     if (settings.tags.length > 0) article.tags = settings.tags;

@@ -39,7 +39,7 @@ Full JSON body: `openquok posts:create --json ./examples/<file>.json` with `prov
 | YouTube video metadata | `title`, `type`, `selfDeclaredMadeForKids`, `tags`, `thumbnail` / `thumbnailPath` | `youtube.title`, `youtube.type`, `youtube.tags`, `youtube.thumbnail`, … |
 | LinkedIn / LinkedIn Page (main post) | `post_as_images_carousel`, `carousel_name` | `linkedin.postAsImagesCarousel`, `linkedin.carouselName`, `linkedin.crossAccountPlugs` |
 | TikTok privacy / inbox | `privacy_level`, `content_posting_method`, `title`, `comment`, `duet`, `stitch`, … | `tiktok.privacy_level`, `tiktok.content_posting_method`, … |
-| Dev.to article | `title`, `tags`, `canonical`, `organization`, `series`, `main_image` / `mainImage` | `devto.title`, `devto.tags`, `devto.canonical`, `devto.organization`, `devto.series`, `devto.mainImage` |
+| Dev.to article | `title`, `tags`, `article_status`, `published`, `canonical`, `organization`, `series`, `main_image` / `mainImage` | `devto.title`, `devto.tags`, `devto.articleStatus`, `devto.canonical`, `devto.organization`, `devto.series`, `devto.mainImage` |
 | Skool community post | `title`, `group`, `group_id` / `groupId`, `label` | `skool.title`, `skool.group`, `skool.label`, `skool.replies` |
 | Reddit text post | `subreddit`, `community` / `sub`, `title` | `reddit.subreddit`, `reddit.title` |
 
@@ -57,6 +57,18 @@ Copy-paste JSON payloads: [examples/EXAMPLES.md](./examples/EXAMPLES.md).
 Example: schedule an article that lands in **X drafts** Friday 9am — use `"status": "scheduled"`, a future `scheduledAt`, and `"article_status": "draft"`. Do **not** use top-level `"status": "draft"` alone if the goal is an X-side draft at a specific time (that only holds the row in OpenQuok).
 
 Recipes: [x-article.json](./examples/x-article.json) (published on X), [x-article-draft.json](./examples/x-article-draft.json) (draft on X). Draft articles cannot use `x.replies`.
+
+## Dev.to articles: OpenQuok `status` vs `article_status`
+
+| Field | Values | Meaning |
+| --- | --- | --- |
+| Top-level `status` / `posts:create -t` | `draft` \| `scheduled` | **OpenQuok row** only. `draft` = stay in workspace; `scheduled` = run publish at `scheduledAt` / `-s`. |
+| `article_status` / `devto.articleStatus` | `draft` \| `published` | **Dev.to** at publish time: `draft` → Forem `published: false` (not in feeds); `published` or omit → live on Dev.to. |
+| `published` | boolean | When `false`, same as `article_status: draft`. When both are set, `published` wins. Omit → live (default for existing schedules). |
+
+Example: schedule markdown that lands as a **Dev.to draft** Friday 9am — use `"status": "scheduled"`, a future `scheduledAt`, `"title"`, and `"article_status": "draft"`. Do **not** use top-level `"status": "draft"` alone if the goal is a Dev.to-side draft at a specific time (that only holds the row in OpenQuok).
+
+Recipes: [devto-article-title-tags.json](./examples/devto-article-title-tags.json) (live on Dev.to), [devto-article-draft.json](./examples/devto-article-draft.json) (draft on Dev.to).
 
 **Agents:** **Rule 3** in [SKILL.md](../SKILL.md) — ask before `posts:create` when X/TikTok handoff is unspecified; **always warn** on Reddit (member browser handoff + browser extension install links).
 
@@ -197,6 +209,6 @@ Returns `output.rules`, `output.maxLength`, `output.tools` (allow-listed `integr
 | LinkedIn Page | [linkedin-page-examples.md](./linkedin-page-examples.md) | Same carousel keys + `linkedin.replies` + Page analytics |
 | TikTok | [tiktok-examples.md](./tiktok-examples.md) | `privacy_level`, `content_posting_method`, toggles, `title` |
 | X | [x-examples.md](./x-examples.md) | `post_type`, article fields, `x.replies`, finisher, reply audience, community, labels, `crossAccountPlugs` |
-| Dev.to | [devto-examples.md](./devto-examples.md) | `title`, `tags`, `canonical`, `organization`, `series`, `mainImage` + analytics |
+| Dev.to | [devto-examples.md](./devto-examples.md) | `title`, `tags`, `article_status`, `canonical`, `organization`, `series`, `mainImage` + analytics |
 | Bluesky | [bluesky-examples.md](./bluesky-examples.md) | `bluesky.replies`, link card, quote, thread gate |
 | Skool | [skool-examples.md](./skool-examples.md) | `title`, `group`, `label`, `skool.replies` (extension connect) |

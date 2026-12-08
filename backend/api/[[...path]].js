@@ -36702,6 +36702,10 @@ async function runBlockingXPublish(client, accessToken2, postDetails, integratio
     pendingData = result.pendingData;
   }
 }
+function assertXIntegrationVerifiedForArticle(additionalSettings) {
+  const verified = isVerifiedFromAdditionalSettings(parseAdditionalSettings(additionalSettings));
+  return verified ? null : X_ARTICLE_REQUIRES_PREMIUM_MESSAGE;
+}
 function validateXCreatePost(input) {
   const settings = resolveXSettings(
     input.providerSettings ?? input.settings ?? {}
@@ -36711,6 +36715,8 @@ function validateXCreatePost(input) {
     return "X allows up to four images or one video per post.";
   }
   if (isArticle) {
+    const premiumError = assertXIntegrationVerifiedForArticle(input.additionalSettings);
+    if (premiumError) return premiumError;
     if (!settings.article_title?.trim()) {
       return "X article title is required when post type is article.";
     }
@@ -36733,7 +36739,7 @@ function validateXCreatePost(input) {
   }
   return null;
 }
-var BLOCKING_PUBLISH_MAX_MS, BLOCKING_PUBLISH_POLL_MS;
+var BLOCKING_PUBLISH_MAX_MS, BLOCKING_PUBLISH_POLL_MS, X_ARTICLE_REQUIRES_PREMIUM_MESSAGE;
 var init_xPendingPublish = __esm({
   "integrations/providers/x/xPendingPublish.ts"() {
     init_PostDTO();
@@ -36741,11 +36747,13 @@ var init_xPendingPublish = __esm({
     init_xArticleContentState();
     init_xErrors();
     init_xMediaUpload();
+    init_additionalSettings();
     init_xPublish();
     init_xCommon();
     init_Logger();
     BLOCKING_PUBLISH_MAX_MS = 8 * 60 * 1e3;
     BLOCKING_PUBLISH_POLL_MS = 2e4;
+    X_ARTICLE_REQUIRES_PREMIUM_MESSAGE = "Publishing X articles requires an X Premium subscription. Enable Verified on the channel in OpenQuok after connecting an X Premium account, or switch post type to Post.";
   }
 });
 var XProvider;
@@ -36781,16 +36789,21 @@ var init_xProvider = __esm({
           mediaCount: input.mediaCount,
           message: input.message,
           rawMessage: input.rawMessage,
-          providerSettings: input.providerSettings
+          providerSettings: input.providerSettings,
+          additionalSettings: input.additionalSettings
         });
       }
       async postPending(_userId, accessToken2, postDetails, integration) {
+        const xSettings = resolveXSettings(postDetails[0]?.settings);
+        if (isXArticleSettings(xSettings)) {
+          const premiumError = assertXIntegrationVerifiedForArticle(integration.additional_settings);
+          if (premiumError) {
+            throw new Error(premiumError);
+          }
+        }
         const client = createXUserClient(accessToken2);
         const verified = this.readVerifiedFromIntegration(integration);
-        const maxLen = resolveXMaxCaptionLength(
-          verified,
-          resolveXSettings(postDetails[0]?.settings)
-        );
+        const maxLen = resolveXMaxCaptionLength(verified, xSettings);
         return withXErrorMapping(() => xPostPending(client, postDetails, maxLen));
       }
       async checkPostStatus(accessToken2, pendingData, _integration) {
@@ -36943,8 +36956,7 @@ var init_xProvider = __esm({
         await runXRepostPostUsersPlug(acting, original, tweetId, information, createXUserClient);
       }
       readVerifiedFromIntegration(integration) {
-        const raw = integration.additional_settings;
-        return isVerifiedFromAdditionalSettings(parseAdditionalSettings(raw));
+        return isVerifiedFromAdditionalSettings(parseAdditionalSettings(integration.additional_settings));
       }
     };
   }
@@ -37018,9 +37030,21 @@ function readMainImagePath(source) {
   }
   return void 0;
 }
+function readArticleStatusString(source) {
+  const raw = source.article_status ?? source.articleStatus;
+  if (raw === "draft" || raw === "published") return raw;
+  return void 0;
+}
+function readDevtoPublished(source) {
+  if (typeof source.published === "boolean") return source.published;
+  const status = readArticleStatusString(source);
+  if (status === "draft") return false;
+  if (status === "published") return true;
+  return true;
+}
 function resolveDevtoSettings(postDetailsSettings) {
   if (!isPlainObject12(postDetailsSettings)) {
-    return { title: "", tags: [] };
+    return { title: "", tags: [], published: true };
   }
   let source = { ...postDetailsSettings };
   const providerSettings = postDetailsSettings.providerSettings;
@@ -37036,6 +37060,7 @@ function resolveDevtoSettings(postDetailsSettings) {
   return {
     title: readTitle3(source),
     tags: normalizeTags2(source.tags),
+    published: readDevtoPublished(source),
     canonical: readCanonical(source),
     organizationId: readOrganizationId(source),
     mainImagePath: readMainImagePath(source),
@@ -37072,6 +37097,15 @@ var init_resolveDevtoSettings = __esm({
         series: {
           type: "string",
           description: "Series name; creates the series on Dev.to if missing"
+        },
+        published: {
+          type: "boolean",
+          description: "When true (default), publish live on Dev.to; false saves a draft on Dev.to. Prefer article_status when using the composer."
+        },
+        article_status: {
+          type: "string",
+          enum: ["draft", "published"],
+          description: "draft saves on Dev.to without going live; published (default) lists in feeds."
         }
       }
     };
@@ -37150,7 +37184,7 @@ function buildDevtoArticlePayload(settings, bodyMarkdown, mainImageUrl) {
   validateDevtoTitle(settings.title);
   const article = {
     title: settings.title,
-    published: true,
+    published: settings.published,
     body_markdown: typeof bodyMarkdown === "string" ? bodyMarkdown : ""
   };
   if (settings.tags.length > 0) article.tags = settings.tags;
@@ -37458,7 +37492,7 @@ var init_devtoProvider = __esm({
       isBetweenSteps = false;
       scopes = [];
       toolTip = "Connect with a Dev.to API key (no OAuth app)";
-      rules = "Dev.to articles are markdown. Title must be at least 2 characters. Optional cover image, up to 4 tags, organization id, canonical URL, and series name. Follow-up comments are not supported.";
+      rules = "Dev.to articles are markdown. Title must be at least 2 characters. Optional cover image, up to 4 tags, organization id, canonical URL, and series name. Use article_status (draft or published) or published (boolean) to save a Dev.to draft instead of going live; omit both to publish immediately. Follow-up comments are not supported.";
       maxLength(_additionalSettings) {
         return DEVTO_MAX_LENGTH;
       }
@@ -42646,7 +42680,8 @@ var init_PostsService = __esm({
             mediaCount: mediaCountForIntegration(integrationId),
             message: publishMessage,
             rawMessage,
-            providerSettings: providerSettingsByIntegrationId?.[integrationId]
+            providerSettings: providerSettingsByIntegrationId?.[integrationId],
+            additionalSettings: integrationRowById.get(integrationId)?.additional_settings
           });
           if (typeof validationMessage === "string" && validationMessage.trim().length > 0) {
             throw new AppError(validationMessage, 400);

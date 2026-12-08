@@ -22,6 +22,7 @@ Settings mechanics: [provider-settings.md](./provider-settings.md). JSON recipes
 | Canonical URL | Yes | `canonical` (aliases `canonical_url`, `canonicalUrl`) |
 | Organization | Yes | Numeric id from `integrations:trigger … organizations` |
 | Series | Yes | Free-text `series`; Dev.to creates the series if missing |
+| Draft vs live on Dev.to | Yes | `article_status` `draft` \| `published`, or `published` boolean (omit → live) |
 | Tag / org lookup | Yes | `integrations:trigger` `tags` and `organizations` |
 | Channel / article analytics | Yes | `analytics:platform` and `analytics:post` — page views, reactions, comments |
 | Follow-up comments | No | Out of scope |
@@ -32,6 +33,7 @@ Settings mechanics: [provider-settings.md](./provider-settings.md). JSON recipes
 | User wants to… | JSON example |
 | --- | --- |
 | Schedule a markdown article with title and tags | [devto-article-title-tags.json](./examples/devto-article-title-tags.json) |
+| Schedule a Dev.to-side draft at a due time | [devto-article-draft.json](./examples/devto-article-draft.json) |
 | Add the article to a series | [devto-series.json](./examples/devto-series.json) |
 | Syndicate with a canonical URL | [devto-canonical.json](./examples/devto-canonical.json) |
 | Publish under an organization with a cover | [devto-organization.json](./examples/devto-organization.json) |
@@ -55,12 +57,18 @@ Flat JSON on `--settings` or inside `--providerSettingsByIntegrationId` for the 
 | `organization_id` / `organizationId` | integer | Aliases for `organization` |
 | `series` | string | Optional series name; creates the series if missing |
 | `main_image` / `mainImage` | `{ "path": "…" }` or path string | Optional cover after upload |
+| `article_status` | `draft` \| `published` | Dev.to visibility at publish time; omit → live (default) |
+| `articleStatus` | `draft` \| `published` | Composer / nested alias for `article_status` |
+| `published` | boolean | `false` = Dev.to draft; wins over `article_status` when both set |
 | `devto.title` | string | Same as `title` (composer bucket) |
 | `devto.tags` | tag array | Same as `tags` |
 | `devto.canonical` | URL string | Same as `canonical` |
 | `devto.organization` | integer | Same as `organization` |
 | `devto.series` | string | Same as `series` |
 | `devto.mainImage` | `{ "path": "…" }` | Same as `mainImage` |
+| `devto.articleStatus` | `draft` \| `published` | Same as `article_status` |
+
+**OpenQuok `status` vs Dev.to draft:** Top-level `"status": "scheduled"` + future `scheduledAt` runs publish at that time. `"status": "draft"` only holds the row in OpenQuok. For a **Dev.to draft** at a due time, use `"status": "scheduled"` and `"article_status": "draft"` (not OpenQuok draft alone). See [provider-settings.md](./provider-settings.md#devto-articles-openquok-status-vs-article_status).
 
 **Rules:** Title min 2 characters. At most 4 tags. Body is markdown. Cover path must come from `openquok upload` / `upload-from-url` (Rule 2), not a raw local path. Duplicate canonical URLs fail at publish with a clear error.
 
@@ -68,6 +76,7 @@ Flat JSON on `--settings` or inside `--providerSettingsByIntegrationId` for the 
 
 ```bash
 openquok posts:create --json ./examples/devto-article-title-tags.json
+openquok posts:create --json ./examples/devto-article-draft.json
 openquok posts:create --json ./examples/devto-series.json
 ```
 
@@ -89,4 +98,4 @@ POST_ID=$(openquok posts:list | jq -r '.items[] | select(.identifier=="devto") |
 openquok analytics:post "$POST_ID" -d 7
 ```
 
-Per-post analytics use the same metric labels for a **published** article (linked Forem article id). Drafts and queued rows return `[]`.
+Per-post analytics use the same metric labels for a **live** article on Dev.to (linked Forem article id). OpenQuok drafts, queued rows, and Dev.to-side drafts return `[]` until the article is published in feeds.

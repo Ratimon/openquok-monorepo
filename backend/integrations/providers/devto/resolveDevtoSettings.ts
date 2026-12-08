@@ -6,15 +6,27 @@ export const DEVTO_MAX_TAGS = 4;
 export const DEVTO_TITLE_MIN_LENGTH = 2;
 export const DEVTO_MAX_LENGTH = 100_000;
 
+export type DevtoArticleStatus = "draft" | "published";
+
 export type DevtoResolvedPublishSettings = {
     title: string;
     tags: string[];
+    /** When true (default), Forem lists the article in feeds; false saves a Dev.to draft. */
+    published: boolean;
     canonical?: string;
     organizationId?: number;
     mainImagePath?: string;
     /** Free-text series name; creates the series on Dev.to if it does not exist. */
     series?: string;
 };
+
+export function devtoArticleStatusFromPublished(published: boolean): DevtoArticleStatus {
+    return published ? "published" : "draft";
+}
+
+export function isDevtoArticlePublished(status: DevtoArticleStatus | undefined): boolean {
+    return status !== "draft";
+}
 
 function readTitle(source: Record<string, unknown>): string {
     const title = source.title;
@@ -88,6 +100,21 @@ function readMainImagePath(source: Record<string, unknown>): string | undefined 
     return undefined;
 }
 
+function readArticleStatusString(source: Record<string, unknown>): DevtoArticleStatus | undefined {
+    const raw = source.article_status ?? source.articleStatus;
+    if (raw === "draft" || raw === "published") return raw;
+    return undefined;
+}
+
+/** `published` boolean wins; else `article_status` / `articleStatus`; else live (`true`). */
+export function readDevtoPublished(source: Record<string, unknown>): boolean {
+    if (typeof source.published === "boolean") return source.published;
+    const status = readArticleStatusString(source);
+    if (status === "draft") return false;
+    if (status === "published") return true;
+    return true;
+}
+
 /**
  * Resolves Dev.to publish settings from scheduled post `PostDetails.settings`.
  *
@@ -96,7 +123,7 @@ function readMainImagePath(source: Record<string, unknown>): string | undefined 
  */
 export function resolveDevtoSettings(postDetailsSettings: unknown): DevtoResolvedPublishSettings {
     if (!isPlainObject(postDetailsSettings)) {
-        return { title: "", tags: [] };
+        return { title: "", tags: [], published: true };
     }
 
     let source: Record<string, unknown> = { ...postDetailsSettings };
@@ -115,6 +142,7 @@ export function resolveDevtoSettings(postDetailsSettings: unknown): DevtoResolve
     return {
         title: readTitle(source),
         tags: normalizeTags(source.tags),
+        published: readDevtoPublished(source),
         canonical: readCanonical(source),
         organizationId: readOrganizationId(source),
         mainImagePath: readMainImagePath(source),
@@ -147,6 +175,16 @@ export const DEVTO_SETTINGS_SCHEMA = {
         series: {
             type: "string",
             description: "Series name; creates the series on Dev.to if missing",
+        },
+        published: {
+            type: "boolean",
+            description:
+                "When true (default), publish live on Dev.to; false saves a draft on Dev.to. Prefer article_status when using the composer.",
+        },
+        article_status: {
+            type: "string",
+            enum: ["draft", "published"],
+            description: "draft saves on Dev.to without going live; published (default) lists in feeds.",
         },
     },
 } as const;

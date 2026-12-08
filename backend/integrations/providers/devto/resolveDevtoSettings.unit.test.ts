@@ -1,4 +1,9 @@
-import { resolveDevtoSettings } from "./resolveDevtoSettings.js";
+import {
+    devtoArticleStatusFromPublished,
+    isDevtoArticlePublished,
+    readDevtoPublished,
+    resolveDevtoSettings,
+} from "./resolveDevtoSettings.js";
 
 describe("resolveDevtoSettings", () => {
     it("reads flat providerSettings keys (CLI/API)", () => {
@@ -16,6 +21,7 @@ describe("resolveDevtoSettings", () => {
         ).toEqual({
             title: "CLI title",
             tags: ["javascript", "webdev"],
+            published: true,
             canonical: "https://example.com/post",
             organizationId: 42,
             mainImagePath: "composer-media/cover.jpg",
@@ -40,6 +46,7 @@ describe("resolveDevtoSettings", () => {
         ).toEqual({
             title: "Web title",
             tags: ["javascript", "ruby"],
+            published: true,
             canonical: "https://blog.example/canonical",
             organizationId: 99,
             mainImagePath: "composer-media/hero.png",
@@ -95,7 +102,59 @@ describe("resolveDevtoSettings", () => {
     });
 
     it("returns defaults when settings are empty", () => {
-        expect(resolveDevtoSettings(null)).toEqual({ title: "", tags: [] });
+        expect(resolveDevtoSettings(null)).toEqual({ title: "", tags: [], published: true });
+    });
+
+    it("defaults published to true when omitted", () => {
+        expect(
+            resolveDevtoSettings({
+                providerSettings: { title: "Live" },
+            }).published
+        ).toBe(true);
+    });
+
+    it("reads article_status draft as published false", () => {
+        expect(
+            resolveDevtoSettings({
+                providerSettings: { title: "Drafty", article_status: "draft" },
+            })
+        ).toMatchObject({ published: false });
+    });
+
+    it("reads published false from boolean", () => {
+        expect(
+            resolveDevtoSettings({
+                providerSettings: { title: "Drafty", published: false },
+            }).published
+        ).toBe(false);
+    });
+
+    it("reads nested devto bucket articleStatus for draft", () => {
+        expect(
+            resolveDevtoSettings({
+                providerSettings: {
+                    title: "Nested draft",
+                    devto: { articleStatus: "draft" },
+                },
+            }).published
+        ).toBe(false);
+    });
+
+    it("prefers published boolean over article_status", () => {
+        expect(
+            readDevtoPublished({ published: false, article_status: "published" })
+        ).toBe(false);
+        expect(
+            readDevtoPublished({ published: true, article_status: "draft" })
+        ).toBe(true);
+    });
+
+    it("maps published flag to article status helpers", () => {
+        expect(devtoArticleStatusFromPublished(true)).toBe("published");
+        expect(devtoArticleStatusFromPublished(false)).toBe("draft");
+        expect(isDevtoArticlePublished("published")).toBe(true);
+        expect(isDevtoArticlePublished("draft")).toBe(false);
+        expect(isDevtoArticlePublished(undefined)).toBe(true);
     });
 
     it("omits series when blank or whitespace-only", () => {

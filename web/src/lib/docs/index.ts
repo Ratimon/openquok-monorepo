@@ -1,6 +1,7 @@
 export { docsConfig, docsTabs } from '$lib/docs/constants';
 export {
 	docSlugsSafeForPrerender,
+	isDocSectionHubSlug,
 	eachLocaleDocPages,
 	getAllDocs,
 	getDoc,
@@ -18,6 +19,7 @@ export {
 	getNavigationForPath,
 	getOrderedDocsForTab,
 	getPrevNext,
+	resolveDocsLocaleFromPathname,
 	stripDocsLocaleFromPathname
 } from '$lib/docs/navigation';
 export { calculateReadingTime, toc } from '$lib/docs/utils';

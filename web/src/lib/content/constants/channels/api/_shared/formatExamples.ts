@@ -4,6 +4,7 @@ import redditWithImage from '$openquok-core-examples/reddit-with-image.json?raw'
 import blueskyFollowUp from '$openquok-core-examples/bluesky-follow-up.json?raw';
 import blueskyImages from '$openquok-core-examples/bluesky-images.json?raw';
 import blueskyTextOnly from '$openquok-core-examples/bluesky-text-only.json?raw';
+import devtoArticleDraft from '$openquok-core-examples/devto-article-draft.json?raw';
 import devtoArticleTitleTags from '$openquok-core-examples/devto-article-title-tags.json?raw';
 import devtoCanonical from '$openquok-core-examples/devto-canonical.json?raw';
 import devtoSeries from '$openquok-core-examples/devto-series.json?raw';
@@ -296,6 +297,12 @@ const DEVTO_ROWS = [
 		label: 'Article with title and tags',
 		requestJson: devtoArticleTitleTags,
 		sourceFile: 'devto-article-title-tags.json'
+	},
+	{
+		id: 'article-draft',
+		label: 'Scheduled Dev.to draft',
+		requestJson: devtoArticleDraft,
+		sourceFile: 'devto-article-draft.json'
 	},
 	{
 		id: 'series',

@@ -13,6 +13,17 @@ const localizedLoaders = import.meta.glob<DocFile>('/src/content/docs-*/**/*.{md
 	eager: false
 });
 
+/** Slugs present on disk under `docs-<locale>/` (sync; does not require `preloadDocsRegistry`). */
+export function localizedDocSlugsOnDisk(locale: string): string[] {
+	const prefix = `/src/content/docs-${locale}/`;
+	const slugs: string[] = [];
+	for (const path of Object.keys(localizedLoaders)) {
+		if (!path.startsWith(prefix)) continue;
+		slugs.push(slugFromPath(path, prefix));
+	}
+	return slugs;
+}
+
 /** Lazy raw sources — `eager: true` would inline every doc into the client bundle (~10MB+). */
 const rawLoaders = import.meta.glob<string>('/src/content/docs/**/*.{md,svx}', {
 	query: '?raw',
@@ -283,9 +294,16 @@ export function getDocsByDirectory(directory: string, locale?: string): DocPage[
  */
 export function docSlugsSafeForPrerender(slugs: Iterable<string>): string[] {
 	const all = [...slugs].filter((slug): slug is string => Boolean(slug));
-	return all.filter(
-		(slug) => !all.some((other) => other !== slug && other.startsWith(`${slug}/`))
-	);
+	return all.filter((slug) => !isDocSectionHubSlug(slug, all));
+}
+
+/** Section root slug when child pages exist (e.g. `documentation-contribution` with `…/configuration`). */
+export function isDocSectionHubSlug(slug: string, allSlugs: Iterable<string>): boolean {
+	if (!slug) return false;
+	for (const other of allSlugs) {
+		if (other && other !== slug && other.startsWith(`${slug}/`)) return true;
+	}
+	return false;
 }
 
 /** All published doc pages per locale (for sitemaps, RSS, llms.txt). Await `preloadAllDocLocales()` first unless each caller already did. */

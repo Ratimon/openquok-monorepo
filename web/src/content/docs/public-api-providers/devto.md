@@ -1,8 +1,8 @@
 ---
 title: Dev.to Settings
-description: OpenQuok public API provider settings for Dev.to — title, tags, canonical URL, organization, series, and cover image for markdown articles.
+description: OpenQuok public API provider settings for Dev.to — title, tags, draft vs publish on Dev.to, canonical URL, organization, series, and cover image for markdown articles.
 order: 10
-lastUpdated: 2026-09-14
+lastUpdated: 2026-12-08
 sidebar:
   label: Dev.to Settings
 ---
@@ -39,6 +39,8 @@ Flat keys and the <Badge text="devto" variant="default" /> nested bucket are bot
 | <Badge text="organization_id" variant="param" /> / <Badge text="organizationId" variant="param" /> | — | Aliases for <Badge text="organization" variant="param" /> |
 | <Badge text="series" variant="param" /> | <Badge text="devto.series" variant="param" /> | Series name (created if missing) |
 | <Badge text="main_image" variant="param" /> / <Badge text="mainImage" variant="param" /> | <Badge text="devto.mainImage" variant="param" /> | Cover <Badge text="&#123; path &#125;" variant="param" /> from upload |
+| <Badge text="article_status" variant="param" /> | <Badge text="devto.articleStatus" variant="param" /> | <Badge text="draft" variant="default" /> or <Badge text="published" variant="default" /> on Dev.to at publish time |
+| <Badge text="published" variant="param" /> | — | Boolean alias — <Badge text="false" variant="default" /> = draft on Dev.to; omit for live (default) |
 
 List tag and organization options with <a href="/docs/apis-integrations/integration-trigger">Trigger integration tool</a> methods <Badge text="tags" variant="default" /> and <Badge text="organizations" variant="default" />.
 
@@ -65,8 +67,49 @@ List tag and organization options with <a href="/docs/apis-integrations/integrat
 | <Badge text="organization" variant="param" /> | integer | No | From <Badge text="organizations" variant="default" /> trigger tool |
 | <Badge text="series" variant="param" /> | string | No | Dev.to creates the series if it does not exist |
 | <Badge text="main_image" variant="param" /> / <Badge text="mainImage" variant="param" /> | object | No | <Badge text="path" variant="param" /> from <Badge text="POST /api/v1/public/upload" variant="path" /> |
+| <Badge text="article_status" variant="param" /> / <Badge text="devto.articleStatus" variant="param" /> | string | No | <Badge text="draft" variant="default" /> or <Badge text="published" variant="default" />. Omit → publish live on Dev.to (existing default) |
+| <Badge text="published" variant="param" /> | boolean | No | When <Badge text="false" variant="default" />, saves a Dev.to draft. Wins over <Badge text="article_status" variant="param" /> when both are set |
 
 Run <Badge text="GET /api/v1/public/integrations/:id/settings" variant="path" /> (or <Badge text="openquok integrations:settings" variant="default" />) for the typed <Badge text="settingsSchema" variant="param" /> Dev.to exposes.
+
+### OpenQuok draft vs scheduled vs draft on Dev.to
+
+Three different controls often get mixed up when you schedule markdown articles.
+
+| Control | Where you set it | What happens |
+| --- | --- | --- |
+| **OpenQuok draft** | <Badge text="status: draft" variant="param" /> on <Badge text="POST /public/posts" variant="path" />, or <strong>Save as draft</strong> in the composer | Row stays in your workspace. <strong>Nothing is sent to Dev.to</strong> until you schedule with a due time. |
+| **OpenQuok scheduled** | <Badge text="status: scheduled" variant="param" /> + <Badge text="scheduledAt" variant="param" /> (future ISO time), or <strong>Add to calendar</strong> | OpenQuok runs publish at that time. You still choose live vs Dev.to draft via <Badge text="article_status" variant="param" /> or <Badge text="published" variant="param" />. |
+| **Draft on Dev.to** | <Badge text="article_status: draft" variant="param" /> (or <Badge text="devto.articleStatus: draft" variant="param" />, or <Badge text="published: false" variant="param" />) | At the <strong>scheduled</strong> due time, OpenQuok creates the article on Dev.to with <Badge text="published: false" variant="param" /> — it does <strong>not</strong> appear in public feeds. Open the post’s <strong>release URL</strong> after publish to edit or go live in Dev.to. |
+| **Published on Dev.to** | Omit <Badge text="article_status" variant="param" />, or set <Badge text="article_status: published" variant="param" /> | At the scheduled due time, OpenQuok posts live on Dev.to (default for existing API clients and schedules). |
+
+<Callout type="tip" title="Schedule a draft on Dev.to for later">
+<p>To <strong>schedule</strong> markdown that lands as a <strong>Dev.to draft</strong> at a specific time: set <Badge text="status: scheduled" variant="param" /> and a future <Badge text="scheduledAt" variant="param" />, and set <Badge text="article_status: draft" variant="param" />. Do not rely on OpenQuok <Badge text="status: draft" variant="param" /> alone — that only holds the row in OpenQuok until you schedule.</p>
+</Callout>
+
+<Callout type="note" title="Analytics on Dev.to drafts">
+<p><Badge text="analytics:post" variant="default" /> and per-article metrics stay empty until the article is <strong>live</strong> on Dev.to. Queueing a Dev.to-side draft still counts as published from OpenQuok’s perspective once the scheduled run succeeds — use the release link to finish on Dev.to.</p>
+</Callout>
+
+```bash
+curl -X POST https://api.openquok.com/api/v1/public/posts \
+  -H "Authorization: Bearer opo_your_programmatic_token" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "body": "## Work in progress\n\nPolish in the Dev.to editor before taking it live.",
+    "scheduledAt": "2026-05-15T12:00:00.000Z",
+    "status": "scheduled",
+    "integrationIds": ["<devto-integration-id>"],
+    "isGlobal": true,
+    "providerSettingsByIntegrationId": {
+      "<devto-integration-id>": {
+        "title": "Draft ship notes",
+        "article_status": "draft",
+        "tags": ["webdev"]
+      }
+    }
+  }'
+```
 
 ## Complete example
 

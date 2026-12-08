@@ -38,6 +38,7 @@ describe("buildDevtoArticlePayload", () => {
                 {
                     title: "Hello Dev",
                     tags: ["javascript", "webdev"],
+                    published: true,
                     canonical: "https://example.com/post",
                     organizationId: 12,
                     mainImagePath: "composer-media/cover.jpg",
@@ -61,7 +62,7 @@ describe("buildDevtoArticlePayload", () => {
     });
 
     it("omits optional fields when unset", () => {
-        expect(buildDevtoArticlePayload({ title: "Only title", tags: [] }, "")).toEqual({
+        expect(buildDevtoArticlePayload({ title: "Only title", tags: [], published: true }, "")).toEqual({
             article: {
                 title: "Only title",
                 published: true,
@@ -72,12 +73,30 @@ describe("buildDevtoArticlePayload", () => {
 
     it("omits series when empty", () => {
         expect(
-            buildDevtoArticlePayload({ title: "Only title", tags: [], series: undefined }, "")
+            buildDevtoArticlePayload(
+                { title: "Only title", tags: [], published: true, series: undefined },
+                ""
+            )
         ).toEqual({
             article: {
                 title: "Only title",
                 published: true,
                 body_markdown: "",
+            },
+        });
+    });
+
+    it("sends published false for Dev.to drafts", () => {
+        expect(
+            buildDevtoArticlePayload(
+                { title: "Draft post", tags: [], published: false },
+                "# Draft body"
+            )
+        ).toEqual({
+            article: {
+                title: "Draft post",
+                published: false,
+                body_markdown: "# Draft body",
             },
         });
     });
@@ -146,6 +165,38 @@ describe("publishDevtoArticle", () => {
         );
         const body = JSON.parse(String((global.fetch as jest.Mock).mock.calls[0][1].body));
         expect(body.article).toMatchObject({ title: "Hello Dev", body_markdown: "Hello", published: true });
+    });
+
+    it("posts published false for drafts and returns draft release URL", async () => {
+        mockFetchJson(201, {
+            id: 77,
+            url: "https://dev.to/user/draft-slug",
+        });
+
+        await expect(
+            publishDevtoArticle("key", {
+                id: "post-draft",
+                message: "Draft body",
+                settings: {
+                    providerSettings: {
+                        title: "Draft on Dev.to",
+                        article_status: "draft",
+                    },
+                },
+            })
+        ).resolves.toEqual({
+            id: "post-draft",
+            postId: "77",
+            status: "success",
+            releaseURL: "https://dev.to/user/draft-slug",
+        });
+
+        const body = JSON.parse(String((global.fetch as jest.Mock).mock.calls[0][1].body));
+        expect(body.article).toMatchObject({
+            title: "Draft on Dev.to",
+            body_markdown: "Draft body",
+            published: false,
+        });
     });
 
     it("converts TipTap HTML composer storage to body_markdown at publish", async () => {

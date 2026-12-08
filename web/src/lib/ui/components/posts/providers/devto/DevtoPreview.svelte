@@ -106,6 +106,10 @@
 
 		<h3 class="text-lg font-bold leading-snug">{title}</h3>
 
+		{#if settings.articleStatus === 'draft'}
+			<p class="text-xs font-medium text-[#737373]">Saves as draft on Dev.to at publish time</p>
+		{/if}
+
 		{#if series}
 			<p class="text-xs font-medium uppercase tracking-wide text-[#737373]">
 				Series · {series}

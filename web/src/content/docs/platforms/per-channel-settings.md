@@ -2,7 +2,7 @@
 title: Per-channel settings
 description: Composer Settings for social networks — and where directory launch stores per-site fields instead.
 order: 3
-lastUpdated: 2026-12-06
+lastUpdated: 2026-12-08
 sidebar:
   label: Per-channel settings
 ---
@@ -163,10 +163,15 @@ Channel key: <Badge text="devto" variant="param" />
 | --- | --- |
 | **Title** | **≥2** characters (required) |
 | **Tags** | Up to **four** tags |
+| **Article status** | <strong>Save as draft on Dev.to</strong> or <strong>Publish immediately</strong> — applies when OpenQuok publishes at the scheduled due time, not when you save in the composer |
 | **Cover image** | Optional hero image |
 | **Canonical URL** | Optional canonical link |
 | **Series** | Optional series name |
 | **Organization** | Post under a Dev.to organization when applicable |
+
+<Callout type="tip" title="Schedule a draft on Dev.to">
+<p><strong>Save as draft</strong> in the composer footer only keeps the post in OpenQuok — it does not create anything on Dev.to. To schedule work that lands as a <strong>Dev.to draft</strong> at a due time: set <strong>Article status</strong> to <strong>Save as draft on Dev.to</strong>, write the markdown body, then <strong>Add to calendar</strong>. At that time OpenQuok sends <Badge text="published: false" variant="param" /> to Forem. Choose <strong>Publish immediately</strong> when the scheduled run should go live in feeds (default). API keys: <Badge text="article_status" variant="param" /> or <Badge text="published" variant="param" /> — see <a href="/docs/public-api-providers/devto#openquok-draft-vs-scheduled-vs-draft-on-devto">Dev.to Settings</a>.</p>
+</Callout>
 
 ### Skool
 

@@ -84,6 +84,8 @@ export type DevtoTagOption = { value: string; label: string };
 
 export type DevtoOrganizationOption = { id: number; name: string; username: string };
 
+export type DevtoArticleStatus = 'draft' | 'published';
+
 export type DevtoLaunchProviderSettings = {
 	title: string;
 	canonical?: string;
@@ -92,6 +94,7 @@ export type DevtoLaunchProviderSettings = {
 	series?: string;
 	tags: DevtoTagOption[];
 	mainImage?: { path: string };
+	articleStatus?: DevtoArticleStatus;
 };
 
 export type SkoolSelectOption = { value: string; label: string; groupSlug?: string };

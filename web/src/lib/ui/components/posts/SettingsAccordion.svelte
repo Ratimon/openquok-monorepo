@@ -3,6 +3,7 @@
 	import type { CrossAccountPlugState } from '$lib/posts/utils/create-post';
 	import type {
 		BlueskyThreadGateSetting,
+		DevtoArticleStatus,
 		DevtoTagOption,
 		TiktokContentPostingMethod,
 		TiktokPrivacyLevel,
@@ -15,6 +16,7 @@
 
 	import { icons } from '$data/icons';
 	import { integrationsRepository } from '$lib/integrations';
+	import { readDevtoLaunchSettings } from '$lib/ui/components/posts/providers/devto/devto.provider';
 	import { readRedditLaunchSettings } from '$lib/ui/components/posts/providers/reddit/reddit.provider';
 	import { normalizeSubredditInput } from '$lib/utils/normalizeSubredditInput';
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
@@ -101,6 +103,7 @@
 			series?: string;
 			tags: DevtoTagOption[];
 			mainImage?: { path: string };
+			articleStatus?: DevtoArticleStatus;
 		};
 		skool: {
 			title: string;
@@ -232,6 +235,7 @@
 	let dtOrganization = $state<number | undefined>(undefined);
 	let dtSeries = $state('');
 	let dtTags = $state<DevtoTagOption[]>([]);
+	let dtArticleStatus = $state<DevtoArticleStatus>('published');
 	let dtMainImage = $state<{ path: string } | undefined>(undefined);
 
 	let skTitle = $state('');
@@ -488,24 +492,22 @@
 			xCrossAccountPlugs = [];
 		}
 		if (s.devto && typeof s.devto === 'object') {
-			dtTitle = typeof s.devto.title === 'string' ? s.devto.title : '';
-			dtCanonical = typeof s.devto.canonical === 'string' ? s.devto.canonical : '';
-			const org = s.devto.organization;
-			dtOrganization = typeof org === 'number' && Number.isFinite(org) && org > 0 ? org : undefined;
-			dtSeries = typeof s.devto.series === 'string' ? s.devto.series : '';
-			dtTags = Array.isArray(s.devto.tags) ? s.devto.tags : [];
-			dtMainImage =
-				s.devto.mainImage &&
-				typeof s.devto.mainImage === 'object' &&
-				typeof s.devto.mainImage.path === 'string'
-					? { path: s.devto.mainImage.path }
-					: undefined;
+			const launch = readDevtoLaunchSettings(s as Record<string, unknown>);
+			dtTitle = launch.title;
+			dtCanonical = launch.canonical ?? '';
+			dtOrganization = launch.organization;
+			dtSeries = launch.series ?? '';
+			dtTags = launch.tags;
+			dtArticleStatus = launch.articleStatus ?? 'published';
+			dtMainImage = launch.mainImage;
 		} else {
 			dtTitle = '';
 			dtCanonical = '';
 			dtOrganization = undefined;
 			dtSeries = '';
 			dtTags = [];
+			dtArticleStatus =
+				readDevtoLaunchSettings(s as Record<string, unknown>).articleStatus ?? 'published';
 			dtMainImage = undefined;
 		}
 		if (s.skool && typeof s.skool === 'object') {
@@ -651,6 +653,7 @@
 					title: dtTitle.trim(),
 					tags: dtTags,
 					canonical: dtCanonical.trim(),
+					articleStatus: dtArticleStatus || 'published',
 					...(dtOrganization ? { organization: dtOrganization } : {}),
 					...(series ? { series } : {}),
 					...(dtMainImage?.path ? { mainImage: dtMainImage } : {})
@@ -839,6 +842,7 @@
 			bind:organization={dtOrganization}
 			bind:series={dtSeries}
 			bind:tags={dtTags}
+			bind:articleStatus={dtArticleStatus}
 			bind:mainImage={dtMainImage}
 			{organizationId}
 			integrationId={channel.id}

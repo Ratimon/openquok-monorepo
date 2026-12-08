@@ -10,6 +10,7 @@ import { dirname, resolve } from 'path';
 
 import { mdsvexCodeHighlighter } from './mdsvex.config.mjs';
 import { adapterVercelWithoutPrerenderDeps } from './adapter-vercel-static-docs.mjs';
+import { isIgnoredDocsPrerenderHttp404 } from './scripts/docsPrerenderHubPaths.mjs';
 import rehypeSlug from 'rehype-slug';
 import { rehypeDocsTables } from './src/lib/docs/utils/seo/rehypeDocsTables.mjs';
 
@@ -77,6 +78,14 @@ const config = {
 			// Docs i18n markdown routes can overlap (e.g. `/docs/es/markdown` matches both `[lang=lang]` and `[...slug]`).
 			// Prefer continuing the build while keeping visibility in logs.
 			handleEntryGeneratorMismatch: 'warn',
+			// Section index hubs are SSR-only (omitted from `entries()`); ignore prerender 404 when a link targets a known hub path.
+			handleHttpError: ({ status, path, message }) => {
+				if (status === 404 && isIgnoredDocsPrerenderHttp404(path)) {
+					console.warn(`[prerender] ignored docs 404: ${path}`);
+					return;
+				}
+				throw new Error(message);
+			},
 			// Default Kit concurrency is 1; docs `entries()` are hundreds of pages.
 			concurrency: 4
 		},

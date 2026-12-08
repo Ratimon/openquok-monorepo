@@ -1,7 +1,12 @@
 import type { DocPage, DocsDocTabId, NavItem, SidebarSection } from '$lib/docs/types';
 
 import { docsConfig, docsSidebarMerged, docsTabs } from '$lib/docs/constants';
-import { getAllDocs, getDocsByDirectory } from '$lib/docs/content';
+import {
+	getAllDocs,
+	getDocsByDirectory,
+	isDocSectionHubSlug,
+	localizedDocSlugsOnDisk
+} from '$lib/docs/content';
 import { httpMethodBadgeLabel } from '$lib/docs/utils/openapi/openapiDocsLayout';
 
 export function generateNavigationFromSidebar(
@@ -13,7 +18,10 @@ export function generateNavigationFromSidebar(
 	for (const section of sections) {
 		if (section.autogenerate) {
 			const docs = getDocsByDirectory(section.autogenerate.directory, locale);
-			const items: NavItem[] = docs.map((doc) => ({
+			const slugsInSection = docs.map((doc) => doc.slug);
+			const items: NavItem[] = docs
+				.filter((doc) => !isDocSectionHubSlug(doc.slug, slugsInSection))
+				.map((doc) => ({
 				title: doc.meta.sidebar?.label ?? doc.meta.title,
 				href: doc.href,
 				order: doc.meta.order,
@@ -199,6 +207,25 @@ export function isDocsNavItemActive(pathname: string, href: string | undefined):
 	return current === target || current.startsWith(`${target}/`);
 }
 
+/** Locale code from `/docs/es/...`; `undefined` for default English under `/docs`. */
+export function resolveDocsLocaleFromPathname(pathname: string): string | undefined {
+	const parts = pathname.split('/').filter(Boolean);
+	if (parts[0] !== 'docs') return undefined;
+
+	const locales = docsConfig.i18n?.locales.map((l) => l.code) ?? [];
+	const defaultLocale = docsConfig.i18n?.defaultLocale ?? 'en';
+
+	if (
+		parts.length >= 2 &&
+		locales.includes(parts[1]!) &&
+		parts[1] !== defaultLocale
+	) {
+		return parts[1];
+	}
+
+	return undefined;
+}
+
 export function stripDocsLocaleFromPathname(pathname: string): string {
 	const parts = pathname.split('/').filter(Boolean);
 	if (parts[0] !== 'docs') return pathname;
@@ -255,10 +282,20 @@ export function getNavigationForPath(pathname: string, locale?: string): NavItem
 	return generateNavigationFromSidebar(tab?.sidebar ?? docsSidebarMerged, locale);
 }
 
+/** Whether `docs-<locale>/` on disk includes at least one page for this tab. */
+export function localeHasDocsForTab(tabId: DocsDocTabId, locale: string): boolean {
+	const slugs = localizedDocSlugsOnDisk(locale);
+	if (slugs.length === 0) return false;
+	if (tabId === 'general') return true;
+	return slugs.some((slug) => getDocsTabIdFromSlug(slug) === tabId);
+}
+
 /** Canonical URL for each docs tab (General home is `/docs`). */
 export function docsTabHref(tabId: DocsDocTabId, locale?: string): string {
 	const defaultLocale = docsConfig.i18n?.defaultLocale ?? 'en';
-	const base = locale && locale !== defaultLocale ? `/docs/${locale}` : '/docs';
+	const useLocale =
+		locale && locale !== defaultLocale && localeHasDocsForTab(tabId, locale) ? locale : undefined;
+	const base = useLocale ? `/docs/${useLocale}` : '/docs';
 	switch (tabId) {
 		case 'general':
 			return base;
@@ -324,13 +361,19 @@ export function getPrevNext(
 ): { prev?: NavItem; next?: NavItem } {
 	const tabId = getDocsTabIdFromSlug(currentSlug);
 	const ordered = getOrderedDocsForTab(tabId, locale);
+	const allSlugs = ordered.map((doc) => doc.slug);
 	const index = ordered.findIndex((doc) => doc.slug === currentSlug);
 	if (index === -1) return {};
 
+	let prevIndex = index - 1;
+	while (prevIndex >= 0 && isDocSectionHubSlug(ordered[prevIndex]!.slug, allSlugs)) {
+		prevIndex -= 1;
+	}
+
 	return {
 		prev:
-			index > 0
-				? { title: ordered[index - 1]!.meta.title, href: ordered[index - 1]!.href }
+			prevIndex >= 0
+				? { title: ordered[prevIndex]!.meta.title, href: ordered[prevIndex]!.href }
 				: undefined,
 		next:
 			index < ordered.length - 1

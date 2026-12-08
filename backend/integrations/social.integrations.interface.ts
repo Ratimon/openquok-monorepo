@@ -22,6 +22,8 @@ export type IntegrationRecord = {
     in_between_steps: boolean;
     refresh_needed: boolean;
     deleted_at: string | null;
+    /** JSON-encoded array of titled fields (e.g. X Verified flag). */
+    additional_settings: string;
 };
 
 export type ClientInformation = {

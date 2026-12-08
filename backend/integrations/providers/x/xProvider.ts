@@ -332,8 +332,6 @@ export class XProvider implements SocialProvider {
     }
 
     private readVerifiedFromIntegration(integration: IntegrationRecord): boolean {
-        const raw = (integration as IntegrationRecord & { additional_settings?: string | null })
-            .additional_settings;
-        return isVerifiedFromAdditionalSettings(parseAdditionalSettings(raw));
+        return isVerifiedFromAdditionalSettings(parseAdditionalSettings(integration.additional_settings));
     }
 }

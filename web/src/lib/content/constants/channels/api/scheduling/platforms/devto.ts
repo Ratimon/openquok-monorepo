@@ -18,10 +18,10 @@ export const devtoPublicApiSchedulingPlatform: PublicApiPlatformPageViewModel =
 		capability: 'scheduling',
 		formatExamples: PUBLIC_API_FORMAT_EXAMPLES_BY_PLATFORM[SLUG].scheduling,
 		heroDescription:
-			'Schedule Dev.to articles for a future publish time. Send scheduledAt in UTC with title and tags in provider settings.',
+			'Schedule Dev.to articles for a future publish time. Send scheduledAt in UTC with title and tags in provider settings — add article_status draft when the run should save on Dev.to instead of going live.',
 		metaTitle: 'Dev.to Scheduling API — Queue Articles with POST /public/posts',
 		metaDescription:
-			'Schedule Dev.to articles with OpenQuok POST /public/posts. Queue markdown body, title, tags, and series with scheduledAt in UTC.',
+			'Schedule Dev.to articles with OpenQuok POST /public/posts. Queue markdown body, title, tags, series, and draft or live article_status with scheduledAt in UTC.',
 		faqDescription:
 			'Use your own Dev.to API key, set scheduledAt in UTC, and queue articles from scripts or agents — each workspace uses credentials the owner connected.',
 		keywords: KEYWORDS

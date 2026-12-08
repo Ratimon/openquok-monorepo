@@ -2,7 +2,7 @@
 title: Dev.to
 description: OpenQuok CLI examples for Dev.to — markdown articles with title, tags, series, organization, and analytics.
 order: 9
-lastUpdated: 2026-08-21
+lastUpdated: 2026-12-08
 ---
 
 <script>
@@ -48,6 +48,20 @@ openquok posts:create \
   -i "<integration-id>" \
   --providerSettingsByIntegrationId '{"<integration-id>":{"devto":{"title":"Weekly changelog","tags":[{"value":"webdev","label":"webdev"},{"value":"opensource","label":"opensource"}]}}}'
 ```
+
+## Schedule a Dev.to draft
+
+Composer <strong>Save as draft</strong> only keeps the row in OpenQuok. To push a <strong>Dev.to-side draft</strong> at a due time, keep <Badge text="status: scheduled" variant="param" /> (default for <Badge text="-s" variant="param" />) and set <Badge text="article_status" variant="param" /> to <Badge text="draft" variant="default" />. After the run, open the release URL from <Badge text="posts:status" variant="default" /> to edit on Dev.to.
+
+```bash
+openquok posts:create \
+  -c "## Work in progress\n\nPolish in the Dev.to editor before going live." \
+  -s "2026-01-01T12:00:00Z" \
+  -i "<integration-id>" \
+  --settings '{"title":"Draft ship notes","article_status":"draft","tags":["webdev"]}'
+```
+
+Boolean alias: <Badge text="published" variant="param" /> <Badge text="false" variant="default" /> matches <Badge text="article_status: draft" variant="param" />. Omit both to publish live on Dev.to (existing default).
 
 ## Series
 
@@ -116,7 +130,7 @@ openquok analytics:post "$POST_ID" -d 7
 ```
 
 <Callout type="note" title="Validation">
-<p>Title must be at least 2 characters. At most 4 tags. Follow-up comments are not supported. Drafts and queued rows return empty analytics until the article is published. Run <Badge text="integrations:settings" variant="default" /> for <code>output.rules</code> and <code>output.settings</code> before batch scripts.</p>
+<p>Title must be at least 2 characters. At most 4 tags. Follow-up comments are not supported. <Badge text="analytics:post" variant="default" /> returns empty data for OpenQuok drafts, queued rows, and Dev.to-side drafts until the article is <strong>live</strong> in Dev.to feeds. Run <Badge text="integrations:settings" variant="default" /> for <code>output.rules</code> and <code>output.settings</code> before batch scripts.</p>
 </Callout>
 
 ## Related

@@ -26,7 +26,7 @@ export const devtoChannel = {
 	icon: icons.DevtoGlyph.name,
 	heroTitle: 'Schedule Dev.to posts, tags, and series you approve',
 	heroDescription:
-		'Paste your DEV Community API key. Queue markdown articles on the calendar. Set title, tags, series, cover, organization, and canonical URL before anything goes live. Approve on the kanban board before OpenQuok publishes.',
+		'Paste your DEV Community API key. Queue markdown articles on the calendar. Set title, tags, series, cover, organization, and canonical URL. Choose draft or publish on Dev.to when OpenQuok runs at the scheduled time. Approve on the kanban board first.',
 	metaTitle: 'Dev.to Scheduler — Schedule Posts, Tags, and Series',
 	metaDescription:
 		'Schedule Dev.to posts, tags, and series with OpenQuok. Connect with an API key. Queue markdown articles with cover, organization, and canonical URL. Track Dev.to analytics. Publish from the dashboard, public API, or CLI.',
@@ -59,17 +59,17 @@ export const devtoChannel = {
 		},
 		{
 			subtitle: 'Post editor',
-			title: 'Write markdown articles in Dev.to, review drafts on the kanban board, before you approve',
+			title: 'Write markdown on the calendar, save as draft on Dev.to, or publish immediately',
 			description:
-				'Write the body as markdown in the usual editor. Preview formatting. Schedule onto the calendar. Review agent and human drafts on the kanban board before anything goes live on DEV Community.',
+				'Write the body as markdown in the usual editor. Preview formatting. In Settings, pick Save as draft on Dev.to or Publish immediately. Schedule onto the calendar. Review OpenQuok drafts on the kanban board before the due time.',
 			bentoId: 'devto-post-editor',
 			mediaOnRight: false
 		},
 		{
 			subtitle: 'Article settings',
-			title: 'Craft tags and series, tune cover, and canonical URL',
+			title: 'Craft tags and series, tune cover, canonical URL, and article status',
 			description:
-				'Tune Dev.to settings per article. Set title, up to four tags, series name, optional cover (1000×420), organization, and canonical URL for syndication. Pass the same fields via provider Settings when you schedule from the API or CLI.',
+				'Tune Dev.to settings per article. Set title, up to four tags, series name, optional cover (1000×420), organization, and canonical URL for syndication. Article status controls whether the scheduled run goes live in Dev.to feeds or saves a Dev.to draft you finish in the editor.',
 			bentoId: 'devto-settings',
 			mediaOnRight: true
 		},
@@ -146,18 +146,23 @@ export const devtoChannel = {
 				`Yes. Set Canonical URL in Dev.to settings (or pass canonical in providerSettings). OpenQuok sends that URL with the article so Dev.to can point at the original. See ${faqLink(faqHrefDocs('public-api-providers/devto'), 'Dev.to API settings')} and ${faqLink(publicFaqHref.cliDevto, 'Dev.to CLI examples')}.`
 		},
 		{
+			title: 'Can I schedule a draft on Dev.to?',
+			description:
+				`Yes. Set Article status to Save as draft on Dev.to in Settings (or pass article_status: draft in provider settings). Keep the post scheduled with a due time — OpenQuok draft in the composer only holds the row in your workspace. At the scheduled time OpenQuok creates the article as a Dev.to draft, not in public feeds. Open the release link to edit or publish on Dev.to. Omit article_status to publish live (default). See ${faqLink(faqHrefDocs('platforms/per-channel-settings'), 'per-channel settings')}, ${faqLink(faqHrefDocs('public-api-providers/devto'), 'Dev.to API settings')}, and ${faqLink(publicFaqHref.cliDevto, 'Dev.to CLI examples')}.`
+		},
+		{
 			title: buildChannelProgrammaticSchedulingFaqTitle('Dev.to articles'),
 			description: buildChannelProgrammaticSchedulingFaqDescription({
 				connectPhrase: 'Connect Dev.to in our web dashboard with an API key',
 				cliExamplesHref: publicFaqHref.cliDevto,
 				cliExamplesLabel: 'Dev.to CLI examples',
-				suffix: 'Pass title, tags, series, cover, and canonical URL in provider settings.'
+				suffix: 'Pass title, tags, series, cover, canonical URL, and article_status in provider settings.'
 			})
 		},
 		{
 			title: 'Does OpenQuok show Dev.to analytics?',
 			description:
-				`Yes. Workspace analytics show account-level page views, reactions, and comments over 7, 30, or 90 days, plus per-article insights for published posts. Follow-up comments on Dev.to articles are not supported today. Pull metrics from the ${faqLink(publicFaqHref.cliAnalytics, 'analytics CLI')}.`
+				`Yes. Workspace analytics show account-level page views, reactions, and comments over 7, 30, or 90 days, plus per-article insights once the article is live on Dev.to. Dev.to-side drafts return empty per-post metrics until you publish in Dev.to feeds. Follow-up comments on Dev.to articles are not supported today. Pull metrics from the ${faqLink(publicFaqHref.cliAnalytics, 'analytics CLI')}.`
 		},
 		{
 			title: 'Is there a free trial for Dev.to scheduling?',

@@ -3,7 +3,8 @@ import {
 	generateNavigationFromSidebar,
 	getDocsTabIdFromPathname,
 	getNavigationForPath,
-	preloadDocsRegistry
+	preloadDocsRegistry,
+	resolveDocsLocaleFromPathname
 } from '$lib/docs/index';
 import { docsSidebarMerged } from '$lib/docs/constants';
 import type { LayoutLoad } from './$types';
@@ -11,13 +12,14 @@ import type { LayoutLoad } from './$types';
 export const prerender = true;
 
 export const load: LayoutLoad = async ({ url }) => {
-	await preloadDocsRegistry(undefined);
 	const pathname = url.pathname;
+	const locale = resolveDocsLocaleFromPathname(pathname);
+	await preloadDocsRegistry(locale);
 	return {
-		navigation: getNavigationForPath(pathname),
-		navigationSearchIndex: generateNavigationFromSidebar(docsSidebarMerged),
+		navigation: getNavigationForPath(pathname, locale),
+		navigationSearchIndex: generateNavigationFromSidebar(docsSidebarMerged, locale),
 		activeDocsTabId: getDocsTabIdFromPathname(pathname),
 		docsTabs,
-		locale: undefined as string | undefined
+		locale
 	};
 };

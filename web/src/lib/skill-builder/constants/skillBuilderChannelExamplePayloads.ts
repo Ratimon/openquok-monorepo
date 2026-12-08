@@ -305,6 +305,20 @@ export const X_CROSS_ACCOUNT_REPOST_PAYLOAD = {
 	}
 } as const;
 
+export const DEVTO_ARTICLE_DRAFT_PAYLOAD = {
+	scheduledAt: '2026-02-10T09:00:00.000Z',
+	status: 'scheduled',
+	body: '## Work in progress\n\nPolish in the Dev.to editor before taking this live.',
+	integrationIds: ['<integration-id>'],
+	providerSettingsByIntegrationId: {
+		'<integration-id>': {
+			title: 'Draft ship notes',
+			article_status: 'draft',
+			tags: ['webdev']
+		}
+	}
+} as const;
+
 export const DEVTO_ARTICLE_TITLE_TAGS_PAYLOAD = {
 	scheduledAt: '2026-01-01T12:00:00.000Z',
 	status: 'scheduled',

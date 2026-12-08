@@ -4,8 +4,23 @@ import {
 	docsTabHref,
 	getDocsTabIdFromPathname,
 	getDocsTabIdFromSlug,
-	isDocsNavItemActive
+	isDocsNavItemActive,
+	resolveDocsLocaleFromPathname
 } from '$lib/docs/navigation';
+
+describe('resolveDocsLocaleFromPathname', () => {
+	it('returns es for localized docs paths', () => {
+		expect(resolveDocsLocaleFromPathname('/docs/es/documentation-contribution/configuration')).toBe(
+			'es'
+		);
+	});
+
+	it('returns undefined for default English docs paths', () => {
+		expect(resolveDocsLocaleFromPathname('/docs/documentation-contribution/configuration')).toBe(
+			undefined
+		);
+	});
+});
 
 describe('getDocsTabIdFromPathname', () => {
 	it.each([
@@ -113,5 +128,10 @@ describe('docsTabHref', () => {
 		expect(docsTabHref('public-api')).toBe('/docs/getting-started-for-public-api');
 		expect(docsTabHref('oauth-for-apps')).toBe('/docs/oauth2-for-apps');
 		expect(docsTabHref('contributing')).toBe('/docs/developer-guidelines');
+	});
+
+	it('falls back to English tab URLs when the locale has no pages for that tab', () => {
+		expect(docsTabHref('cloud', 'es')).toBe('/docs/cloud');
+		expect(docsTabHref('self-hosting', 'es')).toBe('/docs/es/getting-started-for-dev');
 	});
 });

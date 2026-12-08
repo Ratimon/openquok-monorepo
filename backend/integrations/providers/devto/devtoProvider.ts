@@ -68,7 +68,7 @@ export class DevToProvider implements SocialProvider {
     toolTip = "Connect with a Dev.to API key (no OAuth app)";
 
     rules =
-        "Dev.to articles are markdown. Title must be at least 2 characters. Optional cover image, up to 4 tags, organization id, canonical URL, and series name. Follow-up comments are not supported.";
+        "Dev.to articles are markdown. Title must be at least 2 characters. Optional cover image, up to 4 tags, organization id, canonical URL, and series name. Use article_status (draft or published) or published (boolean) to save a Dev.to draft instead of going live; omit both to publish immediately.";
 
     maxLength(_additionalSettings?: unknown): number {
         return DEVTO_MAX_LENGTH;

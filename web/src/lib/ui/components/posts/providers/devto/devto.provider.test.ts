@@ -81,4 +81,25 @@ describe('devto.provider', () => {
 		expect(checkDevtoLaunchValidity(settings)).toBe(true);
 		expect(settings.canonical).toBe('https://www.example.com/post');
 	});
+
+	it('omits articleStatus when publish mode is not specified (backend default live)', () => {
+		expect(readDevtoLaunchSettings({ title: 'OK', tags: [] }).articleStatus).toBeUndefined();
+	});
+
+	it('reads articleStatus from nested bucket, flat keys, and published boolean', () => {
+		expect(
+			readDevtoLaunchSettings({
+				devto: { title: 'OK', tags: [], articleStatus: 'draft' }
+			}).articleStatus
+		).toBe('draft');
+		expect(
+			readDevtoLaunchSettings({ title: 'OK', tags: [], article_status: 'published' }).articleStatus
+		).toBe('published');
+		expect(
+			readDevtoLaunchSettings({ title: 'OK', tags: [], published: false }).articleStatus
+		).toBe('draft');
+		expect(
+			readDevtoLaunchSettings({ title: 'OK', tags: [], devto: { published: true } }).articleStatus
+		).toBe('published');
+	});
 });

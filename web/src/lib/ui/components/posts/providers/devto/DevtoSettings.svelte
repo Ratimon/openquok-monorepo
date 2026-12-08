@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type {
+		DevtoArticleStatus,
 		DevtoOrganizationOption,
 		DevtoTagOption
 	} from '$lib/ui/components/posts/providers/provider.types';
@@ -24,12 +25,18 @@
 		{ id: 1, name: 'OpenQuok', username: 'openquok' }
 	];
 
+	const articleStatusOptions: { value: DevtoArticleStatus; label: string }[] = [
+		{ value: 'draft', label: 'Save as draft on Dev.to' },
+		{ value: 'published', label: 'Publish immediately' }
+	];
+
 	type Props = {
 		title?: string;
 		canonical?: string;
 		organization?: number | undefined;
 		series?: string;
 		tags?: DevtoTagOption[];
+		articleStatus?: DevtoArticleStatus;
 		mainImage?: { path: string } | undefined;
 		organizationId?: string | null;
 		integrationId?: string;
@@ -46,6 +53,7 @@
 		organization = $bindable<number | undefined>(undefined),
 		series = $bindable(''),
 		tags = $bindable<DevtoTagOption[]>([]),
+		articleStatus = $bindable<DevtoArticleStatus>('published'),
 		mainImage = $bindable<{ path: string } | undefined>(undefined),
 		organizationId = null,
 		integrationId = '',
@@ -204,6 +212,22 @@
 			bind:value={title}
 			{disabled}
 		/>
+	</div>
+
+	<div class="space-y-1">
+		<label class="text-xs font-medium text-base-content/70" for="devto-article-status"
+			>Article status</label
+		>
+		<select
+			id="devto-article-status"
+			class="border-base-300 bg-base-100 w-full rounded-md border px-3 py-2 text-sm"
+			bind:value={articleStatus}
+			{disabled}
+		>
+			{#each articleStatusOptions as option (option.value)}
+				<option value={option.value}>{option.label}</option>
+			{/each}
+		</select>
 	</div>
 
 	<div class="space-y-1">

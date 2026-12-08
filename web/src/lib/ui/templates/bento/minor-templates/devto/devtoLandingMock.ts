@@ -30,6 +30,7 @@ export const DEVTO_LANDING_MOCK_COVER_URL = LANDING_SOCIAL_PROFILE_URL;
 export const DEVTO_LANDING_MOCK_PROVIDER_SETTINGS = {
 	devto: {
 		title: 'Ship technical posts with tags and series you approve',
+		articleStatus: 'published' as const,
 		organization: 1,
 		series: 'Shipping notes',
 		tags: [

@@ -48,6 +48,7 @@ import {
 	X_FOLLOW_UP_REPLY_WITH_IMAGE_PAYLOAD,
 	X_TEXT_ONLY_PAYLOAD,
 	YOUTUBE_VIDEO_TITLE_PRIVACY_PAYLOAD,
+	DEVTO_ARTICLE_DRAFT_PAYLOAD,
 	DEVTO_ARTICLE_TITLE_TAGS_PAYLOAD,
 	DEVTO_SERIES_PAYLOAD,
 	DEVTO_CANONICAL_PAYLOAD,
@@ -299,6 +300,13 @@ const CHANNEL_RECIPES: Record<string, readonly SkillBuilderChannelRecipe[]> = {
 			examplePayload: { ...DEVTO_ARTICLE_TITLE_TAGS_PAYLOAD }
 		},
 		{
+			id: 'devto-article-draft',
+			label: 'Scheduled Dev.to draft',
+			prompt:
+				'Schedule markdown that lands as a Dev.to draft at a due time — status scheduled plus article_status draft.',
+			examplePayload: { ...DEVTO_ARTICLE_DRAFT_PAYLOAD }
+		},
+		{
 			id: 'devto-series',
 			label: 'Article in a series',
 			prompt: 'Schedule a Dev.to article into a free-text series.',
@@ -396,7 +404,7 @@ const CHANNEL_HUB_DESCRIPTIONS: Record<string, string> = {
 	tiktok: 'Direct video posts with privacy controls.',
 	linkedin: 'Profile and company Page text posts; Page global plugs.',
 	x: 'Tweets, publish as long-form X articles (HTML body), reply threads, cross-account reposts, and global plugs.',
-	devto: 'Markdown articles with title, tags, cover, series, and canonical URL.',
+	devto: 'Markdown articles with title, tags, draft or live on Dev.to, cover, series, and canonical URL.',
 	bluesky: 'Text posts, up to four images per post, one video per post, and follow-up replies.',
 	skool:
 		'Community posts with title, group, category, image attachments, and follow-up comments (browser extension connect).',

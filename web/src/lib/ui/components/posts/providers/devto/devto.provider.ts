@@ -1,4 +1,5 @@
 import type {
+	DevtoArticleStatus,
 	DevtoLaunchProviderSettings,
 	DevtoTagOption,
 	LaunchProviderCheckContext,
@@ -77,6 +78,26 @@ function readMainImage(source: Record<string, unknown>): { path: string } | unde
 	return undefined;
 }
 
+function normalizeDevtoArticleStatus(raw: string): DevtoArticleStatus | undefined {
+	const normalized = raw.trim() as DevtoArticleStatus;
+	return normalized === 'draft' || normalized === 'published' ? normalized : undefined;
+}
+
+/** Resolves draft vs live; `published` boolean wins, then `article_status` / `articleStatus`. */
+function readDevtoArticleStatus(source: Record<string, unknown>): DevtoArticleStatus | undefined {
+	const published = source.published;
+	if (published === false || published === 'false') return 'draft';
+	if (published === true || published === 'true') return 'published';
+
+	const raw =
+		typeof source.article_status === 'string'
+			? source.article_status
+			: typeof source.articleStatus === 'string'
+				? source.articleStatus
+				: '';
+	return raw.trim() ? normalizeDevtoArticleStatus(raw) : undefined;
+}
+
 /** Reads Dev.to settings from per-integration provider settings (flat CLI + nested bucket). */
 export function readDevtoLaunchSettings(settings: Record<string, unknown>): DevtoLaunchProviderSettings {
 	const bucket = (settings as { devto?: Partial<DevtoLaunchProviderSettings> & Record<string, unknown> })
@@ -111,6 +132,7 @@ export function readDevtoLaunchSettings(settings: Record<string, unknown>): Devt
 
 	const organization = readOrganizationId(source);
 	const mainImage = readMainImage(source);
+	const articleStatus = readDevtoArticleStatus(source);
 
 	return {
 		title,
@@ -118,7 +140,8 @@ export function readDevtoLaunchSettings(settings: Record<string, unknown>): Devt
 		...(canonical ? { canonical } : {}),
 		...(organization ? { organization } : {}),
 		...(series ? { series } : {}),
-		...(mainImage ? { mainImage } : {})
+		...(mainImage ? { mainImage } : {}),
+		...(articleStatus ? { articleStatus } : {})
 	};
 }
 
