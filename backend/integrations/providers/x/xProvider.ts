@@ -30,6 +30,7 @@ import { uploadXMediaForSettings } from "./xMediaUpload";
 import {
     buildTweetPayload,
     buildTweetText,
+    isXArticleSettings,
     resolveXMaxCaptionLength,
     resolveXSettings,
     validateTweetWeightedLength,
@@ -44,6 +45,7 @@ import {
 } from "./xPlugs";
 import type { XPendingData } from "./xPendingTypes";
 import {
+    assertXIntegrationVerifiedForArticle,
     runBlockingXPublish,
     validateXCreatePost,
     xCheckPostStatus,
@@ -81,6 +83,7 @@ export class XProvider implements SocialProvider {
             message: input.message,
             rawMessage: input.rawMessage,
             providerSettings: input.providerSettings,
+            additionalSettings: input.additionalSettings,
         });
     }
 
@@ -90,12 +93,17 @@ export class XProvider implements SocialProvider {
         postDetails: PostDetails[],
         integration: IntegrationRecord
     ): Promise<PostResponse[]> {
+        const xSettings = resolveXSettings(postDetails[0]?.settings);
+        if (isXArticleSettings(xSettings)) {
+            const premiumError = assertXIntegrationVerifiedForArticle(integration.additional_settings);
+            if (premiumError) {
+                throw new Error(premiumError);
+            }
+        }
+
         const client = createXUserClient(accessToken);
         const verified = this.readVerifiedFromIntegration(integration);
-        const maxLen = resolveXMaxCaptionLength(
-            verified,
-            resolveXSettings(postDetails[0]?.settings)
-        );
+        const maxLen = resolveXMaxCaptionLength(verified, xSettings);
         return withXErrorMapping(() => xPostPending(client, postDetails, maxLen));
     }
 

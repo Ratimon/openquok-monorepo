@@ -95,6 +95,8 @@ export type ValidateCreatePostInput = {
     rawMessage?: string;
     /** Per-integration provider settings from the composer or API (`providerSettingsByIntegrationId`). */
     providerSettings?: unknown;
+    /** `integrations.additional_settings` JSON — used by X for Verified / Premium checks. */
+    additionalSettings?: string | null;
 };
 
 export type AnalyticsData = {

@@ -40,6 +40,31 @@ describe("validateXCreatePost", () => {
         ).toBeNull();
     });
 
+    it("rejects articles when the channel is not X Premium (Verified)", () => {
+        expect(
+            validateXCreatePost({
+                mediaCount: 0,
+                additionalSettings: JSON.stringify([{ title: "Verified", value: false }]),
+                providerSettings: {
+                    post_type: "article",
+                    article_title: "Hello",
+                    article_status: "draft",
+                },
+            })
+        ).toMatch(/X Premium/i);
+        expect(
+            validateXCreatePost({
+                mediaCount: 0,
+                additionalSettings: JSON.stringify([{ title: "Verified", value: true }]),
+                providerSettings: {
+                    post_type: "article",
+                    article_title: "Hello",
+                    article_status: "draft",
+                },
+            })
+        ).toBeNull();
+    });
+
     it("rejects follow-ups on draft articles", () => {
         expect(
             validateXCreatePost({

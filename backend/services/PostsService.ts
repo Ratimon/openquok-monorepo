@@ -496,6 +496,7 @@ export class PostsService {
                 message: publishMessage,
                 rawMessage,
                 providerSettings: providerSettingsByIntegrationId?.[integrationId],
+                additionalSettings: integrationRowById.get(integrationId)?.additional_settings,
             });
             if (typeof validationMessage === "string" && validationMessage.trim().length > 0) {
                 throw new AppError(validationMessage, 400);

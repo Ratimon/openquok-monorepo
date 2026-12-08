@@ -18,6 +18,10 @@ import {
 } from "./xMediaUpload.js";
 import type { XPendingData } from "./xPendingTypes.js";
 import {
+    isVerifiedFromAdditionalSettings,
+    parseAdditionalSettings,
+} from "../../../utils/integrations/additionalSettings.js";
+import {
     buildTweetPayload,
     buildTweetText,
     isXArticleSettings,
@@ -255,12 +259,23 @@ export async function runBlockingXPublish(
     }
 }
 
+export const X_ARTICLE_REQUIRES_PREMIUM_MESSAGE =
+    "Publishing X articles requires an X Premium subscription. Enable Verified on the channel in OpenQuok after connecting an X Premium account, or switch post type to Post.";
+
+export function assertXIntegrationVerifiedForArticle(
+    additionalSettings: string | null | undefined
+): string | null {
+    const verified = isVerifiedFromAdditionalSettings(parseAdditionalSettings(additionalSettings));
+    return verified ? null : X_ARTICLE_REQUIRES_PREMIUM_MESSAGE;
+}
+
 export function validateXCreatePost(input: {
     mediaCount: number;
     message?: string;
     rawMessage?: string;
     providerSettings?: unknown;
     settings?: unknown;
+    additionalSettings?: string | null;
 }): string | null {
     const settings = resolveXSettings(
         input.providerSettings ?? input.settings ?? {}
@@ -272,6 +287,9 @@ export function validateXCreatePost(input: {
     }
 
     if (isArticle) {
+        const premiumError = assertXIntegrationVerifiedForArticle(input.additionalSettings);
+        if (premiumError) return premiumError;
+
         if (!settings.article_title?.trim()) {
             return "X article title is required when post type is article.";
         }
