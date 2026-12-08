@@ -1,8 +1,11 @@
 # Grokbot second brain — secret-admin copy & paste
 
-**Workflow:** secret-admin → **blog-manager** → **posts/new**.  
+**Workflow:** secret-admin → **blog-manager** → edit existing post. Paste each fenced block into the matching field.  
+**Published (synced):** [Grokbot Second Brain Full Guide](https://www.openquok.com/blog/grokbot-second-brain-full-guide-openquok-ai-social-media-manager-full-prompts) (2026-11-24, updated 2026-12-08).  
 **Topic:** How-to Tutorials (`d5f7a000-0000-4000-a000-000000000202`) → [https://www.openquok.com/blog/topic/howtotutorials](https://www.openquok.com/blog/topic/howtotutorials)  
-**Rule:** FAQ, HowTo, Product, and **Audience card** live in **form fields only** — do not duplicate in `content` HTML ([web-seo-blog](../.cursor/rules/web-seo-blog.mdc)).
+**Cover (live):** `aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.5672703626420834.jpg`  
+**Rule:** FAQ, HowTo, Product, and **Audience card** live in **form fields only** — do not duplicate in `content` HTML ([web-seo-blog](../.cursor/rules/web-seo-blog.mdc)).  
+**Related blog:** [Viral X Articles + Grok Bot repurpose](/blog/how-to-write-viral-x-articles-repurpose-automation-with-grok-bot) — long-form on X, MCP/CLI drafts, and multi-channel repurpose using the same agent stack.
 
 ---
 
@@ -15,7 +18,7 @@ Grokbot Second Brain Full Guide: OpenQuok AI Social Media Manager (+ Full Prompt
 ## slug
 
 ```
-grokbot-second-brain-full-guide-openquok-full-prompts
+grokbot-second-brain-full-guide-openquok-ai-social-media-manager-full-prompts
 ```
 
 ## description
@@ -217,7 +220,7 @@ How many prompts does this full guide use?
 ## faq — answer 5
 
 ```
-<p><strong>Four full prompts</strong> in the article—foundation, daily create, weekly calendar, and operate-and-learn (viral watch plus Monday report). Same capabilities as a longer deck with less copy-paste. Compare hosts: <a href="/blog/grok-bot-vs-openclaw-pick-your-openquok-social-scheduler-agent">Grok Bot vs OpenClaw</a>.</p>
+<p><strong>Four full prompts</strong> in the article—foundation, daily create, weekly calendar, and operate-and-learn (viral watch plus Monday report). Same capabilities as a longer deck with less copy-paste. For long-form <strong>X Articles</strong> that repurpose on OpenQuok, see <a href="/blog/how-to-write-viral-x-articles-repurpose-automation-with-grok-bot">how to write viral X Articles and repurpose with Grok Bot</a>. Compare hosts: <a href="/blog/grok-bot-vs-openclaw-pick-your-openquok-social-scheduler-agent">Grok Bot vs OpenClaw</a>.</p>
 ```
 
 ## faq — question 6
@@ -239,19 +242,21 @@ Does this work if I am not a mobile app?
 ```html
 <h2>Grokbot second brain full guide (+ full prompts)</h2>
 
-<p>Platforms keep telling founders to let <strong>Grok Bot</strong> carry busywork. xAI’s product bet is not one mega-chat—it is <strong>delegating work as a team</strong>: multiple specialized Bots on a shared cloud computer, each owning a recurring job while you stay the approver. That vision is directionally right. Most teams still stop at one-off captions. They never wire <strong>grokbot</strong> into a loop that scans trends, drafts per network, schedules, catches viral moments, and learns every Monday.</p>
+<p>Platforms keep telling founders to let <strong>Grok Bot</strong> carry busywork. xAI’s product bet is not one mega-chat, but it is <strong>delegating work as a team</strong>: multiple specialized Bots on a shared cloud computer, each owning a recurring job while respawning each time the context is full (aka context rot or hallucination).</p>
+
+<p>That vision is directionally right. Most teams still stop at one-off tasks. They never wire <strong>grokbot</strong> into a loop that scans trends, drafts per network, schedules, catches viral moments, and learns every Monday.</p>
 
 <p>Marketing content is cheap now. Slideshows, short video scripts, and carousel outlines take minutes. The expensive part is what happens <em>after</em> you post—and whether the same Bots rerun the playbooks every week instead of you re-prompting from scratch. A winner goes out once on one network. A spike has no link. Nobody matches views to signups. Every viral moment that does not point at your product gives that attention away.</p>
 
-<p>This <strong>grokbot second brain</strong> <strong>full guide</strong> is the OpenQuok version of a complete AI social media manager stack. You use <strong>Notion or Obsidian</strong> as the brain—not loose <code>app-brief.md</code> files on the cloud disk. You use <strong>Virlo</strong> for TikTok and Instagram trend signal. You use <strong>OpenQuok</strong> for calendar, drafts, analytics, and post-publish plugs. Below are <strong>four full prompts</strong> in copy-friendly blocks, plus short chat lines like <a href="/blog/schedule-social-posts-from-grok-bot-with-openquok">Schedule Social Posts from Grok Bot with OpenQuok</a> uses for verify steps.</p>
+<p>This <strong>grokbot second brain</strong> <strong>full guide</strong> is the OpenQuok version of a complete AI social media manager stack. You use <strong>Notion or Obsidian</strong> as the brain—not loose <code>app-brief.md</code> files on the cloud disk. You use <strong>Virlo</strong> for TikTok and Instagram trend signal. You use <strong>OpenQuok</strong> for calendar, drafts, analytics, and post-publish plugs. Below are <strong>four full prompts</strong> you paste into Grok Bot (fewer than a seven-prompt deck, same coverage).</p>
 
-<p>If you are picking a host first, read <a href="/blog/grok-bot-vs-openclaw-pick-your-openquok-social-scheduler-agent">Grok Bot vs OpenClaw for OpenQuok</a>. Hub: <a href="/agents/grok-bot">Grok Bot on OpenQuok</a>. More: <a href="/blog">OpenQuok blog</a>.</p>
+<p>If you are picking a host first, read <a href="/blog/grok-bot-vs-openclaw-pick-your-openquok-social-scheduler-agent">Grok Bot vs OpenClaw for OpenQuok</a>. Hub: <a href="/agents/grok-bot">Grok Bot on OpenQuok</a>. For viral <strong>X Articles</strong> that repurpose to LinkedIn, Reddit, and Dev.to from one row, see <a href="/blog/how-to-write-viral-x-articles-repurpose-automation-with-grok-bot">how to write viral X Articles and repurpose with Grok Bot</a>. More: <a href="/blog">OpenQuok blog</a>.</p>
 
 <h2>What is a Grok Bot social media manager?</h2>
 
-<p>A <strong>Grok Bot social media manager</strong> is a persistent xAI teammate—not the browser Grok chat—that keeps a cloud computer, skills, plugins, and scheduled <strong>routines</strong>. It knows your product from a <strong>second brain</strong>. It talks to a real scheduler. It researches trends, drafts platform-specific posts, queues them as drafts, and reports what worked. You approve batches. Nothing reaches the public by accident.</p>
+<p>A <strong>Grok Bot social media manager</strong> is a persistent xAI teammate—not the browser Grok chat or <strong>Grok Build</strong> alone—that keeps a cloud computer, skills, plugins, and scheduled <strong>routines</strong>. It knows your product from a <strong>second brain</strong>. It talks to a real scheduler. It researches trends, drafts platform-specific posts, queues them as drafts, and reports what worked. You approve batches. Nothing reaches the public by accident.</p>
 
-<p>Grok Bot is a strong default for app marketing because it sits next to <strong>X</strong>, where many trends start. It can search high-engagement posts without bolting on a separate research stack. It also runs jobs while your laptop is closed. OpenQuok supplies what chat alone lacks: a calendar you trust, per-network rules, inbox upload for TikTok audio, analytics the Bot can read, and automations after publish.</p>
+<p>Grok Bot is a strong default for app marketing because it sits next to <strong>X</strong>, where many trends start. It can search high-engagement posts without bolting on a separate research stack. It also runs jobs while your laptop is closed. OpenQuok supplies what chat alone lacks: a calendar you trust, per-network rules, inbox upload for TikTok audio, analytics the Bot can read, and automations after publish. Pair that stack with long-form <strong>X Articles</strong> and repurpose. See <a href="/blog/how-to-write-viral-x-articles-repurpose-automation-with-grok-bot">viral X Articles repurpose guide</a>.</p>
 
 <table>
 <thead>
@@ -284,11 +289,11 @@ Does this work if I am not a mobile app?
 
 <p><strong>Three forces</strong> make this worth building this quarter.</p>
 
-<p><strong>First, trend proximity.</strong> Grok Bot can search X as part of its normal tools. Other agents often need separate research tabs. For consumer and prosumer apps, that shortens the morning scan. Channel depth: <a href="/agents/grok-bot/x">Grok Bot and X</a>.</p>
+<p><strong>First, trend proximity.</strong> Grok Bot can search X as part of its normal tools. Other agents often need separate research tabs or scrapers just to learn what moved in the last 24 hours. For consumer and prosumer apps, that shortens the morning scan. Channel depth: <a href="/agents/grok-bot/x">Grok Bot and X</a>.</p>
 
 <p><strong>Second, always-on execution.</strong> Each Bot keeps a shared cloud computer. You define routines once—7am scan, hourly outlier check, Monday report—and they run on a clock. You still approve drafts; the machine does not freelance on publish.</p>
 
-<p><strong>Third, platform push.</strong> Creator and agent workflows get loud distribution. Early operators who pair a capable agent with a real scheduler tend to compound faster than teams that only experiment in chat.</p>
+<p><strong>Third, platform push.</strong> Creator and agent workflows are getting loud distribution. Early operators who pair a capable agent with a real scheduler tend to compound faster than teams that only experiment in chat.</p>
 
 <p>What OpenQuok adds around grokbot posting:</p>
 
@@ -319,50 +324,48 @@ Does this work if I am not a mobile app?
 
 <p><strong>Notion</strong> works well when non-technical teammates edit voice or off-limits. Create a page titled <code>App Brain</code>. Use fixed sections: one-liner, audience, magic moment, pain bank, proof, voice, off-limits, what works for us, OpenQuok house rules, OpenQuok log, Winners, Failures. Add a simple table for post logs if you want sortable history.</p>
 
-<p><strong>Obsidian</strong> works well when you already live in a vault and want local-first notes. Create <code>App-Brain.md</code> with the same headings. If you wire a Grok Bot ↔ Obsidian connector, point routines at that note only—do not scatter logs across daily notes unless you automate merges. For connector patterns, see the <a href="https://parazettel.com/articles/grok-bot-obsidian-connector/">Grok Bot Obsidian connector</a> walkthrough.</p>
+<p><strong>Obsidian</strong> fits when you already live in a vault and want local-first notes. Create <code>App-Brain.md</code> with the same section headings as the Notion page. Point every routine at that note—do not scatter post logs across daily notes unless you automate merges.</p>
+
+<p>In late November 2026, Obsidian announced an official <strong>Obsidian for Grok Bot</strong> integration: the Bot can create and search notes, update links, clip web pages, build Bases (table views over your vault) and Canvas boards, then sync back through Obsidian Sync. Install it from the Obsidian for Grok Bot plugin page with <strong>Add to Grok Bot</strong>. To give Bots vault access without keeping the desktop app open, Obsidian’s team on X recommends one Bot set up <strong>Obsidian Headless Sync</strong> (CLI sync; open beta as of this writing). Other Bots on your team can then work against that vault. You need an active Obsidian Sync subscription, Node.js 22 or newer, and a vault name you reuse in prompts.</p>
+
+<p>Three community starter lines (not official Obsidian documentation—paste into Grok Bot to experiment):</p>
+<blockquote><p>Set up Obsidian Headless Sync for my vault named Test</p></blockquote>
+<blockquote><p>Save this web page as a note in my Inbox folder:</p></blockquote>
+<blockquote><p>Create a Base that lists my notes tagged #project</p></blockquote>
+<p>Unofficial setup patterns: <a href="https://parazettel.com/articles/grok-bot-obsidian-connector/">Grok Bot Obsidian connector walkthrough</a>. For vault layout ideas, search Grok Bot plus Obsidian on X.</p>
 
 <p>Whichever tool you pick, treat the brain like a product document. Version changes in chat are not enough. The Bot should show you diffs before it overwrites off-limits or house rules.</p>
 
 <h2>Connect OpenQuok on the Grok Bot cloud computer</h2>
 
-<p>This stack does not paste API keys into chat. Auth lives on the <strong>shared cloud computer</strong>, same as production CLI usage. Ask the Bot to install the CLI and copy the skill onto durable workspace storage—not your laptop:</p>
+<p>This stack does not paste API keys into chat. Auth lives on the <strong>shared cloud computer</strong>, same as production CLI usage.</p>
 
-<pre><code>npm install -g @openquok/auto-cli@latest
-openquok --version
-mkdir -p /workspace/openquok-core
-curl -fsSL "https://raw.githubusercontent.com/Ratimon/openquok-monorepo/main/agent/skills/openquok-core/SKILL.md" \
-  -o /workspace/openquok-core/SKILL.md</code></pre>
+<ol>
+<li><p><a href="/sign-up">Sign up</a> for OpenQuok and connect the channels you will draft to—start with <a href="/channels/x">X</a> when Grok Bot is your primary host.</p></li>
+<li><p>Ask the Bot to run <code>npm install -g @openquok/auto-cli@latest</code> and <code>openquok --version</code> on its computer.</p></li>
+<li><p>Install the <code>openquok-core</code> skill under Settings → Plugins, or fetch <code>SKILL.md</code> into <code>/workspace/openquok-core/</code> per the <a href="/docs/agent-setup-guides/grok-bot">setup guide</a>.</p></li>
+<li><p>Authenticate with device login or a programmatic token in the environment on the computer—not in the chat transcript.</p></li>
+<li><p>Verify with <code>openquok integrations:list</code> and a harmless <code>openquok posts:list</code> window.</p></li>
+</ol>
 
-<p>Save that flow as a skill named <code>openquok-core</code>, or enable it under <strong>Settings → Plugins → Yours</strong>. Authenticate once with device login when the Bot opens the browser, or set <code>OPENQUOK_API_KEY</code> in the shell profile the Bot uses.</p>
-
-<p>Step-by-step: <a href="/docs/agent-setup-guides/grok-bot">Grok Bot agent setup guide</a>. Shorter walkthrough: <a href="/blog/schedule-social-posts-from-grok-bot-with-openquok">schedule social posts from Grok Bot</a>. Start a <strong>new</strong> chat after install so the Bot reloads skill instructions.</p>
-
-<h3>Verify in a new chat</h3>
-
-<p>With <code>openquok-core</code> enabled, ask:</p>
-<blockquote><p>List my connected social media accounts.</p></blockquote>
-<p>The Bot should run <code>openquok integrations:list</code> or follow the skill and return channel names. If the list is empty, connect a channel in OpenQuok first, then ask again. Human approval stays the gate on every network.</p>
-
-<h3>Draft without publishing yet</h3>
-
-<p>Example prompt:</p>
-<blockquote><p>List my connected accounts. Draft a LinkedIn post for tomorrow 9am workspace time about our launch. Save as draft. Do not schedule until I approve.</p></blockquote>
-<p>The CLI and skill can draft, schedule, or publish now. <strong>Draft</strong> is the safe default until you read copy on the calendar or kanban. If the draft sounds too machine-written, try the <a href="/tools/humanizer">Humanizer</a> before you approve.</p>
+<p>Step-by-step: <a href="/docs/agent-setup-guides/grok-bot">Grok Bot agent setup guide</a>. Landing context: <a href="/agents/grok-bot">Grok Bot on OpenQuok</a>. After install, start a <strong>new</strong> chat so the Bot reloads skill instructions.</p>
 
 <h2>Add Virlo for the daily trend loop</h2>
 
 <p>Every morning grokbot should ask one question: is there an <em>honest</em> bridge from today's trend to our app? Most trends will fail that test. That is healthy. A forced tie-in hurts more than silence.</p>
 
-<p><strong>X</strong> is the easy layer—Grok Bot can search it directly. <strong>TikTok</strong> and <strong>Instagram</strong> drive a large share of consumer discovery. Raw X signal does not replace short-form ranking. <strong>Virlo</strong> closes that gap—see <a href="https://virlo.ai/grokbot">Virlo grokbot</a>.</p>
+<p><strong>X</strong> is the easy layer—Grok Bot can search it directly. <strong>TikTok</strong> and <strong>Instagram</strong> drive a large share of consumer discovery. Raw X signal does not replace short-form ranking. <strong>Virlo</strong> closes that gap for grokbot workflows—see <a href="https://virlo.ai/grokbot">Virlo grokbot</a>.</p>
 
 <ol>
 <li>Open Grok Bot <strong>Settings → Plugins</strong> and add Virlo, or follow Virlo's grokbot setup page.</li>
-<li>Start with five hashtag terms until you see volume and cost.</li>
-<li>Rank by save rate where available. When saves are missing, use comments divided by views.</li>
+<li>Start with a small hashtag list—five terms—until you see volume and cost.</li>
+<li>Teach the Bot to rank by save rate where available: saves divided by views. Saves beat likes for intent. When saves are missing, fall back to comments divided by views.</li>
 <li>Cap politics, tragedies, and anything in the brain's off-limits list before you score trends.</li>
 </ol>
 
-<p>Prompt 2 merges morning scan and multi-platform draft creation so you run one daily routine instead of two paste steps.</p>
+<p>Prompt 2 merges morning scan and multi-platform draft creation so you run one daily routine instead of two separate paste steps.</p>
+
+<p>Before trends or scheduling, run Prompt 1 so house rules live in the brain and in Bot memory. Rule 1 is non-negotiable: every post stays a draft until you reply <strong>approved</strong> on that batch and confirm on OpenQuok.</p>
 
 <h2>Prompt 1 — Foundation (run once)</h2>
 
@@ -373,106 +376,45 @@ curl -fsSL "https://raw.githubusercontent.com/Ratimon/openquok-monorepo/main/age
 <p>Three house rules carry the system:</p>
 <ul>
 <li><strong>Draft-only publishing</strong> keeps you in control.</li>
-<li><strong>TikTok inbox / UPLOAD</strong> when you need trending audio—finish in the app in about a minute. See <a href="/channels/tiktok">TikTok on OpenQuok</a>.</li>
+<li><strong>TikTok inbox / UPLOAD</strong> when you need trending audio—you finish in the TikTok app in about a minute. See <a href="/channels/tiktok">TikTok on OpenQuok</a> and <a href="/docs/platforms/per-channel-settings">per-channel settings</a>.</li>
 <li><strong>Logging in the brain</strong> makes learning possible.</li>
 </ul>
 
-<p>Paste this into a new Grok Bot chat (run once):</p>
-<pre><code>You are the social media manager for [APP NAME].
-
-Interview me until you can explain the product to a stranger. Ask follow-ups about audience, magic moment, complaints, and proof.
-
-Then update [NOTION PAGE URL or OBSIDIAN NOTE App-Brain.md] with:
-- One-sentence pitch a 12-year-old would get
-- Audience and what they already tried
-- Magic moment (3 seconds where someone "gets it")
-- Pain bank: 20 user problems in their words
-- Proof: numbers, reviews, results I gave you
-- Voice and off-limits
-- "What works for us" from these best posts: [LINKS] — hook, format, length each
-
-Also add a section "OpenQuok house rules" with these permanent rules:
-1. Every openquok post is a DRAFT until I reply "approved" on that batch.
-2. Convert my times to UTC before schedule.
-3. Run openquok integration:schema before each network; respect limits.
-4. Label AI and paid content per platform rules.
-5. TikTok: use inbox / UPLOAD path when I need trending sound; I finish in the TikTok app.
-6. Never duplicate captions across platforms—adapt each network.
-7. Log every draft under "OpenQuok log" in this brain (date, platform, hook, trend source)—not a loose file on disk.
-
-Mirror house rules in your long-term memory. The Notion page or Obsidian note is the source of truth.</code></pre>
+<blockquote><p>You are the social media manager for [APP NAME].</p><p>Interview me until you can explain the product to a stranger. Ask follow-ups about audience, magic moment, complaints, and proof.</p><p>Then update [NOTION PAGE URL or OBSIDIAN NOTE App-Brain.md] with:</p><p>• One-sentence pitch a 12-year-old would get • Audience and what they already tried • Magic moment (3 seconds where they &quot;get it&quot;) • Pain bank: 20 user problems in their words • Proof: numbers, reviews, results I gave you • Voice and off-limits • &quot;What works for us&quot; from these best posts: [LINKS] — hook, format, length each</p><p>Also add a section &quot;OpenQuok house rules&quot; with these permanent rules:</p><p>1. Every openquok post is a DRAFT until I reply &quot;approved&quot; on that batch. 2. Convert my times to UTC before schedule. 3. Run openquok integration:schema before each network; respect limits. 4. Label AI and paid content per platform rules. 5. TikTok: use inbox / UPLOAD path when I need trending sound; I finish in the TikTok app. 6. Never duplicate captions across platforms—adapt each network. 7. Log every draft under &quot;OpenQuok log&quot; in this brain (date, platform, hook, trend source)—not a loose file on disk.</p><p>Mirror house rules in your long-term memory. The Notion page or Obsidian note is the source of truth.</p></blockquote>
 
 <h2>Prompt 2 — Daily create (routine: 7am)</h2>
 
 <p>Prompt 2 is your production engine. It reads off-limits, pulls X plus Virlo signal, scores honest bridges, sends you five candidates, waits for your picks, then drafts a multi-platform set as OpenQuok drafts with post IDs in the summary.</p>
 
-<p>Platform shape still matters. X stays short with the hook on line one and no link in the body. LinkedIn gets a story arc. TikTok and Instagram get a six-slide script with the product on slides three or four. Threads rewrites X without copy-paste duplication.</p>
+<p>Platform shape still matters. X stays short with the hook on line one and no link in the body. LinkedIn gets a story arc with one sentence per line. TikTok and Instagram get a six-slide script with the product showing on slides three or four. Threads rewrites X without copy-paste duplication.</p>
 
-<p>After the routine fires, you make the <strong>brand safety</strong> call. Kill forced bridges.</p>
+<p>After the routine fires, you make the brand safety call. The Bot will happily tie your app to a trend that only fits on paper. You kill forced bridges.</p>
 
-<p>Save this as a <strong>daily 7am</strong> routine:</p>
-<pre><code>Every day at 7am:
-
-1. Read the App Brain off-limits list.
-2. Trends — X: last 24h high-engagement search in [YOUR NICHE] (min_faves:500 or higher in noisy topics). TikTok + Instagram: use Virlo on [HASHTAGS / SEARCH TERMS]; top 20 from last 3 days; rank by save rate (or comments/views if saves missing). Note format and sound.
-3. Score each trend 1–10 on growth, honest tie to pain bank or magic moment, and ease to ship today. Drop forced bridges.
-4. Send me top 5 with platform, link, why it moves, and one-sentence bridge. Wait for me to pick 2–3.
-5. For each trend I picked, draft one post per connected platform:
-   - X: short, hook first line, no link in body
-   - LinkedIn: story, one sentence per line, 100–200 words
-   - TikTok + Instagram: 6-slide slideshow script (app on slide 3–4)
-   - Threads: rewrite X, not a copy
-Three hook options each; pick the best. Use voice from the brain. Create all as openquok drafts. Send batch summary with post IDs. Append to "OpenQuok log" in the brain.</code></pre>
+<blockquote><p>Every day at 7am:</p><p>1. Read the App Brain off-limits list.</p><p>2. Trends — X: last 24h high-engagement search in [YOUR NICHE] (min_faves:500 or higher in noisy topics). TikTok + Instagram: use Virlo on [HASHTAGS / SEARCH TERMS]; top 20 from last 3 days; rank by save rate (or comments/views if saves missing). Note format and sound.</p><p>3. Score each trend 1–10 on growth, honest tie to pain bank or magic moment, and ease to ship today. Drop forced bridges.</p><p>4. Send me top 5 with platform, link, why it moves, and one-sentence bridge. Wait for me to pick 2–3.</p><p>5. For each trend I picked, draft one post per connected platform: — X: short, hook first line, no link in body — LinkedIn: story, one sentence per line, 100–200 words — TikTok + Instagram: 6-slide slideshow script (app on slide 3–4) — Threads: rewrite X, not a copy</p><p>Three hook options each; pick the best. Use voice from the brain. Create all as openquok drafts. Send batch summary with post IDs. Append to &quot;OpenQuok log&quot; in the brain.</p></blockquote>
 
 <p>Examples: <a href="/agents/grok-bot/instagram">Grok Bot × Instagram</a>, <a href="/docs/cli-examples">CLI examples</a>.</p>
 
-<h3>Quick chat prompts after the scan</h3>
-
-<p>When you pick trends manually, keep prompts short—action, channel, and time:</p>
-<blockquote><p>Take the trend I approved on X. Write one LinkedIn story version and one Threads rewrite. Create openquok drafts only. Send post IDs.</p></blockquote>
-<blockquote><p>Use Virlo on [HASHTAG]. Send top 5 trends with save rate. Do not draft until I pick.</p></blockquote>
-
 <h2>Prompt 3 — Weekly calendar (after you reply "approved")</h2>
 
-<p>Once you approve a batch, you should not drag cards by hand unless you want to. Prompt 3 fills seven days using OpenQuok analytics when you have history, caps per-platform volume, avoids back-to-back same-topic posts, and leaves one open slot per day for a breaking morning trend.</p>
+<p>Once you approve a batch, you should not drag cards around by hand unless you want to. Prompt 3 fills seven days using OpenQuok analytics when you have history, falls back to default times when you do not, caps per-platform volume, avoids back-to-back same-topic posts, and leaves one open slot per day for a breaking trend from the 7am scan.</p>
 
-<p>The open slot lets a same-day trend ship without bumping approved work. Sparse analytics? Try <a href="/tools/best-time-to-post">Best Time to Post</a> until thirty-day data exists. The Bot must show the week as a table before it schedules. You reply <strong>approved</strong> on that table too.</p>
+<p>The open slot is deliberate. It lets a same-day trend ship without bumping work you already approved. If analytics are thin, use hypotheses from <a href="/tools/best-time-to-post">Best Time to Post</a> until thirty-day data exists.</p>
 
-<p>Run after you approve a batch:</p>
-<pre><code>I approved the drafts in [BATCH NAME OR DATE]. Schedule them across the next 7 days.
+<p>The Bot must show the full week as a table before it schedules. You reply <strong>approved</strong> on that table too.</p>
 
-- Use openquok analytics:platform for the last 30 days for best slots; if thin, use [DEFAULT TIMES].
-- Max [X] posts per platform per day.
-- No back-to-back posts on the same topic.
-- Leave one open slot per day for a same-day trend from the 7am scan.
+<blockquote><p>I approved the drafts in [BATCH NAME OR DATE]. Schedule them across the next 7 days.</p><p>• Use openquok analytics:platform for the last 30 days for best slots; if thin, use [DEFAULT TIMES]. • Max [X] posts per platform per day. • No back-to-back posts on the same topic. • Leave one open slot per day for a same-day trend from the 7am scan.</p><p>Show the full week as a table (platform, time UTC, hook, post ID). Do not schedule until I reply &quot;approved&quot; on this table.</p></blockquote>
 
-Show the full week as a table (platform, time UTC, hook, post ID). Do not schedule until I reply "approved" on this table.</code></pre>
-
-<h2>Prompt 4 — Operate and learn (two routines)</h2>
+<h2>Prompt 4 — Operate and learn (viral watch + Monday read)</h2>
 
 <p>Prompt 4 splits into two schedules. Save the text twice if your Bot needs separate routines: <strong>hourly</strong> (or every two to three hours if usage is tight) for viral watch, and <strong>Monday 8am</strong> for the learning report.</p>
 
-<p>Viral windows are short. When a post beats your thirty-day baseline by a wide margin, you want draft follow-ups ready—not a scramble the next afternoon. The Monday read turns flops into rules in the brain.</p>
+<p>Viral windows are short. When a post beats your thirty-day baseline by a wide margin, you want draft follow-ups ready—not a scramble the next afternoon. The Monday read turns flops into rules in the brain so the next batch starts smarter.</p>
 
 <p><strong>Schedule A — viral watch:</strong></p>
-<pre><code>Viral watch: Check openquok analytics for posts live in the last 48 hours. If any beat our 30-day average by 3×:
-- Message me with post and numbers immediately.
-- Confirm link comment / plug exists; draft one if not.
-- Draft adapted versions for platforms missing—drafts only.
-- Draft 3 same-structure hook variants.
-- Append to "Winners" in the App Brain.
-Nothing publishes without my approval.</code></pre>
+<blockquote><p>Viral watch: Check openquok analytics for posts live in the last 48 hours. If any beat our 30-day average by 3×: • Message me with post and numbers immediately. • Confirm link comment / plug exists; draft one if not. • Draft adapted versions for platforms missing—drafts only. • Draft 3 same-structure hook variants. • Append to &quot;Winners&quot; in the App Brain. Nothing publishes without my approval.</p></blockquote>
 
 <p><strong>Schedule B — Monday read:</strong></p>
-<pre><code>Monday read: Pull last 7 days from openquok analytics:platform. Match rows to "OpenQuok log" in the brain. Pull conversions from [APP STORE / REVENUECAT / STRIPE].
-
-Sort each post: high/low views × converting/not. Actions:
-- High views + converting → 3 variations this week
-- High views + not converting → keep hook, rework CTA
-- Low views + converting → keep angle, test 3 hooks
-- Low views + not converting → kill; log in "Failures"
-
-Then tell me: top 3 patterns, best platform, one thing to stop, any rule to add to the brain. Show brain edits before you save.</code></pre>
+<blockquote><p>Monday read: Pull last 7 days from openquok analytics:platform. Match rows to &quot;OpenQuok log&quot; in the brain. Pull conversions from [APP STORE / REVENUECAT / STRIPE].</p><p>Sort each post: high/low views × converting/not. Actions: — High views + converting → 3 variations this week — High views + not converting → keep hook, rework CTA — Low views + converting → keep angle, test 3 hooks — Low views + not converting → kill; log in &quot;Failures&quot;</p><p>Then tell me: top 3 patterns, best platform, one thing to stop, any rule to add to the brain. Show brain edits before you save.</p></blockquote>
 
 <h2>Five leaks this stack closes</h2>
 
@@ -485,7 +427,7 @@ Then tell me: top 3 patterns, best platform, one thing to stop, any rule to add 
 <tbody>
 <tr><td>No link after publish</td><td>Views without signups</td><td><a href="/docs/automations/internal-plugs">Internal plugs</a></td></tr>
 <tr><td>Winner on one platform only</td><td>You proved demand once</td><td>Prompt 4 cross-platform drafts</td></tr>
-<tr><td>Evergreen posted once</td><td>Most of the platform never saw it</td><td><a href="/docs/creating-posts/scheduling">Repeating posts</a></td></tr>
+<tr><td>Evergreen posted once</td><td>99% never saw it</td><td><a href="/docs/creating-posts/scheduling">Repeating posts</a></td></tr>
 <tr><td>Founder vs brand idle</td><td>Accounts do not reinforce each other</td><td><a href="/docs/automations/cross-account-plugs">Cross-account repost plugs</a></td></tr>
 <tr><td>Nobody watches the viral hour</td><td>Spikes decay before you react</td><td>Hourly Prompt 4A routine</td></tr>
 </tbody>
@@ -493,23 +435,23 @@ Then tell me: top 3 patterns, best platform, one thing to stop, any rule to add 
 
 <h3>Leak 1 — Nobody can find your app</h3>
 
-<p>Every serious post should make the next step obvious. For mobile apps that is often a one-line first comment with the App Store link. For SaaS it may be signup or a lead magnet URL. OpenQuok plugs fire after publish on supported channels so you do not type the same comment by hand. You still approve plug copy when the Bot drafts it inside Prompt 4.</p>
+<p>Every serious post should make the next step obvious. For mobile apps that is often a one-line first comment with the App Store link. For SaaS it may be signup or a lead magnet URL. OpenQuok plugs fire after publish on supported channels so you do not type the same comment by hand fifteen minutes after go-live. You still approve plug copy when the Bot drafts it inside Prompt 4.</p>
 
 <h3>Leak 2 — Your winner lives on one platform</h3>
 
-<p>A post that pops on X already passed a hard test. Within twenty-four hours it should exist elsewhere—adapted, not duplicated. Grokbot drafts the set; OpenQuok publishes. LinkedIn might need a story layout. TikTok might need slideshow plus inbox upload.</p>
+<p>A post that pops on X already passed a hard test. Within twenty-four hours it should exist elsewhere—adapted, not duplicated. Grokbot drafts the set; OpenQuok publishes. LinkedIn might need a story layout. TikTok might need a slideshow script and inbox upload. That work is minutes with a brain and a skill, not an afternoon of tab switching.</p>
 
 <h3>Leak 3 — You only post winners once</h3>
 
-<p>Your followers saw it. The rest of the platform did not. Put evergreen winners on a repeat cadence—often thirty days. Pair repeats with fresh hooks from Prompt 2.</p>
+<p>Your followers saw it. The rest of the platform did not. Put evergreen winners on a repeat cadence—often thirty days—and let compounding work. Pair repeats with fresh hooks from Prompt 2 so the feed does not feel frozen.</p>
 
 <h3>Leak 4 — Founder and brand accounts sit idle</h3>
 
-<p>If you run a founder account and a brand account, they should amplify each other. Cross-account repost plugs let one channel's best work surface on the other after publish. Setup: <a href="/docs/automations/cross-account-plugs">cross-account plugs</a>.</p>
+<p>If you run a founder account and a brand account, they should amplify each other. Cross-account repost plugs let one channel's best work surface on the other after publish. You need at least two connected channels on that network. Setup: <a href="/docs/automations/cross-account-plugs">cross-account plugs</a>.</p>
 
 <h3>Leak 5 — Nobody is watching when something takes off</h3>
 
-<p>The first hours after a spike decide how much you capture. Hourly viral watch is the routine to prioritize if you must choose one automation beyond the 7am draft loop.</p>
+<p>The first hours after a spike decide how much you capture. Hourly viral watch is the routine to prioritize if you must choose one automation beyond the 7am draft loop. If plan usage is tight, run it every two or three hours instead of sixty-minute intervals.</p>
 
 <h2>The Monday read: views are not the scoreboard</h2>
 
@@ -525,28 +467,22 @@ Then tell me: top 3 patterns, best platform, one thing to stop, any rule to add 
 </tbody>
 </table>
 
-<p>The <strong>Failures</strong> section in your second brain is the most valuable long-term asset. Every flop becomes a rule for the next batch. If you get downloads but nobody pays, fix onboarding or paywall before you scale posting.</p>
+<p>The <strong>Failures</strong> section in your second brain is the most valuable long-term asset. Every flop becomes a rule for the next batch. If you get downloads but nobody pays, stop posting for a day and fix onboarding or paywall—content cannot fix a broken first-run experience.</p>
 
-<p>Non-app products: point Prompt 4 at signups, trials, MRR, or qualified leads. The loop stays the same.</p>
+<p>Non-app products: point Prompt 4 at signups, trials, MRR, or qualified leads instead of installs. The loop stays the same.</p>
 
 <h2>Where you still need a human</h2>
 
 <ul>
 <li>The brain interview—only you know the magic moment.</li>
 <li>Trend picking—you are the brand safety filter.</li>
-<li>Approving every batch and every week table.</li>
+<li>Approving every batch and every week table—nothing live without your yes.</li>
 <li>TikTok trending sound—inbox finish in the app for about sixty seconds per clip.</li>
 <li>Real replies to real people in comments.</li>
 <li>Kill vs scale after the Monday sort.</li>
 </ul>
 
 <p>Grokbot makes the machine easy to start. Consistency still wins on simple work repeated longer than competitors.</p>
-
-<h2>Prompts that work between routines</h2>
-
-<p>Keep ad-hoc chat short. State the action, the channel, and the time—the same pattern as the Grok Bot scheduling walkthrough:</p>
-<blockquote><p>What performed best on my channels over the last 7 days? Draft a follow-up for my top channel next Tuesday 9am. Save as draft only.</p></blockquote>
-<blockquote><p>Rewrite this note for X and Threads. Stay under each limit. Save drafts for Friday 2pm workspace time. Do not publish.</p></blockquote>
 
 <h2>Routine map and usage limits</h2>
 
@@ -564,26 +500,17 @@ Then tell me: top 3 patterns, best platform, one thing to stop, any rule to add 
 </tbody>
 </table>
 
-<p>Many teams run three core schedules: 7am create, viral watch, Monday read. Each run consumes plan usage. If hourly checks are heavy, widen the interval before you delete the routine.</p>
-
-<h2>What this stack costs (plain terms)</h2>
-
-<p>Three bills usually apply. <strong>Grok Bot</strong> sits on your xAI or bundled plan—check current Grok Bot eligibility before you commit to hourly routines. <strong>OpenQuok</strong> is your scheduler workspace; start on <a href="/pricing">Pricing</a> and connect only the channels you will actually draft to. <strong>Virlo</strong> is usage-based for short-form pulls; begin on a small hashtag set so cost stays predictable while you validate signal quality.</p>
-
-<p>You do not need a separate scraper bill for basic X search inside Grok Bot. You do need Virlo—or an equivalent short-form source—if TikTok and Instagram are growth pillars. Skipping that layer pushes the Bot toward forced trend tie-ins on networks it cannot see well.</p>
-
-<h2>How this guide differs from a chat-only setup</h2>
-
-<p>Chat-only grokbot work produces one-shot posts. This guide wires <strong>memory</strong> (second brain), <strong>execution</strong> (OpenQuok drafts and schedule), and <strong>feedback</strong> (analytics plus Monday buckets). The four prompts are paste blocks for routines; the short <strong>blockquote</strong> lines are for verify and ad-hoc edits—the same pattern as <a href="/blog/schedule-social-posts-from-grok-bot-with-openquok">Schedule Social Posts from Grok Bot with OpenQuok</a>. Long routine text lives in <strong>code blocks</strong> so you can copy one click from the blog.</p>
-
-<p>Read that shorter walkthrough first if you only need install plus one draft. Come back here when you want Virlo trend scans, second-brain logging, and the full four-prompt operating system.</p>
+<p>xAI documents routine limits per Bot. Many teams run three core schedules comfortably: 7am create, viral watch, Monday read. Each run consumes plan usage. If hourly checks are heavy, widen the interval before you delete the routine.</p>
 
 <h2>Next steps</h2>
 
 <ul>
 <li><a href="/agents/grok-bot">Grok Bot on OpenQuok</a></li>
 <li><a href="/docs/agent-setup-guides/grok-bot">Install openquok-core</a></li>
+<li><a href="/blog/best-grok-bot-alternatives-in-2026-for-openquok-social-scheduling">Best Grok Bot alternatives (2026)</a></li>
+<li><a href="/blog/grok-bot-vs-grok-build-pick-your-openquok-xai-surface">Grok Bot vs Grok Build</a></li>
 <li><a href="/blog/schedule-social-posts-from-grok-bot-with-openquok">Schedule from Grok Bot (shorter walkthrough)</a></li>
+<li><a href="/blog/how-to-write-viral-x-articles-repurpose-automation-with-grok-bot">Viral X Articles + repurpose (Grok Bot, MCP, OpenQuok)</a></li>
 <li><a href="/tools/skill-builder">Skill Builder</a></li>
 <li><a href="/channels">All channels</a></li>
 <li><a href="/agents/grok-bot/facebook">Grok Bot × Facebook</a></li>
@@ -600,4 +527,4 @@ Then tell me: top 3 patterns, best platform, one thing to stop, any rule to add 
 - [ ] **Audience card** enabled (preset + title + description)
 - [ ] FAQ / HowTo / Product in structured fields only
 - [ ] **User published** + **Admin approved**
-- [ ] Public URL: `/blog/grokbot-second-brain-full-guide-openquok-full-prompts`
+- [x] Public URL: `/blog/grokbot-second-brain-full-guide-openquok-ai-social-media-manager-full-prompts` (synced 2026-12-08).

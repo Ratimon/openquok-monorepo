@@ -13,15 +13,17 @@ Secret-admin **copy & paste** sources for [openquok.com/blog](https://www.openqu
 | `pick-your-always-on-agent-…-copy-paste.md` | `pick-your-always-on-agent-claude-duet-dots-grok-bot-gemini-task-or-meta-muse` | **Live OK** for `/agents/claude` (2026-12-02) |
 | `best-grok-bot-alternatives-2026-…-copy-paste.md` | `best-grok-bot-alternatives-in-2026-for-openquok-social-scheduling` | 4 inline images |
 | `grok-bot-vs-grok-build-…-copy-paste.md` | `grok-bot-vs-grok-build-pick-your-openquok-xai-surface` | Grok Build 2.0 refresh; 3 inline images |
-| `grokbot-second-brain-…-copy-paste.md` | `grokbot-second-brain-full-guide-openquok-full-prompts` | |
+| `grokbot-second-brain-…-copy-paste.md` | `grokbot-second-brain-full-guide-openquok-ai-social-media-manager-full-prompts` | **Live OK** 2026-12-08; cover `0.5672703626420834.jpg`; blockquote prompts; Obsidian for Grok Bot section |
 | `choose-model-agnostic-agent-…-copy-paste.md` | `how-to-choose-your-own-ai-agent-harness-for-social-media-management` | 5 inline images |
 | `how-to-post-to-social-media-with-gemini-task-argon-openquok-…-copy-paste.md` | `how-to-post-to-social-media-with-gemini-task-argon-openquok` | 2 inline images; live has no `claude-cowork` href |
 | `browser-extension-social-scheduler-directory-launch-openquok-chrome-edge-firefox-…-copy-paste.md` | `browser-extension-social-scheduler-directory-launch-openquok-chrome-edge-firefox` | Feature walkthrough |
 | `how-to-use-claude-for-an-automated-youtube-channel-…-copy-paste.md` | `claude-faceless-youtube-mini-documentary-explainers-animation` | |
 | `how-to-make-motion-videos-with-claude-opus-55-…-copy-paste.md` | `how-to-make-motion-videos-with-claude-opus-55-and-schedule-social-posts-with-openquok` | **CMS:** paste content — live still says Cowork in prose/alt |
-| `linkedin-b2b-strategy-…-copy-paste.md` | `how-to-use-linkedin-the-right-way-for-b2b-marketing-fix-your-profile-before-the-feed` | Cross-link Reddit SaaS playbook (SEO) |
-| `reddit-marketing-for-saas-…-copy-paste.md` | `reddit-marketing-for-saas-startups-a-practical-playbook` | 3 inline images; cross-link LinkedIn B2B guide |
-| `how-to-build-free-backlinks-…-copy-paste.md` | `how-to-build-free-backlinks-for-seo-with-openquok` | |
+| `linkedin-b2b-strategy-…-copy-paste.md` | `how-to-use-linkedin-the-right-way-for-b2b-marketing-fix-your-profile-before-the-feed` | 11 inline images; cross-link Reddit + viral X Articles repurpose |
+| `reddit-marketing-for-saas-…-copy-paste.md` | `reddit-marketing-for-saas-startups-a-practical-playbook` | 3 inline images; cross-link LinkedIn B2B + viral X Articles repurpose |
+| `how-to-build-free-backlinks-…-copy-paste.md` | `how-to-build-free-backlinks-for-seo-with-openquok` | 3 inline images; cross-link viral X Articles repurpose |
+| `viral-long-form-x-articles-repurpose-linkedin-reddit-devto-…-copy-paste.md` | `how-to-write-viral-x-articles-repurpose-automation-with-grok-bot` | **Live OK** 2026-12-08; 6 inline images; cross-link Dev.to scheduling pack |
+| `schedule-devto-posts-tags-and-series-with-openquok-…-copy-paste.md` | `schedule-devto-posts-tags-and-series-with-openquok` | Pack: per-channel settings, draft examples, recipe table; 1 inline image; FAQ #11 |
 | `how-to-choose-self-host-social-scheduler-stack-…-copy-paste.md` | `how-to-choose-self-host-social-scheduler-stack-openquok-vs-postiz-architecture` | |
 | `openquok-vs-postiz-two-open-source-schedulers-…-copy-paste.md` | `openquok-vs-postiz-two-open-source-schedulers-different-strengths` | 2 inline images; 12 FAQs incl. industry-style Postiz rows |
 | `best-buffer-alternatives-for-teams-…-copy-paste.md` | `best-buffer-alternatives-for-teams-that-approve-ai-content-before-posting` | 3 inline images; 9 FAQs; pricing ↔ compare volume tiers |

@@ -8,6 +8,7 @@
 **Catalog sync:** Site list in `content` must match `backend/scripts/catalog/directory/*.json` (27 sites). After catalog edits, run `pnpm backend:db:backfill-link-directory-catalog`.  
 **Catalog slugs (27):** Social — `bluesky`, `dev-to`, `facebook`, `github`, `instagram`, `linkedin`, `reddit`, `skool`, `threads`, `tiktok`, `trustpilot`, `x`, `youtube`. Launch — `alternativeto`, `devhunt`, `fazier`, `indiehub`, `nick-launches`, `open-launch`, `peerpush`, `startupinspire`, `tinylaunch`, `uneed`. Maker/dev — `awesome-selfhosted`, `chrome-web-store`, `firefox-add-ons`, `microsoft-edge-addons`.  
 **Related blog:** [LinkedIn B2B profile guide](/blog/how-to-use-linkedin-the-right-way-for-b2b-marketing-fix-your-profile-before-the-feed).  
+**Related blog:** [Viral X Articles + Grok Bot repurpose](/blog/how-to-write-viral-x-articles-repurpose-automation-with-grok-bot) — hub checklists for X, LinkedIn, Reddit, and Dev.to from one article.  
 **Cover (live):** `aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.9669796494473578.jpg`  
 **Inline images (3 — do not drop):** hub screenshot `…4765293119065642.png`; filters `…5072741722828091.png`; bookmark shortlist `…9578659228675515.png`.
 
@@ -248,7 +249,7 @@ Which OpenQuok product should a new SaaS team use first?
 ### FAQ 6 answer
 
 ```html
-<p>Start with identity playbooks: <a href="/build-backlinks/github">GitHub</a> and one social profile such as <a href="/build-backlinks/bluesky">Bluesky</a> or <a href="/build-backlinks/facebook">Facebook</a>. Rewrite the launch note in the <a href="/tools/humanizer">Humanizer</a>. Then sign up and schedule the post. Add one launch playbook (for example <a href="/build-backlinks/open-launch">Open Launch</a>, <a href="/build-backlinks/uneed">Uneed</a>, <a href="/build-backlinks/startupinspire">StartupInspire</a>, or <a href="/build-backlinks/indiehub">IndieHub</a>) that matches your budget.</p>
+<p>Use the <a href="/build-backlinks">Build Backlinks</a> hub first: <a href="/build-backlinks/github">GitHub</a>, one social profile, one launch playbook, then schedule with OpenQuok. <strong>Then repurpose</strong>—one story and canonical blog URL, same metrics on <a href="/build-backlinks/x">X</a>, <a href="/build-backlinks/linkedin">LinkedIn</a>, <a href="/build-backlinks/reddit">Reddit</a>, and <a href="/build-backlinks/dev-to">Dev.to</a> via <a href="/docs/creating-posts/global-vs-per-channel">Global mode</a>. Playbook: <a href="/blog/how-to-write-viral-x-articles-repurpose-automation-with-grok-bot">viral X Articles repurpose guide</a>.</p>
 ```
 
 ### FAQ 7 question
@@ -267,7 +268,7 @@ Where do I see dofollow vs nofollow for each path?
 
 ```html
 <p>You need more users to your website. You do not need a large budget on day one. Free backlinks can attract traffic by adding links to your social profiles, listing directories, and communities that people, crawlers, and answer engines already visit.</p>
-<p>OpenQuok is a social scheduler for AI agents. We also provide a free <a href="/tools/humanizer">AI Humanizer</a> and a maintained <a href="/build-backlinks">Build Backlinks</a> hub. You can filter by cost, effort, dofollow, and approval. Then you can bookmark each site without sign-up, open a site guide and complete the steps to build your backlink.</p>
+<p>OpenQuok is a social scheduler for AI agents. We also provide a free <a href="/tools/humanizer">AI Humanizer</a> and a maintained <a href="/build-backlinks">Build Backlinks</a> hub. You can filter by cost, effort, dofollow, and approval. Then you can bookmark each site without sign-up, open a site guide and complete the steps to build your backlink. This post covers <strong>where</strong> to earn links; <strong>repurpose</strong> is how you spread one proof story across channels after those surfaces exist.</p>
 <img class="mx-auto block h-auto w-auto max-h-[min(70vh,26rem)] max-w-full rounded-md border border-base-300" src="https://abkydcstowozoggfxaei.supabase.co/storage/v1/object/public/blog_images/aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.4765293119065642.png" alt="OpenQuok Free Backlink Hub" data-storage-path="aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.4765293119065642.png">
 <p>We, OpenQuok, build a live site guide, then we help you schedule the follow-up post on <a href="/channels">supported channels</a>.</p>
 <h2>Why free backlinks matter for SEO</h2>
@@ -326,7 +327,7 @@ Where do I see dofollow vs nofollow for each path?
 <p>B2B and founder brand</p></td><td colspan="1" rowspan="1">
 <p><a href="/build-backlinks/linkedin">LinkedIn</a>, <a href="/build-backlinks/x">X</a>
 </p></td><td colspan="1" rowspan="1">
-<p>Profile and post links; confirm <code>rel</code> on live pages. See <a href="/blog/how-to-use-linkedin-the-right-way-for-b2b-marketing-fix-your-profile-before-the-feed">LinkedIn B2B profile guide</a>.</p></td><td colspan="1" rowspan="1">
+<p>Profile and post links; confirm <code>rel</code> on live pages. See <a href="/blog/how-to-use-linkedin-the-right-way-for-b2b-marketing-fix-your-profile-before-the-feed">LinkedIn B2B profile guide</a> and <a href="/blog/how-to-write-viral-x-articles-repurpose-automation-with-grok-bot">viral X Articles repurpose guide</a> for long-form on X plus LinkedIn variants.</p></td><td colspan="1" rowspan="1">
 <p>Schedule updates; <a href="/tools/humanizer/linkedin">LinkedIn Humanizer</a> for captions</p></td></tr>
 <tr><td colspan="1" rowspan="1">
 <p>Real-time conversation</p></td><td colspan="1" rowspan="1">
@@ -410,9 +411,15 @@ Where do I see dofollow vs nofollow for each path?
 </li>
 <li>
 <p><strong>Let the agent help</strong> when you already work in chat. Wire <a href="/agents/chatgpt">ChatGPT</a>, <a href="/agents">another agent host</a>, or the <a href="/tools/skill-builder">Skill Builder</a>. Ask: list my connected accounts. Then save a draft that points at the new backlink.</p>
+</li>
+<li>
+<p><strong>Repurpose one proof story</strong> after the surface is live—same metrics and product name, per-channel tone. Use <a href="/docs/creating-posts/global-vs-per-channel">Global mode</a> and the hub checklists below.</p>
 </li></ol>
+<h2>Repurpose after you earn the surface</h2>
+<p>Free backlink work earns <strong>visibility</strong> on profiles, listings, and communities. Most of those links are <code>nofollow</code>. They still help SEO and AEO when crawlers and answer engines see the <strong>same facts</strong> everywhere—and when your site holds one <strong>canonical</strong> blog or doc URL to index.</p>
+<p>In OpenQuok, draft once, then unlock copy for each network. Run <a href="/build-backlinks/x">Build Backlinks for X</a>, <a href="/build-backlinks/linkedin">LinkedIn</a>, <a href="/build-backlinks/reddit">Reddit</a>, and <a href="/build-backlinks/dev-to">Dev.to</a> so tags, Featured, subreddit rules, and article settings match each surface. For the full ladder—X Article, on-site SEO post, Grok Bot or MCP—read <a href="/blog/how-to-write-viral-x-articles-repurpose-automation-with-grok-bot">how to write viral X Articles and repurpose with Grok Bot</a>. For LinkedIn profile work before long-form, see <a href="/blog/how-to-use-linkedin-the-right-way-for-b2b-marketing-fix-your-profile-before-the-feed">LinkedIn B2B profile guide</a>.</p>
 <img class="mx-auto block h-auto w-auto max-h-[min(70vh,26rem)] max-w-full rounded-md border border-base-300" src="https://abkydcstowozoggfxaei.supabase.co/storage/v1/object/public/blog_images/aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.9578659228675515.png" alt="OpenQuok Humanizer" data-storage-path="aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.9578659228675515.png">
-<p>Directory submits, GitHub pull requests, and most listing forms stay manual. That is expected. OpenQuok automates the social follow-through on networks we support—same model as <a href="/blog/schedule-facebook-page-posts-reels-stories-and-comments-with-openquok">Facebook Page scheduling</a>.</p>
+<p>Directory submits, GitHub pull requests, and most listing forms stay manual. That is expected. OpenQuok automates the social follow-through on supported channels—same model as <a href="/blog/schedule-facebook-page-posts-reels-stories-and-comments-with-openquok">Facebook Page scheduling</a>.</p>
 <h2>A practical order (SaaS and software)</h2>
 <ol>
 <li>
