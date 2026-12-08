@@ -5,6 +5,7 @@ import { PUBLIC_OPENQUOK_TESTIMONIALS } from '$lib/content/constants/testimonial
 import { organizationSchemaId } from '$lib/content/utils/createOrganizationSEOSchema';
 import {
 	attachOrganizationEntityRefsToSoftwareApplication,
+	attachReviewsToProductNode,
 	attachReviewsToSoftwareApplicationNode,
 	createPublicTestimonialsSEOSchema
 } from '$lib/content/utils/createPublicTestimonialsSEOSchema';
@@ -98,6 +99,29 @@ describe('createPublicTestimonialsSEOSchema', () => {
 
 		expect(withOrg.publisher).toEqual({ '@id': orgId });
 		expect(withOrg.brand).toEqual({ '@id': orgId });
+	});
+
+	it('merges aggregateRating and review refs onto Product', () => {
+		const base = {
+			'@type': 'Product',
+			'@id': `${canonical}#product`,
+			name: 'OpenQuok'
+		} satisfies import('$lib/content/utils/createPublicTestimonialsSEOSchema').ProductWithId;
+
+		const merged = attachReviewsToProductNode(base, PUBLIC_OPENQUOK_TESTIMONIALS, canonical);
+
+		expect(merged.aggregateRating).toMatchObject({
+			'@type': 'AggregateRating',
+			ratingValue: 5,
+			reviewCount: 3,
+			bestRating: 5,
+			worstRating: 1
+		});
+		expect(merged.review).toEqual([
+			{ '@id': `${canonical}#review-pichaya-puttekulangkura` },
+			{ '@id': `${canonical}#review-nadthapon-sukeewadthana` },
+			{ '@id': `${canonical}#review-tea-tonight-app` }
+		]);
 	});
 
 	it('merges aggregateRating and review refs onto SoftwareApplication', () => {

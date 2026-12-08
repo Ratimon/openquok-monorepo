@@ -631,6 +631,9 @@ describe('createBlogPostSEOSchema product node', () => {
 			(node) => typeof node === 'object' && node !== null && '@type' in node && node['@type'] === 'Product'
 		) as Record<string, unknown> | undefined;
 
+		const canonical =
+			'https://www.openquok.com/blog/platforms-are-adding-ai-labels-detectors-and-bans-your-draft-can-still-sound-like-a-machine';
+
 		expect(productNode).toMatchObject({
 			'@type': 'Product',
 			name: 'OpenQuok Humanizer',
@@ -645,7 +648,24 @@ describe('createBlogPostSEOSchema product node', () => {
 					'@type': 'MerchantReturnPolicy',
 					merchantReturnLink: 'https://www.openquok.com/docs/billing/refunds-and-support'
 				}
-			}
+			},
+			aggregateRating: {
+				'@type': 'AggregateRating',
+				ratingValue: 5,
+				reviewCount: 3,
+				bestRating: 5,
+				worstRating: 1
+			},
+			review: [
+				{ '@id': `${canonical}#review-pichaya-puttekulangkura` },
+				{ '@id': `${canonical}#review-nadthapon-sukeewadthana` },
+				{ '@id': `${canonical}#review-tea-tonight-app` }
+			]
 		});
+
+		const reviewNodes = schema['@graph'].filter(
+			(node) => typeof node === 'object' && node !== null && '@type' in node && node['@type'] === 'Review'
+		);
+		expect(reviewNodes).toHaveLength(3);
 	});
 });

@@ -1,4 +1,12 @@
-import type { AggregateRating, Organization, Person, Rating, Review, SoftwareApplication } from 'schema-dts';
+import type {
+	AggregateRating,
+	Organization,
+	Person,
+	Product,
+	Rating,
+	Review,
+	SoftwareApplication
+} from 'schema-dts';
 
 import { PEERPUSH_OPENQUOK_LISTING_URL } from '$lib/config/constants/organizationWebProfiles';
 
@@ -77,6 +85,33 @@ export function createPublicTestimonialsSEOSchema(
 
 export type SoftwareApplicationWithId = SoftwareApplication & { '@id'?: string };
 
+export type ProductWithId = Product & { '@id'?: string };
+
+type TestimonialReviewAttachment = {
+	aggregateRating: AggregateRating;
+	review: Array<{ '@id': string }>;
+};
+
+function buildTestimonialReviewAttachment(
+	items: readonly PublicTestimonialItem[],
+	canonical: string
+): TestimonialReviewAttachment {
+	const reviewRefs = items.map((item) => ({ '@id': `${canonical}#review-${item.id}` }));
+	const ratingSum = items.reduce((sum, item) => sum + item.rating, 0);
+	const ratingValue = items.length > 0 ? ratingSum / items.length : 0;
+
+	return {
+		aggregateRating: {
+			'@type': 'AggregateRating',
+			ratingValue,
+			reviewCount: items.length,
+			bestRating: 5,
+			worstRating: 1
+		} satisfies AggregateRating,
+		review: reviewRefs
+	};
+}
+
 /** `SoftwareApplication` JSON-LD after optional WhoIsFor `audience` merge (marketing landings). */
 export type PublicLandingSoftwareApplicationSchemaNode =
 	ThingWithSchemaOrgAudience<SoftwareApplicationWithId>;
@@ -112,19 +147,20 @@ export function attachReviewsToSoftwareApplicationNode(
 		? attachOrganizationEntityRefsToSoftwareApplication(existingNode, organizationId)
 		: existingNode;
 
-	const reviewRefs = items.map((item) => ({ '@id': `${canonical}#review-${item.id}` }));
-	const ratingSum = items.reduce((sum, item) => sum + item.rating, 0);
-	const ratingValue = items.length > 0 ? ratingSum / items.length : 0;
-
 	return {
 		...softwareNode,
-		aggregateRating: {
-			'@type': 'AggregateRating',
-			ratingValue,
-			reviewCount: items.length,
-			bestRating: 5,
-			worstRating: 1
-		} satisfies AggregateRating,
-		review: reviewRefs
+		...buildTestimonialReviewAttachment(items, canonical)
+	};
+}
+
+/** Adds `aggregateRating` and `review` `@id` refs to an existing `Product` node (blog product summary JSON-LD). */
+export function attachReviewsToProductNode(
+	existingNode: ProductWithId,
+	items: readonly PublicTestimonialItem[],
+	canonical: string
+): ProductWithId & TestimonialReviewAttachment {
+	return {
+		...existingNode,
+		...buildTestimonialReviewAttachment(items, canonical)
 	};
 }

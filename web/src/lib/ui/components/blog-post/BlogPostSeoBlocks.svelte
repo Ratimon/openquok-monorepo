@@ -2,8 +2,8 @@
 	import type { BlogPostBySlugPublicViewModel } from '$lib/blogs/GetBlog.presenter.svelte';
 
 	import {
-		isBlogTopicEligibleForHowTo,
-		isBlogTopicEligibleForProduct
+		blogPostHasProductSeoBlock,
+		isBlogTopicEligibleForHowTo
 	} from '$lib/blogs/constants/blogSeoSchemaTopics';
 	import { prepareBlogRichTextForDisplay } from '$lib/blogs/utils';
 
@@ -25,9 +25,12 @@
 		isBlogTopicEligibleForHowTo(topicSlug, topicId) && (postVm.howtoSteps?.length ?? 0) > 0
 	);
 	const showProduct = $derived(
-		isBlogTopicEligibleForProduct(topicSlug, topicId) &&
-			!!postVm.product?.name?.trim() &&
-			!!postVm.product?.description?.trim()
+		blogPostHasProductSeoBlock({
+			topicSlug,
+			topicId,
+			productName: postVm.product?.name,
+			productDescription: postVm.product?.description
+		})
 	);
 	const howToHeading = $derived(postVm.howtoName?.trim() || postVm.title.trim());
 </script>

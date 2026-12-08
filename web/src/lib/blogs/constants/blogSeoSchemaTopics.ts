@@ -47,3 +47,18 @@ export function isBlogTopicEligibleForProduct(
 ): boolean {
 	return Boolean(topicId?.trim() || topicSlug?.trim());
 }
+
+/** True when the public post shows the product SEO block and emits `Product` JSON-LD. */
+export function blogPostHasProductSeoBlock(params: {
+	topicSlug: string | null | undefined;
+	topicId?: string | null | undefined;
+	productName?: string | null | undefined;
+	productDescription?: string | null | undefined;
+}): boolean {
+	const { topicSlug, topicId, productName, productDescription } = params;
+	return (
+		isBlogTopicEligibleForProduct(topicSlug, topicId) &&
+		!!productName?.trim() &&
+		!!productDescription?.trim()
+	);
+}

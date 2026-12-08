@@ -35,10 +35,16 @@ import type {
 import type { BlogSeoFaqItem, BlogSeoHowtoStep, BlogSeoProduct } from '$lib/blogs/blog.types';
 import { buildBlogPostAudienceSchema } from '$lib/blogs/utils/blogPostAudienceSchema';
 import {
+	blogPostHasProductSeoBlock,
 	isBlogTopicEligibleForGuide,
 	isBlogTopicEligibleForHowTo,
 	isBlogTopicEligibleForProduct
 } from '$lib/blogs/constants/blogSeoSchemaTopics';
+import { PUBLIC_OPENQUOK_TESTIMONIALS } from '$lib/content/constants/testimonials/publicOpenQuokTestimonials';
+import {
+	attachReviewsToProductNode,
+	createPublicTestimonialsSEOSchema
+} from '$lib/content/utils/createPublicTestimonialsSEOSchema';
 import { prepareBlogRichTextForDisplay } from '$lib/blogs/utils/blogContent';
 import { createBlogChildPageBreadcrumbListSchema } from '$lib/blogs/utils/buildBlogBreadcrumbItems';
 import { getBlogAuthorProfilePath } from '$lib/blogs/utils/blogAuthorPaths';
@@ -452,7 +458,7 @@ function createBlogPostProductNode(params: {
 		hasMerchantReturnPolicy: createOpenQuokMerchantReturnPolicy({ origin })
 	} satisfies Offer;
 
-	return {
+	const baseProduct = {
 		'@type': 'Product',
 		'@id': `${canonicalUrl}#product`,
 		name: product.name.trim(),
@@ -465,6 +471,12 @@ function createBlogPostProductNode(params: {
 		offers,
 		...(heroImageUrl ? { image: heroImageUrl } : {})
 	} satisfies Product;
+
+	return attachReviewsToProductNode(
+		baseProduct,
+		PUBLIC_OPENQUOK_TESTIMONIALS,
+		canonicalUrl
+	) satisfies Product;
 }
 
 function normalizeBlogImageStoragePath(path: string): string {
@@ -872,6 +884,17 @@ export function createBlogPostSEOSchema(params: CreateBlogPostSEOSchemaParams): 
 	const howtoSteps = post.howtoSteps ?? [];
 	const product = post.product;
 
+	const emitsProductSeo = blogPostHasProductSeoBlock({
+		topicSlug,
+		topicId,
+		productName: product?.name,
+		productDescription: product?.description
+	});
+
+	const productTestimonialReviewNodes = emitsProductSeo
+		? createPublicTestimonialsSEOSchema({ canonical: canonicalUrl })
+		: [];
+
 	const extraNodes = filterNonEmptyJsonLdNodes([
 		blogAudienceSchema.itemList,
 		faqItems.length > 0
@@ -889,7 +912,7 @@ export function createBlogPostSEOSchema(params: CreateBlogPostSEOSchemaParams): 
 					steps: howtoSteps
 				})
 			: {},
-		isBlogTopicEligibleForProduct(topicSlug, topicId) && product
+		emitsProductSeo && product
 			? createBlogPostProductNode({
 					canonicalUrl,
 					companyName,
@@ -915,6 +938,7 @@ export function createBlogPostSEOSchema(params: CreateBlogPostSEOSchemaParams): 
 		...tableNodes,
 		...promptBlockquoteNodes,
 		...commentNodes,
-		...extraNodes
+		...extraNodes,
+		...productTestimonialReviewNodes
 	] as Thing[]);
 }
