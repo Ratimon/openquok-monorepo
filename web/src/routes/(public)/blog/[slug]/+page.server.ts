@@ -15,11 +15,6 @@ import {
 } from '$lib/blogs/utils';
 import { publicBlogBySlugPagePresenter } from '$lib/area-public/index';
 import { getRootPathPublicBlog, getRootPathPublicBlogPost } from '$lib/area-public/constants/getRootPathPublicBlog';
-import { blogPostHasProductSeoBlock } from '$lib/blogs/constants/blogSeoSchemaTopics';
-import {
-	loadPublicMarketingTestimonialsSection,
-	type PublicTestimonialsSectionPageVm
-} from '$lib/content/server/loadPublicMarketingTestimonialsSection.server';
 import { createMetaData } from '$lib/seo/createMetaData';
 import { buildCanonicalUrl, withCanonicalMetaTags } from '$lib/seo/buildCanonicalUrl';
 
@@ -155,16 +150,6 @@ export async function load({ url, params, fetch, cookies, parent }) {
 	);
 	const highlightedContentHtml = await highlightBlogCodeBlocksInHtml(preparedContentHtml);
 
-	const publicTestimonialsSectionVm: PublicTestimonialsSectionPageVm | null =
-		blogPostHasProductSeoBlock({
-			topicSlug: currentPostVm.topic?.slug ?? null,
-			topicId: currentPostVm.topic?.id ?? null,
-			productName: currentPostVm.product?.name,
-			productDescription: currentPostVm.product?.description
-		})
-			? loadPublicMarketingTestimonialsSection()
-			: null;
-
 	return {
 		pageMetaTags,
 		isLoggedIn,
@@ -176,7 +161,6 @@ export async function load({ url, params, fetch, cookies, parent }) {
 		otherPostsVm,
 		comments,
 		schemaData,
-		highlightedContentHtml,
-		publicTestimonialsSectionVm
+		highlightedContentHtml
 	};
 }

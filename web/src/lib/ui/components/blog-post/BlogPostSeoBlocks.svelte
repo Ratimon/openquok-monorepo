@@ -5,10 +5,14 @@
 		blogPostHasProductSeoBlock,
 		isBlogTopicEligibleForHowTo
 	} from '$lib/blogs/constants/blogSeoSchemaTopics';
+	import { buildPublicMarketingTestimonialsSectionPageVm } from '$lib/content/utils/buildPublicMarketingTestimonialsSectionPageVm';
 	import { prepareBlogRichTextForDisplay } from '$lib/blogs/utils';
 
 	import FaqAccordion from '$lib/ui/templates/faq/FaqAccordion.svelte';
 	import ExternalLink from '$lib/ui/links/ExternalLink.svelte';
+	import PublicTestimonialsSection from '$lib/ui/templates/testimonials/PublicTestimonialsSection.svelte';
+
+	const productTestimonialsSectionVm = buildPublicMarketingTestimonialsSectionPageVm();
 
 	type Props = {
 		postVm: BlogPostBySlugPublicViewModel;
@@ -98,6 +102,13 @@
 							</ExternalLink>
 						</p>
 					{/if}
+				</div>
+				<div class="mt-10 -mx-4 w-[calc(100%+2rem)] sm:-mx-6 sm:w-[calc(100%+3rem)] lg:-mx-8 lg:w-[calc(100%+4rem)]">
+					<PublicTestimonialsSection
+						itemsVm={productTestimonialsSectionVm.itemsVm}
+						sectionVm={productTestimonialsSectionVm.sectionVm}
+						sectionClass="py-8 sm:py-10"
+					/>
 				</div>
 			</section>
 		{/if}

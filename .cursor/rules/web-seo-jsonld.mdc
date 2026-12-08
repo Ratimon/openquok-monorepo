@@ -193,7 +193,7 @@ Google Product snippets require **`offers`**, **`review`**, or **`aggregateRatin
 
 - A free `Offer` (`price: '0'`, `priceCurrency: 'USD'`, `availability: InStock`) — same as public tool `WebApplication` nodes.
 - **`aggregateRating`** and **`review`** `@id` refs from `PUBLIC_OPENQUOK_TESTIMONIALS` via `attachReviewsToProductNode`, plus separate `Review` nodes in the `@graph` from `createPublicTestimonialsSEOSchema` (same pattern as marketing landings).
-- Visible **`PublicTestimonialsSection`** on `/blog/[slug]` when the product block renders — JSON-LD quotes must match on-page copy.
+- Visible **`PublicTestimonialsSection`** in **`BlogPostSeoBlocks`** (under the product card) when the product summary is filled — JSON-LD quotes must match on-page copy.
 
 Do not emit a bare `Product` with only name/description/brand/offers when the product summary block is active.
 

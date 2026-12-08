@@ -1,20 +1,11 @@
+import type { PublicTestimonialItem } from '$lib/content/constants/testimonials';
+import { PUBLIC_OPENQUOK_TESTIMONIALS } from '$lib/content/constants/testimonials';
 import {
-	PUBLIC_OPENQUOK_TESTIMONIALS,
-	PUBLIC_TESTIMONIALS_SECTION,
-	type PublicTestimonialItem
-} from '$lib/content/constants/testimonials';
-import {
-	toPublicTestimonialItemViewModels,
-	toPublicTestimonialsSectionViewModel,
-	type PublicTestimonialItemViewModel,
-	type PublicTestimonialsSectionViewModel
-} from '$lib/ui/templates/testimonials/publicTestimonialViewModel';
+	buildPublicMarketingTestimonialsSectionPageVm,
+	type PublicTestimonialsSectionPageVm
+} from '$lib/content/utils/buildPublicMarketingTestimonialsSectionPageVm';
 
-/** UI props for `PublicTestimonialsSection` (serialized in page `data`). */
-export type PublicTestimonialsSectionPageVm = {
-	itemsVm: readonly PublicTestimonialItemViewModel[];
-	sectionVm: PublicTestimonialsSectionViewModel;
-};
+export type { PublicTestimonialsSectionPageVm };
 
 type LoadPublicMarketingTestimonialsSectionResult = {
 	/** Source rows for JSON-LD on this request. */
@@ -29,7 +20,6 @@ export function loadPublicMarketingTestimonialsSection(): LoadPublicMarketingTes
 	const items = PUBLIC_OPENQUOK_TESTIMONIALS;
 	return {
 		items,
-		itemsVm: toPublicTestimonialItemViewModels(items),
-		sectionVm: toPublicTestimonialsSectionViewModel(PUBLIC_TESTIMONIALS_SECTION)
+		...buildPublicMarketingTestimonialsSectionPageVm()
 	};
 }

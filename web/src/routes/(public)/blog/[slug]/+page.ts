@@ -1,7 +1,11 @@
 import { browser } from '$app/environment';
 import type { MetaTagsProps } from 'svelte-meta-tags';
 
-import type { PublicTestimonialsSectionPageVm } from '$lib/content/server/loadPublicMarketingTestimonialsSection.server';
+import type {
+	BlogPostBySlugPublicViewModel,
+	BlogPostCommentViewModel,
+	BlogPostPublicViewModel
+} from '$lib/blogs/GetBlog.presenter.svelte';
 
 import type { PageLoad } from './$types';
 
@@ -19,12 +23,11 @@ export const load: PageLoad = async ({ parent, data }) => {
 			marketingInformationPm: unknown;
 			rootBlog: string;
 			slug: string;
-			currentPostVm: unknown;
-			otherPostsVm: unknown;
-			comments: unknown;
+			currentPostVm: BlogPostBySlugPublicViewModel;
+			otherPostsVm: BlogPostPublicViewModel[];
+			comments: BlogPostCommentViewModel[];
 			schemaData: Record<string, unknown>;
 			highlightedContentHtml: string;
-			publicTestimonialsSectionVm: PublicTestimonialsSectionPageVm | null;
 		};
 
 		const roles = currentUser && 'roles' in currentUser ? currentUser.roles : [];
@@ -47,8 +50,7 @@ export const load: PageLoad = async ({ parent, data }) => {
 			otherPostsVm: serverData.otherPostsVm,
 			comments: serverData.comments,
 			schemaData: serverData.schemaData,
-			highlightedContentHtml: serverData.highlightedContentHtml,
-			publicTestimonialsSectionVm: serverData.publicTestimonialsSectionVm
+			highlightedContentHtml: serverData.highlightedContentHtml
 		};
 	}
 

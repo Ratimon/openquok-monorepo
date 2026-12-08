@@ -63,7 +63,7 @@ These routes render <Badge text="PublicTestimonialsSection" variant="default" />
 
 - <Badge text="/" variant="path" /> — <Badge text="loadPublicCmsLandingPage.server.ts" variant="path" />
 - <Badge text="/social-media-management" variant="path" /> and <Badge text="/directory-submission-tool" variant="path" /> — each route <Badge text="+page.server.ts" variant="path" />
-- <Badge text="/blog/[slug]" variant="path" /> — when the post has a filled product summary (<Badge text="blogPostHasProductSeoBlock" variant="default" />); <Badge text="Product" variant="default" /> + <Badge text="Review" variant="default" /> nodes via <Badge text="createBlogPostSEOSchema" variant="default" /> and <Badge text="loadPublicMarketingTestimonialsSection" variant="default" />
+- <Badge text="/blog/[slug]" variant="path" /> — when the post has a filled product summary (<Badge text="blogPostHasProductSeoBlock" variant="default" />); <Badge text="Product" variant="default" /> + <Badge text="Review" variant="default" /> nodes via <Badge text="createBlogPostSEOSchema" variant="default" />; on-page <Badge text="PublicTestimonialsSection" variant="default" /> in <Badge text="BlogPostSeoBlocks" variant="default" /> under the product card
 
 <p>{' '}</p>
 

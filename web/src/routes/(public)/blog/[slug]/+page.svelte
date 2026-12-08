@@ -1,11 +1,7 @@
 <script lang="ts">
 	import type { PageData } from './$types';
 	import type { PublicBlogMutationResultViewModel } from '$lib/area-public/PublicBlogBySlugPage.presenter.svelte';
-	import type { BlogPostCommentViewModel } from '$lib/blogs/GetBlog.presenter.svelte';
 	import type { BlogPostBySlugPublicViewModel } from '$lib/blogs/GetBlog.presenter.svelte';
-	import type { BlogPostPublicViewModel } from '$lib/blogs/GetBlog.presenter.svelte';
-	import type { PublicTestimonialsSectionPageVm } from '$lib/content/server/loadPublicMarketingTestimonialsSection.server';
-
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { browser } from '$app/environment';
@@ -38,7 +34,6 @@
 	import LayoutInnerContainer from '$lib/ui/layouts/LayoutInnerContainer.svelte';
 	import LayoutOuterContainer from '$lib/ui/layouts/LayoutOuterContainer.svelte';
 	import CenteredDarkCtaBanner from '$lib/ui/templates/banners/CenteredDarkCtaBanner.svelte';
-	import PublicTestimonialsSection from '$lib/ui/templates/testimonials/PublicTestimonialsSection.svelte';
 	import JsonLdHead from '$lib/ui/components/seo/JsonLdHead.svelte';
 
 	// /sign-in
@@ -49,16 +44,7 @@
 	const rootPathSignUp = getRootPathSignup();
 	const signUpPath = route(rootPathSignUp);
 
-	type Props = {
-		data: {
-			currentPostVm: BlogPostBySlugPublicViewModel;
-			otherPostsVm: BlogPostPublicViewModel[];
-			comments: BlogPostCommentViewModel[];
-			isLoggedIn?: boolean;
-			schemaData?: Record<string, unknown>;
-			publicTestimonialsSectionVm?: PublicTestimonialsSectionPageVm | null;
-		}
-	} & PageData;
+	type Props = { data: PageData };
 
 	let { data }: Props = $props();
 
@@ -113,8 +99,6 @@
 	let otherPostsVm = $derived(data.otherPostsVm);
 	let comments = $derived(data.comments);
 	let schemaData = $derived(data.schemaData);
-	let publicTestimonialsSectionVm = $derived(data.publicTestimonialsSectionVm ?? null);
-
 	let highlightedContentHtml = $derived(data.highlightedContentHtml ?? '');
 	let contentHtml = $derived(
 		highlightedContentHtml ||
@@ -225,13 +209,6 @@
 			postVm={currentPostVm}
 			class="mt-8"
 		/>
-		{#if publicTestimonialsSectionVm}
-			<PublicTestimonialsSection
-				itemsVm={publicTestimonialsSectionVm.itemsVm}
-				sectionVm={publicTestimonialsSectionVm.sectionVm}
-				sectionClass="py-12 sm:py-16"
-			/>
-		{/if}
 		<div class="mt-8">
 			<BlogComments
 				{comments}
