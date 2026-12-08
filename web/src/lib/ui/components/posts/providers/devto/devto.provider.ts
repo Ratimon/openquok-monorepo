@@ -1,4 +1,5 @@
 import type {
+	DevtoAiDisclosureLevel,
 	DevtoArticleStatus,
 	DevtoLaunchProviderSettings,
 	DevtoTagOption,
@@ -84,6 +85,24 @@ function normalizeDevtoArticleStatus(raw: string): DevtoArticleStatus | undefine
 }
 
 /** Resolves draft vs live; `published` boolean wins, then `article_status` / `articleStatus`. */
+const DEVTO_AI_LEVELS: DevtoAiDisclosureLevel[] = [
+	'not_disclosed',
+	'no_ai',
+	'some_ai',
+	'fully_autonomous'
+];
+
+function readDevtoAiDisclosureLevel(source: Record<string, unknown>): DevtoAiDisclosureLevel | undefined {
+	const raw =
+		typeof source.ai_disclosure_level === 'string'
+			? source.ai_disclosure_level
+			: typeof source.aiDisclosureLevel === 'string'
+				? source.aiDisclosureLevel
+				: '';
+	const normalized = raw.trim() as DevtoAiDisclosureLevel;
+	return DEVTO_AI_LEVELS.includes(normalized) ? normalized : undefined;
+}
+
 function readDevtoArticleStatus(source: Record<string, unknown>): DevtoArticleStatus | undefined {
 	const published = source.published;
 	if (published === false || published === 'false') return 'draft';
@@ -133,6 +152,7 @@ export function readDevtoLaunchSettings(settings: Record<string, unknown>): Devt
 	const organization = readOrganizationId(source);
 	const mainImage = readMainImage(source);
 	const articleStatus = readDevtoArticleStatus(source);
+	const aiDisclosureLevel = readDevtoAiDisclosureLevel(source);
 
 	return {
 		title,
@@ -141,7 +161,8 @@ export function readDevtoLaunchSettings(settings: Record<string, unknown>): Devt
 		...(organization ? { organization } : {}),
 		...(series ? { series } : {}),
 		...(mainImage ? { mainImage } : {}),
-		...(articleStatus ? { articleStatus } : {})
+		...(articleStatus ? { articleStatus } : {}),
+		...(aiDisclosureLevel ? { aiDisclosureLevel } : {})
 	};
 }
 

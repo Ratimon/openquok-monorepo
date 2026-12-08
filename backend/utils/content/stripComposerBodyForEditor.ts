@@ -1,3 +1,4 @@
+import { normalizeComposerHtmlForPublish } from "./composerHtmlNormalize.js";
 import { htmlToPlainText } from "./htmlToPlain.js";
 
 export type IntegrationEditorMode = "none" | "normal" | "markdown" | "html";
@@ -88,9 +89,42 @@ function htmlToMarkdown(html: string): string {
     if (!html.trim()) return "";
     if (!looksLikeHtml(html)) return html.trim();
 
-    let s = html
+    let s = normalizeComposerHtmlForPublish(html)
         .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "")
         .replace(/<style[\s\S]*?>[\s\S]*?<\/style>/gi, "");
+
+    s = s.replace(/<blockquote\b[^>]*>([\s\S]*?)<\/blockquote>/gi, (_, inner: string) => {
+        const text = inner
+            .replace(/<\/?p[^>]*>/gi, "\n")
+            .replace(/<[^>]+>/g, "")
+            .split("\n")
+            .map((line) => line.trim())
+            .filter(Boolean)
+            .join("\n");
+        if (!text) return "";
+        return `\n\n${text
+            .split("\n")
+            .map((line) => `> ${line}`)
+            .join("\n")}\n\n`;
+    });
+
+    s = s.replace(/<img[^>]*\ssrc=["']([^"']+)["'][^>]*\salt=["']([^"']*)["'][^>]*\/?>/gi, "\n\n![$2]($1)\n\n");
+    s = s.replace(/<img[^>]*\ssrc=["']([^"']+)["'][^>]*\/?>/gi, "\n\n![]($1)\n\n");
+
+    s = s.replace(/<ol>([\s\S]*?)<\/ol>/gi, (_, inner: string) => {
+        let index = 0;
+        return inner.replace(/<li[^>]*>([\s\S]*?)<\/li>/gi, (_li, body: string) => {
+            index += 1;
+            const text = body.replace(/<[^>]+>/g, "").trim();
+            return text ? `\n${index}. ${text}\n` : "";
+        });
+    });
+    s = s.replace(/<ul>([\s\S]*?)<\/ul>/gi, (_, inner: string) =>
+        inner.replace(/<li[^>]*>([\s\S]*?)<\/li>/gi, (_li, body: string) => {
+            const text = body.replace(/<[^>]+>/g, "").trim();
+            return text ? `\n- ${text}\n` : "";
+        })
+    );
 
     s = s.replace(/<br\s*\/?>/gi, "\n");
     s = s.replace(/<\/p>\s*<p[^>]*>/gi, "\n\n");

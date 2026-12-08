@@ -23,6 +23,7 @@ import {
     parseProviderSettingsFromPostRow,
 } from "../providers/scheduledPublish/postRowSettings.js";
 import { providerDisplayName } from "../providers/scheduledPublish/registry.js";
+import { buildPublishSuccessNotification } from "backend/utils/notifications/buildPublishSuccessNotification.js";
 
 export type ScheduledPostsRepository = {
     listPostsByGroup: (postGroup: string) => Promise<SocialPostLike[]>;
@@ -980,6 +981,7 @@ async function publishRootForRow(
                 );
             }
             const { releaseId, releaseUrl } = firstPostResponse(results);
+            const firstResult = results[0];
             await deps.postsRepository.updatePostRowPublishResult(postId, {
                 state: "PUBLISHED",
                 releaseId: releaseId || null,
@@ -987,10 +989,14 @@ async function publishRootForRow(
                 error: null,
             });
             {
-                const label = providerDisplayName(intRow.provider_identifier);
-                const atUrl = releaseUrl?.trim() ? ` at ${releaseUrl}` : "";
-                const subject = `Your post has been published on ${label}`;
-                const message = `Your post has been published on ${label}${atUrl}`;
+                const { subject, message } = buildPublishSuccessNotification({
+                    providerIdentifier: intRow.provider_identifier,
+                    channelName: intRow.name || "channel",
+                    releaseUrl,
+                    postDetails: postDetails[0]!,
+                    postResponseStatus:
+                        typeof firstResult?.status === "string" ? firstResult.status : undefined,
+                });
                 await notify(ns, organizationId, subject, message, true, true, "success");
             }
             logger.info({

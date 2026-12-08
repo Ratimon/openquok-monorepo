@@ -86,6 +86,8 @@ export type DevtoOrganizationOption = { id: number; name: string; username: stri
 
 export type DevtoArticleStatus = 'draft' | 'published';
 
+export type DevtoAiDisclosureLevel = 'not_disclosed' | 'no_ai' | 'some_ai' | 'fully_autonomous';
+
 export type DevtoLaunchProviderSettings = {
 	title: string;
 	canonical?: string;
@@ -95,6 +97,7 @@ export type DevtoLaunchProviderSettings = {
 	tags: DevtoTagOption[];
 	mainImage?: { path: string };
 	articleStatus?: DevtoArticleStatus;
+	aiDisclosureLevel?: DevtoAiDisclosureLevel;
 };
 
 export type SkoolSelectOption = { value: string; label: string; groupSlug?: string };

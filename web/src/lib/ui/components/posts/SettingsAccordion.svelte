@@ -3,6 +3,7 @@
 	import type { CrossAccountPlugState } from '$lib/posts/utils/create-post';
 	import type {
 		BlueskyThreadGateSetting,
+		DevtoAiDisclosureLevel,
 		DevtoArticleStatus,
 		DevtoTagOption,
 		TiktokContentPostingMethod,
@@ -104,6 +105,7 @@
 			tags: DevtoTagOption[];
 			mainImage?: { path: string };
 			articleStatus?: DevtoArticleStatus;
+			aiDisclosureLevel?: DevtoAiDisclosureLevel;
 		};
 		skool: {
 			title: string;
@@ -236,6 +238,7 @@
 	let dtSeries = $state('');
 	let dtTags = $state<DevtoTagOption[]>([]);
 	let dtArticleStatus = $state<DevtoArticleStatus>('published');
+	let dtAiDisclosureLevel = $state<DevtoAiDisclosureLevel>('not_disclosed');
 	let dtMainImage = $state<{ path: string } | undefined>(undefined);
 
 	let skTitle = $state('');
@@ -499,6 +502,7 @@
 			dtSeries = launch.series ?? '';
 			dtTags = launch.tags;
 			dtArticleStatus = launch.articleStatus ?? 'published';
+			dtAiDisclosureLevel = launch.aiDisclosureLevel ?? 'not_disclosed';
 			dtMainImage = launch.mainImage;
 		} else {
 			dtTitle = '';
@@ -506,8 +510,9 @@
 			dtOrganization = undefined;
 			dtSeries = '';
 			dtTags = [];
-			dtArticleStatus =
-				readDevtoLaunchSettings(s as Record<string, unknown>).articleStatus ?? 'published';
+			const flatDevto = readDevtoLaunchSettings(s as Record<string, unknown>);
+			dtArticleStatus = flatDevto.articleStatus ?? 'published';
+			dtAiDisclosureLevel = flatDevto.aiDisclosureLevel ?? 'not_disclosed';
 			dtMainImage = undefined;
 		}
 		if (s.skool && typeof s.skool === 'object') {
@@ -654,6 +659,9 @@
 					tags: dtTags,
 					canonical: dtCanonical.trim(),
 					articleStatus: dtArticleStatus || 'published',
+					...(dtAiDisclosureLevel && dtAiDisclosureLevel !== 'not_disclosed'
+						? { aiDisclosureLevel: dtAiDisclosureLevel }
+						: {}),
 					...(dtOrganization ? { organization: dtOrganization } : {}),
 					...(series ? { series } : {}),
 					...(dtMainImage?.path ? { mainImage: dtMainImage } : {})
@@ -843,6 +851,7 @@
 			bind:series={dtSeries}
 			bind:tags={dtTags}
 			bind:articleStatus={dtArticleStatus}
+			bind:aiDisclosureLevel={dtAiDisclosureLevel}
 			bind:mainImage={dtMainImage}
 			{organizationId}
 			integrationId={channel.id}

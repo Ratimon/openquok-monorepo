@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type {
+		DevtoAiDisclosureLevel,
 		DevtoArticleStatus,
 		DevtoOrganizationOption,
 		DevtoTagOption
@@ -30,6 +31,13 @@
 		{ value: 'published', label: 'Publish immediately' }
 	];
 
+	const aiDisclosureOptions: { value: DevtoAiDisclosureLevel; label: string }[] = [
+		{ value: 'not_disclosed', label: 'Not disclosed' },
+		{ value: 'no_ai', label: 'No AI' },
+		{ value: 'some_ai', label: 'Some AI' },
+		{ value: 'fully_autonomous', label: 'Fully autonomous' }
+	];
+
 	type Props = {
 		title?: string;
 		canonical?: string;
@@ -37,6 +45,7 @@
 		series?: string;
 		tags?: DevtoTagOption[];
 		articleStatus?: DevtoArticleStatus;
+		aiDisclosureLevel?: DevtoAiDisclosureLevel;
 		mainImage?: { path: string } | undefined;
 		organizationId?: string | null;
 		integrationId?: string;
@@ -54,6 +63,7 @@
 		series = $bindable(''),
 		tags = $bindable<DevtoTagOption[]>([]),
 		articleStatus = $bindable<DevtoArticleStatus>('published'),
+		aiDisclosureLevel = $bindable<DevtoAiDisclosureLevel>('not_disclosed'),
 		mainImage = $bindable<{ path: string } | undefined>(undefined),
 		organizationId = null,
 		integrationId = '',
@@ -228,6 +238,25 @@
 				<option value={option.value}>{option.label}</option>
 			{/each}
 		</select>
+	</div>
+
+	<div class="space-y-1">
+		<label class="text-xs font-medium text-base-content/70" for="devto-ai-disclosure"
+			>AI disclosure</label
+		>
+		<select
+			id="devto-ai-disclosure"
+			class="border-base-300 bg-base-100 w-full rounded-md border px-3 py-2 text-sm"
+			bind:value={aiDisclosureLevel}
+			{disabled}
+		>
+			{#each aiDisclosureOptions as option (option.value)}
+				<option value={option.value}>{option.label}</option>
+			{/each}
+		</select>
+		<p class="text-xs text-base-content/50">
+			Matches Dev.to’s editor AI label. Sent on publish when not “Not disclosed”.
+		</p>
 	</div>
 
 	<div class="space-y-1">

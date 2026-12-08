@@ -8,11 +8,15 @@ export const DEVTO_MAX_LENGTH = 100_000;
 
 export type DevtoArticleStatus = "draft" | "published";
 
+/** Forem `ai_disclosure_level` values for Dev.to articles. */
+export type DevtoAiDisclosureLevel = "not_disclosed" | "no_ai" | "some_ai" | "fully_autonomous";
+
 export type DevtoResolvedPublishSettings = {
     title: string;
     tags: string[];
     /** When true (default), Forem lists the article in feeds; false saves a Dev.to draft. */
     published: boolean;
+    aiDisclosureLevel?: DevtoAiDisclosureLevel;
     canonical?: string;
     organizationId?: number;
     mainImagePath?: string;
@@ -107,6 +111,24 @@ function readArticleStatusString(source: Record<string, unknown>): DevtoArticleS
 }
 
 /** `published` boolean wins; else `article_status` / `articleStatus`; else live (`true`). */
+const DEVTO_AI_DISCLOSURE_LEVELS: DevtoAiDisclosureLevel[] = [
+    "not_disclosed",
+    "no_ai",
+    "some_ai",
+    "fully_autonomous",
+];
+
+function readAiDisclosureLevel(source: Record<string, unknown>): DevtoAiDisclosureLevel | undefined {
+    const raw =
+        source.ai_disclosure_level ??
+        source.aiDisclosureLevel ??
+        source.ai_disclosure ??
+        source.aiDisclosure;
+    if (typeof raw !== "string") return undefined;
+    const normalized = raw.trim() as DevtoAiDisclosureLevel;
+    return DEVTO_AI_DISCLOSURE_LEVELS.includes(normalized) ? normalized : undefined;
+}
+
 export function readDevtoPublished(source: Record<string, unknown>): boolean {
     if (typeof source.published === "boolean") return source.published;
     const status = readArticleStatusString(source);
@@ -139,10 +161,13 @@ export function resolveDevtoSettings(postDetailsSettings: unknown): DevtoResolve
         source = { ...source, ...postDetailsSettings.devto };
     }
 
+    const aiDisclosureLevel = readAiDisclosureLevel(source);
+
     return {
         title: readTitle(source),
         tags: normalizeTags(source.tags),
         published: readDevtoPublished(source),
+        ...(aiDisclosureLevel ? { aiDisclosureLevel } : {}),
         canonical: readCanonical(source),
         organizationId: readOrganizationId(source),
         mainImagePath: readMainImagePath(source),
@@ -185,6 +210,11 @@ export const DEVTO_SETTINGS_SCHEMA = {
             type: "string",
             enum: ["draft", "published"],
             description: "draft saves on Dev.to without going live; published (default) lists in feeds.",
+        },
+        ai_disclosure_level: {
+            type: "string",
+            enum: ["not_disclosed", "no_ai", "some_ai", "fully_autonomous"],
+            description: "Dev.to AI content disclosure (matches the editor AI label).",
         },
     },
 } as const;

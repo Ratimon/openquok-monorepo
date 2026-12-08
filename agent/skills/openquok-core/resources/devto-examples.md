@@ -72,6 +72,10 @@ Flat JSON on `--settings` or inside `--providerSettingsByIntegrationId` for the 
 
 **Rules:** Title min 2 characters. At most 4 tags. Body is markdown. Cover path must come from `openquok upload` / `upload-from-url` (Rule 2), not a raw local path. Duplicate canonical URLs fail at publish with a clear error.
 
+**HTML from blogs / agents:** Dev.to and X articles do not render `<table>`. When the composer body is HTML (for example syndicated OpenQuok blog copy), OpenQuok converts tables into numbered or bullet lists at publish time. Prefer markdown lists in agent drafts when you control the source. For inline images between paragraphs, use markdown `![alt](https://public-url)` in the body, or add images in the Dev.to editor after a `article_status: draft` handoff. Media on the OpenQuok strip does not auto-insert into the article body.
+
+**AI disclosure:** Optional `ai_disclosure_level` — `no_ai`, `some_ai`, or `fully_autonomous` (Forem editor AI label). Omit or `not_disclosed` to leave unset.
+
 ## Run an example
 
 ```bash

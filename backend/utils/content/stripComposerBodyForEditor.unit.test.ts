@@ -50,4 +50,9 @@ describe("stripComposerBodyForEditor", () => {
     it("html mode preserves legacy plain text", () => {
         expect(stripComposerBodyForEditor("html", "Plain caption")).toBe("Plain caption");
     });
+
+    it("markdown mode preserves blockquotes as > lines", () => {
+        const md = stripComposerBodyForEditor("markdown", "<blockquote><p>Quote line</p></blockquote>");
+        expect(md).toContain("> Quote line");
+    });
 });

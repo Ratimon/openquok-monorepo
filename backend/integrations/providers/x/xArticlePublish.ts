@@ -4,6 +4,7 @@ import type { IntegrationRecord, PendingCheckResponse } from "../../social.integ
 import { logger } from "../../../utils/Logger.js";
 import { xArticleDraftEditUrl, xReleaseUrl } from "./xCommon.js";
 import { withXErrorMapping } from "./xErrors.js";
+import { normalizeComposerHtmlForXArticle } from "../../../utils/content/composerHtmlNormalize.js";
 import { articleContentState } from "./xArticleContentState.js";
 import type { XPendingData } from "./xPendingTypes.js";
 import type { XArticleStatus } from "./xPublish.js";
@@ -33,7 +34,7 @@ export async function finalizeXArticle(
     const draftBody = {
         title: settings.article_title,
         content_state: articleContentState(
-            pendingData.message,
+            normalizeComposerHtmlForXArticle(pendingData.message ?? ""),
             embeddedMediaIds,
             pendingData.inlineMediaIds ?? {}
         ),

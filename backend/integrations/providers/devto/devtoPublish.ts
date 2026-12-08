@@ -27,6 +27,7 @@ export type DevtoCreateArticleBody = {
     main_image?: string;
     organization_id?: number;
     series?: string;
+    ai_disclosure_level?: string;
 };
 
 export type DevtoUserProfile = {
@@ -131,6 +132,9 @@ export function buildDevtoArticlePayload(
     if (mainImageUrl) article.main_image = mainImageUrl;
     if (settings.organizationId !== undefined) article.organization_id = settings.organizationId;
     if (settings.series) article.series = settings.series;
+    if (settings.aiDisclosureLevel && settings.aiDisclosureLevel !== "not_disclosed") {
+        article.ai_disclosure_level = settings.aiDisclosureLevel;
+    }
     return { article };
 }
 
