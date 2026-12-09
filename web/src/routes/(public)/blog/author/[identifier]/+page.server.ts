@@ -62,6 +62,8 @@ export async function load({ url, params, fetch, cookies, parent }) {
 		}
 	});
 
+	const listOffset = (listPage - 1) * ipp;
+
 	const schemaData =
 		author != null
 			? createBlogAuthorSEOSchema({
@@ -70,7 +72,9 @@ export async function load({ url, params, fetch, cookies, parent }) {
 					companyName,
 					author,
 					identifier,
-					posts
+					posts,
+					totalCount: count,
+					listOffset
 				})
 			: undefined;
 

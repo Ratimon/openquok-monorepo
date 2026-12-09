@@ -61,6 +61,8 @@ export async function load({ url, params, fetch, cookies, parent }) {
 		}
 	});
 
+	const listOffset = (listPage - 1) * ipp;
+
 	const schemaData =
 		topic != null
 			? createBlogTopicSEOSchema({
@@ -68,7 +70,9 @@ export async function load({ url, params, fetch, cookies, parent }) {
 					origin: url.origin,
 					companyName,
 					topic,
-					posts
+					posts,
+					totalCount: count,
+					listOffset
 				})
 			: undefined;
 

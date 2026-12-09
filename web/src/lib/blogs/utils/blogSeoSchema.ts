@@ -3,7 +3,6 @@ import { base } from '$app/paths';
 import type {
 	Blog,
 	CollectionPage,
-	CreativeWork,
 	FAQPage,
 	HowTo,
 	ImageObject,
@@ -15,7 +14,8 @@ import type {
 	Question,
 	SoftwareSourceCode,
 	Table,
-	Thing
+	Thing,
+	WebPageElement
 } from 'schema-dts';
 
 import { stripHtmlToPlainText } from '$lib/utils/plainTextFromHtml';
@@ -91,8 +91,16 @@ function collectionPageNode(params: {
 	name: string;
 	description: string;
 	mainEntityId?: string;
+	/** Additional `@id` refs surfaced on this hub (e.g. featured post list). */
+	supplementaryPartIds?: string[];
 }): CollectionPage {
-	const { canonicalUrl, origin, companyName, name, description, mainEntityId } = params;
+	const { canonicalUrl, origin, companyName, name, description, mainEntityId, supplementaryPartIds } =
+		params;
+
+	const hasPart =
+		supplementaryPartIds && supplementaryPartIds.length > 0
+			? supplementaryPartIds.map((id) => ({ '@id': id }))
+			: undefined;
 
 	return {
 		'@type': 'CollectionPage',
@@ -101,11 +109,22 @@ function collectionPageNode(params: {
 		description,
 		url: canonicalUrl,
 		...(mainEntityId ? { mainEntity: { '@id': mainEntityId } } : {}),
+		...(hasPart ? { hasPart } : {}),
 		isPartOf: {
 			'@type': 'WebSite',
 			name: companyName,
 			url: origin
 		}
+	};
+}
+
+function blogPostingListItemRef(origin: string, post: BlogPostPublicViewModel) {
+	return {
+		'@type': 'BlogPosting' as const,
+		headline: post.title,
+		description: post.description?.trim() || undefined,
+		url: absoluteAppUrl(origin, `/${getRootPathPublicBlogPost(post.slug)}`),
+		datePublished: post.createdAt ? new Date(post.createdAt).toISOString() : undefined
 	};
 }
 
@@ -115,26 +134,33 @@ function blogPostItemListNode(params: {
 	listName: string;
 	listDescription: string;
 	posts: BlogPostPublicViewModel[];
+	/** URL fragment for `@id` (default `posts-list`). */
+	listFragmentId?: string;
+	totalCount?: number;
+	listOffset?: number;
 }): ItemList {
-	const { canonicalUrl, origin, listName, listDescription, posts } = params;
+	const {
+		canonicalUrl,
+		origin,
+		listName,
+		listDescription,
+		posts,
+		listFragmentId = 'posts-list',
+		totalCount,
+		listOffset = 0
+	} = params;
 
 	return {
 		'@type': 'ItemList',
-		'@id': `${canonicalUrl}#posts-list`,
+		'@id': `${canonicalUrl}#${listFragmentId}`,
 		name: listName,
 		description: listDescription,
 		url: canonicalUrl,
-		numberOfItems: posts.length,
+		numberOfItems: totalCount ?? posts.length,
 		itemListElement: posts.map((post, index) => ({
 			'@type': 'ListItem',
-			position: index + 1,
-			item: {
-				'@type': 'BlogPosting',
-				headline: post.title,
-				description: post.description?.trim() || undefined,
-				url: absoluteAppUrl(origin, `/${getRootPathPublicBlogPost(post.slug)}`),
-				datePublished: post.createdAt ? new Date(post.createdAt).toISOString() : undefined
-			}
+			position: listOffset + index + 1,
+			item: blogPostingListItemRef(origin, post)
 		}))
 	};
 }
@@ -145,13 +171,33 @@ export type CreateBlogIndexSEOSchemaParams = {
 	companyName: string;
 	name: string;
 	description: string;
+	/** Latest (non-featured) posts on the current page. */
 	posts: BlogPostPublicViewModel[];
+	featuredPosts?: BlogPostPublicViewModel[];
+	/** Total latest posts across pagination (excludes featured). */
+	latestTotalCount: number;
+	latestListOffset?: number;
 };
 
-/** JSON-LD for `/blog` — `Blog` hub + post `ItemList`. */
+const BLOG_INDEX_FEATURED_LIST_FRAGMENT = 'featured-posts-list';
+const BLOG_INDEX_LATEST_LIST_FRAGMENT = 'latest-posts-list';
+
+/** JSON-LD for `/blog` — `Blog` hub + featured/latest `ItemList` nodes. */
 export function createBlogIndexSEOSchema(params: CreateBlogIndexSEOSchemaParams): JsonLdGraphSchema {
-	const { canonicalUrl, origin, companyName, name, description, posts } = params;
+	const {
+		canonicalUrl,
+		origin,
+		companyName,
+		name,
+		description,
+		posts,
+		featuredPosts = [],
+		latestTotalCount,
+		latestListOffset = 0
+	} = params;
 	const blogIndexUrl = absoluteAppUrl(origin, `/${getRootPathPublicBlog()}`);
+
+	const postsForBlogNode = [...featuredPosts, ...posts];
 
 	const blogNode: Blog = {
 		'@type': 'Blog',
@@ -159,20 +205,44 @@ export function createBlogIndexSEOSchema(params: CreateBlogIndexSEOSchemaParams)
 		name: `${companyName} Blog`,
 		description,
 		url: blogIndexUrl,
-		blogPost: posts.map((post) => ({
+		blogPost: postsForBlogNode.map((post) => ({
 			'@type': 'BlogPosting',
 			headline: post.title,
 			url: absoluteAppUrl(origin, `/${getRootPathPublicBlogPost(post.slug)}`)
 		}))
 	};
 
-	const postsList = blogPostItemListNode({
-		canonicalUrl,
-		origin,
-		listName: name,
-		listDescription: description,
-		posts
-	});
+	const graphNodes: Thing[] = [
+		blogNode,
+		blogPostItemListNode({
+			canonicalUrl,
+			origin,
+			listName: 'Latest Blog',
+			listDescription: description,
+			posts,
+			listFragmentId: BLOG_INDEX_LATEST_LIST_FRAGMENT,
+			totalCount: latestTotalCount,
+			listOffset: latestListOffset
+		})
+	];
+
+	const featuredListId = `${canonicalUrl}#${BLOG_INDEX_FEATURED_LIST_FRAGMENT}`;
+	if (featuredPosts.length > 0) {
+		graphNodes.push(
+			blogPostItemListNode({
+				canonicalUrl,
+				origin,
+				listName: 'Featured Blog',
+				listDescription: `Featured articles on ${companyName} Blog`,
+				posts: featuredPosts,
+				listFragmentId: BLOG_INDEX_FEATURED_LIST_FRAGMENT,
+				totalCount: featuredPosts.length,
+				listOffset: 0
+			})
+		);
+	}
+
+	const latestListId = `${canonicalUrl}#${BLOG_INDEX_LATEST_LIST_FRAGMENT}`;
 
 	return createJsonLdGraph([
 		collectionPageNode({
@@ -181,10 +251,10 @@ export function createBlogIndexSEOSchema(params: CreateBlogIndexSEOSchemaParams)
 			companyName,
 			name,
 			description,
-			mainEntityId: `${canonicalUrl}#posts-list`
+			mainEntityId: latestListId,
+			supplementaryPartIds: featuredPosts.length > 0 ? [featuredListId] : undefined
 		}),
-		blogNode,
-		postsList
+		...graphNodes
 	]);
 }
 
@@ -238,11 +308,13 @@ export type CreateBlogTopicSEOSchemaParams = {
 	companyName: string;
 	topic: BlogTopicOverviewPublicViewModel;
 	posts: BlogPostPublicViewModel[];
+	totalCount?: number;
+	listOffset?: number;
 };
 
 /** JSON-LD for `/blog/topic/{slug}` — filtered post list + breadcrumbs. */
 export function createBlogTopicSEOSchema(params: CreateBlogTopicSEOSchemaParams): JsonLdGraphSchema {
-	const { canonicalUrl, origin, companyName, topic, posts } = params;
+	const { canonicalUrl, origin, companyName, topic, posts, totalCount, listOffset } = params;
 	const name = topic.name;
 	const description = topic.description?.trim() || `Blog posts about ${topic.name}`;
 
@@ -251,7 +323,9 @@ export function createBlogTopicSEOSchema(params: CreateBlogTopicSEOSchemaParams)
 		origin,
 		listName: `${topic.name} posts`,
 		listDescription: description,
-		posts
+		posts,
+		totalCount,
+		listOffset
 	});
 
 	const breadcrumbList = createBlogChildPageBreadcrumbListSchema(topic.name, origin);
@@ -333,11 +407,14 @@ export type CreateBlogAuthorSEOSchemaParams = {
 	author: BlogAuthorPublicViewModel;
 	identifier: string;
 	posts: BlogPostPublicViewModel[];
+	totalCount?: number;
+	listOffset?: number;
 };
 
 /** JSON-LD for `/blog/author/{identifier}` — `ProfilePage` + `Person` + post list. */
 export function createBlogAuthorSEOSchema(params: CreateBlogAuthorSEOSchemaParams): JsonLdGraphSchema {
-	const { canonicalUrl, origin, companyName, author, identifier, posts } = params;
+	const { canonicalUrl, origin, companyName, author, identifier, posts, totalCount, listOffset } =
+		params;
 	const displayName = author.fullName?.trim() || author.username?.trim() || 'Anonymous';
 	const description = author.tagLine?.trim() || `Blog posts by ${displayName}`;
 	const authorUrl = absoluteAppUrl(origin, `/${getRootPathPublicBlogAuthor(identifier)}`);
@@ -349,7 +426,9 @@ export function createBlogAuthorSEOSchema(params: CreateBlogAuthorSEOSchemaParam
 		origin,
 		listName: `Posts by ${displayName}`,
 		listDescription: description,
-		posts
+		posts,
+		totalCount,
+		listOffset
 	});
 
 	const breadcrumbList = createBlogChildPageBreadcrumbListSchema(displayName, origin);
@@ -577,7 +656,7 @@ function createBlogPromptBlockquoteNodes(params: {
 	canonicalUrl: string;
 	blogPostingId: string;
 	author: Person;
-}): CreativeWork[] {
+}): WebPageElement[] {
 	const { html, canonicalUrl, blogPostingId, author } = params;
 
 	return parseBlogPromptBlockquotesFromHtml(html).map((block) => {
@@ -585,7 +664,7 @@ function createBlogPromptBlockquoteNodes(params: {
 		const cssSelector = `#${blogPostPromptAnchorId(block.index)}`;
 
 		return {
-			'@type': 'CreativeWork',
+			'@type': 'WebPageElement',
 			'@id': nodeId,
 			name: block.name,
 			text: block.text,
@@ -595,7 +674,7 @@ function createBlogPromptBlockquoteNodes(params: {
 			cssSelector,
 			author,
 			isPartOf: jsonLdNodeRef(blogPostingId)
-		} satisfies CreativeWork;
+		} satisfies WebPageElement;
 	});
 }
 
@@ -674,7 +753,7 @@ export type CreateBlogPostSEOSchemaParams = {
 
 /**
  * JSON-LD for a public blog post: `BlogPosting` + `BreadcrumbList` in a single `@graph`.
- * Sidebar trial CTA (`WebPageElement` + `RegisterAction`), optional `SoftwareSourceCode`, `Table`, and agent-prompt `CreativeWork` (from blockquotes) link from `BlogPosting.hasPart`.
+ * Sidebar trial CTA (`WebPageElement` + `RegisterAction`), optional `SoftwareSourceCode`, `Table`, and agent-prompt `WebPageElement` (from blockquotes) link from `BlogPosting.hasPart`.
  */
 export function createBlogPostSEOSchema(params: CreateBlogPostSEOSchemaParams): JsonLdGraphSchema {
 	const { post, comments = [], canonicalUrl, companyName, companySiteUrl, companyLogoUrl, requestUrl } = params;
@@ -778,8 +857,11 @@ export function createBlogPostSEOSchema(params: CreateBlogPostSEOSchemaParams): 
 		});
 	}
 
-	const wordCount = post.content?.trim()
-		? post.content.trim().split(/\s+/).filter(Boolean).length
+	const articleBodyPlain = post.content?.trim()
+		? stripHtmlToPlainText(prepareBlogRichTextForDisplay(post.content))
+		: '';
+	const wordCount = articleBodyPlain
+		? articleBodyPlain.split(/\s+/).filter(Boolean).length
 		: undefined;
 
 	const isGuideTopic = isBlogTopicEligibleForGuide(topicSlug, topicId);
@@ -798,7 +880,7 @@ export function createBlogPostSEOSchema(params: CreateBlogPostSEOSchemaParams): 
 			'@id': canonicalUrl
 		},
 		keywords: post.topic?.name || undefined,
-		articleBody: post.content?.trim() || undefined,
+		articleBody: articleBodyPlain || undefined,
 		wordCount,
 		publisher,
 		isAccessibleForFree: true,
@@ -838,8 +920,31 @@ export function createBlogPostSEOSchema(params: CreateBlogPostSEOSchemaParams): 
 		signUpAbsoluteUrl: blogPostSidebarCtaSignUpAbsoluteUrl(origin, base)
 	});
 
+	const faqItems = post.faqItems ?? [];
+	const howtoSteps = post.howtoSteps ?? [];
+	const product = post.product;
+
+	const emitsProductSeo = blogPostHasProductSeoBlock({
+		topicSlug,
+		topicId,
+		productName: product?.name,
+		productDescription: product?.description
+	});
+
+	const structuredPartIds: string[] = [];
+	if (faqItems.length > 0) {
+		structuredPartIds.push(`${canonicalUrl}#faq`);
+	}
+	if (isBlogTopicEligibleForHowTo(topicSlug, topicId) && howtoSteps.length > 0) {
+		structuredPartIds.push(`${canonicalUrl}#howto`);
+	}
+	if (emitsProductSeo && product?.name?.trim() && product?.description?.trim()) {
+		structuredPartIds.push(`${canonicalUrl}#product`);
+	}
+
 	const hasPartIds = [
 		String(sidebarCtaNode['@id']),
+		...structuredPartIds,
 		...softwareSourceCodeNodes.map((node) => String(node['@id'])),
 		...tableNodes.map((node) => String(node['@id'])),
 		...promptBlockquoteNodes.map((node) => String(node['@id']))
@@ -879,17 +984,6 @@ export function createBlogPostSEOSchema(params: CreateBlogPostSEOSchemaParams): 
 	}
 
 	const breadcrumbList = createBlogChildPageBreadcrumbListSchema(post.title, origin);
-
-	const faqItems = post.faqItems ?? [];
-	const howtoSteps = post.howtoSteps ?? [];
-	const product = post.product;
-
-	const emitsProductSeo = blogPostHasProductSeoBlock({
-		topicSlug,
-		topicId,
-		productName: product?.name,
-		productDescription: product?.description
-	});
 
 	const productTestimonialReviewNodes = emitsProductSeo
 		? createPublicTestimonialsSEOSchema({ canonical: canonicalUrl })

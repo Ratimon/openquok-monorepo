@@ -10,7 +10,8 @@ import {
 	isBlogTopicEligibleForProduct
 } from '$lib/blogs/constants/blogSeoSchemaTopics';
 import { buildBlogInlineImageSrc } from '$lib/blogs/utils/blogImages';
-import { createBlogPostSEOSchema } from '$lib/blogs/utils/blogSeoSchema';
+import type { BlogPostPublicViewModel } from '$lib/blogs/GetBlog.presenter.svelte';
+import { createBlogIndexSEOSchema, createBlogPostSEOSchema } from '$lib/blogs/utils/blogSeoSchema';
 
 function productPost(overrides?: Partial<BlogPostBySlugPublicViewModel>): BlogPostBySlugPublicViewModel {
 	return {
@@ -81,6 +82,7 @@ function graphNodeTypes(schema: ReturnType<typeof createBlogPostSEOSchema>): unk
 
 const POST_CANONICAL_URL = 'https://www.openquok.com/blog/platforms-are-adding-ai-labels';
 const BLOG_SIDEBAR_CTA_PART = { '@id': `${POST_CANONICAL_URL}#blog-sidebar-cta` };
+const BLOG_PRODUCT_PART = { '@id': `${POST_CANONICAL_URL}#product` };
 
 function createPostSchema(overrides?: Partial<BlogPostBySlugPublicViewModel>) {
 	return createBlogPostSEOSchema({
@@ -391,6 +393,7 @@ describe('createBlogPostSEOSchema code blocks', () => {
 		const blogPosting = findBlogPosting(schema);
 		expect(blogPosting?.hasPart).toEqual([
 			BLOG_SIDEBAR_CTA_PART,
+			BLOG_PRODUCT_PART,
 			{ '@id': `${POST_CANONICAL_URL}#code-block-1` }
 		]);
 
@@ -417,7 +420,7 @@ describe('createBlogPostSEOSchema code blocks', () => {
 
 	it('omits SoftwareSourceCode when the post has no code blocks', () => {
 		const schema = createPostSchema({ content: '<p>No code here.</p>' });
-		expect(findBlogPosting(schema)?.hasPart).toEqual(BLOG_SIDEBAR_CTA_PART);
+		expect(findBlogPosting(schema)?.hasPart).toEqual([BLOG_SIDEBAR_CTA_PART, BLOG_PRODUCT_PART]);
 		expect(graphNodeTypes(schema)).not.toContain('SoftwareSourceCode');
 	});
 
@@ -455,7 +458,7 @@ describe('createBlogPostSEOSchema code blocks', () => {
 });
 
 describe('createBlogPostSEOSchema blockquote prompts', () => {
-	it('emits CreativeWork nodes linked from BlogPosting.hasPart', () => {
+	it('emits WebPageElement nodes linked from BlogPosting.hasPart', () => {
 		const schema = createPostSchema({
 			content: `<h2>Verify in a new chat</h2>
 <blockquote><p>List my connected social media accounts.</p></blockquote>`
@@ -464,16 +467,21 @@ describe('createBlogPostSEOSchema blockquote prompts', () => {
 		const blogPosting = findBlogPosting(schema);
 		expect(blogPosting?.hasPart).toEqual([
 			BLOG_SIDEBAR_CTA_PART,
+			BLOG_PRODUCT_PART,
 			{ '@id': `${POST_CANONICAL_URL}#blog-prompt-1` }
 		]);
 
 		const promptNode = schema['@graph'].find(
 			(node) =>
-				typeof node === 'object' && node !== null && '@type' in node && node['@type'] === 'CreativeWork'
+				typeof node === 'object' &&
+				node !== null &&
+				'@type' in node &&
+				node['@type'] === 'WebPageElement' &&
+				node['@id'] === `${POST_CANONICAL_URL}#blog-prompt-1`
 		) as Record<string, unknown> | undefined;
 
 		expect(promptNode).toMatchObject({
-			'@type': 'CreativeWork',
+			'@type': 'WebPageElement',
 			'@id': `${POST_CANONICAL_URL}#blog-prompt-1`,
 			name: 'Verify in a new chat',
 			text: 'List my connected social media accounts.',
@@ -486,9 +494,17 @@ describe('createBlogPostSEOSchema blockquote prompts', () => {
 		});
 	});
 
-	it('omits CreativeWork when the post has no blockquotes', () => {
+	it('omits prompt WebPageElement when the post has no blockquotes', () => {
 		const schema = createPostSchema({ content: '<p>No prompts.</p>' });
-		expect(graphNodeTypes(schema)).not.toContain('CreativeWork');
+		const promptNodes = schema['@graph'].filter(
+			(node) =>
+				typeof node === 'object' &&
+				node !== null &&
+				'@type' in node &&
+				node['@type'] === 'WebPageElement' &&
+				String(node['@id'] ?? '').includes('blog-prompt-')
+		);
+		expect(promptNodes).toHaveLength(0);
 	});
 });
 
@@ -502,6 +518,7 @@ describe('createBlogPostSEOSchema tables', () => {
 
 		expect(blogPosting?.hasPart).toEqual([
 			BLOG_SIDEBAR_CTA_PART,
+			BLOG_PRODUCT_PART,
 			{ '@id': `${POST_CANONICAL_URL}#blog-table-1` }
 		]);
 
@@ -537,6 +554,7 @@ ${tableHtml}`
 
 		expect(findBlogPosting(schema)?.hasPart).toEqual([
 			BLOG_SIDEBAR_CTA_PART,
+			BLOG_PRODUCT_PART,
 			{ '@id': `${POST_CANONICAL_URL}#code-block-1` },
 			{ '@id': `${POST_CANONICAL_URL}#blog-table-1` }
 		]);
@@ -548,7 +566,7 @@ describe('createBlogPostSEOSchema sidebar trial CTA', () => {
 		const schema = createPostSchema({ content: '<p>Body</p>' });
 		const blogPosting = findBlogPosting(schema);
 
-		expect(blogPosting?.hasPart).toEqual(BLOG_SIDEBAR_CTA_PART);
+		expect(blogPosting?.hasPart).toEqual([BLOG_SIDEBAR_CTA_PART, BLOG_PRODUCT_PART]);
 
 		const ctaNode = schema['@graph'].find(
 			(node) =>
@@ -667,5 +685,84 @@ describe('createBlogPostSEOSchema product node', () => {
 			(node) => typeof node === 'object' && node !== null && '@type' in node && node['@type'] === 'Review'
 		);
 		expect(reviewNodes).toHaveLength(3);
+	});
+});
+
+describe('createBlogIndexSEOSchema', () => {
+	const canonical = 'https://www.openquok.com/blog';
+	const origin = 'https://www.openquok.com';
+
+	function listPost(id: string, title: string): BlogPostPublicViewModel {
+		return {
+			id,
+			title,
+			slug: `slug-${id}`,
+			description: 'Desc',
+			heroImageFilename: null,
+			readingTimeMinutes: 5,
+			createdAt: '2026-08-19T00:00:00.000Z',
+			isSponsored: false,
+			isFeatured: false
+		};
+	}
+
+	it('emits featured and latest ItemLists with correct totals and positions', () => {
+		const schema = createBlogIndexSEOSchema({
+			canonicalUrl: canonical,
+			origin,
+			companyName: 'OpenQuok',
+			name: 'Blog',
+			description: 'All posts',
+			featuredPosts: [listPost('f1', 'Featured one')],
+			posts: [listPost('l1', 'Latest one'), listPost('l2', 'Latest two')],
+			latestTotalCount: 42,
+			latestListOffset: 12
+		});
+
+		const featuredList = schema['@graph'].find(
+			(node) => typeof node === 'object' && node !== null && '@id' in node && node['@id'] === `${canonical}#featured-posts-list`
+		) as Record<string, unknown> | undefined;
+		const latestList = schema['@graph'].find(
+			(node) => typeof node === 'object' && node !== null && '@id' in node && node['@id'] === `${canonical}#latest-posts-list`
+		) as Record<string, unknown> | undefined;
+
+		expect(featuredList?.numberOfItems).toBe(1);
+		expect(latestList?.numberOfItems).toBe(42);
+		expect(latestList?.itemListElement).toEqual([
+			expect.objectContaining({ position: 13 }),
+			expect.objectContaining({ position: 14 })
+		]);
+
+		const webpage = schema['@graph'].find(
+			(node) => typeof node === 'object' && node !== null && '@type' in node && node['@type'] === 'CollectionPage'
+		) as Record<string, unknown> | undefined;
+		expect(webpage?.mainEntity).toEqual({ '@id': `${canonical}#latest-posts-list` });
+		expect(webpage?.hasPart).toEqual([{ '@id': `${canonical}#featured-posts-list` }]);
+	});
+});
+
+describe('createBlogPostSEOSchema articleBody', () => {
+	it('strips HTML from articleBody and links FAQ in hasPart', () => {
+		const canonical = 'https://www.openquok.com/blog/sample-post';
+		const schema = createBlogPostSEOSchema({
+			post: productPost({
+				content: '<p>Hello <strong>world</strong></p>',
+				faqItems: [{ question: 'Q1', answer: '<p>Answer</p>' }]
+			}),
+			canonicalUrl: canonical,
+			companyName: 'OpenQuok',
+			companySiteUrl: 'https://www.openquok.com',
+			requestUrl: new URL(canonical)
+		});
+
+		const posting = findBlogPosting(schema);
+		expect(posting?.articleBody).toBe('Hello world');
+		const hasPart = posting?.hasPart;
+		const ids = Array.isArray(hasPart)
+			? hasPart.map((ref) => (typeof ref === 'object' && ref && '@id' in ref ? ref['@id'] : null))
+			: hasPart && typeof hasPart === 'object' && '@id' in hasPart
+				? [hasPart['@id']]
+				: [];
+		expect(ids).toContain(`${canonical}#faq`);
 	});
 });

@@ -78,13 +78,18 @@ export async function load({ url, fetch, cookies, parent }) {
 
 	const { topics: _topicsForNavRemoved, ...overviewRest } = overview;
 
+	const latestListOffset = (page - 1) * itemsPerPage;
+
 	const schemaData = createBlogIndexSEOSchema({
 		canonicalUrl: canonical,
 		origin: url.origin,
 		companyName,
 		name: heroTitle,
 		description: heroDescription,
-		posts: overviewRest.posts
+		posts: overviewRest.posts,
+		featuredPosts: overviewRest.featuredPosts,
+		latestTotalCount: overviewRest.count,
+		latestListOffset
 	});
 
 	return {
