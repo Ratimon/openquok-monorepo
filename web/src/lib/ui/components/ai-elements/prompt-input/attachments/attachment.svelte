@@ -25,7 +25,7 @@
 
 <div
 	class={cn(
-		'group relative rounded-md border',
+		'group relative rounded-md border border-base-300',
 		mediaType === 'image' ? 'size-16' : 'h-8 w-auto max-w-full',
 		className
 	)}
@@ -35,7 +35,7 @@
 		<AttachmentImagePreview {data} />
 	{:else}
 		<div
-			class="text-muted-foreground flex size-full max-w-full cursor-pointer items-center justify-start gap-2 overflow-hidden px-2"
+			class="flex size-full max-w-full cursor-pointer items-center justify-start gap-2 overflow-hidden px-2 text-base-content/70"
 		>
 			<AbstractIcon
 				name={icons.Paperclip.name}

@@ -35,7 +35,7 @@
 		{#if onRemove}
 			<Button
 				aria-label="Remove attachment"
-				class="bg-background/80 hover:bg-background absolute top-2 right-2 z-10 size-6 rounded-full p-0 opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100 [&>svg]:size-3"
+				class="absolute top-2 right-2 z-10 size-6 rounded-full bg-base-100/80 p-0 opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100 hover:bg-base-100 [&>svg]:size-3"
 				onclick={handleRemove}
 				type="button"
 				variant="ghost"
@@ -51,7 +51,7 @@
 					{#snippet child({ props })}
 						<div
 							{...props}
-							class="bg-muted text-muted-foreground flex size-full shrink-0 items-center justify-center rounded-lg"
+							class="flex size-full shrink-0 items-center justify-center rounded-lg bg-base-200 text-base-content/70"
 						>
 							<AbstractIcon
 								name={icons.Paperclip.name}
@@ -71,7 +71,7 @@
 		{#if onRemove}
 			<Button
 				aria-label="Remove attachment"
-				class="hover:bg-accent absolute top-2 right-2 z-10 size-6 shrink-0 rounded-full p-0 opacity-0 transition-opacity group-hover:opacity-100 [&>svg]:size-3"
+				class="absolute top-2 right-2 z-10 size-6 shrink-0 rounded-full p-0 opacity-0 transition-opacity group-hover:opacity-100 hover:bg-base-200 [&>svg]:size-3"
 				onclick={handleRemove}
 				type="button"
 				variant="ghost"

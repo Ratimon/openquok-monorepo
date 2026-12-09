@@ -18,7 +18,7 @@
 
 <div
 	class={cn(
-		'text-muted-foreground flex items-center border-none bg-transparent px-2 text-xs shadow-none',
+		'flex items-center border-none bg-transparent px-2 text-xs text-base-content/70 shadow-none',
 		className
 	)}
 	{...restProps}

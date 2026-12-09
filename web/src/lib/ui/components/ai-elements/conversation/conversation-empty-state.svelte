@@ -37,14 +37,14 @@
 		{@render children?.()}
 	{:else}
 		{#if icon}
-			<div class="text-muted-foreground">
+			<div class="text-base-content/70">
 				{@render icon()}
 			</div>
 		{/if}
 		<div class="space-y-1">
 			<h3 class="text-sm font-medium">{title}</h3>
 			{#if description}
-				<p class="text-muted-foreground text-sm">{description}</p>
+				<p class="text-sm text-base-content/70">{description}</p>
 			{/if}
 		</div>
 	{/if}

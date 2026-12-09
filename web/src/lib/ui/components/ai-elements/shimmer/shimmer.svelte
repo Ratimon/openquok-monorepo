@@ -23,11 +23,11 @@
 	this={as}
 	class={cn(
 		"relative inline-block bg-[length:250%_100%,auto] bg-clip-text text-transparent",
-		"[background-repeat:no-repeat,padding-box] [--bg:linear-gradient(90deg,#0000_calc(50%-var(--spread)),var(--color-background),#0000_calc(50%+var(--spread)))]",
+		"[background-repeat:no-repeat,padding-box] [--bg:linear-gradient(90deg,#0000_calc(50%-var(--spread)),var(--color-base-100),#0000_calc(50%+var(--spread)))]",
 		"animate-shimmer",
 		className
 	)}
-	style="--spread: {dynamicSpread}px; --shimmer-duration: {duration}s; background-image: var(--bg), linear-gradient(var(--color-muted-foreground), var(--color-muted-foreground)); background-position: 100% center;"
+	style="--spread: {dynamicSpread}px; --shimmer-duration: {duration}s; background-image: var(--bg), linear-gradient(color-mix(in oklab, var(--color-base-content) 70%, transparent), color-mix(in oklab, var(--color-base-content) 70%, transparent)); background-position: 100% center;"
 	{...rest}
 >
 	{@render children()}
