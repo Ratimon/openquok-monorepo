@@ -21,6 +21,7 @@ export const load: PageLoad = async ({ parent, data }) => {
 			heroTitle: string;
 			heroDescription: string;
 			posts: BlogPostPublicViewModel[];
+			featuredPosts: BlogPostPublicViewModel[];
 			count: number;
 			topicsNav: BlogTopicOverviewPublicViewModel[];
 			page: number;
@@ -47,6 +48,7 @@ export const load: PageLoad = async ({ parent, data }) => {
 			heroTitle: serverData.heroTitle,
 			heroDescription: serverData.heroDescription,
 			posts: serverData.posts,
+			featuredPosts: serverData.featuredPosts,
 			count: serverData.count,
 			topicsNav: serverData.topicsNav,
 			page: serverData.page,

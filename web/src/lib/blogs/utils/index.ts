@@ -42,6 +42,7 @@ export {
 	type ParsedBlogHtmlTable
 } from '$lib/blogs/utils/blogTables';
 export {
+	BLOG_PUBLIC_FEATURED_SECTION_MAX,
 	BLOG_PUBLIC_LIST_DEFAULT_PAGE_SIZE,
 	BLOG_PUBLIC_LIST_MAX_PAGE_SIZE,
 	BLOG_PUBLIC_LIST_PAGE_SIZE_OPTIONS,

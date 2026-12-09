@@ -168,16 +168,25 @@ export class GetBlogPresenter {
 		limit,
 		skip,
 		topicId,
-		authorId
+		authorId,
+		isFeatured
 	}: {
 		fetch?: typeof globalThis.fetch;
 		limit: number;
 		skip: number;
 		topicId: string | null;
 		authorId?: string | null;
+		isFeatured?: boolean | null;
 	}): Promise<PublicBlogOverviewVm> {
 		const [postsResult, topics] = await Promise.all([
-			this.blogRepository.getPublishedBlogPosts({ limit, skip, topicId, authorId: authorId ?? null, fetch }),
+			this.blogRepository.getPublishedBlogPosts({
+				limit,
+				skip,
+				topicId,
+				authorId: authorId ?? null,
+				isFeatured: isFeatured ?? null,
+				fetch
+			}),
 			this.blogRepository.getBlogTopicsPublic(fetch)
 		]);
 
@@ -186,6 +195,29 @@ export class GetBlogPresenter {
 			count: postsResult.count,
 			topics: topics.map((topic: BlogTopicProgrammerModel): BlogTopicPublicViewModel => this.toBlogTopicPublicVm(topic))
 		};
+	}
+
+	/** Published featured posts for the blog index hero grid (non-featured pagination is separate). */
+	public async loadPublishedBlogFeaturedPostsVm({
+		fetch,
+		limit,
+		topicId,
+		authorId
+	}: {
+		fetch?: typeof globalThis.fetch;
+		limit: number;
+		topicId: string | null;
+		authorId?: string | null;
+	}): Promise<BlogPostPublicViewModel[]> {
+		const { posts } = await this.blogRepository.getPublishedBlogPosts({
+			limit,
+			skip: 0,
+			topicId,
+			authorId: authorId ?? null,
+			isFeatured: true,
+			fetch
+		});
+		return posts.map((post: BlogPostProgrammerModel): BlogPostPublicViewModel => this.toBlogPostPublicVm(post));
 	}
 
 	/** Published authors with at least one public post (public authors index). */

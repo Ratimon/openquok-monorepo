@@ -10,7 +10,6 @@
 	} from '$lib/blogs/utils';
 	import { url } from '$lib/utils/path';
 
-	import BlogPostCardHighlightedPublic from '$lib/ui/components/blog-public/BlogPostCardHighlightedPublic.svelte';
 	import BlogPostCardPublic from '$lib/ui/components/blog-public/BlogPostCardPublic.svelte';
 	import BlogTopicsNavigation from '$lib/ui/components/blog-topics/BlogTopicsNavigation.svelte';
 	import Pagination from '$lib/ui/templates/Pagination.svelte';
@@ -20,7 +19,9 @@
 	import SubSectionInnerContainer from '$lib/ui/layouts/SubSectionInnerContainer.svelte';
 	import SubSectionOuterContainer from '$lib/ui/layouts/SubSectionOuterContainer.svelte';
 	import JsonLdHead from '$lib/ui/components/seo/JsonLdHead.svelte';
-	
+	import PublicHeroTitle from '$lib/ui/templates/titles/PublicHeroTitle.svelte';
+	import PublicLandingSectionHeading from '$lib/ui/templates/titles/PublicLandingSectionHeading.svelte';
+
 	type Props = {
 		data: PageData;
 	};
@@ -28,6 +29,7 @@
 	let { data }: Props = $props();
 
 	let posts = $derived(data.posts);
+	let featuredPosts = $derived(data.featuredPosts);
 	let count = $derived(data.count);
 	let itemsPerPage = $derived(data.itemsPerPage);
 	let listPage = $derived(data.page);
@@ -52,9 +54,8 @@
 	const rssBase = '/api/v1/blog-system/rss';
 
 	let totalPages = $derived(Math.max(1, Math.ceil(count / Math.max(itemsPerPage, 1))));
-	let firstPost = $derived(posts[0]);
-	let restPosts = $derived(posts.slice(1));
-
+	let showFeaturedSection = $derived(listPage === 1 && featuredPosts.length > 0);
+	let hasAnyPosts = $derived(showFeaturedSection || posts.length > 0);
 </script>
 
 <JsonLdHead schemaData={schemaData} />
@@ -62,25 +63,26 @@
 <SectionOuterContainer class="bg-base-100">
 	<SubSectionOuterContainer class="md:py-10">
 		<SubSectionInnerContainer class="max-w-7xl py-8">
-			<section class="flex flex-col gap-2">
-				<div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-					<h1 class="text-3xl font-bold">
-						{heroTitle}</h1>
-					<div class="flex flex-wrap gap-2">
-						<Button variant="outline" size="sm" href={`${rssBase}?format=rss`}>
-							RSS</Button>
-						<Button variant="outline" size="sm" href={`${rssBase}?format=atom`}>
-							Atom</Button>
-						<Button variant="outline" size="sm" href={`${rssBase}?format=json`}>
-							JSON</Button>
+			<section class="flex flex-col gap-8">
+				<div class="flex flex-col gap-4">
+					<div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+						<PublicHeroTitle title={heroTitle} headingId="blog-hero-heading" />
+						<div class="flex flex-wrap gap-2 sm:shrink-0">
+							<Button variant="outline" size="sm" href={`${rssBase}?format=rss`}>
+								RSS</Button>
+							<Button variant="outline" size="sm" href={`${rssBase}?format=atom`}>
+								Atom</Button>
+							<Button variant="outline" size="sm" href={`${rssBase}?format=json`}>
+								JSON</Button>
+						</div>
 					</div>
+					<p class="text-base-content/70 max-w-3xl">
+						{heroDescription}</p>
+
+					<BlogTopicsNavigation class="mb-2" topics={topicsNav} activeTopicSlug={activeTopicSlug} />
 				</div>
-				<p class="text-base-content/70 max-w-3xl">
-					{heroDescription}</p>
 
-				<BlogTopicsNavigation class="mb-2" topics={topicsNav} activeTopicSlug={activeTopicSlug} />
-
-				{#if !posts.length}
+				{#if !hasAnyPosts}
 					<Card>
 						<CardContent class="p-6 text-center">
 							<p class="text-base-content/80">
@@ -88,19 +90,36 @@
 						</CardContent>
 					</Card>
 				{:else}
-					<div class="grid gap-6">
-						<div class="hidden md:block">
-							<BlogPostCardHighlightedPublic post={firstPost} href={postHref(firstPost.slug)} />
-						</div>
-
-						<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-							<div class="md:hidden">
-								<BlogPostCardPublic post={firstPost} href={postHref(firstPost.slug)} />
+					{#if showFeaturedSection}
+						<section class="flex flex-col gap-6" aria-labelledby="blog-featured-heading">
+							<PublicLandingSectionHeading
+								title="Featured Blog"
+								headingId="blog-featured-heading"
+								headingLevel="h2"
+							/>
+							<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+								{#each featuredPosts as post (post.id)}
+									<BlogPostCardPublic post={post} href={postHref(post.slug)} />
+								{/each}
 							</div>
-							{#each restPosts as post (post.id)}
-								<BlogPostCardPublic post={post} href={postHref(post.slug)} />
-							{/each}
-						</div>
+						</section>
+					{/if}
+
+					<section class="flex flex-col gap-6" aria-labelledby="blog-latest-heading">
+						<PublicLandingSectionHeading
+							title="Explore Latest Blog"
+							headingId="blog-latest-heading"
+							headingLevel="h2"
+						/>
+						{#if posts.length}
+							<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+								{#each posts as post (post.id)}
+									<BlogPostCardPublic post={post} href={postHref(post.slug)} />
+								{/each}
+							</div>
+						{:else}
+							<p class="text-base-content/70 text-sm">No additional posts on this page.</p>
+						{/if}
 
 						{#if count > 0}
 							<Pagination
@@ -113,7 +132,7 @@
 								pageSizeOptions={[...BLOG_PUBLIC_LIST_PAGE_SIZE_OPTIONS]}
 							/>
 						{/if}
-					</div>
+					</section>
 				{/if}
 			</section>
 		</SubSectionInnerContainer>

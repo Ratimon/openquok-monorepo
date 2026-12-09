@@ -645,6 +645,7 @@ export class BlogRepository {
 			topicId,
 			skipId,
 			authorId,
+			isFeatured,
 			fetch: customFetch
 		}: {
 			limit: number;
@@ -652,10 +653,11 @@ export class BlogRepository {
 			topicId?: string | null;
 			skipId?: string | null;
 			authorId?: string | null;
+			isFeatured?: boolean | null;
 			fetch?: PublicCmsFetchInput;
 		}
 	): Promise<{ posts: BlogPostProgrammerModel[]; count: number }> {
-		const params: Record<string, string | number> = { limit, skip };
+		const params: Record<string, string | number | boolean> = { limit, skip };
 		if (topicId && topicId !== 'all') {
 			params.topicId = topicId;
 		}
@@ -664,6 +666,9 @@ export class BlogRepository {
 		}
 		if (authorId?.trim()) {
 			params.authorId = authorId.trim();
+		}
+		if (typeof isFeatured === 'boolean') {
+			params.isFeatured = isFeatured;
 		}
 		return withClientErrorFallback(async () => {
 			const { data: dto, ok } = await this.httpGateway.get<GetPublishedBlogPostsResponseDto>(

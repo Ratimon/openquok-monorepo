@@ -387,6 +387,8 @@ export function buildPublishedBlogCacheKey(
         ? `start:${options.range.start}:end:${options.range.end}`
         : "none";
     const authorId = options.authorId ?? "none";
+    const isFeatured =
+        typeof options.isFeatured === "boolean" ? String(options.isFeatured) : "none";
     return [
         prefix,
         `limit:${limit}`,
@@ -398,6 +400,7 @@ export function buildPublishedBlogCacheKey(
         `sortOrder:${sortOrder}`,
         `range:${range}`,
         `authorId:${authorId}`,
+        `isFeatured:${isFeatured}`,
     ].join(":");
 }
 

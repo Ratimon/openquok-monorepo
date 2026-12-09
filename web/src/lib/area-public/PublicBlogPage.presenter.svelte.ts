@@ -1,6 +1,9 @@
 import type { PublicBlogOverviewVm, BlogPostPublicViewModel, BlogTopicPublicViewModel } from '$lib/blogs/index';
 import type { GetBlogPresenter } from '$lib/blogs/GetBlog.presenter.svelte';
-import { BLOG_PUBLIC_LIST_DEFAULT_PAGE_SIZE } from '$lib/blogs/utils';
+import {
+	BLOG_PUBLIC_FEATURED_SECTION_MAX,
+	BLOG_PUBLIC_LIST_DEFAULT_PAGE_SIZE
+} from '$lib/blogs/utils';
 
 export class PublicBlogPagePresenter {
 	public postsVm: BlogPostPublicViewModel[] = $state([]);
@@ -29,6 +32,7 @@ export class PublicBlogPagePresenter {
 		authorId?: string | null;
 	}): Promise<{
 		posts: BlogPostPublicViewModel[];
+		featuredPosts: BlogPostPublicViewModel[];
 		count: number;
 		topics: BlogTopicPublicViewModel[];
 		page: number;
@@ -38,16 +42,30 @@ export class PublicBlogPagePresenter {
 	}> {
 		const skip = (page - 1) * itemsPerPage;
 
-		const { posts, count, topics }: PublicBlogOverviewVm = await this.getBlogPresenter.loadPublishedBlogOverviewVm({
-			fetch,
-			limit: itemsPerPage,
-			skip,
-			topicId,
-			authorId: authorId ?? null
-		});
+		const [overview, featuredPosts] = await Promise.all([
+			this.getBlogPresenter.loadPublishedBlogOverviewVm({
+				fetch,
+				limit: itemsPerPage,
+				skip,
+				topicId,
+				authorId: authorId ?? null,
+				isFeatured: false
+			}),
+			page === 1
+				? this.getBlogPresenter.loadPublishedBlogFeaturedPostsVm({
+						fetch,
+						limit: BLOG_PUBLIC_FEATURED_SECTION_MAX,
+						topicId,
+						authorId: authorId ?? null
+					})
+				: Promise.resolve([] as BlogPostPublicViewModel[])
+		]);
+
+		const { posts, count, topics }: PublicBlogOverviewVm = overview;
 
 		return {
 			posts,
+			featuredPosts,
 			count,
 			topics,
 			page,
@@ -75,6 +93,7 @@ export class PublicBlogPagePresenter {
 		authorId?: string | null;
 	}): Promise<{
 		posts: BlogPostPublicViewModel[];
+		featuredPosts: BlogPostPublicViewModel[];
 		count: number;
 		topics: BlogTopicPublicViewModel[];
 		page: number;

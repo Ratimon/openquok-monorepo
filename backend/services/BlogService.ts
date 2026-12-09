@@ -142,6 +142,7 @@ export class BlogService {
             sortByOrder: options.sortByOrder ?? false,
             range: options.range ?? null,
             authorId: options.authorId ?? null,
+            isFeatured: options.isFeatured ?? null,
         };
 
         const cacheKey = buildPublishedBlogCacheKey(normalizedOptions, CACHE_KEYS.BLOG_PUBLISHED);

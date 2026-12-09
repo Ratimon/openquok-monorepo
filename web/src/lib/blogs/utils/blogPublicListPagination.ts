@@ -1,4 +1,6 @@
 export const BLOG_PUBLIC_LIST_DEFAULT_PAGE_SIZE = 12;
+/** Max featured posts on the public blog index (first page only). */
+export const BLOG_PUBLIC_FEATURED_SECTION_MAX = 12;
 export const BLOG_PUBLIC_LIST_PAGE_SIZE_OPTIONS = [6, 12, 24] as const;
 export const BLOG_PUBLIC_LIST_MAX_PAGE_SIZE = 100;
 

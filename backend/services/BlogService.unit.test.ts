@@ -182,6 +182,7 @@ describe("BlogService", () => {
             sortByOrder: false,
             range: null,
             authorId: null,
+            isFeatured: null,
         };
 
         it("returns postsResult and countResult from repository when no cache", async () => {

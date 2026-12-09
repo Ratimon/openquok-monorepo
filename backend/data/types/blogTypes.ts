@@ -113,6 +113,8 @@ export interface PublishedBlogPostsFilterOptions {
     sortByOrder?: boolean | null;
     range?: { start: number; end: number } | null;
     authorId?: string | null;
+    /** When set, restrict to featured (`true`) or non-featured (`false`) posts. */
+    isFeatured?: boolean | null;
 }
 
 /** Filter options for admin blog posts list (all posts, no published/approved filter). */

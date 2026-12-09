@@ -366,6 +366,7 @@ export class BlogController {
                 sortByOrder: opts.sortByOrder ?? false,
                 range: opts.range ?? null,
                 authorId: opts.authorId ?? null,
+                isFeatured: opts.isFeatured ?? null,
             });
             if (!result) {
                 res.status(404).json({

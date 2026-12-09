@@ -109,6 +109,7 @@ export interface ParsedPublishedBlogPostsQuery extends Record<string, unknown> {
     sortByOrder?: boolean | null;
     range?: { start: number; end: number } | null;
     authorId?: string | null;
+    isFeatured?: boolean | null;
 }
 
 const combineParsers = (...parserSets: QueryParseRules[]): QueryParseRules =>
@@ -118,7 +119,11 @@ const CommonQueryParsers = {
     pagination: { limit: QueryParsers.number, skipId: QueryParsers.string },
     skip: { skip: QueryParsers.number },
     search: { searchTerm: QueryParsers.string },
-    blogFiltering: { topicId: QueryParsers.string, authorId: QueryParsers.string },
+    blogFiltering: {
+        topicId: QueryParsers.string,
+        authorId: QueryParsers.string,
+        isFeatured: QueryParsers.boolean,
+    },
     sorting: { sortByKey: QueryParsers.string, sortByOrder: QueryParsers.boolean },
     range: { range: QueryParsers.json<{ start: number; end: number }> },
 };

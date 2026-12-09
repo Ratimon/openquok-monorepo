@@ -105,13 +105,13 @@ function resolveOrderKey(
 
 type PublishedBlogPostsListFilterOptions = Pick<
     PublishedBlogPostsFilterOptions,
-    "topicId" | "searchTerm" | "skipId" | "authorId"
+    "topicId" | "searchTerm" | "skipId" | "authorId" | "isFeatured"
 >;
 
 /** Applies shared list filters for published blog post queries (count + paginated select). */
 function applyPublishedBlogPostsListFilters<Q extends { eq: Function; textSearch: Function; not: Function }>(
     query: Q,
-    { topicId, searchTerm, skipId, authorId }: PublishedBlogPostsListFilterOptions
+    { topicId, searchTerm, skipId, authorId, isFeatured }: PublishedBlogPostsListFilterOptions
 ): Q {
     let next = query;
     if (topicId && topicId !== "all") {
@@ -125,6 +125,9 @@ function applyPublishedBlogPostsListFilters<Q extends { eq: Function; textSearch
     }
     if (authorId) {
         next = next.eq("user_id", authorId) as Q;
+    }
+    if (typeof isFeatured === "boolean") {
+        next = next.eq("is_featured", isFeatured) as Q;
     }
     return next;
 }
@@ -224,6 +227,7 @@ export class BlogRepository {
             sortByOrder,
             range,
             authorId,
+            isFeatured,
         } = options;
 
         let query = applyPublishedBlogPostsListFilters(
@@ -234,7 +238,7 @@ export class BlogRepository {
                     is_user_published: true,
                     is_admin_approved: true,
                 }),
-            { topicId, searchTerm, skipId, authorId }
+            { topicId, searchTerm, skipId, authorId, isFeatured }
         );
 
         const orderKey = resolveOrderKey(sortByKey ?? undefined, "published_at", ALLOWED_PUBLISHED_POST_SORT_KEYS);
@@ -259,7 +263,7 @@ export class BlogRepository {
                             is_user_published: true,
                             is_admin_approved: true,
                         }),
-                    { topicId, searchTerm, skipId, authorId }
+                    { topicId, searchTerm, skipId, authorId, isFeatured }
                 );
 
                 if (countError) {
