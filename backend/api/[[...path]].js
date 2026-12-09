@@ -10121,6 +10121,7 @@ function buildPublishedBlogCacheKey(options2, prefix = "blog:published:blog") {
   const sortOrder = options2.sortByOrder ? "asc" : "desc";
   const range = options2.range ? `start:${options2.range.start}:end:${options2.range.end}` : "none";
   const authorId = options2.authorId ?? "none";
+  const isFeatured = typeof options2.isFeatured === "boolean" ? String(options2.isFeatured) : "none";
   return [
     prefix,
     `limit:${limit}`,
@@ -10131,7 +10132,8 @@ function buildPublishedBlogCacheKey(options2, prefix = "blog:published:blog") {
     `sortBy:${sortBy}`,
     `sortOrder:${sortOrder}`,
     `range:${range}`,
-    `authorId:${authorId}`
+    `authorId:${authorId}`,
+    `isFeatured:${isFeatured}`
   ].join(":");
 }
 function buildAdminBlogCacheKey(options2, prefix = "blog:admin:list") {
@@ -11506,7 +11508,7 @@ function resolveOrderKey(candidate, fallback, allowlist) {
   if (!key) return fallback;
   return allowlist.has(key) ? key : fallback;
 }
-function applyPublishedBlogPostsListFilters(query, { topicId, searchTerm, skipId, authorId }) {
+function applyPublishedBlogPostsListFilters(query, { topicId, searchTerm, skipId, authorId, isFeatured }) {
   let next = query;
   if (topicId && topicId !== "all") {
     next = next.eq("topic_id", topicId);
@@ -11519,6 +11521,9 @@ function applyPublishedBlogPostsListFilters(query, { topicId, searchTerm, skipId
   }
   if (authorId) {
     next = next.eq("user_id", authorId);
+  }
+  if (typeof isFeatured === "boolean") {
+    next = next.eq("is_featured", isFeatured);
   }
   return next;
 }
@@ -11638,14 +11643,15 @@ var init_BlogRepository = __esm({
           sortByKey,
           sortByOrder,
           range,
-          authorId
+          authorId,
+          isFeatured
         } = options2;
         let query = applyPublishedBlogPostsListFilters(
           this.supabase.from(TABLE_NAME_BLOG_POSTS).select(SELECT_BLOG_POST, { count: "exact" }).match({
             is_user_published: true,
             is_admin_approved: true
           }),
-          { topicId, searchTerm, skipId, authorId }
+          { topicId, searchTerm, skipId, authorId, isFeatured }
         );
         const orderKey = resolveOrderKey(sortByKey ?? void 0, "published_at", ALLOWED_PUBLISHED_POST_SORT_KEYS);
         query = query.order(orderKey, { ascending: sortByOrder ?? false });
@@ -11662,7 +11668,7 @@ var init_BlogRepository = __esm({
                 is_user_published: true,
                 is_admin_approved: true
               }),
-              { topicId, searchTerm, skipId, authorId }
+              { topicId, searchTerm, skipId, authorId, isFeatured }
             );
             if (countError) {
               throw new DatabaseError(`Error counting published blog posts: ${countError.message}`, {
@@ -20215,7 +20221,8 @@ var init_BlogService = __esm({
           sortByKey: options2.sortByKey ?? "published_at",
           sortByOrder: options2.sortByOrder ?? false,
           range: options2.range ?? null,
-          authorId: options2.authorId ?? null
+          authorId: options2.authorId ?? null,
+          isFeatured: options2.isFeatured ?? null
         };
         const cacheKey = buildPublishedBlogCacheKey(normalizedOptions, CACHE_KEYS7.BLOG_PUBLISHED);
         const factory = async () => {
@@ -22393,5992 +22400,6 @@ var init_ConfigService = __esm({
         await this.cacheInvalidator.invalidateKey(CACHE_KEYS11.BLOG_INFORMATION);
       }
     };
-  }
-});
-
-// utils/content/htmlToPlain.ts
-function htmlToPlainText(html) {
-  if (!html) return "";
-  return html.replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "").replace(/<style[\s\S]*?>[\s\S]*?<\/style>/gi, "").replace(/<a\b[^>]*\bhref=["']([^"']+)["'][^>]*>[\s\S]*?<\/a>/gi, "$1").replace(/<a\b[^>]*>[\s\S]*?<\/a>/gi, "").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(?:p|div|li|h[1-6])>/gi, "\n").replace(/<[^>]+>/g, "").replace(/[ \t]+\n/g, "\n").replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
-}
-var init_htmlToPlain = __esm({
-  "utils/content/htmlToPlain.ts"() {
-  }
-});
-
-// utils/content/stripComposerBodyForEditor.ts
-function looksLikeHtml(value) {
-  return COMPOSER_HTML_TAG_RE.test(value);
-}
-function decodeBasicHtmlEntities(text) {
-  return text.replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&quot;/gi, '"').replace(/&#39;/gi, "'");
-}
-function collapseComposerWhitespace(text) {
-  return text.replace(/[ \t]+\n/g, "\n").replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
-}
-function sanitizeComposerHtml(html, options2) {
-  if (!html.trim()) return "";
-  if (!looksLikeHtml(html)) {
-    return html;
-  }
-  const allowedTags = options2?.inlineImages ? /* @__PURE__ */ new Set([...ALLOWED_COMPOSER_HTML_TAGS, "img"]) : ALLOWED_COMPOSER_HTML_TAGS;
-  let out = html.replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "").replace(/<style[\s\S]*?>[\s\S]*?<\/style>/gi, "").replace(/\s+on\w+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "").replace(/<(iframe|object|embed|form|input|meta|link)\b[^>]*>[\s\S]*?<\/\1>/gi, "").replace(/<(iframe|object|embed|form|input|meta|link)\b[^>]*\/?>/gi, "");
-  out = out.replace(/<\/?([a-z][a-z0-9]*)\b[^>]*>/gi, (match, tagName) => {
-    const tag = tagName.toLowerCase();
-    return allowedTags.has(tag) ? match : "";
-  });
-  return out.replace(/\s+href\s*=\s*(?=\s|>)/gi, "");
-}
-function htmlToMarkdown(html) {
-  if (!html.trim()) return "";
-  if (!looksLikeHtml(html)) return html.trim();
-  let s = html.replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "").replace(/<style[\s\S]*?>[\s\S]*?<\/style>/gi, "");
-  s = s.replace(/<br\s*\/?>/gi, "\n");
-  s = s.replace(/<\/p>\s*<p[^>]*>/gi, "\n\n");
-  s = s.replace(/<\/div>\s*<div[^>]*>/gi, "\n\n");
-  s = s.replace(/<h([1-3])[^>]*>([\s\S]*?)<\/h\1>/gi, (_, level, inner) => {
-    const hashes = "#".repeat(Number(level));
-    return `
-
-${hashes} ${inner.trim()}
-
-`;
-  });
-  s = s.replace(/<li[^>]*>/gi, "\n- ");
-  s = s.replace(/<\/li>/gi, "");
-  s = s.replace(/<\/?[uo]l[^>]*>/gi, "\n");
-  s = s.replace(/<(?:strong|b)>([\s\S]*?)<\/(?:strong|b)>/gi, "**$1**");
-  s = s.replace(/<(?:em|i)>([\s\S]*?)<\/(?:em|i)>/gi, "*$1*");
-  s = s.replace(/<a[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, "[$2]($1)");
-  s = s.replace(/<code>([\s\S]*?)<\/code>/gi, "`$1`");
-  s = s.replace(/<\/p>/gi, "\n\n");
-  s = s.replace(/<p[^>]*>/gi, "");
-  s = s.replace(/<[^>]+>/g, "");
-  s = decodeBasicHtmlEntities(s);
-  return collapseComposerWhitespace(s);
-}
-function stripComposerBodyForEditor(editor2, html, options2) {
-  const raw = typeof html === "string" ? html : "";
-  if (!raw.trim()) return "";
-  let out;
-  switch (editor2) {
-    case "none":
-    case "normal":
-      out = htmlToPlainText(raw);
-      break;
-    case "markdown":
-      out = htmlToMarkdown(raw);
-      break;
-    case "html":
-      out = sanitizeComposerHtml(raw, options2);
-      break;
-    default:
-      out = htmlToPlainText(raw);
-      break;
-  }
-  if (options2?.trim === false) return out;
-  return out.trim();
-}
-var COMPOSER_HTML_TAG_RE, ALLOWED_COMPOSER_HTML_TAGS;
-var init_stripComposerBodyForEditor = __esm({
-  "utils/content/stripComposerBodyForEditor.ts"() {
-    init_htmlToPlain();
-    COMPOSER_HTML_TAG_RE = /<[a-z][\s\S]*>/i;
-    ALLOWED_COMPOSER_HTML_TAGS = /* @__PURE__ */ new Set([
-      "p",
-      "br",
-      "strong",
-      "b",
-      "em",
-      "i",
-      "u",
-      "a",
-      "h1",
-      "h2",
-      "h3",
-      "ul",
-      "ol",
-      "li",
-      "blockquote",
-      "code",
-      "pre"
-    ]);
-  }
-});
-
-// errors/ProviderIntegrationErrors.ts
-var ProviderAccessTokenExpiredError;
-var init_ProviderIntegrationErrors = __esm({
-  "errors/ProviderIntegrationErrors.ts"() {
-    ProviderAccessTokenExpiredError = class extends Error {
-      name = "ProviderAccessTokenExpiredError";
-      constructor(message = "Provider rejected access token; refresh and retry") {
-        super(message);
-        Object.setPrototypeOf(this, new.target.prototype);
-      }
-    };
-  }
-});
-
-// errors/metaGraphTokenError.ts
-function throwIfMetaGraphInvalidAccessToken(json) {
-  const e = json.error;
-  if (!e) return;
-  const code = e.code;
-  const sub = e.error_subcode;
-  if (code === 190 || code === 102 || sub === 463) {
-    throw new ProviderAccessTokenExpiredError(e.message);
-  }
-}
-var init_metaGraphTokenError = __esm({
-  "errors/metaGraphTokenError.ts"() {
-    init_ProviderIntegrationErrors();
-  }
-});
-
-// integrations/providers/facebook/metaGraphApiVersion.ts
-var META_GRAPH_API_VERSION;
-var init_metaGraphApiVersion = __esm({
-  "integrations/providers/facebook/metaGraphApiVersion.ts"() {
-    META_GRAPH_API_VERSION = "v26.0";
-  }
-});
-
-// integrations/providers/meta/metaGraphApi.ts
-function normalizeMetaGraphApiVersion(raw) {
-  const trimmed = raw.trim();
-  if (!trimmed) return "v26.0";
-  return trimmed.startsWith("v") ? trimmed : `v${trimmed}`;
-}
-function metaGraphApiVersion() {
-  return normalizeMetaGraphApiVersion(META_GRAPH_API_VERSION);
-}
-function metaFacebookGraphRoot() {
-  return `https://graph.facebook.com/${metaGraphApiVersion()}`;
-}
-function metaInstagramGraphRoot() {
-  return `https://graph.instagram.com/${metaGraphApiVersion()}`;
-}
-function metaFacebookOAuthDialogUrl() {
-  return `https://www.facebook.com/${metaGraphApiVersion()}/dialog/oauth`;
-}
-var init_metaGraphApi = __esm({
-  "integrations/providers/meta/metaGraphApi.ts"() {
-    init_metaGraphApiVersion();
-  }
-});
-
-// integrations/providers/facebook/facebookGraphPublish.ts
-function extractMedia(settings) {
-  if (!settings || typeof settings !== "object") return [];
-  const media = settings.media;
-  if (Array.isArray(media)) {
-    return media.filter((m) => !!m && typeof m.path === "string" && m.path.length > 0);
-  }
-  const items = media?.items;
-  if (Array.isArray(items)) {
-    return items.filter((m) => !!m && typeof m.path === "string" && m.path.length > 0);
-  }
-  return [];
-}
-function resolvePublicMediaUrl(path7) {
-  const raw = path7.trim();
-  if (!raw) throw new Error("Media path is empty");
-  if (raw.startsWith("http://") || raw.startsWith("https://")) return raw;
-  const url = publicUrlForObjectKey(raw);
-  if (!url) {
-    throw new Error(
-      "Cannot build a public media URL for Facebook (set STORAGE_R2_PUBLIC_BASE_URL for R2, or use full https:// URLs)"
-    );
-  }
-  return url;
-}
-function isMp4Path(path7) {
-  return path7.toLowerCase().includes(".mp4") || path7.toLowerCase().includes("mp4");
-}
-async function graphPostJson(url, body, label) {
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body)
-  });
-  const json = await res.json();
-  throwIfMetaGraphInvalidAccessToken(json);
-  if (json.error?.message) {
-    throw new Error(`${label}: ${json.error.message}`);
-  }
-  return json;
-}
-function isPlainObject2(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-function resolveFacebookLinkFromSettings(settings) {
-  if (!isPlainObject2(settings)) return void 0;
-  const readUrl = (source) => {
-    const url = source.url;
-    if (typeof url === "string" && url.trim()) return url.trim();
-    return void 0;
-  };
-  const providerSettings = settings.providerSettings;
-  if (isPlainObject2(providerSettings)) {
-    const flat = readUrl(providerSettings);
-    if (flat) return flat;
-    const facebook = providerSettings.facebook;
-    if (isPlainObject2(facebook)) {
-      const nested = readUrl(facebook);
-      if (nested) return nested;
-    }
-  }
-  if (isPlainObject2(settings.facebook)) {
-    return readUrl(settings.facebook);
-  }
-  return readUrl(settings);
-}
-function readLinkFromSettings(settings) {
-  return resolveFacebookLinkFromSettings(settings);
-}
-async function publishFacebookPagePost(pageId, accessToken2, postDetails) {
-  const message = stripComposerBodyForEditor("normal", postDetails.message ?? "");
-  const media = extractMedia(postDetails.settings).map((m) => ({
-    ...m,
-    path: resolvePublicMediaUrl(m.path)
-  }));
-  const link = readLinkFromSettings(postDetails.settings);
-  const enc = encodeURIComponent(accessToken2);
-  if (media.length > 0 && isMp4Path(media[0].path)) {
-    const videoJson = await graphPostJson(
-      `${metaFacebookGraphRoot()}/${pageId}/videos?access_token=${enc}&fields=id,permalink_url`,
-      {
-        file_url: media[0].path,
-        description: message,
-        published: true
-      },
-      "Facebook video upload"
-    );
-    const videoId = String(videoJson.id ?? "");
-    const permalink = String(videoJson.permalink_url ?? `https://www.facebook.com/reel/${videoId}`);
-    return {
-      id: postDetails.id,
-      postId: videoId,
-      status: "success",
-      releaseURL: permalink
-    };
-  }
-  const uploadPhotos = media.length === 0 ? [] : await Promise.all(
-    media.map(async (item) => {
-      const photoJson = await graphPostJson(
-        `${metaFacebookGraphRoot()}/${pageId}/photos?access_token=${enc}`,
-        { url: item.path, published: false },
-        "Facebook photo upload"
-      );
-      return { media_fbid: String(photoJson.id ?? "") };
-    })
-  );
-  const feedBody = {
-    message,
-    published: true,
-    ...uploadPhotos.length ? { attached_media: uploadPhotos } : {},
-    ...link ? { link } : {}
-  };
-  const feedJson = await graphPostJson(
-    `${metaFacebookGraphRoot()}/${pageId}/feed?access_token=${enc}&fields=id,permalink_url`,
-    feedBody,
-    "Facebook feed publish"
-  );
-  return {
-    id: postDetails.id,
-    postId: String(feedJson.id ?? ""),
-    status: "success",
-    releaseURL: String(feedJson.permalink_url ?? "")
-  };
-}
-async function publishFacebookComment(replyToId, accessToken2, postDetails) {
-  const message = stripComposerBodyForEditor("normal", postDetails.message ?? "");
-  const media = extractMedia(postDetails.settings);
-  const enc = encodeURIComponent(accessToken2);
-  const body = { message };
-  if (media.length > 0) {
-    body.attachment_url = resolvePublicMediaUrl(media[0].path);
-  }
-  const json = await graphPostJson(
-    `${metaFacebookGraphRoot()}/${replyToId}/comments?access_token=${enc}&fields=id,permalink_url`,
-    body,
-    "Facebook comment"
-  );
-  return {
-    id: postDetails.id,
-    postId: String(json.id ?? ""),
-    status: "success",
-    releaseURL: String(json.permalink_url ?? "")
-  };
-}
-var init_facebookGraphPublish = __esm({
-  "integrations/providers/facebook/facebookGraphPublish.ts"() {
-    init_MediaRepository();
-    init_stripComposerBodyForEditor();
-    init_metaGraphTokenError();
-    init_metaGraphApi();
-  }
-});
-
-// integrations/providers/facebook/facebookGraphStoryPublish.ts
-function isPlainObject3(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-function extractMedia2(settings) {
-  if (!settings || typeof settings !== "object") return [];
-  const media = settings.media;
-  if (Array.isArray(media)) {
-    return media.filter((m) => !!m && typeof m.path === "string" && m.path.length > 0);
-  }
-  const items = media?.items;
-  if (Array.isArray(items)) {
-    return items.filter((m) => !!m && typeof m.path === "string" && m.path.length > 0);
-  }
-  return [];
-}
-function resolvePublicMediaUrl2(path7) {
-  const raw = path7.trim();
-  if (!raw) throw new Error("Media path is empty");
-  if (raw.startsWith("http://") || raw.startsWith("https://")) return raw;
-  const url = publicUrlForObjectKey(raw);
-  if (!url) {
-    throw new Error(
-      "Cannot build a public media URL for Facebook (set STORAGE_R2_PUBLIC_BASE_URL for R2, or use full https:// URLs)"
-    );
-  }
-  return url;
-}
-function isMp4Path2(path7) {
-  return path7.toLowerCase().includes(".mp4") || path7.toLowerCase().includes("mp4");
-}
-function sleepMs(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-async function graphPostJson2(url, body, label) {
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body)
-  });
-  const json = await res.json();
-  throwIfMetaGraphInvalidAccessToken(json);
-  if (json.error?.message) {
-    throw new Error(`${label}: ${json.error.message}`);
-  }
-  return json;
-}
-async function graphGetJson(url, label) {
-  const res = await fetch(url);
-  const json = await res.json();
-  throwIfMetaGraphInvalidAccessToken(json);
-  if (json.error?.message) {
-    throw new Error(`${label}: ${json.error.message}`);
-  }
-  return json;
-}
-function storyReleaseUrl(storyId) {
-  return `https://www.facebook.com/stories/${storyId}`;
-}
-function readFacebookPostType(settings) {
-  if (!isPlainObject3(settings)) return "post";
-  let source = { ...settings };
-  const providerSettings = settings.providerSettings;
-  if (isPlainObject3(providerSettings)) {
-    const { facebook: facebookBucket, ...flatProviderSettings } = providerSettings;
-    source = { ...source, ...flatProviderSettings };
-    if (isPlainObject3(facebookBucket)) {
-      source = { ...source, ...facebookBucket };
-    }
-  } else if (isPlainObject3(settings.facebook)) {
-    source = { ...source, ...settings.facebook };
-  }
-  if (source.postType === "story" || source.post_type === "story") return "story";
-  return "post";
-}
-async function uploadStoryPhoto(pageId, accessToken2, mediaUrl) {
-  const enc = encodeURIComponent(accessToken2);
-  const photoJson = await graphPostJson2(
-    `${metaFacebookGraphRoot()}/${pageId}/photos?access_token=${enc}`,
-    { url: mediaUrl, published: false },
-    "Facebook story photo upload"
-  );
-  const photoId = String(photoJson.id ?? "");
-  if (!photoId) {
-    throw new Error("Facebook story photo upload did not return a photo id");
-  }
-  const storyJson = await graphPostJson2(
-    `${metaFacebookGraphRoot()}/${pageId}/photo_stories?access_token=${enc}`,
-    { photo_id: photoId },
-    "Facebook photo story publish"
-  );
-  const storyId = String(storyJson.post_id ?? storyJson.id ?? photoId);
-  return storyId;
-}
-async function startStoryVideoUpload(pageId, accessToken2) {
-  const enc = encodeURIComponent(accessToken2);
-  const startJson = await graphPostJson2(
-    `${metaFacebookGraphRoot()}/${pageId}/video_stories?upload_phase=start&access_token=${enc}`,
-    {},
-    "Facebook video story start"
-  );
-  const videoId = String(startJson.video_id ?? "");
-  const uploadUrl = String(startJson.upload_url ?? "");
-  if (!videoId || !uploadUrl) {
-    throw new Error("Facebook video story start did not return video_id and upload_url");
-  }
-  return { videoId, uploadUrl };
-}
-async function uploadStoryVideoFile(uploadUrl, mediaUrl) {
-  const res = await fetch(uploadUrl, {
-    method: "POST",
-    body: new URLSearchParams({ file_url: mediaUrl })
-  });
-  const json = await res.json();
-  throwIfMetaGraphInvalidAccessToken(json);
-  if (json.error?.message) {
-    throw new Error(`Facebook video story file upload: ${json.error.message}`);
-  }
-  if (!res.ok && json.success !== true) {
-    throw new Error(`Facebook video story file upload failed (HTTP ${res.status})`);
-  }
-}
-function isFacebookVideoReady(status) {
-  if (!status || typeof status !== "object") return false;
-  const s = status;
-  if (s.uploading_phase === "complete" || s.uploading_phase === "upload_complete") return true;
-  if (s.processing_phase === "complete" || s.processing_phase === "ready") return true;
-  if (s.video_status === "ready" || s.video_status === "upload_complete") return true;
-  return false;
-}
-async function waitForFacebookVideoReady(videoId, accessToken2, deadlineMs) {
-  const enc = encodeURIComponent(accessToken2);
-  const deadline = Date.now() + deadlineMs;
-  while (Date.now() < deadline) {
-    const json = await graphGetJson(
-      `${metaFacebookGraphRoot()}/${videoId}?fields=status&access_token=${enc}`,
-      "Facebook video story status"
-    );
-    if (isFacebookVideoReady(json.status)) {
-      return;
-    }
-    await sleepMs(STORY_VIDEO_POLL_INTERVAL_MS);
-  }
-  throw new Error("Facebook video story processing timed out");
-}
-async function finishStoryVideo(pageId, accessToken2, videoId) {
-  const enc = encodeURIComponent(accessToken2);
-  const finishJson = await graphPostJson2(
-    `${metaFacebookGraphRoot()}/${pageId}/video_stories?upload_phase=finish&video_id=${encodeURIComponent(videoId)}&access_token=${enc}`,
-    {},
-    "Facebook video story finish"
-  );
-  return String(finishJson.post_id ?? finishJson.id ?? videoId);
-}
-async function publishStoryVideo(pageId, accessToken2, mediaUrl) {
-  const { videoId, uploadUrl } = await startStoryVideoUpload(pageId, accessToken2);
-  await uploadStoryVideoFile(uploadUrl, mediaUrl);
-  await waitForFacebookVideoReady(videoId, accessToken2, STORY_VIDEO_DEADLINE_MS);
-  return finishStoryVideo(pageId, accessToken2, videoId);
-}
-async function publishFacebookPageStories(pageId, accessToken2, postDetails) {
-  const media = extractMedia2(postDetails.settings).map((m) => ({
-    ...m,
-    path: resolvePublicMediaUrl2(m.path)
-  }));
-  if (media.length === 0) {
-    throw new Error("Story should have at least one media");
-  }
-  let lastStoryId = "";
-  let publishedCount = 0;
-  try {
-    for (const item of media) {
-      if (isMp4Path2(item.path)) {
-        lastStoryId = await publishStoryVideo(pageId, accessToken2, item.path);
-      } else {
-        lastStoryId = await uploadStoryPhoto(pageId, accessToken2, item.path);
-      }
-      publishedCount += 1;
-    }
-  } catch (error) {
-    if (publishedCount > 0) {
-      throw new Error(STORY_PARTIAL_PUBLISH_WARNING);
-    }
-    throw error;
-  }
-  return {
-    id: postDetails.id,
-    postId: lastStoryId,
-    status: "success",
-    releaseURL: storyReleaseUrl(lastStoryId)
-  };
-}
-var STORY_VIDEO_POLL_INTERVAL_MS, STORY_VIDEO_DEADLINE_MS, STORY_PARTIAL_PUBLISH_WARNING;
-var init_facebookGraphStoryPublish = __esm({
-  "integrations/providers/facebook/facebookGraphStoryPublish.ts"() {
-    init_MediaRepository();
-    init_metaGraphTokenError();
-    init_metaGraphApi();
-    STORY_VIDEO_POLL_INTERVAL_MS = 1e4;
-    STORY_VIDEO_DEADLINE_MS = 8 * 60 * 1e3;
-    STORY_PARTIAL_PUBLISH_WARNING = "Publishing may have partially completed. One or more Facebook Stories may already be live. Check your Page before retrying.";
-  }
-});
-function facebookPageAnalyticsMetricLabel(metricName) {
-  switch (metricName) {
-    case "page_total_media_view_unique":
-      return "Page views";
-    case "page_media_view":
-      return "Content views";
-    case "page_post_engagements":
-      return "Posts Engagement";
-    case "page_daily_follows":
-      return "Page followers";
-    case "page_video_views":
-      return "Videos views";
-    default:
-      return metricName;
-  }
-}
-function mapFacebookPageInsightsResponse(json) {
-  if (json.error) {
-    throw new Error(json.error.message ?? "Facebook Page insights request failed");
-  }
-  const byMetric = /* @__PURE__ */ new Map();
-  for (const d of json.data ?? []) {
-    const metricName = d.name ?? "";
-    if (!metricName || byMetric.has(metricName)) continue;
-    byMetric.set(metricName, {
-      label: facebookPageAnalyticsMetricLabel(metricName),
-      percentageChange: 0,
-      data: (d.values ?? []).map((v) => ({
-        total: String(v.value ?? 0),
-        date: dayjs6__default.default(v.end_time).format("YYYY-MM-DD")
-      }))
-    });
-  }
-  return [...byMetric.values()];
-}
-function mapFacebookPostInsightsResponse(json, today) {
-  if (json.error) {
-    throw new Error(json.error.message ?? "Facebook post insights request failed");
-  }
-  const byMetric = /* @__PURE__ */ new Map();
-  for (const metric of json.data ?? []) {
-    const metricName = metric.name ?? "";
-    if (!metricName || byMetric.has(metricName)) continue;
-    const value = metric.values?.[0]?.value;
-    if (value === void 0) continue;
-    let label = "";
-    let total = "";
-    switch (metricName) {
-      case "post_total_media_view_unique":
-        label = "Views";
-        total = String(value);
-        break;
-      case "post_clicks":
-        label = "Clicks";
-        total = String(value);
-        break;
-      case "post_clicks_by_type":
-        if (typeof value === "object") {
-          label = "Clicks by Type";
-          total = String(Object.values(value).reduce((sum, v) => sum + Number(v), 0));
-        }
-        break;
-      case "post_reactions_by_type_total":
-        if (typeof value === "object") {
-          label = "Reactions";
-          total = String(Object.values(value).reduce((sum, v) => sum + Number(v), 0));
-        }
-        break;
-    }
-    if (label) {
-      byMetric.set(metricName, { label, percentageChange: 0, data: [{ total, date: today }] });
-    }
-  }
-  return dedupeAnalyticsDataByLabel([...byMetric.values()]);
-}
-function dedupeAnalyticsDataByLabel(rows) {
-  const byLabel = /* @__PURE__ */ new Map();
-  for (const row of rows) {
-    const key = row.label.trim();
-    if (!key || byLabel.has(key)) continue;
-    byLabel.set(key, row);
-  }
-  return [...byLabel.values()];
-}
-var FACEBOOK_INSIGHTS_GRAPH, FACEBOOK_PAGE_ANALYTICS_METRICS, FACEBOOK_POST_ANALYTICS_METRICS;
-var init_facebookInsightsAnalytics = __esm({
-  "integrations/providers/facebook/facebookInsightsAnalytics.ts"() {
-    init_metaGraphApi();
-    FACEBOOK_INSIGHTS_GRAPH = metaFacebookGraphRoot();
-    FACEBOOK_PAGE_ANALYTICS_METRICS = [
-      "page_total_media_view_unique",
-      "page_media_view",
-      "page_post_engagements",
-      "page_daily_follows",
-      "page_video_views"
-    ].join(",");
-    FACEBOOK_POST_ANALYTICS_METRICS = [
-      "post_total_media_view_unique",
-      "post_reactions_by_type_total",
-      "post_clicks",
-      "post_clicks_by_type"
-    ].join(",");
-  }
-});
-
-// utils/ids/makeId.ts
-var makeId;
-var init_makeId = __esm({
-  "utils/ids/makeId.ts"() {
-    makeId = (length) => {
-      let text = "";
-      const possible = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-      for (let i = 0; i < length; i += 1) {
-        text += possible.charAt(Math.floor(Math.random() * possible.length));
-      }
-      return text;
-    };
-  }
-});
-
-// integrations/utils/oauthFrontendOrigin.ts
-function normalizeOAuthOriginInput(raw) {
-  return String(raw).trim().replace(/\/+$/, "");
-}
-function oauthFrontendOrigin() {
-  const raw = config.server?.frontendDomainUrl ?? "http://localhost:5173";
-  let candidate = normalizeOAuthOriginInput(raw);
-  if (!/^https?:\/\//i.test(candidate)) {
-    candidate = `https://${candidate}`;
-  }
-  try {
-    const u = new URL(candidate);
-    if (u.protocol === "https:") {
-      return u.origin;
-    }
-    return `https://redirectmeto.com/${u.origin}`;
-  } catch {
-    return candidate.toLowerCase().startsWith("https") ? candidate : `https://redirectmeto.com/${raw}`;
-  }
-}
-var init_oauthFrontendOrigin = __esm({
-  "integrations/utils/oauthFrontendOrigin.ts"() {
-    init_GlobalConfig();
-  }
-});
-
-// integrations/utils/oauthFrontendCallbackPath.ts
-function oauthFrontendSocialCallbackPath(provider) {
-  return `/integration/oauth/${encodeURIComponent(provider)}`;
-}
-var init_oauthFrontendCallbackPath = __esm({
-  "integrations/utils/oauthFrontendCallbackPath.ts"() {
-  }
-});
-function facebookOAuth() {
-  return config.integrations.facebook;
-}
-function facebookRedirectUri() {
-  return `${oauthFrontendOrigin()}${oauthFrontendSocialCallbackPath("facebook")}`;
-}
-function normalizePageRow(page) {
-  return {
-    id: page.id,
-    name: page.name ?? page.username ?? page.id,
-    pictureUrl: page.picture?.data?.url ?? "",
-    username: page.username
-  };
-}
-function resolvePageIdFromPayload(data) {
-  if (!data || typeof data !== "object") {
-    throw new Error("Missing page selection");
-  }
-  const o = data;
-  const page = typeof o.page === "string" ? o.page.trim() : "";
-  const pageId = typeof o.pageId === "string" ? o.pageId.trim() : "";
-  const id = typeof o.id === "string" ? o.id.trim() : "";
-  const resolved = page || pageId || id;
-  if (!resolved) throw new Error("Missing page selection");
-  return resolved;
-}
-var FacebookProvider;
-var init_facebookProvider = __esm({
-  "integrations/providers/facebook/facebookProvider.ts"() {
-    init_facebookGraphPublish();
-    init_facebookGraphStoryPublish();
-    init_facebookInsightsAnalytics();
-    init_GlobalConfig();
-    init_AppError();
-    init_makeId();
-    init_oauthFrontendOrigin();
-    init_oauthFrontendCallbackPath();
-    init_metaGraphApi();
-    FacebookProvider = class {
-      identifier = "facebook";
-      name = "Facebook Page";
-      editor = "normal";
-      isBetweenSteps = true;
-      refreshCron = true;
-      scopes = [
-        "pages_show_list",
-        "business_management",
-        "pages_manage_posts",
-        "pages_read_user_content",
-        "pages_manage_engagement",
-        "pages_read_engagement",
-        "read_insights"
-      ];
-      maxLength(_additionalSettings) {
-        return 63206;
-      }
-      rules = "Facebook Page posts support text, link previews (optional URL in provider settings), photos, multi-photo posts, MP4 videos, and Stories (image or MP4; each attachment publishes as its own Story). Follow-up comments may include one image attachment. App must be Live for media to be visible to all users.";
-      validateCreatePost(input) {
-        const postType = readFacebookPostType(input.providerSettings);
-        if (postType === "story" && input.mediaCount < 1) {
-          return "Story should have at least one media";
-        }
-        return null;
-      }
-      async post(pageId, accessToken2, postDetails, _integration) {
-        if (!postDetails.length) return [];
-        const postType = readFacebookPostType(postDetails[0].settings);
-        if (postType === "story") {
-          const result2 = await publishFacebookPageStories(pageId, accessToken2, postDetails[0]);
-          return [result2];
-        }
-        const result = await publishFacebookPagePost(pageId, accessToken2, postDetails[0]);
-        return [result];
-      }
-      async comment(_pageId, postId, lastCommentId, accessToken2, postDetails, _integration) {
-        if (!postDetails.length) return [];
-        const replyToId = lastCommentId || postId;
-        const result = await publishFacebookComment(replyToId, accessToken2, postDetails[0]);
-        return [result];
-      }
-      checkScopes(required, granted) {
-        const missing = required.filter((s) => !granted.includes(s));
-        if (missing.length > 0) {
-          throw new Error(`Missing permissions: ${missing.join(", ")}`);
-        }
-      }
-      async refreshToken(refresh_token) {
-        const { appId, appSecret } = facebookOAuth();
-        if (!appId || !appSecret) {
-          throw new AppError(
-            "Facebook OAuth is not configured. Set FACEBOOK_APP_ID and FACEBOOK_APP_SECRET.",
-            503
-          );
-        }
-        const tokenRes = await fetch(
-          `${metaFacebookGraphRoot()}/oauth/access_token?grant_type=fb_exchange_token&client_id=${encodeURIComponent(appId)}&client_secret=${encodeURIComponent(appSecret)}&fb_exchange_token=${encodeURIComponent(refresh_token)}`
-        );
-        const extended = await tokenRes.json();
-        if (!extended.access_token) {
-          throw new Error(extended.error?.message ?? "Facebook token refresh failed");
-        }
-        const meRes = await fetch(
-          `${metaFacebookGraphRoot()}/me?fields=id,name,picture&access_token=${encodeURIComponent(extended.access_token)}`
-        );
-        const me = await meRes.json();
-        return {
-          id: me.id ?? "",
-          name: me.name ?? "",
-          accessToken: extended.access_token,
-          refreshToken: extended.access_token,
-          expiresIn: extended.expires_in != null && extended.expires_in > 0 ? extended.expires_in : dayjs6__default.default().add(59, "days").unix() - dayjs6__default.default().unix(),
-          picture: me.picture?.data?.url ?? "",
-          username: ""
-        };
-      }
-      async generateAuthUrl() {
-        const { appId } = facebookOAuth();
-        if (!appId) {
-          throw new AppError(
-            "Facebook OAuth is not configured. Set FACEBOOK_APP_ID and FACEBOOK_APP_SECRET.",
-            503
-          );
-        }
-        const state = makeId(6);
-        const codeVerifier = makeId(10);
-        const redirectUri = facebookRedirectUri();
-        const url = metaFacebookOAuthDialogUrl() + `?client_id=${encodeURIComponent(appId)}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${state}&scope=${encodeURIComponent(this.scopes.join(","))}`;
-        return { url, codeVerifier, state };
-      }
-      async authenticate(params) {
-        const { appId, appSecret } = facebookOAuth();
-        if (!appId || !appSecret) return "Facebook OAuth is not configured";
-        const redirectUri = facebookRedirectUri();
-        const step1 = await fetch(
-          `${metaFacebookGraphRoot()}/oauth/access_token?client_id=${encodeURIComponent(appId)}&redirect_uri=${encodeURIComponent(redirectUri)}&grant_type=authorization_code&client_secret=${encodeURIComponent(appSecret)}&code=${encodeURIComponent(params.code)}`
-        );
-        const shortLived = await step1.json();
-        if (!shortLived.access_token) {
-          return shortLived.error?.message ?? "Facebook token exchange failed";
-        }
-        const step2 = await fetch(
-          `${metaFacebookGraphRoot()}/oauth/access_token?grant_type=fb_exchange_token&client_id=${encodeURIComponent(appId)}&client_secret=${encodeURIComponent(appSecret)}&fb_exchange_token=${encodeURIComponent(shortLived.access_token)}`
-        );
-        const longLived = await step2.json();
-        if (!longLived.access_token) {
-          return longLived.error?.message ?? "Facebook long-lived token exchange failed";
-        }
-        const permRes = await fetch(
-          `${metaFacebookGraphRoot()}/me/permissions?access_token=${encodeURIComponent(longLived.access_token)}`
-        );
-        const permJson = await permRes.json();
-        const permissions = (permJson.data ?? []).filter((d) => d.status === "granted").map((p) => p.permission).filter(Boolean);
-        try {
-          this.checkScopes(this.scopes, permissions);
-        } catch (e) {
-          return e instanceof Error ? e.message : "Missing OAuth permissions";
-        }
-        const meRes = await fetch(
-          `${metaFacebookGraphRoot()}/me?fields=id,name,picture&access_token=${encodeURIComponent(longLived.access_token)}`
-        );
-        const me = await meRes.json();
-        return {
-          id: me.id ?? "",
-          name: me.name ?? "",
-          accessToken: longLived.access_token,
-          refreshToken: longLived.access_token,
-          expiresIn: dayjs6__default.default().add(59, "days").unix() - dayjs6__default.default().unix(),
-          picture: me.picture?.data?.url ?? "",
-          username: ""
-        };
-      }
-      async pages(accessToken2) {
-        return this.listPages(accessToken2);
-      }
-      async listPages(accessToken2) {
-        const seenIds = /* @__PURE__ */ new Set();
-        const allPages = [];
-        const fields = "id,username,name,access_token,picture.type(large)";
-        const enc = encodeURIComponent(accessToken2);
-        const fetchPaginated = async (startUrl) => {
-          let nextUrl = startUrl;
-          while (nextUrl) {
-            const response = await fetch(nextUrl);
-            const json = await response.json();
-            for (const page of json.data ?? []) {
-              if (!seenIds.has(page.id)) {
-                seenIds.add(page.id);
-                allPages.push(page);
-              }
-            }
-            nextUrl = json.paging?.next;
-          }
-        };
-        await fetchPaginated(
-          `${metaFacebookGraphRoot()}/me/accounts?fields=${fields}&limit=100&access_token=${enc}`
-        );
-        try {
-          let bizUrl = `${metaFacebookGraphRoot()}/me/businesses?access_token=${enc}`;
-          while (bizUrl) {
-            const bizResponse = await fetch(bizUrl);
-            const bizJson = await bizResponse.json();
-            for (const business of bizJson.data ?? []) {
-              try {
-                await fetchPaginated(
-                  `${metaFacebookGraphRoot()}/${business.id}/owned_pages?fields=${fields}&limit=100&access_token=${enc}`
-                );
-              } catch {
-              }
-              try {
-                await fetchPaginated(
-                  `${metaFacebookGraphRoot()}/${business.id}/client_pages?fields=${fields}&limit=100&access_token=${enc}`
-                );
-              } catch {
-              }
-            }
-            bizUrl = bizJson.paging?.next;
-          }
-        } catch {
-        }
-        return allPages.map(normalizePageRow);
-      }
-      async fetchPageInformation(accessToken2, data) {
-        const pageId = resolvePageIdFromPayload(data);
-        const fields = "id,username,name,access_token,picture.type(large)";
-        const enc = encodeURIComponent(accessToken2);
-        const searchPaginated = async (startUrl) => {
-          let url = startUrl;
-          while (url) {
-            const response = await fetch(url);
-            const json = await response.json();
-            const page = (json.data ?? []).find((p) => String(p.id) === String(pageId));
-            if (page) return page;
-            url = json.paging?.next;
-          }
-          return null;
-        };
-        const fromAccounts = await searchPaginated(
-          `${metaFacebookGraphRoot()}/me/accounts?fields=${fields}&limit=100&access_token=${enc}`
-        );
-        if (fromAccounts?.access_token) {
-          return {
-            id: fromAccounts.id,
-            name: fromAccounts.name ?? "",
-            access_token: fromAccounts.access_token,
-            picture: fromAccounts.picture?.data?.url ?? "",
-            username: fromAccounts.username ?? ""
-          };
-        }
-        try {
-          let bizUrl = `${metaFacebookGraphRoot()}/me/businesses?access_token=${enc}`;
-          while (bizUrl) {
-            const bizResponse = await fetch(bizUrl);
-            const bizJson = await bizResponse.json();
-            for (const business of bizJson.data ?? []) {
-              const fromOwned = await searchPaginated(
-                `${metaFacebookGraphRoot()}/${business.id}/owned_pages?fields=${fields}&limit=100&access_token=${enc}`
-              );
-              if (fromOwned?.access_token) {
-                return {
-                  id: fromOwned.id,
-                  name: fromOwned.name ?? "",
-                  access_token: fromOwned.access_token,
-                  picture: fromOwned.picture?.data?.url ?? "",
-                  username: fromOwned.username ?? ""
-                };
-              }
-              const fromClient = await searchPaginated(
-                `${metaFacebookGraphRoot()}/${business.id}/client_pages?fields=${fields}&limit=100&access_token=${enc}`
-              );
-              if (fromClient?.access_token) {
-                return {
-                  id: fromClient.id,
-                  name: fromClient.name ?? "",
-                  access_token: fromClient.access_token,
-                  picture: fromClient.picture?.data?.url ?? "",
-                  username: fromClient.username ?? ""
-                };
-              }
-            }
-            bizUrl = bizJson.paging?.next;
-          }
-        } catch {
-        }
-        throw new Error("Page not found in your accounts");
-      }
-      async reConnect(_facebookUserId, pageId, accessToken2) {
-        const information = await this.fetchPageInformation(accessToken2, { page: pageId });
-        return {
-          id: information.id,
-          name: information.name,
-          accessToken: information.access_token,
-          picture: information.picture,
-          username: information.username
-        };
-      }
-      async analytics(pageId, accessToken2, dateWindowDays) {
-        const until = dayjs6__default.default().endOf("day").unix();
-        const since = dayjs6__default.default().subtract(dateWindowDays, "day").unix();
-        const enc = encodeURIComponent(accessToken2);
-        const res = await fetch(
-          `${FACEBOOK_INSIGHTS_GRAPH}/${pageId}/insights?metric=${FACEBOOK_PAGE_ANALYTICS_METRICS}&access_token=${enc}&period=day&since=${since}&until=${until}`
-        );
-        const json = await res.json();
-        return mapFacebookPageInsightsResponse(json);
-      }
-      async postAnalytics(_integrationId, accessToken2, postId, _fromDate) {
-        const today = dayjs6__default.default().format("YYYY-MM-DD");
-        const enc = encodeURIComponent(accessToken2);
-        const res = await fetch(
-          `${FACEBOOK_INSIGHTS_GRAPH}/${postId}/insights?metric=${FACEBOOK_POST_ANALYTICS_METRICS}&access_token=${enc}`
-        );
-        const json = await res.json();
-        return mapFacebookPostInsightsResponse(json, today);
-      }
-    };
-  }
-});
-function metricTitle(name) {
-  switch (name) {
-    case "likes":
-      return "Likes";
-    case "followers":
-      return "Followers";
-    case "reach":
-      return "Reach";
-    case "follower_count":
-      return "Follower Count";
-    case "views":
-      return "Views";
-    case "comments":
-      return "Comments";
-    case "shares":
-      return "Shares";
-    case "saves":
-      return "Saves";
-    case "replies":
-      return "Replies";
-    case "saved":
-      return "Saves";
-    case "engagement":
-      return "Engagement";
-    default:
-      return name;
-  }
-}
-async function fetchInstagramAccountInsights(graphBaseUrl, igUserId, accessToken2, dateWindowDays) {
-  const until = dayjs6__default.default().endOf("day").unix();
-  const since = dayjs6__default.default().subtract(dateWindowDays, "day").unix();
-  const enc = encodeURIComponent(accessToken2);
-  const res1 = await fetch(
-    `${graphBaseUrl}/${encodeURIComponent(igUserId)}/insights?metric=follower_count,reach&access_token=${enc}&period=day&since=${since}&until=${until}`
-  );
-  const json1 = await res1.json();
-  if (!res1.ok || json1.error) {
-    return [];
-  }
-  const res2 = await fetch(
-    `${graphBaseUrl}/${encodeURIComponent(igUserId)}/insights?metric_type=total_value&metric=likes,views,comments,shares,saves,replies&access_token=${enc}&period=day&since=${since}&until=${until}`
-  );
-  const json2 = await res2.json();
-  if (!res2.ok || json2.error) {
-    return [];
-  }
-  const today = dayjs6__default.default().format("YYYY-MM-DD");
-  const tomorrow = dayjs6__default.default().add(1, "day").format("YYYY-MM-DD");
-  const analytics = [];
-  for (const d of json1.data ?? []) {
-    const name = d.name ?? "";
-    const label = metricTitle(name);
-    if (!label) continue;
-    analytics.push({
-      label,
-      percentageChange: 0,
-      data: (d.values ?? []).map((v) => ({
-        total: String(v.value ?? 0),
-        date: v.end_time ? dayjs6__default.default(v.end_time).format("YYYY-MM-DD") : today
-      }))
-    });
-  }
-  for (const d of json2.data ?? []) {
-    const name = d.name ?? "";
-    const label = metricTitle(name);
-    if (!label) continue;
-    const raw = d.total_value?.value;
-    const totalStr = raw != null ? String(raw) : "0";
-    analytics.push({
-      label,
-      percentageChange: 0,
-      data: [
-        { total: totalStr, date: today },
-        { total: totalStr, date: tomorrow }
-      ]
-    });
-  }
-  return analytics;
-}
-async function fetchInstagramMediaInsights(graphBaseUrl, mediaId, accessToken2) {
-  const today = dayjs6__default.default().format("YYYY-MM-DD");
-  const enc = encodeURIComponent(accessToken2);
-  const res = await fetch(
-    `${graphBaseUrl}/${encodeURIComponent(mediaId)}/insights?metric=views,reach,saved,likes,comments,shares&access_token=${enc}`
-  );
-  const json = await res.json();
-  throwIfMetaGraphInvalidAccessToken(json);
-  if (!res.ok || json.error || !json.data?.length) {
-    return [];
-  }
-  const result = [];
-  const seenLabels = /* @__PURE__ */ new Set();
-  for (const metric of json.data) {
-    const value = metric.values?.[0]?.value;
-    if (value === void 0) continue;
-    const label = metricTitle(metric.name ?? "");
-    if (!label || seenLabels.has(label)) continue;
-    seenLabels.add(label);
-    result.push({
-      label,
-      percentageChange: 0,
-      data: [{ total: String(value), date: today }]
-    });
-  }
-  return result;
-}
-var init_instagramInsightsAnalytics = __esm({
-  "integrations/providers/instagram/instagramInsightsAnalytics.ts"() {
-    init_metaGraphTokenError();
-  }
-});
-
-// integrations/providers/instagram/instagramGraphErrors.ts
-function humanizeInstagramGraphError(raw) {
-  const body = raw || "";
-  if (body.indexOf("2207081") > -1) {
-    return "This account doesn't support Trial Reels";
-  }
-  if (body.indexOf("param collaborators is not allowed") > -1) {
-    return "Collaborators are not allowed for carousel posts";
-  }
-  if (body.toLowerCase().indexOf("the user is not an instagram business") > -1) {
-    return "Your Instagram account is not a business account; convert it to a professional account";
-  }
-  if (body.indexOf("2207042") > -1) {
-    return "You have reached the maximum of 25 posts per day for this account";
-  }
-  if (body.indexOf("2207028") > -1) {
-    return "Carousel validation failed";
-  }
-  if (body.indexOf("2207026") > -1) {
-    return "Unsupported video format";
-  }
-  if (body.indexOf("2207009") > -1 || body.indexOf("36003") > -1) {
-    return "Aspect ratio not supported; must be between 4:5 and 1.91:1";
-  }
-  if (body.indexOf("2207003") > -1) {
-    return "Timeout downloading media; please try again";
-  }
-  if (body.indexOf("2207020") > -1) {
-    return "Media expired; please upload again";
-  }
-  if (body.indexOf("2207004") > -1) {
-    return "Image is too large";
-  }
-  if (body.indexOf("Not enough permissions to post") > -1) {
-    return "Not enough permissions to post";
-  }
-  if (body.indexOf("Page request limit reached") > -1) {
-    return "Page posting for today is limited; please try again tomorrow";
-  }
-  return body;
-}
-var init_instagramGraphErrors = __esm({
-  "integrations/providers/instagram/instagramGraphErrors.ts"() {
-  }
-});
-
-// integrations/providers/instagram/instagramGraphComment.ts
-async function graphPostForm(url, params) {
-  const body = new URLSearchParams(params);
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body
-  });
-  const json = await res.json();
-  throwIfMetaGraphInvalidAccessToken(json);
-  return json;
-}
-async function graphGet(url) {
-  const res = await fetch(url);
-  const json = await res.json();
-  throwIfMetaGraphInvalidAccessToken(json);
-  return json;
-}
-function graphErrorMessage(json, fallback) {
-  const raw = json.error?.message?.trim();
-  if (!raw) return fallback;
-  return humanizeInstagramGraphError(raw);
-}
-async function publishInstagramGraphComment(params) {
-  const msg = stripComposerBodyForEditor("normal", params.message ?? "");
-  if (!msg.length) {
-    throw new Error("Instagram comment message is empty");
-  }
-  const mediaId = params.mediaId.trim();
-  if (!mediaId) {
-    throw new Error("Instagram media id is required to publish a comment");
-  }
-  const accessToken2 = params.accessToken.trim();
-  if (!accessToken2) {
-    throw new Error("Instagram access token is required to publish a comment");
-  }
-  const base = `https://${params.graphHost}/${params.apiVersion}`;
-  const last = (params.lastCommentId ?? "").trim();
-  const parentIsMedia = !last || last === mediaId;
-  const createPath = parentIsMedia ? `${base}/${encodeURIComponent(mediaId)}/comments` : `${base}/${encodeURIComponent(last)}/replies`;
-  const createBody = await graphPostForm(createPath, {
-    message: msg,
-    access_token: accessToken2
-  });
-  if (!createBody.id) {
-    throw new Error(graphErrorMessage(createBody, "Instagram comment failed"));
-  }
-  const permJson = await graphGet(
-    `${base}/${encodeURIComponent(mediaId)}?fields=permalink&access_token=${encodeURIComponent(accessToken2)}`
-  );
-  if (permJson.error?.message && !permJson.permalink) {
-    return { commentId: createBody.id, mediaPermalink: "" };
-  }
-  return {
-    commentId: createBody.id,
-    mediaPermalink: typeof permJson.permalink === "string" ? permJson.permalink : ""
-  };
-}
-var init_instagramGraphComment = __esm({
-  "integrations/providers/instagram/instagramGraphComment.ts"() {
-    init_metaGraphTokenError();
-    init_stripComposerBodyForEditor();
-    init_instagramGraphErrors();
-  }
-});
-
-// integrations/providers/instagram/instagramGraphContentPublish.ts
-function isPlainObject4(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-function normalizeInstagramCollaborators(raw) {
-  if (typeof raw === "string") {
-    raw = raw.split(",").map((s) => s.trim()).filter(Boolean);
-  }
-  if (!Array.isArray(raw)) return [];
-  const out = [];
-  for (const item of raw) {
-    if (typeof item === "string") {
-      const label = item.replace(/^@/, "").trim();
-      if (label) out.push({ label });
-      continue;
-    }
-    if (isPlainObject4(item) && typeof item.label === "string") {
-      const label = item.label.replace(/^@/, "").trim();
-      if (label) out.push({ label });
-    }
-  }
-  return out.slice(0, 3);
-}
-function readPostType(source) {
-  if (source.postType === "story" || source.post_type === "story") return "story";
-  return "post";
-}
-function readTrialReel(source) {
-  if (source.trialReel === true || source.is_trial_reel === true) return true;
-  return false;
-}
-function readGraduationStrategy(source) {
-  const g = source.graduationStrategy ?? source.graduation_strategy;
-  return g === "SS_PERFORMANCE" ? "SS_PERFORMANCE" : "MANUAL";
-}
-function resolveInstagramPublishSettings(postDetailsSettings) {
-  if (!isPlainObject4(postDetailsSettings)) {
-    return { ...DEFAULT_PUBLISH_SETTINGS };
-  }
-  let source = { ...postDetailsSettings };
-  const providerSettings = postDetailsSettings.providerSettings;
-  if (isPlainObject4(providerSettings)) {
-    const { instagram: instagramBucket, ...flatProviderSettings } = providerSettings;
-    source = { ...source, ...flatProviderSettings };
-    if (isPlainObject4(instagramBucket)) {
-      source = { ...source, ...instagramBucket };
-    }
-  } else if (isPlainObject4(postDetailsSettings.instagram)) {
-    source = { ...source, ...postDetailsSettings.instagram };
-  }
-  return {
-    post_type: readPostType(source),
-    is_trial_reel: readTrialReel(source),
-    graduation_strategy: readGraduationStrategy(source),
-    collaborators: normalizeInstagramCollaborators(source.collaborators)
-  };
-}
-function sleepMs2(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-function mediaExtFromUrlOrKey(path7) {
-  const raw = String(path7 || "").trim();
-  if (!raw) return "";
-  try {
-    const u = new URL(raw);
-    const p = u.pathname || "";
-    return (p.split(".").pop() ?? "").toLowerCase();
-  } catch {
-    return (raw.split("?")[0]?.split("#")[0]?.split(".").pop() ?? "").toLowerCase();
-  }
-}
-function assertInstagramSupportedMedia(pathOrUrl) {
-  const ext = mediaExtFromUrlOrKey(pathOrUrl);
-  if (ext === "svg") {
-    throw new Error("Instagram does not support SVG. Use JPEG or PNG.");
-  }
-}
-function extractComposerMedia(settings) {
-  if (!settings || typeof settings !== "object") return [];
-  const s = settings;
-  const media = s.media;
-  if (Array.isArray(media)) {
-    return media.filter((m) => !!m && typeof m.path === "string");
-  }
-  const items = media?.items;
-  if (Array.isArray(items)) {
-    return items.filter((m) => !!m && typeof m.path === "string");
-  }
-  return [];
-}
-function resolvePublicMediaUrl3(path7) {
-  const raw = path7.trim();
-  if (!raw) throw new Error("Media path is empty");
-  assertInstagramSupportedMedia(raw);
-  if (raw.startsWith("http://") || raw.startsWith("https://")) {
-    return raw;
-  }
-  const url = publicUrlForObjectKey(raw);
-  if (!url) {
-    throw new Error(
-      "Cannot build a public media URL for Instagram (set STORAGE_R2_PUBLIC_BASE_URL for R2, or use full https:// URLs)"
-    );
-  }
-  return url;
-}
-async function readGraphJson(res) {
-  const text = await res.text();
-  if (!text) return {};
-  try {
-    return JSON.parse(text);
-  } catch {
-    return { _nonJsonBody: text };
-  }
-}
-function formatGraphError(prefix, res, body) {
-  const b = body;
-  if (b?.error?.message) {
-    const extra = [b.error.error_user_msg].filter(Boolean).join(" \u2014 ");
-    const raw = `${b.error.message}${extra ? ` (${extra})` : ""}`;
-    const subcode = b.error.error_subcode != null ? String(b.error.error_subcode) : "";
-    const combined = [raw, subcode].filter(Boolean).join(" ");
-    return `${prefix}: ${humanizeInstagramGraphError(combined)}`;
-  }
-  if (b && typeof b === "object" && "_nonJsonBody" in b && typeof b._nonJsonBody === "string") {
-    return `${prefix}: ${humanizeInstagramGraphError(b._nonJsonBody.slice(0, 500))}`;
-  }
-  return `${prefix}: HTTP ${res.status}`;
-}
-function apiRoot(hostname, apiVersion) {
-  const host = hostname.replace(/^https?:\/\//, "").replace(/\/$/, "");
-  const ver = apiVersion.replace(/^\//, "");
-  return `https://${host}/${ver}`;
-}
-async function assertUrlPubliclyReachable(url) {
-  let res = await fetch(url, { method: "HEAD", redirect: "follow" });
-  if (res.status === 405 || res.status === 501) {
-    res = await fetch(url, { method: "GET", headers: { Range: "bytes=0-0" }, redirect: "follow" });
-  }
-  if (!res.ok) {
-    throw new Error(
-      `Instagram media URL is not publicly reachable (HTTP ${res.status}). Meta must fetch this URL. url=${url}`
-    );
-  }
-}
-async function waitForMediaContainerReady(root, creationId, accessToken2) {
-  for (let i = 0; i < POLL_MAX_ROUNDS; i++) {
-    const res = await fetch(
-      `${root}/${encodeURIComponent(creationId)}?fields=status_code,status&access_token=${encodeURIComponent(accessToken2)}`
-    );
-    const json = await readGraphJson(res);
-    if (!res.ok) {
-      throw new Error(formatGraphError("Instagram media status check failed", res, json));
-    }
-    const code = (json.status_code ?? json.status ?? "").toUpperCase();
-    if (code === "ERROR" || code === "EXPIRED") {
-      throw new Error(`Instagram media container ${code}. ${JSON.stringify(json).slice(0, 800)}`);
-    }
-    if (code && code !== "IN_PROGRESS") {
-      return;
-    }
-    await sleepMs2(POLL_INTERVAL_MS);
-  }
-  throw new Error("Instagram media processing timed out");
-}
-async function postForm(url, params) {
-  const body = new URLSearchParams(params);
-  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body });
-  const json = await readGraphJson(res);
-  return { res, json };
-}
-async function publishInstagramGraphFeedPost(igUserId, accessToken2, first, target) {
-  const version = target.apiVersion ?? DEFAULT_API_VERSION;
-  const root = apiRoot(target.graphHostname, version);
-  const rawItems = extractComposerMedia(first.settings);
-  const medias = rawItems.map((m) => ({ ...m, path: resolvePublicMediaUrl3(String(m.path)) }));
-  if (medias.length === 0) {
-    throw new Error("Instagram requires at least one image or video");
-  }
-  for (const m of medias) {
-    await assertUrlPubliclyReachable(m.path);
-  }
-  const igSettings = resolveInstagramPublishSettings(first.settings);
-  const isStory = igSettings.post_type === "story";
-  const isTrialReel = igSettings.is_trial_reel;
-  const message = first.message ?? "";
-  logger.info({
-    msg: "[Instagram] publishing media",
-    igUserId,
-    graph: target.graphHostname,
-    mediaCount: medias.length,
-    isStory
-  });
-  const creationIds = [];
-  for (const m of medias) {
-    const isVideo = m.path.toLowerCase().includes(".mp4");
-    const caption = medias.length === 1 && !isStory ? `&caption=${encodeURIComponent(message)}` : "";
-    const isCarousel = medias.length > 1 && !isStory ? "&is_carousel_item=true" : "";
-    let mediaQuery;
-    if (isVideo) {
-      if (medias.length === 1) {
-        if (isStory) {
-          mediaQuery = `video_url=${encodeURIComponent(m.path)}&media_type=STORIES`;
-        } else {
-          mediaQuery = `video_url=${encodeURIComponent(m.path)}&media_type=REELS&thumb_offset=${encodeURIComponent(String(m.thumbnailTimestamp ?? 0))}`;
-        }
-      } else if (isStory) {
-        mediaQuery = `video_url=${encodeURIComponent(m.path)}&media_type=STORIES`;
-      } else {
-        mediaQuery = `video_url=${encodeURIComponent(m.path)}&media_type=VIDEO&thumb_offset=${encodeURIComponent(String(m.thumbnailTimestamp ?? 0))}`;
-      }
-    } else if (isStory) {
-      mediaQuery = `image_url=${encodeURIComponent(m.path)}&media_type=STORIES`;
-    } else {
-      mediaQuery = `image_url=${encodeURIComponent(m.path)}`;
-    }
-    const trialParams = isTrialReel ? `&trial_params=${encodeURIComponent(
-      JSON.stringify({
-        graduation_strategy: igSettings.graduation_strategy
-      })
-    )}` : "";
-    const collaborators = igSettings.collaborators.length > 0 && !isStory ? `&collaborators=${encodeURIComponent(JSON.stringify(igSettings.collaborators.map((p) => p.label)))}` : "";
-    const url = `${root}/${encodeURIComponent(igUserId)}/media?${mediaQuery}${isCarousel}${collaborators}${trialParams}${caption}&access_token=${encodeURIComponent(accessToken2)}`;
-    const createRes = await fetch(url, { method: "POST" });
-    const createJson = await readGraphJson(createRes);
-    if (!createRes.ok || !createJson.id) {
-      throw new Error(formatGraphError("Instagram create media container failed", createRes, createJson));
-    }
-    await waitForMediaContainerReady(root, createJson.id, accessToken2);
-    creationIds.push(createJson.id);
-  }
-  if (isStory && creationIds.length > 1) {
-    let lastMediaId = "";
-    let lastPermalink = "";
-    for (const creationId of creationIds) {
-      const pub = await postForm(`${root}/${encodeURIComponent(igUserId)}/media_publish`, {
-        creation_id: creationId,
-        access_token: accessToken2
-      });
-      const pubJson = pub.json;
-      if (!pub.res.ok || !pubJson.id) {
-        throw new Error(formatGraphError("Instagram media_publish failed", pub.res, pubJson));
-      }
-      lastMediaId = pubJson.id;
-      const permRes = await fetch(
-        `${root}/${encodeURIComponent(pubJson.id)}?fields=permalink&access_token=${encodeURIComponent(accessToken2)}`
-      );
-      const permJson = await readGraphJson(permRes);
-      if (permRes.ok && permJson.permalink) {
-        lastPermalink = permJson.permalink;
-      }
-    }
-    return [
-      {
-        id: first.id,
-        postId: lastMediaId,
-        releaseURL: lastPermalink,
-        status: "success"
-      }
-    ];
-  }
-  if (creationIds.length === 1) {
-    const pub = await postForm(`${root}/${encodeURIComponent(igUserId)}/media_publish`, {
-      creation_id: creationIds[0],
-      access_token: accessToken2
-    });
-    const pubJson = pub.json;
-    if (!pub.res.ok || !pubJson.id) {
-      throw new Error(formatGraphError("Instagram media_publish failed", pub.res, pubJson));
-    }
-    const permRes = await fetch(
-      `${root}/${encodeURIComponent(pubJson.id)}?fields=permalink&access_token=${encodeURIComponent(accessToken2)}`
-    );
-    const permJson = await readGraphJson(permRes);
-    if (!permRes.ok) {
-      throw new Error(formatGraphError("Instagram load permalink failed", permRes, permJson));
-    }
-    return [
-      {
-        id: first.id,
-        postId: pubJson.id,
-        releaseURL: permJson.permalink ?? "",
-        status: "success"
-      }
-    ];
-  }
-  const carouselUrl = `${root}/${encodeURIComponent(igUserId)}/media?caption=${encodeURIComponent(message)}&media_type=CAROUSEL&children=${encodeURIComponent(creationIds.join(","))}&access_token=${encodeURIComponent(accessToken2)}`;
-  const carRes = await fetch(carouselUrl, { method: "POST" });
-  const carJson = await readGraphJson(carRes);
-  if (!carRes.ok || !carJson.id) {
-    throw new Error(formatGraphError("Instagram create carousel container failed", carRes, carJson));
-  }
-  await waitForMediaContainerReady(root, carJson.id, accessToken2);
-  const pub2 = await postForm(`${root}/${encodeURIComponent(igUserId)}/media_publish`, {
-    creation_id: carJson.id,
-    access_token: accessToken2
-  });
-  const pub2Json = pub2.json;
-  if (!pub2.res.ok || !pub2Json.id) {
-    throw new Error(formatGraphError("Instagram carousel media_publish failed", pub2.res, pub2Json));
-  }
-  const perm2 = await fetch(
-    `${root}/${encodeURIComponent(pub2Json.id)}?fields=permalink&access_token=${encodeURIComponent(accessToken2)}`
-  );
-  const perm2Json = await readGraphJson(perm2);
-  if (!perm2.ok) {
-    throw new Error(formatGraphError("Instagram carousel permalink failed", perm2, perm2Json));
-  }
-  return [
-    {
-      id: first.id,
-      postId: pub2Json.id,
-      releaseURL: perm2Json.permalink ?? "",
-      status: "success"
-    }
-  ];
-}
-var DEFAULT_PUBLISH_SETTINGS, DEFAULT_API_VERSION, POLL_INTERVAL_MS, POLL_MAX_ROUNDS;
-var init_instagramGraphContentPublish = __esm({
-  "integrations/providers/instagram/instagramGraphContentPublish.ts"() {
-    init_instagramGraphErrors();
-    init_MediaRepository();
-    init_Logger();
-    init_metaGraphApi();
-    DEFAULT_PUBLISH_SETTINGS = {
-      post_type: "post",
-      is_trial_reel: false,
-      graduation_strategy: "MANUAL",
-      collaborators: []
-    };
-    DEFAULT_API_VERSION = metaGraphApiVersion();
-    POLL_INTERVAL_MS = 3e3;
-    POLL_MAX_ROUNDS = 60;
-  }
-});
-function facebookOAuth2() {
-  return config.integrations.facebook;
-}
-function instagramBusinessRedirectUri() {
-  return `${oauthFrontendOrigin()}${oauthFrontendSocialCallbackPath("instagram-business")}`;
-}
-var InstagramBusinessProvider;
-var init_instagramBusinessProvider = __esm({
-  "integrations/providers/instagram/instagramBusinessProvider.ts"() {
-    init_instagramInsightsAnalytics();
-    init_instagramGraphComment();
-    init_instagramGraphContentPublish();
-    init_GlobalConfig();
-    init_AppError();
-    init_makeId();
-    init_oauthFrontendOrigin();
-    init_oauthFrontendCallbackPath();
-    init_metaGraphApi();
-    InstagramBusinessProvider = class {
-      identifier = "instagram-business";
-      name = "Instagram (Business)";
-      editor = "normal";
-      isBetweenSteps = true;
-      refreshCron = true;
-      toolTip = "Instagram account must be business and linked to a Facebook Page";
-      scopes = [
-        "instagram_basic",
-        "pages_show_list",
-        "pages_read_engagement",
-        "business_management",
-        "instagram_content_publish",
-        "instagram_manage_comments",
-        "instagram_manage_insights"
-      ];
-      maxLength(_additionalSettings) {
-        return 2200;
-      }
-      validateCreatePost(input) {
-        if (input.status === "scheduled" && input.mediaCount < 1) {
-          return "Instagram should have at least one attachment";
-        }
-        return null;
-      }
-      /** Content Publishing on `graph.facebook.com` with Page token. */
-      async post(id, accessToken2, postDetails, _integration) {
-        if (!postDetails.length) return [];
-        return publishInstagramGraphFeedPost(id, accessToken2, postDetails[0], {
-          graphHostname: "graph.facebook.com",
-          apiVersion: metaGraphApiVersion()
-        });
-      }
-      /**
-       * Follow-up comment or nested reply on a published Instagram media id (Facebook Graph, Page token).
-       */
-      async comment(_userId, postId, lastCommentId, accessToken2, postDetails, _integration) {
-        if (!postDetails.length) return [];
-        const [first] = postDetails;
-        const { commentId, mediaPermalink } = await publishInstagramGraphComment({
-          graphHost: "graph.facebook.com",
-          apiVersion: metaGraphApiVersion(),
-          mediaId: postId,
-          lastCommentId,
-          message: first.message ?? "",
-          accessToken: accessToken2
-        });
-        return [
-          {
-            id: first.id,
-            postId: commentId,
-            status: "success",
-            releaseURL: mediaPermalink
-          }
-        ];
-      }
-      checkScopes(required, granted) {
-        const missing = required.filter((s) => !granted.includes(s));
-        if (missing.length > 0) {
-          throw new Error(`Missing permissions: ${missing.join(", ")}`);
-        }
-      }
-      async refreshToken(refresh_token) {
-        const { appId, appSecret } = facebookOAuth2();
-        if (!appId || !appSecret) {
-          throw new AppError(
-            "Facebook OAuth is not configured. Set FACEBOOK_APP_ID and FACEBOOK_APP_SECRET.",
-            503
-          );
-        }
-        const tokenRes = await fetch(
-          `${metaFacebookGraphRoot()}/oauth/access_token?grant_type=fb_exchange_token&client_id=${encodeURIComponent(appId)}&client_secret=${encodeURIComponent(appSecret)}&fb_exchange_token=${encodeURIComponent(refresh_token)}`
-        );
-        const extended = await tokenRes.json();
-        if (!extended.access_token) {
-          throw new Error(extended.error?.message ?? "Facebook token refresh failed");
-        }
-        const meRes = await fetch(
-          `${metaFacebookGraphRoot()}/me?fields=id,name,picture&access_token=${encodeURIComponent(extended.access_token)}`
-        );
-        const me = await meRes.json();
-        return {
-          id: me.id ?? "",
-          name: me.name ?? "",
-          accessToken: extended.access_token,
-          refreshToken: extended.access_token,
-          expiresIn: extended.expires_in != null && extended.expires_in > 0 ? extended.expires_in : dayjs6__default.default().add(59, "days").unix() - dayjs6__default.default().unix(),
-          picture: me.picture?.data?.url ?? "",
-          username: ""
-        };
-      }
-      async generateAuthUrl() {
-        const { appId } = facebookOAuth2();
-        if (!appId) {
-          throw new AppError(
-            "Facebook OAuth is not configured. Set FACEBOOK_APP_ID and FACEBOOK_APP_SECRET for the Meta app used by Instagram (Business).",
-            503
-          );
-        }
-        const state = makeId(6);
-        const codeVerifier = makeId(10);
-        const redirectUri = instagramBusinessRedirectUri();
-        const url = metaFacebookOAuthDialogUrl() + `?client_id=${encodeURIComponent(appId)}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${state}&scope=${encodeURIComponent(this.scopes.join(","))}`;
-        return { url, codeVerifier, state };
-      }
-      async authenticate(params) {
-        const { appId, appSecret } = facebookOAuth2();
-        if (!appId || !appSecret) return "Facebook OAuth is not configured";
-        const redirectUri = instagramBusinessRedirectUri();
-        const step1 = await fetch(
-          `${metaFacebookGraphRoot()}/oauth/access_token?client_id=${encodeURIComponent(appId)}&redirect_uri=${encodeURIComponent(redirectUri)}&grant_type=authorization_code&client_secret=${encodeURIComponent(appSecret)}&code=${encodeURIComponent(params.code)}`
-        );
-        const shortLived = await step1.json();
-        if (!shortLived.access_token) {
-          return shortLived.error?.message ?? "Facebook token exchange failed";
-        }
-        const step2 = await fetch(
-          `${metaFacebookGraphRoot()}/oauth/access_token?grant_type=fb_exchange_token&client_id=${encodeURIComponent(appId)}&client_secret=${encodeURIComponent(appSecret)}&fb_exchange_token=${encodeURIComponent(shortLived.access_token)}`
-        );
-        const longLived = await step2.json();
-        if (!longLived.access_token) {
-          return longLived.error?.message ?? "Facebook long-lived token exchange failed";
-        }
-        const permRes = await fetch(
-          `${metaFacebookGraphRoot()}/me/permissions?access_token=${encodeURIComponent(longLived.access_token)}`
-        );
-        const permJson = await permRes.json();
-        const permissions = (permJson.data ?? []).filter((d) => d.status === "granted").map((p) => p.permission).filter(Boolean);
-        try {
-          this.checkScopes(this.scopes, permissions);
-        } catch (e) {
-          return e instanceof Error ? e.message : "Missing OAuth permissions";
-        }
-        const meRes = await fetch(
-          `${metaFacebookGraphRoot()}/me?fields=id,name,picture&access_token=${encodeURIComponent(longLived.access_token)}`
-        );
-        const me = await meRes.json();
-        return {
-          id: me.id ?? "",
-          name: me.name ?? "",
-          accessToken: longLived.access_token,
-          refreshToken: longLived.access_token,
-          expiresIn: dayjs6__default.default().add(59, "days").unix() - dayjs6__default.default().unix(),
-          picture: me.picture?.data?.url ?? "",
-          username: ""
-        };
-      }
-      /** Same as {@link listBetweenStepAccounts}; name matches common integration “pages” step after OAuth. */
-      async pages(accessToken2) {
-        return this.listBetweenStepAccounts(accessToken2);
-      }
-      /** Facebook Pages that have a linked Instagram professional account (for the between-steps picker). */
-      async listBetweenStepAccounts(accessToken2) {
-        const seenPageIds = /* @__PURE__ */ new Set();
-        const allFacebookPages = [];
-        const fetchPaginated = async (startUrl) => {
-          let nextUrl = startUrl;
-          while (nextUrl) {
-            const response = await fetch(nextUrl);
-            const json = await response.json();
-            for (const page of json.data ?? []) {
-              if (!seenPageIds.has(page.id)) {
-                seenPageIds.add(page.id);
-                allFacebookPages.push(page);
-              }
-            }
-            nextUrl = json.paging?.next;
-          }
-        };
-        const enc = encodeURIComponent(accessToken2);
-        await fetchPaginated(
-          `${metaFacebookGraphRoot()}/me/accounts?fields=id,instagram_business_account,username,name,picture.type(large)&limit=100&access_token=${enc}`
-        );
-        try {
-          let bizUrl = `${metaFacebookGraphRoot()}/me/businesses?access_token=${enc}`;
-          while (bizUrl) {
-            const bizResponse = await fetch(bizUrl);
-            const bizJson = await bizResponse.json();
-            for (const business of bizJson.data ?? []) {
-              try {
-                await fetchPaginated(
-                  `${metaFacebookGraphRoot()}/${business.id}/owned_pages?fields=id,instagram_business_account,username,name,picture.type(large)&limit=100&access_token=${enc}`
-                );
-              } catch {
-              }
-              try {
-                await fetchPaginated(
-                  `${metaFacebookGraphRoot()}/${business.id}/client_pages?fields=id,instagram_business_account,username,name,picture.type(large)&limit=100&access_token=${enc}`
-                );
-              } catch {
-              }
-            }
-            bizUrl = bizJson.paging?.next;
-          }
-        } catch {
-        }
-        const withIg = allFacebookPages.filter((r) => r.instagram_business_account?.id);
-        const out = [];
-        for (const p of withIg) {
-          const igId = p.instagram_business_account.id;
-          const igRes = await fetch(
-            `${metaFacebookGraphRoot()}/${igId}?fields=name,profile_picture_url,username&access_token=${enc}`
-          );
-          const ig = await igRes.json();
-          out.push({
-            pageId: p.id,
-            id: igId,
-            name: ig.name ?? p.name ?? ig.username ?? igId,
-            pictureUrl: ig.profile_picture_url || p.picture?.data?.url || ""
-          });
-        }
-        return out;
-      }
-      async fetchPageInformation(accessToken2, data) {
-        const pageRes = await fetch(
-          `${metaFacebookGraphRoot()}/${data.pageId}?fields=access_token,name,picture.type(large)&access_token=${encodeURIComponent(accessToken2)}`
-        );
-        const pageJson = await pageRes.json();
-        const pageToken = pageJson.access_token;
-        if (!pageToken) throw new Error("Could not load Page access token");
-        const igRes = await fetch(
-          `${metaFacebookGraphRoot()}/${data.id}?fields=username,name,profile_picture_url&access_token=${encodeURIComponent(accessToken2)}`
-        );
-        const ig = await igRes.json();
-        return {
-          id: data.id,
-          name: ig.name ?? pageJson.name ?? "",
-          picture: ig.profile_picture_url ?? "",
-          access_token: pageToken,
-          username: ig.username ?? ""
-        };
-      }
-      async reConnect(_facebookUserId, instagramBusinessAccountId, accessToken2) {
-        const accounts = await this.listBetweenStepAccounts(accessToken2);
-        const match = accounts.find((a) => a.id === instagramBusinessAccountId);
-        if (!match) {
-          throw new Error("Selected Instagram account was not found for this login");
-        }
-        const information = await this.fetchPageInformation(accessToken2, {
-          id: instagramBusinessAccountId,
-          pageId: match.pageId
-        });
-        return {
-          id: information.id,
-          name: information.name,
-          accessToken: information.access_token,
-          picture: information.picture,
-          username: information.username
-        };
-      }
-      /** Instagram user insights via Facebook Graph (`instagram_manage_insights`). */
-      async analytics(igUserId, accessToken2, dateWindowDays) {
-        return fetchInstagramAccountInsights(metaFacebookGraphRoot(), igUserId, accessToken2, dateWindowDays);
-      }
-      /** Media insights for a published Instagram object id (`releaseId`). */
-      async postAnalytics(_integrationId, accessToken2, mediaId, _fromDate) {
-        return fetchInstagramMediaInsights(metaFacebookGraphRoot(), mediaId, accessToken2);
-      }
-    };
-  }
-});
-function instagramStandaloneOAuth() {
-  return config.integrations.instagramStandalone;
-}
-function instagramStandaloneRedirectUri() {
-  return `${oauthFrontendOrigin()}${oauthFrontendSocialCallbackPath("instagram-standalone")}`;
-}
-function normalizeOAuthPermissionList(raw) {
-  if (Array.isArray(raw)) {
-    return raw.filter((x) => typeof x === "string");
-  }
-  if (typeof raw === "string") {
-    return raw.split(",").map((s) => s.trim()).filter(Boolean);
-  }
-  return [];
-}
-var IG_GRAPH, InstagramStandaloneProvider;
-var init_instagramStandaloneProvider = __esm({
-  "integrations/providers/instagram/instagramStandaloneProvider.ts"() {
-    init_instagramInsightsAnalytics();
-    init_instagramGraphComment();
-    init_instagramGraphContentPublish();
-    init_GlobalConfig();
-    init_makeId();
-    init_oauthFrontendOrigin();
-    init_oauthFrontendCallbackPath();
-    init_metaGraphApi();
-    IG_GRAPH = "https://graph.instagram.com";
-    InstagramStandaloneProvider = class {
-      identifier = "instagram-standalone";
-      name = "Instagram (Standalone)";
-      editor = "normal";
-      isBetweenSteps = false;
-      refreshCron = true;
-      toolTip = "Professional Instagram account via Instagram Login (no Facebook Page)";
-      /** Matches Meta’s Business Login authorize example; omit scopes your app has not enabled in the dashboard. */
-      scopes = [
-        "instagram_business_basic",
-        "instagram_business_content_publish",
-        "instagram_business_manage_comments",
-        "instagram_business_manage_insights"
-      ];
-      maxLength(_additionalSettings) {
-        return 2200;
-      }
-      validateCreatePost(input) {
-        if (input.status === "scheduled" && input.mediaCount < 1) {
-          return "Instagram should have at least one attachment";
-        }
-        return null;
-      }
-      /** Content Publishing on `graph.instagram.com`. */
-      async post(id, accessToken2, postDetails, _integration) {
-        if (!postDetails.length) return [];
-        return publishInstagramGraphFeedPost(id, accessToken2, postDetails[0], {
-          graphHostname: "graph.instagram.com",
-          apiVersion: metaGraphApiVersion()
-        });
-      }
-      /**
-       * Follow-up comment or nested reply on a published Instagram media object (Business Login / Instagram Graph).
-       */
-      async comment(_userId, postId, lastCommentId, accessToken2, postDetails, _integration) {
-        if (!postDetails.length) return [];
-        const [first] = postDetails;
-        const { commentId, mediaPermalink } = await publishInstagramGraphComment({
-          graphHost: "graph.instagram.com",
-          apiVersion: metaGraphApiVersion(),
-          mediaId: postId,
-          lastCommentId,
-          message: first.message ?? "",
-          accessToken: accessToken2
-        });
-        return [
-          {
-            id: first.id,
-            postId: commentId,
-            status: "success",
-            releaseURL: mediaPermalink
-          }
-        ];
-      }
-      checkScopes(required, granted) {
-        const missing = required.filter((s) => !granted.includes(s));
-        if (missing.length > 0) {
-          throw new Error(`Missing permissions: ${missing.join(", ")}`);
-        }
-      }
-      async refreshToken(refresh_token) {
-        const res = await fetch(
-          `${IG_GRAPH}/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(refresh_token)}`
-        );
-        const body = await res.json();
-        if (!body.access_token) {
-          throw new Error(body.error?.message ?? "Instagram token refresh failed");
-        }
-        const meRes = await fetch(
-          `${metaInstagramGraphRoot()}/me?fields=user_id,username,name,profile_picture_url&access_token=${encodeURIComponent(body.access_token)}`
-        );
-        const me = await meRes.json();
-        const id = me.user_id ?? "";
-        return {
-          id,
-          name: me.name ?? me.username ?? "",
-          accessToken: body.access_token,
-          refreshToken: body.access_token,
-          expiresIn: dayjs6__default.default().add(58, "days").unix() - dayjs6__default.default().unix(),
-          picture: me.profile_picture_url ?? "",
-          username: me.username ?? ""
-        };
-      }
-      async generateAuthUrl() {
-        const { appId } = instagramStandaloneOAuth();
-        if (!appId) throw new Error("Instagram OAuth is not configured");
-        const state = makeId(6);
-        const codeVerifier = makeId(10);
-        const redirectUri = instagramStandaloneRedirectUri();
-        const url = `https://www.instagram.com/oauth/authorize?client_id=${encodeURIComponent(appId)}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=${encodeURIComponent(this.scopes.join(","))}&state=${encodeURIComponent(state)}`;
-        return { url, codeVerifier, state };
-      }
-      async authenticate(params) {
-        const { appId, appSecret } = instagramStandaloneOAuth();
-        if (!appId || !appSecret) return "Instagram OAuth is not configured";
-        const redirectUri = instagramStandaloneRedirectUri();
-        const formData = new FormData();
-        formData.append("client_id", appId);
-        formData.append("client_secret", appSecret);
-        formData.append("grant_type", "authorization_code");
-        formData.append("redirect_uri", redirectUri);
-        formData.append("code", params.code);
-        const shortRes = await fetch("https://api.instagram.com/oauth/access_token", {
-          method: "POST",
-          body: formData
-        });
-        const shortRaw = await shortRes.json();
-        const shortRow = shortRaw.data?.[0] ?? shortRaw;
-        const shortToken = shortRow.access_token;
-        if (!shortToken) {
-          return shortRaw.error_message ?? "Instagram token exchange failed";
-        }
-        const longRes = await fetch(
-          `${IG_GRAPH}/access_token?grant_type=ig_exchange_token&client_id=${encodeURIComponent(appId)}&client_secret=${encodeURIComponent(appSecret)}&access_token=${encodeURIComponent(shortToken)}`
-        );
-        const longLived = await longRes.json();
-        if (!longLived.access_token) {
-          return longLived.error?.message ?? "Instagram long-lived token exchange failed";
-        }
-        const granted = normalizeOAuthPermissionList(shortRow.permissions);
-        try {
-          this.checkScopes(this.scopes, granted);
-        } catch (e) {
-          return e instanceof Error ? e.message : "Missing OAuth permissions";
-        }
-        const meRes = await fetch(
-          `${metaInstagramGraphRoot()}/me?fields=user_id,username,name,profile_picture_url&access_token=${encodeURIComponent(longLived.access_token)}`
-        );
-        const me = await meRes.json();
-        const id = me.user_id ?? "";
-        return {
-          id,
-          name: me.name ?? me.username ?? "",
-          accessToken: longLived.access_token,
-          refreshToken: longLived.access_token,
-          expiresIn: dayjs6__default.default().add(58, "days").unix() - dayjs6__default.default().unix(),
-          picture: me.profile_picture_url ?? "",
-          username: me.username ?? ""
-        };
-      }
-      /** Same metrics as Instagram Business, via Instagram Graph host (Business Login). */
-      async analytics(igUserId, accessToken2, dateWindowDays) {
-        return fetchInstagramAccountInsights(metaInstagramGraphRoot(), igUserId, accessToken2, dateWindowDays);
-      }
-      async postAnalytics(_integrationId, accessToken2, mediaId, _fromDate) {
-        return fetchInstagramMediaInsights(metaInstagramGraphRoot(), mediaId, accessToken2);
-      }
-    };
-  }
-});
-function mapThreadsGraphBodyError(message) {
-  const normalized = message.trim().toLowerCase();
-  if (normalized.includes("text must be at most 500 characters")) {
-    return "Threads text exceeds the 500 character limit.";
-  }
-  return null;
-}
-function mediaExtFromUrlOrKey2(path7) {
-  const raw = String(path7 || "").trim();
-  if (!raw) return "";
-  try {
-    const u = new URL(raw);
-    const p = u.pathname || "";
-    return (p.split(".").pop() ?? "").toLowerCase();
-  } catch {
-    return (raw.split("?")[0]?.split("#")[0]?.split(".").pop() ?? "").toLowerCase();
-  }
-}
-function assertThreadsSupportedMedia(pathOrUrl) {
-  const ext = mediaExtFromUrlOrKey2(pathOrUrl);
-  if (ext === "svg") {
-    throw new Error("Threads does not support SVG uploads. Convert the image to PNG or JPEG and try again.");
-  }
-}
-function sleepMs3(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-function threadsRedirectUri() {
-  return `${oauthFrontendOrigin()}${oauthFrontendSocialCallbackPath("threads")}`;
-}
-function threadsOAuth() {
-  return config.integrations.threads;
-}
-var GRAPH, THREADS_GLOBAL_PLUG_CATALOG, THREADS_INTERNAL_PLUG_CATALOG, ThreadsProvider;
-var init_threadsProvider = __esm({
-  "integrations/providers/threads/threadsProvider.ts"() {
-    init_GlobalConfig();
-    init_makeId();
-    init_MediaRepository();
-    init_oauthFrontendOrigin();
-    init_oauthFrontendCallbackPath();
-    init_ProviderIntegrationErrors();
-    init_metaGraphTokenError();
-    init_Logger();
-    init_stripComposerBodyForEditor();
-    GRAPH = "https://graph.threads.net/v1.0";
-    THREADS_GLOBAL_PLUG_CATALOG = [
-      {
-        methodName: "autoPlugPost",
-        identifier: "threads-autoPlugPost",
-        title: "Auto plug post",
-        description: "When a thread reaches a certain number of likes, publish a reply so followers get another notification.",
-        runEveryMilliseconds: 216e5,
-        totalRuns: 3,
-        fields: [
-          {
-            name: "likesAmount",
-            description: "The number of likes required to trigger the reply",
-            type: "number",
-            placeholder: "Amount of likes",
-            validation: "/^\\d+$/"
-          },
-          {
-            name: "post",
-            description: "Message content for the reply",
-            type: "richtext",
-            placeholder: "Post to plug",
-            validation: "/^[\\s\\S]{3,}$/g"
-          }
-        ]
-      }
-    ];
-    THREADS_INTERNAL_PLUG_CATALOG = [
-      {
-        identifier: "threads-internal-follow-up",
-        methodName: "threadsInternalFollowUp",
-        title: "Delayed follow-up reply (same account)",
-        description: "Schedule an extra reply from this channel after your thread goes live."
-      },
-      {
-        identifier: "threads-cross-account-comment",
-        methodName: "threadsCrossAccountComment",
-        title: "Add comments by other accounts",
-        description: "Choose other Threads channels in this workspace to comment after publish.",
-        pickIntegration: ["threads"],
-        fields: [
-          {
-            name: "comment",
-            description: "The comment to add to the thread",
-            type: "textarea",
-            placeholder: "Enter your comment here"
-          }
-        ]
-      }
-    ];
-    ThreadsProvider = class {
-      identifier = "threads";
-      name = "Threads";
-      editor = "normal";
-      isBetweenSteps = false;
-      refreshCron = true;
-      scopes = [
-        "threads_basic",
-        "threads_content_publish",
-        "threads_manage_replies",
-        "threads_manage_insights",
-        "threads_manage_mentions"
-      ];
-      globalPlugCatalog() {
-        return THREADS_GLOBAL_PLUG_CATALOG;
-      }
-      internalPlugCatalog() {
-        return THREADS_INTERNAL_PLUG_CATALOG;
-      }
-      maxLength(_additionalSettings) {
-        return 500;
-      }
-      validateCreatePost(input) {
-        if (input.status !== "scheduled") return null;
-        const message = (input.message ?? "").trim();
-        if (message.length > 0) return null;
-        if (input.mediaCount > 0) return null;
-        return "Threads requires a caption or at least one image or video.";
-      }
-      async post(userId, accessToken2, postDetails, _integration) {
-        if (!postDetails.length) return [];
-        const [first] = postDetails;
-        const message = first.message ?? "";
-        const media = this.extractMedia(first.settings).map((m) => ({
-          ...m,
-          path: this.resolvePublicMediaUrl(m.path)
-        }));
-        if (media.length > 0) {
-          logger.info({
-            msg: "[Threads] publishing with media (resolved public URLs)",
-            postId: first.id,
-            urls: media.map((m) => m.path)
-          });
-          for (const m of media) {
-            await this.assertUrlReachableForThreads(m.path);
-          }
-        }
-        const creationId = media.length === 0 ? await this.createTextContent(userId, accessToken2, message) : media.length === 1 ? await this.createSingleMediaContent(userId, accessToken2, media[0], message) : await this.createCarouselContent(userId, accessToken2, media, message);
-        const { threadId, permalink } = await this.publishThread(userId, accessToken2, creationId);
-        return [
-          {
-            id: first.id,
-            postId: threadId,
-            status: "success",
-            releaseURL: permalink
-          }
-        ];
-      }
-      /**
-       * Create a reply (comment) under a Threads post.
-       *
-       * Threads uses the same two-step publish flow as posting:
-       * 1) create a TEXT, IMAGE/VIDEO, or CAROUSEL media container with `reply_to_id`
-       * 2) publish it via `/{threads-user-id}/threads_publish`
-       */
-      async comment(userId, postId, lastCommentId, accessToken2, postDetails, _integration) {
-        if (!postDetails.length) return [];
-        const [first] = postDetails;
-        const message = stripComposerBodyForEditor("normal", first.message ?? "");
-        const replyToId = (lastCommentId ?? postId ?? "").trim();
-        const media = this.extractMedia(first.settings).map((m) => ({
-          ...m,
-          path: this.resolvePublicMediaUrl(m.path)
-        }));
-        if (media.length > 0) {
-          logger.info({
-            msg: "[Threads] publishing comment with media (resolved public URLs)",
-            postId: first.id,
-            urls: media.map((m) => m.path)
-          });
-          for (const m of media) {
-            await this.assertUrlReachableForThreads(m.path);
-          }
-        }
-        if (!message.length && media.length === 0) {
-          throw new Error("Threads comment message is empty");
-        }
-        if (!replyToId) {
-          throw new Error("Threads reply_to_id is required to publish a comment");
-        }
-        const creationId = media.length === 0 ? await this.createTextContent(userId, accessToken2, message, replyToId) : media.length === 1 ? await this.createSingleMediaContent(userId, accessToken2, media[0], message, false, replyToId) : await this.createCarouselContent(userId, accessToken2, media, message, replyToId);
-        const { threadId, permalink } = await this.publishThread(userId, accessToken2, creationId);
-        return [
-          {
-            id: first.id,
-            postId: threadId,
-            status: "success",
-            releaseURL: permalink
-          }
-        ];
-      }
-      /**
-       * Internal plug: delayed follow-up reply from the same Threads account that published the thread.
-       */
-      async threadsInternalFollowUp(acting, _original, threadId, information) {
-        const raw = typeof information?.message === "string" ? information.message : "";
-        const msg = stripComposerBodyForEditor("normal", raw);
-        if (!msg.length || !threadId.trim()) return;
-        const parent = typeof information.replyToParentId === "string" && information.replyToParentId.trim().length > 0 ? information.replyToParentId.trim() : void 0;
-        await this.comment(
-          acting.internal_id,
-          threadId.trim(),
-          parent,
-          acting.token,
-          [{ id: "threads-internal-plug", message: msg, settings: {} }],
-          acting
-        );
-      }
-      /**
-       * Internal plug: comment from another Threads channel in the workspace.
-       *
-       * Cross-account replies require `threads_manage_mentions` so Meta allows `reply_to_id`
-       * on another user's root thread.
-       */
-      async threadsCrossAccountComment(acting, _original, threadId, information) {
-        const raw = typeof information?.comment === "string" ? information.comment : "";
-        const msg = stripComposerBodyForEditor("normal", raw);
-        if (!msg.length || !threadId.trim()) return;
-        await this.comment(
-          acting.internal_id,
-          threadId.trim(),
-          void 0,
-          acting.token,
-          [{ id: "threads-cross-account-plug", message: msg, settings: {} }],
-          acting
-        );
-      }
-      /**
-       * Global plug: when thread likes reach threshold, publish a reply (promotion / CTA).
-       */
-      async autoPlugPost(integration, threadId, fields) {
-        const threshold = Number(fields.likesAmount);
-        if (!Number.isFinite(threshold) || threshold < 0) return false;
-        const res = await fetch(
-          `${GRAPH}/${encodeURIComponent(threadId)}/insights?metric=likes&access_token=${encodeURIComponent(integration.token)}`
-        );
-        const body = await res.json();
-        if (!res.ok || body.error || !body.data?.length) {
-          logger.warn({
-            msg: "[Threads] autoPlugPost insights unavailable",
-            threadId,
-            err: body.error?.message
-          });
-          return false;
-        }
-        const likesMetric = body.data.find((p) => p.name === "likes");
-        const value = likesMetric?.values?.[0]?.value ?? likesMetric?.total_value?.value ?? 0;
-        if (value < threshold) {
-          return false;
-        }
-        await sleepMs3(2e3);
-        const text = stripComposerBodyForEditor("normal", fields.post ?? "");
-        const creationId = await this.createTextContent(integration.internal_id, integration.token, text, threadId.trim());
-        await sleepMs3(2e3);
-        await this.publishThread(integration.internal_id, integration.token, creationId);
-        return true;
-      }
-      async refreshToken(refresh_token) {
-        const { appId } = threadsOAuth();
-        if (!appId) throw new Error("THREADS_APP_ID is not configured");
-        const tokenRes = await fetch(
-          `https://graph.threads.net/refresh_access_token?grant_type=th_refresh_token&access_token=${encodeURIComponent(refresh_token)}`
-        );
-        const { access_token } = await tokenRes.json();
-        if (!access_token) throw new Error("Threads token refresh failed");
-        const { id, name, username, picture } = await this.fetchUserInfo(access_token);
-        return {
-          id,
-          name,
-          accessToken: access_token,
-          refreshToken: access_token,
-          expiresIn: dayjs6__default.default().add(58, "days").unix() - dayjs6__default.default().unix(),
-          picture: picture || "",
-          username: username || ""
-        };
-      }
-      async generateAuthUrl() {
-        const { appId } = threadsOAuth();
-        if (!appId) throw new Error("THREADS_APP_ID is not configured");
-        const state = makeId(6);
-        const codeVerifier = makeId(10);
-        const redirectUri = threadsRedirectUri();
-        const url = `https://www.threads.net/oauth/authorize?client_id=${appId}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${state}&scope=${encodeURIComponent(this.scopes.join(","))}`;
-        return { url, codeVerifier, state };
-      }
-      async authenticate(params) {
-        const { appId, appSecret: secret } = threadsOAuth();
-        if (!appId || !secret) return "Threads OAuth is not configured";
-        const step1 = await fetch(
-          `https://graph.threads.net/oauth/access_token?client_id=${appId}&redirect_uri=${encodeURIComponent(threadsRedirectUri())}&grant_type=authorization_code&client_secret=${secret}&code=${encodeURIComponent(params.code)}`
-        );
-        const getAccessToken = await step1.json();
-        if (!getAccessToken.access_token) {
-          return getAccessToken.error?.message ?? "Threads token exchange failed";
-        }
-        const step2 = await fetch(
-          `https://graph.threads.net/access_token?grant_type=th_exchange_token&client_secret=${secret}&access_token=${encodeURIComponent(getAccessToken.access_token)}`
-        );
-        const longLived = await step2.json();
-        if (!longLived.access_token) return "Threads long-lived token exchange failed";
-        const { id, name, username, picture } = await this.fetchUserInfo(longLived.access_token);
-        return {
-          id,
-          name,
-          accessToken: longLived.access_token,
-          refreshToken: longLived.access_token,
-          expiresIn: dayjs6__default.default().add(58, "days").unix() - dayjs6__default.default().unix(),
-          picture: picture || "",
-          username: username || ""
-        };
-      }
-      extractMedia(settings) {
-        const anySettings = settings ?? {};
-        const media = anySettings.media;
-        if (Array.isArray(media)) {
-          return media.filter((m) => !!m && typeof m.path === "string" && m.path.length > 0);
-        }
-        const items = media?.items;
-        if (Array.isArray(items)) {
-          return items.filter((m) => !!m && typeof m.path === "string" && m.path.length > 0);
-        }
-        return [];
-      }
-      /**
-       * Composer media stores an object key (R2) in `path`. Threads needs a public HTTPS URL in `image_url` / `video_url`
-       */
-      resolvePublicMediaUrl(path7) {
-        const raw = path7.trim();
-        if (!raw) {
-          throw new Error("Media path is empty");
-        }
-        assertThreadsSupportedMedia(raw);
-        if (raw.startsWith("http://") || raw.startsWith("https://")) {
-          return raw;
-        }
-        const url = publicUrlForObjectKey(raw);
-        if (!url) {
-          throw new Error(
-            "Cannot build a public media URL for Threads (set STORAGE_R2_PUBLIC_BASE_URL for R2, or use full https:// URLs)"
-          );
-        }
-        return url;
-      }
-      async readGraphJson(res) {
-        const text = await res.text();
-        if (!text) return {};
-        try {
-          return JSON.parse(text);
-        } catch {
-          return { _nonJsonBody: text };
-        }
-      }
-      formatGraphError(prefix, res, body) {
-        const b = body;
-        if (b?.error?.message) {
-          const mapped = mapThreadsGraphBodyError(b.error.message);
-          if (mapped) {
-            return `${prefix}: ${mapped}`;
-          }
-          const extra = [b.error.error_user_msg, b.error.error_user_title].filter(Boolean).join(" \u2014 ");
-          const base = `${prefix}: ${b.error.message}${extra ? ` (${extra})` : ""}`;
-          if (b.error.message === "An unknown error occurred" || b.error.message.toLowerCase().includes("unknown")) {
-            return `${base} [raw: ${JSON.stringify(b).slice(0, 1200)}]`;
-          }
-          return base;
-        }
-        if (b && typeof b === "object" && "_nonJsonBody" in b && typeof b._nonJsonBody === "string") {
-          return `${prefix}: HTTP ${res.status} \u2014 ${b._nonJsonBody.slice(0, 500)}`;
-        }
-        return `${prefix}: HTTP ${res.status} [raw: ${JSON.stringify(body).slice(0, 1200)}]`;
-      }
-      /** Meta fetches `image_url` from their servers; if the URL 403s or is localhost, publish fails with vague Graph errors. */
-      async assertUrlReachableForThreads(url) {
-        let res = await fetch(url, { method: "HEAD", redirect: "follow" });
-        if (res.status === 405 || res.status === 501) {
-          res = await fetch(url, { method: "GET", headers: { Range: "bytes=0-0" }, redirect: "follow" });
-        }
-        if (!res.ok) {
-          throw new Error(
-            `Threads media URL is not publicly reachable (HTTP ${res.status}). Meta must fetch this URL; fix STORAGE_R2_PUBLIC_BASE_URL, bucket policy, or use a public https URL. url=${url}`
-          );
-        }
-      }
-      async checkLoaded(creationId, accessToken2) {
-        for (let i = 0; i < 40; i++) {
-          const res = await fetch(
-            `${GRAPH}/${encodeURIComponent(creationId)}?fields=status,error_message&access_token=${encodeURIComponent(accessToken2)}`
-          );
-          const json = await this.readGraphJson(res);
-          if (!res.ok) {
-            throw new Error(this.formatGraphError("Threads media status check failed", res, json));
-          }
-          const status = json.status ?? "";
-          if (status === "ERROR") {
-            const detail = json.error_message || "Threads media processing failed";
-            const raw = JSON.stringify(json).slice(0, 2e3);
-            throw new Error(
-              `Threads media container ERROR: ${detail}. Full status payload: ${raw} (if this is UNKNOWN or a vague message, check image spec: JPEG/PNG, \u22648MB, public URL, sRGB)`
-            );
-          }
-          if (status === "FINISHED") {
-            await sleepMs3(2e3);
-            return;
-          }
-          await sleepMs3(2200);
-        }
-        throw new Error("Threads media processing timed out");
-      }
-      async formPostThreads(userId, form) {
-        return await fetch(`${GRAPH}/${encodeURIComponent(userId)}/threads`, { method: "POST", body: form });
-      }
-      async createTextContent(userId, accessToken2, message, replyToId) {
-        const form = new FormData();
-        form.append("media_type", "TEXT");
-        form.append("text", message);
-        if (replyToId && replyToId.trim().length > 0) {
-          form.append("reply_to_id", replyToId.trim());
-        }
-        form.append("access_token", accessToken2);
-        const res = await this.formPostThreads(userId, form);
-        const json = await this.readGraphJson(res);
-        if (!json.id) {
-          throw new Error(this.formatGraphError("Threads create text failed", res, json));
-        }
-        return json.id;
-      }
-      async createSingleMediaContent(userId, accessToken2, media, message, isCarouselItem = false, replyToId) {
-        const isVideo = media.path.toLowerCase().includes(".mp4");
-        const form = new FormData();
-        form.append("media_type", isVideo ? "VIDEO" : "IMAGE");
-        if (isVideo) {
-          form.append("video_url", media.path);
-        } else {
-          form.append("image_url", media.path);
-        }
-        if (isCarouselItem) {
-          form.append("is_carousel_item", "true");
-        }
-        if (!isCarouselItem && replyToId && replyToId.trim().length > 0) {
-          form.append("reply_to_id", replyToId.trim());
-        }
-        form.append("text", message);
-        form.append("access_token", accessToken2);
-        const res = await this.formPostThreads(userId, form);
-        const json = await this.readGraphJson(res);
-        if (!json.id) {
-          throw new Error(this.formatGraphError("Threads create media failed", res, json));
-        }
-        return json.id;
-      }
-      async createCarouselContent(userId, accessToken2, media, message, replyToId) {
-        const mediaIds = [];
-        for (const item of media) {
-          const mediaId = await this.createSingleMediaContent(userId, accessToken2, item, message, true);
-          mediaIds.push(mediaId);
-        }
-        await Promise.all(mediaIds.map((id) => this.checkLoaded(id, accessToken2)));
-        const form = new FormData();
-        form.append("text", message);
-        form.append("media_type", "CAROUSEL");
-        form.append("children", mediaIds.join(","));
-        if (replyToId && replyToId.trim().length > 0) {
-          form.append("reply_to_id", replyToId.trim());
-        }
-        form.append("access_token", accessToken2);
-        const res = await this.formPostThreads(userId, form);
-        const json = await this.readGraphJson(res);
-        if (!json.id) {
-          throw new Error(this.formatGraphError("Threads create carousel failed", res, json));
-        }
-        return json.id;
-      }
-      async publishThread(userId, accessToken2, creationId) {
-        await this.checkLoaded(creationId, accessToken2);
-        const pubForm = new FormData();
-        pubForm.append("creation_id", creationId);
-        pubForm.append("access_token", accessToken2);
-        const pubRes = await fetch(`${GRAPH}/${encodeURIComponent(userId)}/threads_publish`, {
-          method: "POST",
-          body: pubForm
-        });
-        const pubJson = await this.readGraphJson(pubRes);
-        if (!pubJson.id) {
-          throw new Error(this.formatGraphError("Threads publish failed", pubRes, pubJson));
-        }
-        const infoRes = await fetch(
-          `${GRAPH}/${encodeURIComponent(pubJson.id)}?fields=id,permalink&access_token=${encodeURIComponent(accessToken2)}`
-        );
-        const infoJson = await this.readGraphJson(infoRes);
-        if (!infoRes.ok) {
-          throw new Error(this.formatGraphError("Threads fetch permalink failed", infoRes, infoJson));
-        }
-        return { threadId: pubJson.id, permalink: infoJson.permalink ?? "" };
-      }
-      capitalizeMetric(name) {
-        if (!name) return name;
-        return name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
-      }
-      /**
-       * Account insights for the analytics dashboard (`threads_manage_insights`).
-       */
-      async analytics(id, accessToken2, dateWindowDays) {
-        const until = dayjs6__default.default().endOf("day").unix();
-        const since = dayjs6__default.default().subtract(dateWindowDays, "day").unix();
-        const url = `${GRAPH}/${encodeURIComponent(id)}/threads_insights?metric=views,likes,replies,reposts,quotes&access_token=${encodeURIComponent(accessToken2)}&period=day&since=${since}&until=${until}`;
-        const res = await fetch(url);
-        const body = await res.json();
-        if (!res.ok || body.error) {
-          return [];
-        }
-        const today = dayjs6__default.default().format("YYYY-MM-DD");
-        const rows = body.data?.map((d) => ({
-          label: this.capitalizeMetric(d.name ?? ""),
-          percentageChange: 0,
-          data: d.total_value ? [{ total: String(d.total_value.value ?? 0), date: today }] : (d.values ?? []).map((v) => ({
-            total: String(v.value ?? 0),
-            date: v.end_time ? dayjs6__default.default(v.end_time).format("YYYY-MM-DD") : today
-          }))
-        })) ?? [];
-        return rows.filter((r) => r.label.length > 0);
-      }
-      /**
-       * Per-thread insights for post statistics (`threads_manage_insights`).
-       */
-      async postAnalytics(_integrationId, accessToken2, threadMediaOrPostId, _fromDate) {
-        const today = dayjs6__default.default().format("YYYY-MM-DD");
-        try {
-          const res = await fetch(
-            `${GRAPH}/${encodeURIComponent(threadMediaOrPostId)}/insights?metric=views,likes,replies,reposts,quotes&access_token=${encodeURIComponent(accessToken2)}`
-          );
-          const json = await res.json();
-          throwIfMetaGraphInvalidAccessToken(json);
-          if (!res.ok || json.error || !json.data?.length) {
-            return [];
-          }
-          const result = [];
-          for (const metric of json.data) {
-            const value = metric.values?.[0]?.value ?? metric.total_value?.value;
-            if (value === void 0) continue;
-            let label = "";
-            switch (metric.name) {
-              case "views":
-                label = "Views";
-                break;
-              case "likes":
-                label = "Likes";
-                break;
-              case "replies":
-                label = "Replies";
-                break;
-              case "reposts":
-                label = "Reposts";
-                break;
-              case "quotes":
-                label = "Quotes";
-                break;
-              default:
-                label = "";
-            }
-            if (label) {
-              result.push({
-                label,
-                percentageChange: 0,
-                data: [{ total: String(value), date: today }]
-              });
-            }
-          }
-          return result;
-        } catch (e) {
-          if (e instanceof ProviderAccessTokenExpiredError) throw e;
-          return [];
-        }
-      }
-      async fetchUserInfo(accessToken2) {
-        const res = await fetch(
-          `https://graph.threads.net/v1.0/me?fields=id,username,threads_profile_picture_url&access_token=${encodeURIComponent(accessToken2)}`
-        );
-        const body = await res.json();
-        const id = body.id ?? "";
-        const username = body.username ?? "";
-        return {
-          id,
-          name: username,
-          picture: body.threads_profile_picture_url || "",
-          username
-        };
-      }
-    };
-  }
-});
-
-// integrations/providers/linkedin/linkedinCommon.ts
-function linkedinOAuth() {
-  return config.integrations.linkedin;
-}
-function linkedinRedirectUri(identifier) {
-  return `${oauthFrontendOrigin()}${oauthFrontendSocialCallbackPath(identifier)}`;
-}
-function linkedinRestHeaders(accessToken2) {
-  return {
-    Authorization: `Bearer ${accessToken2}`,
-    "X-Restli-Protocol-Version": "2.0.0",
-    "LinkedIn-Version": LINKEDIN_API_VERSION
-  };
-}
-function checkLinkedInScopes(required, grantedScope) {
-  const granted = (grantedScope ?? "").split(/[\s,]+/).map((s) => s.trim()).filter(Boolean);
-  const missing = required.filter((s) => !granted.includes(s));
-  if (missing.length > 0) {
-    throw new Error(`Missing LinkedIn permissions: ${missing.join(", ")}`);
-  }
-}
-function resolveLinkedInPageIdFromPayload(data) {
-  if (!data || typeof data !== "object") {
-    throw new Error("Missing page selection");
-  }
-  const o = data;
-  const page = typeof o.page === "string" ? o.page.trim() : "";
-  const pageId = typeof o.pageId === "string" ? o.pageId.trim() : "";
-  const id = typeof o.id === "string" ? o.id.trim() : "";
-  const resolved = page || pageId || id;
-  if (!resolved) throw new Error("Missing page selection");
-  return resolved;
-}
-var LINKEDIN_API_VERSION, LINKEDIN_SCOPES;
-var init_linkedinCommon = __esm({
-  "integrations/providers/linkedin/linkedinCommon.ts"() {
-    init_GlobalConfig();
-    init_oauthFrontendOrigin();
-    init_oauthFrontendCallbackPath();
-    LINKEDIN_API_VERSION = "202601";
-    LINKEDIN_SCOPES = [
-      "openid",
-      "profile",
-      "w_member_social",
-      "r_basicprofile",
-      "rw_organization_admin",
-      "w_organization_social",
-      "r_organization_social"
-    ];
-  }
-});
-function formatStatDate(ms) {
-  return dayjs6__default.default(ms ?? Date.now()).format("YYYY-MM-DD");
-}
-async function fetchLinkedInPageAnalytics(organizationId, accessToken2, dateWindowDays) {
-  const endDate = dayjs6__default.default().unix() * 1e3;
-  const startDate = dayjs6__default.default().subtract(dateWindowDays, "day").unix() * 1e3;
-  const orgUrn = encodeURIComponent(`urn:li:organization:${organizationId}`);
-  const interval = `(timeRange:(start:${startDate},end:${endDate}),timeGranularityType:DAY)`;
-  const headers = linkedinRestHeaders(accessToken2);
-  const [pageStats, followerStats, shareStats] = await Promise.all([
-    fetch(
-      `https://api.linkedin.com/v2/organizationPageStatistics?q=organization&organization=${orgUrn}&timeIntervals=${interval}`,
-      { headers }
-    ).then((r) => r.json()),
-    fetch(
-      `https://api.linkedin.com/v2/organizationalEntityFollowerStatistics?q=organizationalEntity&organizationalEntity=${orgUrn}&timeIntervals=${interval}`,
-      { headers }
-    ).then((r) => r.json()),
-    fetch(
-      `https://api.linkedin.com/v2/organizationalEntityShareStatistics?q=organizationalEntity&organizationalEntity=${orgUrn}&timeIntervals=${interval}`,
-      { headers }
-    ).then((r) => r.json())
-  ]);
-  const analytics = {
-    "Page Views": [],
-    Clicks: [],
-    Shares: [],
-    Engagement: [],
-    Comments: [],
-    "Organic Followers": [],
-    "Paid Followers": []
-  };
-  for (const current of [...followerStats.elements ?? [], ...pageStats.elements ?? [], ...shareStats.elements ?? []]) {
-    const date = formatStatDate(current.timeRange?.start);
-    const pageViews = current.totalPageStatistics?.views?.allPageViews?.pageViews;
-    if (typeof pageViews !== "undefined") {
-      analytics["Page Views"].push({ total: String(pageViews), date });
-    }
-    if (typeof current.followerGains?.organicFollowerGain !== "undefined") {
-      analytics["Organic Followers"].push({
-        total: String(current.followerGains.organicFollowerGain),
-        date
-      });
-    }
-    if (typeof current.followerGains?.paidFollowerGain !== "undefined") {
-      analytics["Paid Followers"].push({
-        total: String(current.followerGains.paidFollowerGain),
-        date
-      });
-    }
-    if (current.totalShareStatistics) {
-      const s = current.totalShareStatistics;
-      analytics.Clicks.push({ total: String(s.clickCount ?? 0), date });
-      analytics.Shares.push({ total: String(s.shareCount ?? 0), date });
-      analytics.Engagement.push({ total: String(s.engagement ?? 0), date });
-      analytics.Comments.push({ total: String(s.commentCount ?? 0), date });
-    }
-  }
-  return Object.entries(analytics).filter(([, data]) => data.length > 0).map(([label, data]) => ({
-    label,
-    data,
-    percentageChange: 0
-  }));
-}
-async function fetchLinkedInPostAnalytics(organizationId, accessToken2, releaseId, dateWindowDays) {
-  const endDate = dayjs6__default.default().unix() * 1e3;
-  const startDate = dayjs6__default.default().subtract(dateWindowDays, "day").unix() * 1e3;
-  const orgUrn = encodeURIComponent(`urn:li:organization:${organizationId}`);
-  const interval = `(timeRange:(start:${startDate},end:${endDate}),timeGranularityType:DAY)`;
-  const headers = linkedinRestHeaders(accessToken2);
-  const shareStatsUrl = `https://api.linkedin.com/v2/organizationalEntityShareStatistics?q=organizationalEntity&organizationalEntity=${orgUrn}&shares=List(${encodeURIComponent(releaseId)})&timeIntervals=${interval}`;
-  const { elements: shareElements } = await fetch(shareStatsUrl, { headers }).then(
-    (r) => r.json()
-  );
-  let socialActions = null;
-  try {
-    socialActions = await fetch(
-      `https://api.linkedin.com/v2/socialActions/${encodeURIComponent(releaseId)}`,
-      { headers }
-    ).then((r) => r.json());
-  } catch {
-    socialActions = null;
-  }
-  const analytics = {
-    Impressions: [],
-    "Unique Impressions": [],
-    Clicks: [],
-    Likes: [],
-    Comments: [],
-    Shares: [],
-    Engagement: []
-  };
-  for (const current of shareElements ?? []) {
-    if (!current.totalShareStatistics) continue;
-    const date = formatStatDate(current.timeRange?.start);
-    const s = current.totalShareStatistics;
-    analytics.Impressions.push({ total: String(s.impressionCount ?? 0), date });
-    analytics["Unique Impressions"].push({ total: String(s.uniqueImpressionsCount ?? 0), date });
-    analytics.Clicks.push({ total: String(s.clickCount ?? 0), date });
-    analytics.Likes.push({ total: String(s.likeCount ?? 0), date });
-    analytics.Comments.push({ total: String(s.commentCount ?? 0), date });
-    analytics.Shares.push({ total: String(s.shareCount ?? 0), date });
-    analytics.Engagement.push({ total: String(s.engagement ?? 0), date });
-  }
-  if (Object.values(analytics).every((arr) => arr.length === 0) && socialActions) {
-    const today = dayjs6__default.default().format("YYYY-MM-DD");
-    analytics.Likes.push({ total: String(socialActions.likesSummary?.totalLikes ?? 0), date: today });
-    analytics.Comments.push({
-      total: String(socialActions.commentsSummary?.totalFirstLevelComments ?? 0),
-      date: today
-    });
-  }
-  return Object.entries(analytics).filter(([, data]) => data.length > 0).map(([label, data]) => ({
-    label,
-    data,
-    percentageChange: 0
-  }));
-}
-var init_linkedinAnalytics = __esm({
-  "integrations/providers/linkedin/linkedinAnalytics.ts"() {
-    init_linkedinCommon();
-  }
-});
-function safeJoin(base, p) {
-  const out = path3__default.default.join(base, p);
-  const rel = path3__default.default.relative(base, out);
-  if (rel.startsWith("..") || path3__default.default.isAbsolute(rel)) {
-    throw new Error("Invalid upload path");
-  }
-  return out;
-}
-function buildPublicUrl(relativePath) {
-  const server2 = config.server;
-  const origin = String(server2.frontendDomainUrl ?? server2.backendDomainUrl ?? "").trim().replace(/\/+$/, "");
-  if (!origin) return null;
-  return `${origin}/uploads/${relativePath.replace(/^\/+/, "")}`;
-}
-var LocalStorage;
-var init_local_storage = __esm({
-  "connections/upload/local.storage.ts"() {
-    init_GlobalConfig();
-    init_makeId();
-    init_InfraError();
-    LocalStorage = class {
-      constructor(uploadDirectory) {
-        this.uploadDirectory = uploadDirectory;
-      }
-      supportsMultipart = false;
-      assertConfigured() {
-        if (!this.uploadDirectory?.trim()) {
-          throw new DatabaseError("Local upload storage is not configured for this environment", {
-            operation: "upload",
-            resource: { type: "storage", name: "local" },
-            statusCode: 503
-          });
-        }
-      }
-      async uploadFile(params) {
-        this.assertConfigured();
-        const ext = path3__default.default.extname(params.originalName) || "";
-        const fileName = `${makeId(20)}${ext}`;
-        const relative = fileName;
-        const onDisk = safeJoin(this.uploadDirectory, relative);
-        await fs__default.default.mkdir(path3__default.default.dirname(onDisk), { recursive: true });
-        await fs__default.default.writeFile(onDisk, params.buffer);
-        return { path: relative, publicUrl: buildPublicUrl(relative) };
-      }
-      async downloadObject(p) {
-        this.assertConfigured();
-        const onDisk = safeJoin(this.uploadDirectory, p);
-        const buffer = await fs__default.default.readFile(onDisk);
-        return { buffer, contentType: "application/octet-stream" };
-      }
-      async deleteObject(p) {
-        this.assertConfigured();
-        const onDisk = safeJoin(this.uploadDirectory, p);
-        await fs__default.default.rm(onDisk, { force: true });
-      }
-    };
-  }
-});
-var R2Storage;
-var init_r2_storage = __esm({
-  "connections/upload/r2.storage.ts"() {
-    init_MediaRepository();
-    init_makeId();
-    R2Storage = class {
-      constructor(storageR2Repository2) {
-        this.storageR2Repository = storageR2Repository2;
-      }
-      supportsMultipart = true;
-      async uploadFile(params) {
-        const ext = path3__default.default.extname(params.originalName) || "";
-        const key = `${makeId(20)}${ext || ".bin"}`;
-        await this.storageR2Repository.putObject(key, params.buffer, params.contentType);
-        return { path: key, publicUrl: publicUrlForObjectKey(key) };
-      }
-      async downloadObject(path7) {
-        const { data } = await this.storageR2Repository.downloadObject(path7);
-        const buffer = data instanceof Buffer ? data : Buffer.from(await data.arrayBuffer());
-        const contentType = data.type ?? "application/octet-stream";
-        return { buffer, contentType };
-      }
-      async deleteObject(path7) {
-        await this.storageR2Repository.deleteObject(path7);
-      }
-    };
-  }
-});
-
-// connections/upload/upload.factory.ts
-var UploadFactory;
-var init_upload_factory = __esm({
-  "connections/upload/upload.factory.ts"() {
-    init_GlobalConfig();
-    init_local_storage();
-    init_r2_storage();
-    UploadFactory = class {
-      static createStorage(storageR2Repository2) {
-        const storageCfg = config.storage;
-        const provider = String(storageCfg?.provider ?? "r2").toLowerCase();
-        if (provider === "local") {
-          const dir = String(storageCfg?.local?.uploadDirectory ?? "");
-          return new LocalStorage(dir);
-        }
-        return new R2Storage(storageR2Repository2);
-      }
-    };
-  }
-});
-
-// integrations/providers/tiktok/tiktokPublishValidation.ts
-function isPlainObject5(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-function mediaExtFromUrlOrKey3(path7) {
-  const raw = String(path7 || "").trim();
-  if (!raw) return "";
-  try {
-    const u = new URL(raw);
-    return (u.pathname.split(".").pop() ?? "").toLowerCase();
-  } catch {
-    return (raw.split("?")[0]?.split("#")[0]?.split(".").pop() ?? "").toLowerCase();
-  }
-}
-function extractTiktokMediaFromSettings(settings) {
-  if (!isPlainObject5(settings)) return [];
-  const media = settings.media;
-  if (Array.isArray(media)) {
-    return media.filter((m) => !!m && typeof m.path === "string" && m.path.length > 0);
-  }
-  const items = media?.items;
-  if (Array.isArray(items)) {
-    return items.filter((m) => !!m && typeof m.path === "string" && m.path.length > 0);
-  }
-  return [];
-}
-function resolveTiktokPublicMediaUrl(path7) {
-  const raw = path7.trim();
-  if (!raw) {
-    throw new Error("Media path is empty");
-  }
-  if (raw.startsWith("http://") || raw.startsWith("https://")) {
-    return raw;
-  }
-  const url = publicUrlForObjectKey(raw);
-  if (!url) {
-    throw new Error(
-      "Cannot build a public media URL for TikTok (set STORAGE_R2_PUBLIC_BASE_URL for R2, STORAGE_PROVIDER=local with FRONTEND_DOMAIN_URL, or use full https:// URLs)"
-    );
-  }
-  return url;
-}
-function classifyTiktokMedia(media) {
-  if (media.length === 0) return null;
-  const exts = media.map((m) => mediaExtFromUrlOrKey3(m.path));
-  const hasVideo = exts.some((ext) => VIDEO_EXTENSIONS.has(ext));
-  const hasImage = exts.some((ext) => IMAGE_EXTENSIONS.has(ext));
-  if (hasVideo && hasImage) return null;
-  if (hasVideo) return media.length === 1 ? "video" : null;
-  if (hasImage) return "photo";
-  return null;
-}
-function validateTiktokMedia(media) {
-  if (media.length === 0) {
-    throw new Error("TikTok requires one video or one or more images");
-  }
-  const kind = classifyTiktokMedia(media);
-  if (!kind) {
-    const exts = media.map((m) => mediaExtFromUrlOrKey3(m.path)).join(", ");
-    if (media.length > 1 && media.some((m) => mediaExtFromUrlOrKey3(m.path) === "mp4")) {
-      throw new Error("TikTok does not support mixing video and images in one post");
-    }
-    if (media.length > 1 && media.every((m) => mediaExtFromUrlOrKey3(m.path) === "mp4")) {
-      throw new Error("TikTok requires exactly one MP4 video");
-    }
-    throw new Error(`TikTok media type is not supported (extensions: ${exts || "unknown"})`);
-  }
-  if (kind === "video") {
-    const ext = mediaExtFromUrlOrKey3(media[0].path);
-    if (ext !== "mp4") {
-      throw new Error("TikTok requires an MP4 video attachment");
-    }
-  } else {
-    for (const item of media) {
-      const ext = mediaExtFromUrlOrKey3(item.path);
-      if (!IMAGE_EXTENSIONS.has(ext)) {
-        throw new Error("TikTok photo posts require JPEG, PNG, or WEBP images");
-      }
-    }
-    if (media.length > 35) {
-      throw new Error("TikTok photo posts support at most 35 images");
-    }
-  }
-  return {
-    kind,
-    urls: media.map((m) => resolveTiktokPublicMediaUrl(m.path))
-  };
-}
-var IMAGE_EXTENSIONS, VIDEO_EXTENSIONS;
-var init_tiktokPublishValidation = __esm({
-  "integrations/providers/tiktok/tiktokPublishValidation.ts"() {
-    init_MediaRepository();
-    IMAGE_EXTENSIONS = /* @__PURE__ */ new Set(["jpg", "jpeg", "png", "webp"]);
-    VIDEO_EXTENSIONS = /* @__PURE__ */ new Set(["mp4"]);
-  }
-});
-
-// integrations/providers/linkedin/linkedinSettings.ts
-function isPlainObject6(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-function readBoolean(source, key) {
-  const value = source[key];
-  if (value === true || value === "true") return true;
-  if (value === false || value === "false") return false;
-  return void 0;
-}
-function readString(source, key) {
-  const value = source[key];
-  if (typeof value === "string" && value.trim()) return value.trim();
-  return void 0;
-}
-function resolveLinkedInSettings(settings) {
-  if (!isPlainObject6(settings)) return {};
-  const out = {};
-  const readFrom = (source) => {
-    const carousel = readBoolean(source, "post_as_images_carousel") ?? readBoolean(source, "postAsImagesCarousel");
-    if (carousel !== void 0) out.post_as_images_carousel = carousel;
-    const carouselName = readString(source, "carousel_name") ?? readString(source, "carouselName");
-    if (carouselName) out.carousel_name = carouselName;
-  };
-  readFrom(settings);
-  const providerSettings = settings.providerSettings;
-  if (isPlainObject6(providerSettings)) {
-    readFrom(providerSettings);
-    const linkedin = providerSettings.linkedin;
-    if (isPlainObject6(linkedin)) {
-      readFrom(linkedin);
-    }
-  }
-  const linkedinRoot = settings.linkedin;
-  if (isPlainObject6(linkedinRoot)) {
-    readFrom(linkedinRoot);
-  }
-  return out;
-}
-var init_linkedinSettings = __esm({
-  "integrations/providers/linkedin/linkedinSettings.ts"() {
-  }
-});
-
-// integrations/providers/linkedin/linkedinUrn.ts
-function normalizeLinkedInPostUrnForSocialAction(postUrn) {
-  const trimmed = postUrn.trim();
-  if (/^urn:li:(share|ugcPost):/.test(trimmed)) return trimmed;
-  const activityMatch = trimmed.match(/^urn:li:activity:(\d+)$/);
-  if (activityMatch?.[1]) return `urn:li:share:${activityMatch[1]}`;
-  return trimmed;
-}
-function linkedInActivityUrnFromPostUrn(postUrn) {
-  const normalized = normalizeLinkedInPostUrnForSocialAction(postUrn);
-  const match = normalized.match(/^urn:li:(?:share|ugcPost|activity):(\d+)$/);
-  if (match?.[1]) return `urn:li:activity:${match[1]}`;
-  return normalized;
-}
-function encodeLinkedInUrnForRestPath(urn) {
-  return encodeURIComponent(urn.trim());
-}
-function linkedInReshareParentCandidates(postUrn) {
-  const normalized = normalizeLinkedInPostUrnForSocialAction(postUrn);
-  const match = normalized.match(/^urn:li:(?:share|ugcPost):(\d+)$/);
-  if (!match?.[1]) return [normalized];
-  const id = match[1];
-  const share = `urn:li:share:${id}`;
-  const ugcPost = `urn:li:ugcPost:${id}`;
-  if (normalized === share) return [share, ugcPost];
-  if (normalized === ugcPost) return [ugcPost, share];
-  return [normalized];
-}
-function linkedInRestSocialActionCommentsUrl(postUrn) {
-  const pathUrn = normalizeLinkedInPostUrnForSocialAction(postUrn);
-  return `https://api.linkedin.com/rest/socialActions/${encodeLinkedInUrnForRestPath(pathUrn)}/comments`;
-}
-var init_linkedinUrn = __esm({
-  "integrations/providers/linkedin/linkedinUrn.ts"() {
-  }
-});
-
-// integrations/providers/linkedin/linkedinPublish.ts
-function extractMedia3(settings) {
-  if (!settings || typeof settings !== "object") return [];
-  const media = settings.media;
-  if (Array.isArray(media)) {
-    return media.filter((m) => !!m && typeof m.path === "string" && m.path.length > 0);
-  }
-  const items = media?.items;
-  if (Array.isArray(items)) {
-    return items.filter((m) => !!m && typeof m.path === "string" && m.path.length > 0);
-  }
-  return [];
-}
-function resolvePublicMediaUrl4(path7) {
-  const raw = path7.trim();
-  if (!raw) throw new Error("Media path is empty");
-  if (raw.startsWith("http://") || raw.startsWith("https://")) return raw;
-  const url = publicUrlForObjectKey(raw);
-  if (!url) {
-    throw new Error(
-      "Cannot build a public media URL for LinkedIn (set STORAGE_R2_PUBLIC_BASE_URL for R2, or use full https:// URLs)"
-    );
-  }
-  return url;
-}
-function isMp4Path3(path7) {
-  return path7.toLowerCase().includes(".mp4") || path7.toLowerCase().includes("mp4");
-}
-async function loadMediaBuffer(path7) {
-  const resolved = path7.startsWith("http://") || path7.startsWith("https://") ? path7 : resolvePublicMediaUrl4(path7);
-  if (resolved.startsWith("http://") || resolved.startsWith("https://")) {
-    const res = await fetch(resolved);
-    if (!res.ok) {
-      throw new Error(`Failed to download media for LinkedIn (HTTP ${res.status})`);
-    }
-    return Buffer.from(await res.arrayBuffer());
-  }
-  const upload4 = UploadFactory.createStorage(storageR2Repository);
-  const { buffer } = await upload4.downloadObject(path7);
-  return buffer;
-}
-function fixLinkedInCommentary(text) {
-  const pattern = /@\[.+?]\(urn:li:organization.+?\)/g;
-  const matches = text.match(pattern) ?? [];
-  const splitAll = text.split(pattern);
-  const splitTextReformat = splitAll.map(
-    (p) => p.replace(/\\/g, "\\\\").replace(/</g, "\\<").replace(/>/g, "\\>").replace(/#/g, "\\#").replace(/~/g, "\\~").replace(/_/g, "\\_").replace(/\|/g, "\\|").replace(/\[/g, "\\[").replace(/]/g, "\\]").replace(/\*/g, "\\*").replace(/\(/g, "\\(").replace(/\)/g, "\\)").replace(/\{/g, "\\{").replace(/}/g, "\\}").replace(/@/g, "\\@")
-  );
-  const connectAll = splitTextReformat.reduce((all, current) => {
-    const match = matches.shift();
-    all.push(current);
-    if (match) all.push(match);
-    return all;
-  }, []);
-  return connectAll.join("");
-}
-function buildPostContent(isPdf, mediaIds, pdfTitle) {
-  if (mediaIds.length === 0) return {};
-  if (mediaIds.length === 1) {
-    return {
-      content: {
-        media: {
-          ...isPdf ? { title: pdfTitle || "slides" } : {},
-          id: mediaIds[0]
-        }
-      }
-    };
-  }
-  return {
-    content: {
-      multiImage: {
-        images: mediaIds.map((id) => ({ id }))
-      }
-    }
-  };
-}
-async function uploadLinkedInMedia(accessToken2, personOrOrgId, mediaPath, mediaBuffer, authorType) {
-  const isVideo = isMp4Path3(mediaPath);
-  const isPdf = mediaPath.toLowerCase().includes(".pdf");
-  const endpoint = isVideo ? "videos" : isPdf ? "documents" : "images";
-  const owner = authorType === "personal" ? `urn:li:person:${personOrOrgId}` : `urn:li:organization:${personOrOrgId}`;
-  const initRes = await fetch(`https://api.linkedin.com/rest/${endpoint}?action=initializeUpload`, {
-    method: "POST",
-    headers: {
-      ...linkedinRestHeaders(accessToken2),
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      initializeUploadRequest: {
-        owner,
-        ...isVideo ? {
-          fileSizeBytes: mediaBuffer.length,
-          uploadCaptions: false,
-          uploadThumbnail: false
-        } : {}
-      }
-    })
-  });
-  const initJson = await initRes.json();
-  if (!initRes.ok) {
-    throw new Error(initJson.message ?? `LinkedIn ${endpoint} initializeUpload failed (HTTP ${initRes.status})`);
-  }
-  const value = initJson.value ?? {};
-  const sendUrlRequest = value.uploadInstructions?.[0]?.uploadUrl ?? value.uploadUrl;
-  const finalOutput = value.video ?? value.image ?? value.document;
-  if (!sendUrlRequest || !finalOutput) {
-    throw new Error(`LinkedIn ${endpoint} initializeUpload returned an incomplete payload`);
-  }
-  const etags = [];
-  for (let i = 0; i < mediaBuffer.length; i += CHUNK_BYTES) {
-    const chunk = mediaBuffer.subarray(i, i + CHUNK_BYTES);
-    const uploadRes = await fetch(sendUrlRequest, {
-      method: "PUT",
-      headers: {
-        ...linkedinRestHeaders(accessToken2),
-        ...isVideo ? { "Content-Type": "application/octet-stream" } : isPdf ? { "Content-Type": "application/pdf" } : {}
-      },
-      body: new Uint8Array(chunk)
-    });
-    const etag = uploadRes.headers.get("etag");
-    if (etag) etags.push(etag);
-  }
-  if (isVideo) {
-    const finalizeRes = await fetch("https://api.linkedin.com/rest/videos?action=finalizeUpload", {
-      method: "POST",
-      headers: {
-        ...linkedinRestHeaders(accessToken2),
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        finalizeUploadRequest: {
-          video: value.video,
-          uploadToken: "",
-          uploadedPartIds: etags
-        }
-      })
-    });
-    if (!finalizeRes.ok) {
-      const finalizeJson = await finalizeRes.json().catch(() => ({}));
-      throw new Error(finalizeJson.message ?? "LinkedIn video finalizeUpload failed");
-    }
-  }
-  return finalOutput;
-}
-async function prepareMediaBuffer(mediaPath) {
-  if (isMp4Path3(mediaPath)) {
-    return loadMediaBuffer(mediaPath);
-  }
-  const sharp = (await import('sharp')).default;
-  const raw = await loadMediaBuffer(mediaPath);
-  const ext = mediaExtFromUrlOrKey3(mediaPath);
-  return sharp(raw, { animated: ext === "gif" }).jpeg().resize({ width: 1e3 }).toBuffer();
-}
-async function convertImagesToPdfCarousel(media) {
-  const sharp = (await import('sharp')).default;
-  const imageToPDF = (await import('image-to-pdf')).default;
-  const images = await Promise.all(
-    media.map(async (item) => {
-      const raw = await loadMediaBuffer(item.path);
-      const image = sharp(raw, { animated: false }).jpeg();
-      const { width, height } = await image.metadata();
-      const buffer = await image.toBuffer();
-      return { buffer, width: width ?? 0, height: height ?? 0 };
-    })
-  );
-  const largest = images.reduce(
-    (max, img) => img.width * img.height > max.width * max.height ? img : max
-  );
-  const pdfStream = imageToPDF(
-    images.map((img) => img.buffer),
-    [largest.width, largest.height]
-  );
-  const chunks = [];
-  for await (const chunk of pdfStream) {
-    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
-  }
-  return Buffer.concat(chunks);
-}
-async function processMediaForPost(postDetails, accessToken2, authorId, authorType) {
-  const settings = resolveLinkedInSettings(postDetails.settings);
-  let media = extractMedia3(postDetails.settings);
-  if (settings.post_as_images_carousel) {
-    if (media.length >= 2) {
-      const pdfBuffer = await convertImagesToPdfCarousel(media);
-      return [
-        await uploadLinkedInMedia(accessToken2, authorId, "carousel.pdf", pdfBuffer, authorType)
-      ];
-    }
-  }
-  const uploaded = [];
-  for (const item of media) {
-    const buffer = await prepareMediaBuffer(item.path);
-    uploaded.push(await uploadLinkedInMedia(accessToken2, authorId, item.path, buffer, authorType));
-  }
-  return uploaded;
-}
-function createLinkedInPostPayload(authorId, authorType, message, mediaIds, isPdf, pdfTitle) {
-  const author = authorType === "personal" ? `urn:li:person:${authorId}` : `urn:li:organization:${authorId}`;
-  return {
-    author,
-    commentary: fixLinkedInCommentary(message),
-    visibility: "PUBLIC",
-    distribution: {
-      feedDistribution: "MAIN_FEED",
-      targetEntities: [],
-      thirdPartyDistributionChannels: []
-    },
-    ...buildPostContent(isPdf, mediaIds, pdfTitle),
-    lifecycleState: "PUBLISHED",
-    isReshareDisabledByAuthor: false
-  };
-}
-async function publishLinkedInPost(authorId, accessToken2, postDetails, authorType) {
-  const message = stripComposerBodyForEditor("normal", postDetails.message ?? "");
-  const settings = resolveLinkedInSettings(postDetails.settings);
-  const mediaIds = await processMediaForPost(postDetails, accessToken2, authorId, authorType);
-  const isPdf = Boolean(settings.post_as_images_carousel && mediaIds.length === 1);
-  const pdfTitle = isPdf ? settings.carousel_name || "slides" : void 0;
-  const payload = createLinkedInPostPayload(
-    authorId,
-    authorType,
-    message,
-    mediaIds,
-    isPdf,
-    pdfTitle
-  );
-  const res = await fetch("https://api.linkedin.com/rest/posts", {
-    method: "POST",
-    headers: {
-      ...linkedinRestHeaders(accessToken2),
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(payload)
-  });
-  if (res.status !== 201 && res.status !== 200) {
-    const errJson = await res.json().catch(() => ({}));
-    throw new Error(errJson.message ?? `LinkedIn post failed (HTTP ${res.status})`);
-  }
-  const postId = res.headers.get("x-restli-id") ?? "";
-  return {
-    id: postDetails.id,
-    postId,
-    status: "posted",
-    releaseURL: `https://www.linkedin.com/feed/update/${postId}`
-  };
-}
-async function publishLinkedInComment(authorId, accessToken2, parentPostId, postDetails, authorType) {
-  const message = stripComposerBodyForEditor("normal", postDetails.message ?? "");
-  const actor = authorType === "personal" ? `urn:li:person:${authorId}` : `urn:li:organization:${authorId}`;
-  const pathUrn = normalizeLinkedInPostUrnForSocialAction(parentPostId);
-  const objectUrn = linkedInActivityUrnFromPostUrn(pathUrn);
-  const res = await fetch(linkedInRestSocialActionCommentsUrl(pathUrn), {
-    method: "POST",
-    headers: {
-      ...linkedinRestHeaders(accessToken2),
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      actor,
-      object: objectUrn,
-      message: { text: fixLinkedInCommentary(message) }
-    })
-  });
-  if (res.status !== 201 && res.status !== 200) {
-    const errJson = await res.json().catch(() => ({}));
-    throw new Error(errJson.message ?? `LinkedIn comment failed (HTTP ${res.status})`);
-  }
-  const commentId = res.headers.get("x-restli-id") ?? "";
-  return {
-    id: postDetails.id,
-    postId: commentId,
-    status: "posted",
-    releaseURL: commentId ? `https://www.linkedin.com/embed/feed/update/${commentId}` : `https://www.linkedin.com/feed/update/${pathUrn}`
-  };
-}
-var CHUNK_BYTES;
-var init_linkedinPublish = __esm({
-  "integrations/providers/linkedin/linkedinPublish.ts"() {
-    init_upload_factory();
-    init_MediaRepository();
-    init_repositories();
-    init_stripComposerBodyForEditor();
-    init_tiktokPublishValidation();
-    init_linkedinSettings();
-    init_linkedinCommon();
-    init_linkedinUrn();
-    CHUNK_BYTES = 2 * 1024 * 1024;
-  }
-});
-
-// integrations/providers/linkedin/linkedinPlugs.ts
-function sleepMs4(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-async function fetchLinkedInPostLikes(accessToken2, postId) {
-  const res = await fetch(
-    `https://api.linkedin.com/v2/socialActions/${encodeURIComponent(postId)}`,
-    {
-      method: "GET",
-      headers: linkedinRestHeaders(accessToken2)
-    }
-  );
-  const json = await res.json();
-  if (!res.ok) {
-    throw new Error(json.message ?? `LinkedIn likes lookup failed (HTTP ${res.status})`);
-  }
-  return Number(json.likesSummary?.totalLikes ?? 0);
-}
-async function linkedInResharePost(integration, postId, authorType) {
-  const author = authorType === "personal" ? `urn:li:person:${integration.internal_id}` : `urn:li:organization:${integration.internal_id}`;
-  const parentCandidates = linkedInReshareParentCandidates(postId);
-  let lastError = null;
-  for (const parent of parentCandidates) {
-    const res = await fetch("https://api.linkedin.com/rest/posts", {
-      method: "POST",
-      headers: {
-        ...linkedinRestHeaders(integration.token),
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        author,
-        commentary: "",
-        visibility: "PUBLIC",
-        distribution: {
-          feedDistribution: "MAIN_FEED",
-          targetEntities: [],
-          thirdPartyDistributionChannels: []
-        },
-        lifecycleState: "PUBLISHED",
-        isReshareDisabledByAuthor: false,
-        reshareContext: {
-          parent
-        }
-      })
-    });
-    if (res.ok) return;
-    const errJson = await res.json().catch(() => ({}));
-    lastError = new Error(errJson.message ?? `LinkedIn reshare failed (HTTP ${res.status})`);
-  }
-  throw lastError ?? new Error("LinkedIn reshare failed");
-}
-async function runLinkedInAddCommentPlug(acting, postId, information, authorType) {
-  const comment = typeof information.comment === "string" ? information.comment.trim() : "";
-  if (!comment.length) return;
-  await publishLinkedInComment(
-    acting.internal_id,
-    acting.token,
-    postId,
-    { id: makeId(10), message: comment},
-    authorType
-  );
-}
-async function runLinkedInAutoPlugPost(integration, postId, fields, authorType) {
-  const threshold = Number(fields.likesAmount);
-  if (!Number.isFinite(threshold) || threshold < 0) return false;
-  const totalLikes = await fetchLinkedInPostLikes(integration.token, postId);
-  if (totalLikes < threshold) return false;
-  await sleepMs4(2e3);
-  const text = fixLinkedInCommentary(stripComposerBodyForEditor("normal", fields.post ?? ""));
-  if (text.length < 3) return false;
-  const actor = `urn:li:organization:${integration.internal_id}`;
-  const pathUrn = normalizeLinkedInPostUrnForSocialAction(postId);
-  const objectUrn = linkedInActivityUrnFromPostUrn(pathUrn);
-  const res = await fetch(linkedInRestSocialActionCommentsUrl(pathUrn), {
-    method: "POST",
-    headers: {
-      ...linkedinRestHeaders(integration.token),
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      actor,
-      object: objectUrn,
-      message: { text }
-    })
-  });
-  if (res.status !== 201 && res.status !== 200) {
-    const json = await res.json().catch(() => ({}));
-    throw new Error(json.message ?? `LinkedIn auto plug comment failed (HTTP ${res.status})`);
-  }
-  return true;
-}
-var LINKEDIN_INTERNAL_PLUG_CATALOG, LINKEDIN_PAGE_GLOBAL_PLUG_CATALOG;
-var init_linkedinPlugs = __esm({
-  "integrations/providers/linkedin/linkedinPlugs.ts"() {
-    init_makeId();
-    init_linkedinPublish();
-    init_linkedinCommon();
-    init_linkedinUrn();
-    init_stripComposerBodyForEditor();
-    LINKEDIN_INTERNAL_PLUG_CATALOG = [
-      {
-        identifier: "linkedin-add-comment",
-        methodName: "addComment",
-        title: "Add comments by a different account",
-        description: "Choose other LinkedIn channels to comment on this post after it goes live.",
-        pickIntegration: ["linkedin", "linkedin-page"],
-        fields: [
-          {
-            name: "comment",
-            description: "The comment to add to the post",
-            type: "textarea",
-            placeholder: "Enter your comment here"
-          }
-        ]
-      },
-      {
-        identifier: "linkedin-repost-post-users",
-        methodName: "repostPostUsers",
-        title: "Add re-posters",
-        description: "Choose other LinkedIn channels to reshare this post.",
-        pickIntegration: ["linkedin", "linkedin-page"],
-        fields: []
-      }
-    ];
-    LINKEDIN_PAGE_GLOBAL_PLUG_CATALOG = [
-      {
-        methodName: "autoRepostPost",
-        identifier: "linkedin-page-auto-repost",
-        title: "Auto repost posts",
-        description: "When a post reaches a certain number of likes, reshare it to increase engagement (runs up to 3 times, every 6 hours).",
-        runEveryMilliseconds: 216e5,
-        totalRuns: 3,
-        fields: [
-          {
-            name: "likesAmount",
-            description: "The number of likes required to trigger the repost",
-            type: "number",
-            placeholder: "Amount of likes",
-            validation: "/^\\d+$/"
-          }
-        ]
-      },
-      {
-        methodName: "autoPlugPost",
-        identifier: "linkedin-page-auto-plug",
-        title: "Auto plug post",
-        description: "When a post reaches a certain number of likes, add a comment from this Page to promote it.",
-        runEveryMilliseconds: 216e5,
-        totalRuns: 3,
-        fields: [
-          {
-            name: "likesAmount",
-            description: "The number of likes required to trigger the comment",
-            type: "number",
-            placeholder: "Amount of likes",
-            validation: "/^\\d+$/"
-          },
-          {
-            name: "post",
-            description: "Message content for the promotional comment",
-            type: "richtext",
-            placeholder: "Post to plug",
-            validation: "/^[\\s\\S]{3,}$/g"
-          }
-        ]
-      }
-    ];
-  }
-});
-
-// integrations/providers/linkedin/linkedinProvider.ts
-var LinkedInProvider;
-var init_linkedinProvider = __esm({
-  "integrations/providers/linkedin/linkedinProvider.ts"() {
-    init_AppError();
-    init_makeId();
-    init_linkedinCommon();
-    init_linkedinPlugs();
-    init_linkedinPublish();
-    LinkedInProvider = class {
-      identifier = "linkedin";
-      name = "LinkedIn";
-      editor = "normal";
-      isBetweenSteps = false;
-      refreshWait = true;
-      refreshCron = true;
-      oneTimeToken = true;
-      toolTip = "Personal LinkedIn profile \u2014 one OAuth step (no company Page)";
-      scopes = [...LINKEDIN_SCOPES];
-      rules = "LinkedIn posts support up to 3,000 characters, images, a single MP4 video, or a document carousel (2+ images converted to PDF). Follow-up comments are text-only. Video posts allow one attachment.";
-      maxLength(_additionalSettings) {
-        return 3e3;
-      }
-      validateCreatePost(_input) {
-        return null;
-      }
-      internalPlugCatalog() {
-        return LINKEDIN_INTERNAL_PLUG_CATALOG;
-      }
-      tools() {
-        return [
-          {
-            methodName: "company",
-            description: "Resolve a linkedin.com/company/{vanity} URL to an organization mention tag.",
-            dataSchema: {
-              type: "object",
-              properties: { url: { type: "string" } },
-              required: ["url"]
-            }
-          }
-        ];
-      }
-      async company(token, data, _internalId, _integration) {
-        const url = typeof data.url === "string" ? data.url.trim() : "";
-        const match = url.match(/^https?:\/\/(?:www\.)?linkedin\.com\/company\/([^/]+)\/?$/i);
-        if (!match?.[1]) {
-          throw new Error("Invalid LinkedIn company URL");
-        }
-        const res = await fetch(
-          `https://api.linkedin.com/v2/organizations?q=vanityName&vanityName=${encodeURIComponent(match[1])}`,
-          { headers: linkedinRestHeaders(token) }
-        );
-        const json = await res.json();
-        if (!res.ok || !json.elements?.length) {
-          throw new Error(json.message ?? "Company not found");
-        }
-        const org = json.elements[0];
-        const name = org.localizedName ?? String(org.id);
-        return {
-          options: {
-            label: name,
-            value: `@[${name}](urn:li:organization:${org.id})`
-          }
-        };
-      }
-      /**
-       * Cross-account internal plug: comment from another connected LinkedIn channel.
-       */
-      async addComment(acting, _original, postId, information, authorType = "personal") {
-        await runLinkedInAddCommentPlug(acting, postId, information, authorType);
-      }
-      /**
-       * Cross-account internal plug: reshare from another connected LinkedIn channel.
-       */
-      async repostPostUsers(acting, _original, postId, _information, authorType = "personal") {
-        await linkedInResharePost(acting, postId, authorType);
-      }
-      async generateAuthUrl() {
-        const { clientId } = linkedinOAuth();
-        if (!clientId) {
-          throw new AppError(
-            "LinkedIn OAuth is not configured. Set LINKEDIN_CLIENT_ID and LINKEDIN_CLIENT_SECRET.",
-            503
-          );
-        }
-        const state = makeId(6);
-        const codeVerifier = makeId(30);
-        const url = `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=${encodeURIComponent(clientId)}&prompt=none&redirect_uri=${encodeURIComponent(linkedinRedirectUri("linkedin"))}&state=${encodeURIComponent(state)}&scope=${encodeURIComponent(this.scopes.join(" "))}`;
-        return { url, codeVerifier, state };
-      }
-      async authenticate(params) {
-        const { clientId, clientSecret } = linkedinOAuth();
-        if (!clientId || !clientSecret) {
-          throw new AppError("LinkedIn OAuth is not configured.", 503);
-        }
-        const body = new URLSearchParams();
-        body.append("grant_type", "authorization_code");
-        body.append("code", params.code);
-        body.append("redirect_uri", linkedinRedirectUri("linkedin"));
-        body.append("client_id", clientId);
-        body.append("client_secret", clientSecret);
-        const tokenRes = await fetch("https://www.linkedin.com/oauth/v2/accessToken", {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body
-        });
-        const tokenJson = await tokenRes.json();
-        if (!tokenJson.access_token) {
-          throw new Error(tokenJson.error_description ?? "LinkedIn token exchange failed");
-        }
-        checkLinkedInScopes(this.scopes, tokenJson.scope);
-        const profile = await this.fetchLinkedInProfile(tokenJson.access_token);
-        return {
-          id: profile.id,
-          name: profile.name,
-          accessToken: tokenJson.access_token,
-          refreshToken: tokenJson.refresh_token,
-          expiresIn: tokenJson.expires_in,
-          picture: profile.picture,
-          username: profile.username
-        };
-      }
-      async refreshToken(refresh_token) {
-        const { clientId, clientSecret } = linkedinOAuth();
-        if (!clientId || !clientSecret) {
-          throw new AppError("LinkedIn OAuth is not configured.", 503);
-        }
-        const tokenRes = await fetch("https://www.linkedin.com/oauth/v2/accessToken", {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: new URLSearchParams({
-            grant_type: "refresh_token",
-            refresh_token,
-            client_id: clientId,
-            client_secret: clientSecret
-          })
-        });
-        const tokenJson = await tokenRes.json();
-        if (!tokenJson.access_token) {
-          throw new Error(tokenJson.error_description ?? "LinkedIn token refresh failed");
-        }
-        const profile = await this.fetchLinkedInProfile(tokenJson.access_token);
-        return {
-          id: profile.id,
-          name: profile.name,
-          accessToken: tokenJson.access_token,
-          refreshToken: tokenJson.refresh_token ?? refresh_token,
-          expiresIn: tokenJson.expires_in,
-          picture: profile.picture,
-          username: profile.username
-        };
-      }
-      async fetchLinkedInProfile(accessToken2) {
-        const [userinfoRes, meRes] = await Promise.all([
-          fetch("https://api.linkedin.com/v2/userinfo", {
-            headers: { Authorization: `Bearer ${accessToken2}` }
-          }),
-          fetch("https://api.linkedin.com/v2/me", {
-            headers: { Authorization: `Bearer ${accessToken2}` }
-          })
-        ]);
-        const userinfo = await userinfoRes.json();
-        const me = await meRes.json();
-        return {
-          id: String(userinfo.sub ?? ""),
-          name: userinfo.name ?? "",
-          picture: userinfo.picture ?? "",
-          username: me.vanityName ?? ""
-        };
-      }
-      async post(id, accessToken2, postDetails, _integration) {
-        if (!postDetails.length) return [];
-        const result = await publishLinkedInPost(id, accessToken2, postDetails[0], "personal");
-        return [result];
-      }
-      async comment(id, postId, _lastCommentId, accessToken2, postDetails, _integration) {
-        if (!postDetails.length) return [];
-        const result = await publishLinkedInComment(id, accessToken2, postId, postDetails[0], "personal");
-        return [result];
-      }
-      async mention(token, data, _id, _integration) {
-        const res = await fetch(
-          `https://api.linkedin.com/v2/organizations?q=vanityName&vanityName=${encodeURIComponent(data.query)}&projection=(elements*(id,localizedName,logoV2(original~:playableStreams)))`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              "X-Restli-Protocol-Version": "2.0.0",
-              "LinkedIn-Version": "202601",
-              "Content-Type": "application/json"
-            }
-          }
-        );
-        const json = await res.json();
-        const elements = json.elements ?? [];
-        if (!elements.length) return { none: true };
-        return elements.map((p) => ({
-          id: String(p.id),
-          label: p.localizedName ?? String(p.id),
-          image: p.logoV2?.["original~"]?.elements?.[0]?.identifiers?.[0]?.identifier ?? ""
-        }));
-      }
-      mentionFormat(idOrHandle, name) {
-        return `@[${name.replace("@", "")}](urn:li:organization:${idOrHandle})`;
-      }
-    };
-  }
-});
-
-// integrations/providers/linkedin/linkedinPageProvider.ts
-var LinkedInPageProvider;
-var init_linkedinPageProvider = __esm({
-  "integrations/providers/linkedin/linkedinPageProvider.ts"() {
-    init_AppError();
-    init_makeId();
-    init_linkedinAnalytics();
-    init_linkedinPlugs();
-    init_linkedinCommon();
-    init_linkedinPublish();
-    init_linkedinProvider();
-    LinkedInPageProvider = class extends LinkedInProvider {
-      identifier = "linkedin-page";
-      name = "LinkedIn Page";
-      isBetweenSteps = true;
-      toolTip = "Company Page you administer \u2014 Page picker, document carousels, and analytics";
-      globalPlugCatalog() {
-        return LINKEDIN_PAGE_GLOBAL_PLUG_CATALOG;
-      }
-      async addComment(acting, original, postId, information) {
-        return super.addComment(acting, original, postId, information, "company");
-      }
-      async repostPostUsers(acting, original, postId, information) {
-        return super.repostPostUsers(acting, original, postId, information, "company");
-      }
-      async autoRepostPost(integration, postId, fields) {
-        const threshold = Number(fields.likesAmount);
-        if (!Number.isFinite(threshold) || threshold < 0) return false;
-        const totalLikes = await fetchLinkedInPostLikes(integration.token, postId);
-        if (totalLikes < threshold) return false;
-        await linkedInResharePost(integration, postId, "company");
-        return true;
-      }
-      async autoPlugPost(integration, postId, fields) {
-        return runLinkedInAutoPlugPost(integration, postId, fields);
-      }
-      async generateAuthUrl() {
-        const { clientId } = linkedinOAuth();
-        if (!clientId) {
-          throw new AppError(
-            "LinkedIn OAuth is not configured. Set LINKEDIN_CLIENT_ID and LINKEDIN_CLIENT_SECRET.",
-            503
-          );
-        }
-        const state = makeId(6);
-        const codeVerifier = makeId(30);
-        const url = `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=${encodeURIComponent(clientId)}&prompt=none&redirect_uri=${encodeURIComponent(linkedinRedirectUri("linkedin-page"))}&state=${encodeURIComponent(state)}&scope=${encodeURIComponent(this.scopes.join(" "))}`;
-        return { url, codeVerifier, state };
-      }
-      async authenticate(params) {
-        const { clientId, clientSecret } = linkedinOAuth();
-        if (!clientId || !clientSecret) {
-          throw new AppError("LinkedIn OAuth is not configured.", 503);
-        }
-        const body = new URLSearchParams();
-        body.append("grant_type", "authorization_code");
-        body.append("code", params.code);
-        body.append("redirect_uri", linkedinRedirectUri("linkedin-page"));
-        body.append("client_id", clientId);
-        body.append("client_secret", clientSecret);
-        const tokenRes = await fetch("https://www.linkedin.com/oauth/v2/accessToken", {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body
-        });
-        const tokenJson = await tokenRes.json();
-        if (!tokenJson.access_token) {
-          throw new Error(tokenJson.error_description ?? "LinkedIn token exchange failed");
-        }
-        checkLinkedInScopes(this.scopes, tokenJson.scope);
-        const profile = await this.fetchLinkedInProfile(tokenJson.access_token);
-        return {
-          id: `p_${profile.id}`,
-          name: profile.name,
-          accessToken: tokenJson.access_token,
-          refreshToken: tokenJson.refresh_token,
-          expiresIn: tokenJson.expires_in,
-          picture: profile.picture,
-          username: profile.username
-        };
-      }
-      async pages(accessToken2) {
-        const rows = await this.listAdminOrganizations(accessToken2);
-        return rows.map((row) => ({
-          id: row.id,
-          name: row.name,
-          username: row.username,
-          pictureUrl: row.picture ?? ""
-        }));
-      }
-      async listAdminOrganizations(accessToken2) {
-        const res = await fetch(
-          "https://api.linkedin.com/v2/organizationalEntityAcls?q=roleAssignee&role=ADMINISTRATOR&projection=(elements*(organizationalTarget~(localizedName,vanityName,logoV2(original~:playableStreams))))",
-          { headers: linkedinRestHeaders(accessToken2) }
-        );
-        const json = await res.json();
-        if (!res.ok) {
-          throw new Error(json.message ?? "Could not list LinkedIn Pages");
-        }
-        return (json.elements ?? []).map((e) => {
-          const target = e.organizationalTarget ?? "";
-          const id = target.split(":").pop() ?? "";
-          const meta = e["organizationalTarget~"];
-          return {
-            id,
-            name: meta?.localizedName ?? id,
-            username: meta?.vanityName,
-            picture: meta?.logoV2?.["original~"]?.elements?.[0]?.identifiers?.[0]?.identifier
-          };
-        });
-      }
-      async fetchPageInformation(accessToken2, data) {
-        const pageId = resolveLinkedInPageIdFromPayload(data);
-        const res = await fetch(
-          `https://api.linkedin.com/v2/organizations/${pageId}?projection=(id,localizedName,vanityName,logoV2(original~:playableStreams))`,
-          { headers: { Authorization: `Bearer ${accessToken2}` } }
-        );
-        const org = await res.json();
-        if (!res.ok || org.id == null) {
-          throw new Error(org.message ?? "Could not load LinkedIn Page");
-        }
-        return {
-          id: String(org.id),
-          name: org.localizedName ?? String(org.id),
-          access_token: accessToken2,
-          picture: org.logoV2?.["original~"]?.elements?.[0]?.identifiers?.[0]?.identifier ?? "",
-          username: org.vanityName ?? ""
-        };
-      }
-      async reConnect(_userSub, pageId, accessToken2) {
-        const information = await this.fetchPageInformation(accessToken2, { page: pageId });
-        return {
-          id: information.id,
-          name: information.name,
-          accessToken: information.access_token,
-          picture: information.picture,
-          username: information.username
-        };
-      }
-      async post(id, accessToken2, postDetails, integration) {
-        if (!postDetails.length) return [];
-        const result = await publishLinkedInPost(id, accessToken2, postDetails[0], "company");
-        return [result];
-      }
-      async comment(id, postId, lastCommentId, accessToken2, postDetails, integration) {
-        if (!postDetails.length) return [];
-        const result = await publishLinkedInComment(id, accessToken2, postId, postDetails[0], "company");
-        return [result];
-      }
-      async analytics(id, accessToken2, dateWindowDays) {
-        return fetchLinkedInPageAnalytics(id, accessToken2, dateWindowDays);
-      }
-      async postAnalytics(integrationId, accessToken2, releaseId, fromDateDays) {
-        return fetchLinkedInPostAnalytics(integrationId, accessToken2, releaseId, fromDateDays);
-      }
-    };
-  }
-});
-
-// integrations/providers/tiktok/tiktokApiErrors.ts
-function mapTiktokApiErrorCode(code, fallbackMessage) {
-  const key = (code ?? "").trim();
-  if (key && ERROR_MESSAGES[key]) return ERROR_MESSAGES[key];
-  if (fallbackMessage?.trim()) return fallbackMessage.trim();
-  if (key && key !== "ok") return `TikTok API error: ${key}`;
-  return "TikTok request failed";
-}
-function mapTiktokFailReason(failReason) {
-  const key = (failReason ?? "").trim();
-  if (key && FAIL_REASON_MESSAGES[key]) return FAIL_REASON_MESSAGES[key];
-  if (key) return `TikTok publish failed: ${key}`;
-  return "TikTok publish failed";
-}
-function parseTiktokApiEnvelope(body) {
-  const root = body && typeof body === "object" ? body : {};
-  const data = root.data && typeof root.data === "object" ? root.data : {};
-  const error = root.error && typeof root.error === "object" ? root.error : {};
-  const errorCode = typeof error.code === "string" ? error.code : "";
-  const errorMessage = typeof error.message === "string" ? error.message : "";
-  const ok = errorCode === "" || errorCode === "ok";
-  return { ok, data, errorCode, errorMessage };
-}
-var ERROR_MESSAGES, FAIL_REASON_MESSAGES;
-var init_tiktokApiErrors = __esm({
-  "integrations/providers/tiktok/tiktokApiErrors.ts"() {
-    ERROR_MESSAGES = {
-      invalid_param: "TikTok rejected the post parameters. Check privacy level, media URLs, and caption length.",
-      app_version_check_failed: "TikTok inbox upload requires a newer TikTok app version on the creator device (at least 31.8).",
-      spam_risk_too_many_posts: "This TikTok account has reached the daily API post limit. Try again tomorrow or post from the TikTok app.",
-      spam_risk_user_banned_from_posting: "This TikTok account is banned from posting.",
-      spam_risk_too_many_pending_share: "This TikTok account has too many pending inbox uploads. Complete or clear drafts in TikTok before scheduling more.",
-      reached_active_user_cap: "Your TikTok app has reached its daily active publishing user quota.",
-      unaudited_client_can_only_post_to_private_accounts: "Your TikTok developer app is unaudited \u2014 direct posts require post privacy \u201COnly me\u201D (SELF_ONLY) and your TikTok account set to Private in the TikTok app (Settings \u2192 Privacy). Inbox upload does not require a private account. Submit your app for Content Posting API review to lift this limit.",
-      url_ownership_unverified: "TikTok cannot pull media from this URL. Verify your media domain in the TikTok developer portal (URL properties) and ensure STORAGE_R2_PUBLIC_BASE_URL or /uploads origin matches.",
-      privacy_level_option_mismatch: "The selected privacy level is not allowed for this TikTok account. Reconnect and choose a privacy option returned by TikTok.",
-      access_token_invalid: "TikTok access token expired or is invalid. Reconnect the channel and try again.",
-      scope_not_authorized: "TikTok access token is missing required scopes (video.publish or video.upload). Reconnect and approve all requested permissions.",
-      scope_permission_missed: "TikTok access token is missing required permissions. Reconnect and approve all requested scopes.",
-      rate_limit_exceeded: "TikTok API rate limit exceeded. Wait a minute and try again.",
-      internal_error: "TikTok server error. Try again later.",
-      token_not_authorized_for_specified_publish_id: "TikTok could not verify this publish request for the connected account.",
-      invalid_publish_id: "TikTok publish id was not found. The upload may have expired."
-    };
-    FAIL_REASON_MESSAGES = {
-      file_format_check_failed: "TikTok does not support this media format. Use MP4 for video or JPEG/WEBP for photos.",
-      duration_check_failed: "Video duration does not meet TikTok requirements.",
-      frame_rate_check_failed: "Video frame rate is not supported by TikTok.",
-      picture_size_check_failed: "Image dimensions or size are not supported by TikTok.",
-      internal: "TikTok processing failed. Try again later.",
-      video_pull_failed: "TikTok could not download the video URL. Ensure the file is publicly reachable over HTTPS and the domain is verified.",
-      photo_pull_failed: "TikTok could not download the image URL. Ensure files are publicly reachable over HTTPS and the domain is verified.",
-      publish_cancelled: "TikTok publish was cancelled.",
-      auth_removed: "The TikTok creator removed app access during publishing. Reconnect the channel.",
-      spam_risk_too_many_posts: "This TikTok account has posted too many times via the API in the last 24 hours.",
-      spam_risk_user_banned_from_posting: "This TikTok account is banned from posting.",
-      spam_risk_text: "TikTok flagged the caption text as risky or spammy.",
-      spam_risk: "TikTok flagged this publish request as risky."
-    };
-  }
-});
-
-// integrations/providers/tiktok/tiktokApiClient.ts
-async function parseTiktokHttpJson(res) {
-  try {
-    return await res.json();
-  } catch {
-    throw new Error(`TikTok API returned non-JSON response (HTTP ${res.status})`);
-  }
-}
-function envelopeFromResponse(res, parsed) {
-  const envelope = parseTiktokApiEnvelope(parsed);
-  if (!res.ok && envelope.ok) {
-    return { ...envelope, ok: false, errorCode: envelope.errorCode || `http_${res.status}` };
-  }
-  return envelope;
-}
-async function tiktokApiGet(accessToken2, path7) {
-  const res = await fetch(`${TIKTOK_API}${path7}`, {
-    method: "GET",
-    headers: { Authorization: `Bearer ${accessToken2}` }
-  });
-  const parsed = await parseTiktokHttpJson(res);
-  return envelopeFromResponse(res, parsed);
-}
-async function tiktokApiPost(accessToken2, path7, body) {
-  const res = await fetch(`${TIKTOK_API}${path7}`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${accessToken2}`,
-      "Content-Type": "application/json; charset=UTF-8"
-    },
-    body: JSON.stringify(body)
-  });
-  const parsed = await parseTiktokHttpJson(res);
-  return envelopeFromResponse(res, parsed);
-}
-var TIKTOK_API;
-var init_tiktokApiClient = __esm({
-  "integrations/providers/tiktok/tiktokApiClient.ts"() {
-    init_tiktokApiErrors();
-    TIKTOK_API = "https://open.tiktokapis.com";
-  }
-});
-
-// integrations/providers/tiktok/resolveTiktokSettings.ts
-function isPlainObject7(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-function readPrivacyLevel(source) {
-  const raw = source.privacy_level ?? source.privacyLevel;
-  if (raw === "PUBLIC_TO_EVERYONE" || raw === "MUTUAL_FOLLOW_FRIENDS" || raw === "FOLLOWER_OF_CREATOR" || raw === "SELF_ONLY") {
-    return raw;
-  }
-  return DEFAULT_PRIVACY;
-}
-function readPostingMethod(source) {
-  const raw = source.content_posting_method ?? source.contentPostingMethod;
-  if (raw === "UPLOAD" || raw === "MEDIA_UPLOAD") return "UPLOAD";
-  if (raw === "DIRECT_POST") return "DIRECT_POST";
-  return DEFAULT_POSTING_METHOD;
-}
-function readBool(source, ...keys) {
-  for (const key of keys) {
-    const raw = source[key];
-    if (raw === true || raw === "true" || raw === "yes" || raw === 1 || raw === "1") return true;
-    if (raw === false || raw === "false" || raw === "no" || raw === 0 || raw === "0") return false;
-  }
-  return false;
-}
-function readAllowToggle(source, allowKey, disableKey, defaultAllow) {
-  if (allowKey in source) return readBool(source, allowKey);
-  if (disableKey in source) return !readBool(source, disableKey);
-  return defaultAllow;
-}
-function readTitle(source) {
-  const title = source.title;
-  return typeof title === "string" ? title.trim().slice(0, 90) : "";
-}
-function resolveTiktokSettings(postDetailsSettings, message = "") {
-  const caption = typeof message === "string" ? message.trim() : "";
-  if (!isPlainObject7(postDetailsSettings)) {
-    return {
-      privacy_level: DEFAULT_PRIVACY,
-      content_posting_method: DEFAULT_POSTING_METHOD,
-      title: caption.slice(0, 90),
-      duet: true,
-      stitch: true,
-      comment: true,
-      autoAddMusic: false,
-      brand_content_toggle: false,
-      brand_organic_toggle: false,
-      video_made_with_ai: false
-    };
-  }
-  let source = { ...postDetailsSettings };
-  const providerSettings = postDetailsSettings.providerSettings;
-  if (isPlainObject7(providerSettings)) {
-    const { tiktok: tiktokBucket, ...flatProviderSettings } = providerSettings;
-    source = { ...source, ...flatProviderSettings };
-    if (isPlainObject7(tiktokBucket)) {
-      source = { ...source, ...tiktokBucket };
-    }
-  } else if (isPlainObject7(postDetailsSettings.tiktok)) {
-    source = { ...source, ...postDetailsSettings.tiktok };
-  }
-  const explicitTitle = readTitle(source);
-  return {
-    privacy_level: readPrivacyLevel(source),
-    content_posting_method: readPostingMethod(source),
-    title: explicitTitle || caption.slice(0, 90),
-    duet: readAllowToggle(source, "duet", "disable_duet", true),
-    stitch: readAllowToggle(source, "stitch", "disable_stitch", true),
-    comment: readAllowToggle(source, "comment", "disable_comment", true),
-    autoAddMusic: readBool(source, "autoAddMusic", "auto_add_music"),
-    brand_content_toggle: readBool(source, "brand_content_toggle", "brandContentToggle"),
-    brand_organic_toggle: readBool(source, "brand_organic_toggle", "brandOrganicToggle"),
-    video_made_with_ai: readBool(source, "video_made_with_ai", "videoMadeWithAi")
-  };
-}
-var DEFAULT_PRIVACY, DEFAULT_POSTING_METHOD;
-var init_resolveTiktokSettings = __esm({
-  "integrations/providers/tiktok/resolveTiktokSettings.ts"() {
-    DEFAULT_PRIVACY = "PUBLIC_TO_EVERYONE";
-    DEFAULT_POSTING_METHOD = "DIRECT_POST";
-  }
-});
-
-// integrations/providers/tiktok/tiktokDataPublish.ts
-function tiktokStatusPollMs() {
-  return process.env.JEST_WORKER_ID !== void 0 ? 10 : 1e4;
-}
-function tiktokStatusMaxPolls() {
-  return process.env.JEST_WORKER_ID !== void 0 ? 5 : 360;
-}
-function sleepMs5(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-function buildTiktokVideoPostInfoBody(settings, caption) {
-  const title = (caption || settings.title).trim();
-  return {
-    title,
-    privacy_level: settings.privacy_level,
-    disable_duet: !settings.duet,
-    disable_stitch: !settings.stitch,
-    disable_comment: !settings.comment,
-    brand_content_toggle: settings.brand_content_toggle,
-    brand_organic_toggle: settings.brand_organic_toggle,
-    is_aigc: settings.video_made_with_ai
-  };
-}
-function buildTiktokPhotoPostInfoBody(settings, caption, directPost) {
-  const title = settings.title.trim();
-  const description = caption.trim();
-  const body = {
-    title: title || void 0,
-    description: description || void 0,
-    brand_content_toggle: settings.brand_content_toggle,
-    brand_organic_toggle: settings.brand_organic_toggle
-  };
-  if (directPost) {
-    body.privacy_level = settings.privacy_level;
-    body.disable_comment = !settings.comment;
-    body.auto_add_music = settings.autoAddMusic;
-  }
-  return body;
-}
-function buildTiktokVideoSourceInfoBody(videoUrl) {
-  return {
-    source: "PULL_FROM_URL",
-    video_url: videoUrl
-  };
-}
-function buildTiktokPhotoSourceInfoBody(photoUrls) {
-  return {
-    source: "PULL_FROM_URL",
-    photo_images: photoUrls,
-    photo_cover_index: 0
-  };
-}
-async function pollTiktokPublishStatus(accessToken2, publishId) {
-  const maxPolls = tiktokStatusMaxPolls();
-  for (let i = 0; i < maxPolls; i++) {
-    const envelope = await tiktokApiPost(accessToken2, "/v2/post/publish/status/fetch/", {
-      publish_id: publishId
-    });
-    if (!envelope.ok) {
-      throw new Error(mapTiktokApiErrorCode(envelope.errorCode, envelope.errorMessage));
-    }
-    const status = typeof envelope.data.status === "string" ? envelope.data.status : "";
-    const failReason = typeof envelope.data.fail_reason === "string" ? envelope.data.fail_reason : "";
-    const postIds = envelope.data.publicaly_available_post_id;
-    const firstPostId = Array.isArray(postIds) && postIds.length > 0 && postIds[0] != null ? String(postIds[0]) : "";
-    if (status === "FAILED") {
-      throw new Error(mapTiktokFailReason(failReason));
-    }
-    if (status === "PUBLISH_COMPLETE" || status === "SEND_TO_USER_INBOX") {
-      return { status, postId: firstPostId, failReason };
-    }
-    await sleepMs5(tiktokStatusPollMs());
-  }
-  throw new Error("TikTok publish timed out while waiting for processing to complete");
-}
-function buildTiktokReleaseUrl(username, postId) {
-  if (!postId.trim()) return "";
-  const handle = (username ?? "").replace(/^@/, "").trim();
-  if (handle) {
-    return `https://www.tiktok.com/@${encodeURIComponent(handle)}/video/${encodeURIComponent(postId)}`;
-  }
-  return `https://www.tiktok.com`;
-}
-async function publishTiktokPost(_openId, accessToken2, postDetails, username) {
-  const settings = resolveTiktokSettings(postDetails.settings, postDetails.message ?? "");
-  const media = extractTiktokMediaFromSettings(postDetails.settings);
-  const { kind, urls } = validateTiktokMedia(media);
-  const caption = (postDetails.message ?? "").trim();
-  const isUpload = settings.content_posting_method === "UPLOAD";
-  let initPath;
-  let initBody;
-  if (kind === "video") {
-    const videoUrl = urls[0];
-    if (isUpload) {
-      initPath = "/v2/post/publish/inbox/video/init/";
-      initBody = {
-        source_info: buildTiktokVideoSourceInfoBody(videoUrl)
-      };
-    } else {
-      initPath = "/v2/post/publish/video/init/";
-      initBody = {
-        post_info: buildTiktokVideoPostInfoBody(settings, caption),
-        source_info: buildTiktokVideoSourceInfoBody(videoUrl)
-      };
-    }
-  } else {
-    initPath = "/v2/post/publish/content/init/";
-    initBody = {
-      media_type: "PHOTO",
-      post_mode: isUpload ? "MEDIA_UPLOAD" : "DIRECT_POST",
-      post_info: buildTiktokPhotoPostInfoBody(settings, caption, !isUpload),
-      source_info: buildTiktokPhotoSourceInfoBody(urls)
-    };
-  }
-  const init2 = await tiktokApiPost(accessToken2, initPath, initBody);
-  if (!init2.ok) {
-    throw new Error(mapTiktokApiErrorCode(init2.errorCode, init2.errorMessage));
-  }
-  const publishId = typeof init2.data.publish_id === "string" ? init2.data.publish_id : "";
-  if (!publishId) {
-    throw new Error("TikTok publish init succeeded but no publish_id was returned");
-  }
-  const polled = await pollTiktokPublishStatus(accessToken2, publishId);
-  if (polled.status === "SEND_TO_USER_INBOX") {
-    return {
-      id: postDetails.id,
-      postId: "missing",
-      status: "SEND_TO_USER_INBOX",
-      releaseURL: "https://www.tiktok.com/messages?lang=en"
-    };
-  }
-  const releaseURL = buildTiktokReleaseUrl(username, polled.postId);
-  return {
-    id: postDetails.id,
-    postId: polled.postId || publishId,
-    status: "success",
-    releaseURL
-  };
-}
-var init_tiktokDataPublish = __esm({
-  "integrations/providers/tiktok/tiktokDataPublish.ts"() {
-    init_resolveTiktokSettings();
-    init_tiktokPublishValidation();
-    init_tiktokApiClient();
-    init_tiktokApiErrors();
-  }
-});
-function generateTiktokPkcePair() {
-  const codeVerifier = crypto.randomBytes(48).toString("base64url").slice(0, 64);
-  const codeChallenge = crypto.createHash("sha256").update(codeVerifier).digest("hex");
-  return { codeVerifier, codeChallenge };
-}
-var init_tiktokPkce = __esm({
-  "integrations/providers/tiktok/tiktokPkce.ts"() {
-  }
-});
-function readVideoArray(data) {
-  const videos = data.videos;
-  return Array.isArray(videos) ? videos : [];
-}
-function readListedVideo(raw) {
-  if (!raw || typeof raw !== "object") return null;
-  const row = raw;
-  const id = row.id != null ? String(row.id).trim() : "";
-  if (!id) return null;
-  return {
-    id,
-    cover_image_url: typeof row.cover_image_url === "string" ? row.cover_image_url : void 0,
-    title: typeof row.title === "string" ? row.title : void 0
-  };
-}
-function readVideoMetrics(raw) {
-  if (!raw || typeof raw !== "object") return null;
-  const row = raw;
-  const id = row.id != null ? String(row.id).trim() : "";
-  if (!id) return null;
-  const num = (key) => {
-    const value = row[key];
-    return typeof value === "number" && Number.isFinite(value) ? value : void 0;
-  };
-  return {
-    id,
-    view_count: num("view_count"),
-    like_count: num("like_count"),
-    comment_count: num("comment_count"),
-    share_count: num("share_count")
-  };
-}
-async function listTiktokVideos(accessToken2, options2) {
-  const envelope = await tiktokApiPost(accessToken2, `/v2/video/list/?fields=${encodeURIComponent(options2.fields)}`, {
-    max_count: options2.maxCount ?? RECENT_VIDEO_LIST_MAX
-  });
-  if (!envelope.ok) return [];
-  const out = [];
-  for (const raw of readVideoArray(envelope.data)) {
-    const video = readListedVideo(raw);
-    if (video) out.push(video);
-  }
-  return out;
-}
-async function queryTiktokVideoMetrics(accessToken2, videoIds) {
-  const ids = [...new Set(videoIds.map((id) => id.trim()).filter(Boolean))];
-  if (!ids.length) return [];
-  const envelope = await tiktokApiPost(
-    accessToken2,
-    "/v2/video/query/?fields=id,like_count,comment_count,share_count,view_count",
-    { filters: { video_ids: ids } }
-  );
-  if (!envelope.ok) return [];
-  const out = [];
-  for (const raw of readVideoArray(envelope.data)) {
-    const metrics = readVideoMetrics(raw);
-    if (metrics) out.push(metrics);
-  }
-  return out;
-}
-async function resolveTiktokPublicVideoId(accessToken2, releaseId) {
-  const trimmed = releaseId.trim();
-  if (!trimmed || trimmed === "missing") return null;
-  if (!trimmed.includes("v_pub")) return trimmed;
-  const envelope = await tiktokApiPost(accessToken2, "/v2/post/publish/status/fetch/", {
-    publish_id: trimmed
-  });
-  if (!envelope.ok) return null;
-  const postIds = envelope.data.publicaly_available_post_id;
-  if (Array.isArray(postIds) && postIds.length > 0 && postIds[0] != null) {
-    return String(postIds[0]);
-  }
-  return null;
-}
-function pushSnapshotMetric(rows, label, total, today) {
-  rows.push({
-    label,
-    percentageChange: 0,
-    data: [{ total: String(total), date: today }]
-  });
-}
-async function appendTiktokRecentVideoEngagement(accessToken2, rows, today) {
-  const listed = await listTiktokVideos(accessToken2, { fields: "id" });
-  if (!listed.length) return;
-  const metrics = await queryTiktokVideoMetrics(
-    accessToken2,
-    listed.map((video) => video.id)
-  );
-  if (!metrics.length) return;
-  let totalViews = 0;
-  let totalLikes = 0;
-  let totalComments = 0;
-  let totalShares = 0;
-  for (const video of metrics) {
-    totalViews += video.view_count ?? 0;
-    totalLikes += video.like_count ?? 0;
-    totalComments += video.comment_count ?? 0;
-    totalShares += video.share_count ?? 0;
-  }
-  pushSnapshotMetric(rows, "Views", totalViews, today);
-  pushSnapshotMetric(rows, "Recent Likes", totalLikes, today);
-  pushSnapshotMetric(rows, "Recent Comments", totalComments, today);
-  pushSnapshotMetric(rows, "Recent Shares", totalShares, today);
-}
-function buildTiktokPostAnalyticsRows(metrics, today) {
-  const rows = [];
-  if (metrics.view_count !== void 0) {
-    pushSnapshotMetric(rows, "Views", metrics.view_count, today);
-  }
-  if (metrics.like_count !== void 0) {
-    pushSnapshotMetric(rows, "Likes", metrics.like_count, today);
-  }
-  if (metrics.comment_count !== void 0) {
-    pushSnapshotMetric(rows, "Comments", metrics.comment_count, today);
-  }
-  if (metrics.share_count !== void 0) {
-    pushSnapshotMetric(rows, "Shares", metrics.share_count, today);
-  }
-  return rows;
-}
-function tiktokAnalyticsToday() {
-  return dayjs6__default.default().format("YYYY-MM-DD");
-}
-var RECENT_VIDEO_LIST_MAX;
-var init_tiktokVideoApi = __esm({
-  "integrations/providers/tiktok/tiktokVideoApi.ts"() {
-    init_tiktokApiClient();
-    RECENT_VIDEO_LIST_MAX = 20;
-  }
-});
-function tiktokOAuth() {
-  return config.integrations.tiktok;
-}
-function tiktokRedirectUri() {
-  return `${oauthFrontendOrigin()}${oauthFrontendSocialCallbackPath("tiktok")}`;
-}
-function parseGrantedTiktokScopes(scope) {
-  if (!scope?.trim()) return [];
-  const decoded = decodeURIComponent(scope.trim());
-  const delimiter = decoded.includes(",") ? "," : " ";
-  return decoded.split(delimiter).map((part) => part.trim()).filter(Boolean);
-}
-function checkTiktokScopes(required, granted) {
-  const missing = required.filter((scope) => !granted.includes(scope));
-  if (missing.length > 0) {
-    throw new Error(`Missing permissions: ${missing.join(", ")}`);
-  }
-}
-async function exchangeTiktokToken(body) {
-  const params = new URLSearchParams(body);
-  const res = await fetch(TIKTOK_TOKEN_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-      "Cache-Control": "no-cache"
-    },
-    body: params.toString()
-  });
-  return await res.json();
-}
-async function fetchTiktokUserProfile(accessToken2) {
-  const fields = [
-    "open_id",
-    "display_name",
-    "username",
-    "avatar_url"
-  ].join(",");
-  const res = await fetch(`${TIKTOK_API2}/v2/user/info/?fields=${encodeURIComponent(fields)}`, {
-    headers: { Authorization: `Bearer ${accessToken2}` }
-  });
-  const envelope = parseTiktokApiEnvelope(await res.json());
-  if (!envelope.ok) {
-    throw new Error(mapTiktokApiErrorCode(envelope.errorCode, envelope.errorMessage));
-  }
-  const user = envelope.data.user && typeof envelope.data.user === "object" ? envelope.data.user : {};
-  const openId = typeof user.open_id === "string" ? user.open_id : "";
-  const displayName = typeof user.display_name === "string" ? user.display_name : "";
-  const username = typeof user.username === "string" ? user.username : "";
-  const picture = typeof user.avatar_url === "string" ? user.avatar_url : "";
-  return {
-    id: openId,
-    name: displayName || username || openId,
-    username: username || displayName || openId,
-    picture
-  };
-}
-function authDetailsFromTokenResponse(token, profile, fallbackRefresh) {
-  return {
-    id: profile.id,
-    name: profile.name,
-    accessToken: token.access_token ?? "",
-    refreshToken: token.refresh_token ?? fallbackRefresh ?? "",
-    expiresIn: typeof token.expires_in === "number" && token.expires_in > 0 ? token.expires_in : dayjs6__default.default().add(23, "hours").unix() - dayjs6__default.default().unix(),
-    picture: profile.picture,
-    username: profile.username
-  };
-}
-var TIKTOK_TOKEN_URL, TIKTOK_AUTH_URL, TIKTOK_API2, TiktokProvider;
-var init_tiktokProvider = __esm({
-  "integrations/providers/tiktok/tiktokProvider.ts"() {
-    init_tiktokApiClient();
-    init_tiktokDataPublish();
-    init_tiktokPkce();
-    init_tiktokApiErrors();
-    init_tiktokVideoApi();
-    init_GlobalConfig();
-    init_AppError();
-    init_makeId();
-    init_oauthFrontendOrigin();
-    init_oauthFrontendCallbackPath();
-    TIKTOK_TOKEN_URL = "https://open.tiktokapis.com/v2/oauth/token/";
-    TIKTOK_AUTH_URL = "https://www.tiktok.com/v2/auth/authorize/";
-    TIKTOK_API2 = "https://open.tiktokapis.com";
-    TiktokProvider = class {
-      identifier = "tiktok";
-      name = "TikTok";
-      editor = "normal";
-      isBetweenSteps = false;
-      refreshCron = true;
-      convertToJPEG = true;
-      scopes = [
-        "user.info.basic",
-        "user.info.profile",
-        "user.info.stats",
-        "video.publish",
-        "video.upload",
-        "video.list"
-      ];
-      maxLength(_additionalSettings) {
-        return 2e3;
-      }
-      rules = "TikTok posts require one MP4 video or one to 35 images (JPEG, PNG, or WEBP). PNG images are converted to JPEG before publish. Set privacy, direct post vs inbox upload, and interaction toggles. Media must be on a verified HTTPS domain (PULL_FROM_URL).";
-      validateCreatePost(input) {
-        if (input.status === "scheduled" && input.mediaCount < 1) {
-          return "TikTok requires a video or image attachment";
-        }
-        return null;
-      }
-      async post(openId, accessToken2, postDetails, integration) {
-        if (!postDetails.length) return [];
-        const username = integration.name?.replace(/^@/, "") || void 0;
-        const result = await publishTiktokPost(openId, accessToken2, postDetails[0], username);
-        return [result];
-      }
-      async refreshToken(refreshToken) {
-        const { clientId, clientSecret } = tiktokOAuth();
-        if (!clientId || !clientSecret) {
-          throw new AppError(
-            "TikTok OAuth is not configured. Set TIKTOK_CLIENT_ID and TIKTOK_CLIENT_SECRET.",
-            503
-          );
-        }
-        const token = await exchangeTiktokToken({
-          client_key: clientId,
-          client_secret: clientSecret,
-          grant_type: "refresh_token",
-          refresh_token: refreshToken
-        });
-        if (!token.access_token) {
-          throw new Error(token.error_description ?? token.error ?? "TikTok token refresh failed");
-        }
-        const profile = await fetchTiktokUserProfile(token.access_token);
-        return authDetailsFromTokenResponse(token, profile, refreshToken);
-      }
-      async generateAuthUrl() {
-        const { clientId } = tiktokOAuth();
-        if (!clientId) {
-          throw new AppError(
-            "TikTok OAuth is not configured. Set TIKTOK_CLIENT_ID and TIKTOK_CLIENT_SECRET.",
-            503
-          );
-        }
-        const state = makeId(6);
-        const { codeVerifier, codeChallenge } = generateTiktokPkcePair();
-        const redirectUri = tiktokRedirectUri();
-        const params = new URLSearchParams({
-          client_key: clientId,
-          scope: this.scopes.join(","),
-          response_type: "code",
-          redirect_uri: redirectUri,
-          state,
-          code_challenge: codeChallenge,
-          code_challenge_method: "S256"
-        });
-        return { url: `${TIKTOK_AUTH_URL}?${params.toString()}`, codeVerifier, state };
-      }
-      async authenticate(params) {
-        const { clientId, clientSecret } = tiktokOAuth();
-        if (!clientId || !clientSecret) return "TikTok OAuth is not configured";
-        const token = await exchangeTiktokToken({
-          client_key: clientId,
-          client_secret: clientSecret,
-          code: params.code,
-          grant_type: "authorization_code",
-          redirect_uri: tiktokRedirectUri(),
-          code_verifier: params.codeVerifier
-        });
-        if (!token.access_token) {
-          return token.error_description ?? token.error ?? "TikTok token exchange failed";
-        }
-        try {
-          const granted = parseGrantedTiktokScopes(token.scope);
-          if (granted.length > 0) {
-            checkTiktokScopes(this.scopes, granted);
-          }
-        } catch (e) {
-          return e instanceof Error ? e.message : "Missing OAuth permissions";
-        }
-        try {
-          const profile = await fetchTiktokUserProfile(token.access_token);
-          return authDetailsFromTokenResponse(token, profile);
-        } catch (e) {
-          return e instanceof Error ? e.message : "TikTok user profile fetch failed";
-        }
-      }
-      async analytics(_openId, accessToken2, _dateWindowDays) {
-        const today = tiktokAnalyticsToday();
-        try {
-          const fields = ["follower_count", "following_count", "likes_count", "video_count"].join(",");
-          const envelope = await tiktokApiGet(
-            accessToken2,
-            `/v2/user/info/?fields=${encodeURIComponent(fields)}`
-          );
-          if (!envelope.ok) return [];
-          const user = envelope.data.user && typeof envelope.data.user === "object" ? envelope.data.user : {};
-          const rows = [];
-          const push = (label, value) => {
-            if (value == null) return;
-            rows.push({
-              label,
-              percentageChange: 0,
-              data: [{ total: String(value), date: today }]
-            });
-          };
-          push("Followers", user.follower_count);
-          push("Following", user.following_count);
-          push("Likes", user.likes_count);
-          push("Videos", user.video_count);
-          await appendTiktokRecentVideoEngagement(accessToken2, rows, today);
-          return rows;
-        } catch {
-          return [];
-        }
-      }
-      async postAnalytics(_integrationId, accessToken2, releaseId, _fromDateDays) {
-        const today = tiktokAnalyticsToday();
-        try {
-          const videoId = await resolveTiktokPublicVideoId(accessToken2, releaseId);
-          if (!videoId) return [];
-          const metrics = await queryTiktokVideoMetrics(accessToken2, [videoId]);
-          const first = metrics[0];
-          if (!first) return [];
-          return buildTiktokPostAnalyticsRows(first, today);
-        } catch {
-          return [];
-        }
-      }
-      async missing(_openId, accessToken2) {
-        try {
-          const videos = await listTiktokVideos(accessToken2, {
-            fields: "id,cover_image_url,title"
-          });
-          return videos.map((video) => ({
-            id: video.id,
-            url: video.cover_image_url ?? ""
-          }));
-        } catch {
-          return [];
-        }
-      }
-    };
-  }
-});
-
-// integrations/providers/youtube/resolveYoutubeSettings.ts
-function isPlainObject8(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-function readPrivacyStatus(source) {
-  const raw = source.type ?? source.privacyStatus ?? source.privacy_status;
-  if (raw === "private" || raw === "unlisted" || raw === "public") return raw;
-  return DEFAULT_PRIVACY2;
-}
-function readMadeForKids(source) {
-  const raw = source.selfDeclaredMadeForKids ?? source.self_declared_made_for_kids;
-  if (raw === true || raw === "yes") return true;
-  return false;
-}
-function readTitle2(source) {
-  const title = source.title;
-  return typeof title === "string" ? title.trim() : "";
-}
-function normalizeTags(raw) {
-  if (!Array.isArray(raw)) return [];
-  const out = [];
-  for (const item of raw) {
-    if (typeof item === "string") {
-      const label = item.trim();
-      if (label) out.push(label);
-      continue;
-    }
-    if (isPlainObject8(item)) {
-      const label = (typeof item.label === "string" ? item.label : typeof item.value === "string" ? item.value : "").trim();
-      if (label) out.push(label);
-    }
-  }
-  return out.slice(0, 500);
-}
-function readThumbnailPath(source) {
-  const thumb = source.thumbnail;
-  if (isPlainObject8(thumb) && typeof thumb.path === "string" && thumb.path.trim()) {
-    return thumb.path.trim();
-  }
-  if (typeof source.thumbnailPath === "string" && source.thumbnailPath.trim()) {
-    return source.thumbnailPath.trim();
-  }
-  return void 0;
-}
-function resolveYoutubeSettings(postDetailsSettings, message = "") {
-  const description = typeof message === "string" ? message : "";
-  if (!isPlainObject8(postDetailsSettings)) {
-    return {
-      title: "",
-      description,
-      privacyStatus: DEFAULT_PRIVACY2,
-      selfDeclaredMadeForKids: false,
-      tags: []
-    };
-  }
-  let source = { ...postDetailsSettings };
-  const providerSettings = postDetailsSettings.providerSettings;
-  if (isPlainObject8(providerSettings)) {
-    const { youtube: youtubeBucket, ...flatProviderSettings } = providerSettings;
-    source = { ...source, ...flatProviderSettings };
-    if (isPlainObject8(youtubeBucket)) {
-      source = { ...source, ...youtubeBucket };
-    }
-  } else if (isPlainObject8(postDetailsSettings.youtube)) {
-    source = { ...source, ...postDetailsSettings.youtube };
-  }
-  return {
-    title: readTitle2(source),
-    description,
-    privacyStatus: readPrivacyStatus(source),
-    selfDeclaredMadeForKids: readMadeForKids(source),
-    tags: normalizeTags(source.tags),
-    thumbnailPath: readThumbnailPath(source)
-  };
-}
-var DEFAULT_PRIVACY2;
-var init_resolveYoutubeSettings = __esm({
-  "integrations/providers/youtube/resolveYoutubeSettings.ts"() {
-    DEFAULT_PRIVACY2 = "public";
-  }
-});
-
-// integrations/providers/youtube/youtubePublishValidation.ts
-function shouldSkipYoutubeThumbnail(byteLength) {
-  if (byteLength == null || !Number.isFinite(byteLength)) return false;
-  return byteLength > YOUTUBE_THUMBNAIL_MAX_BYTES;
-}
-function isPlainObject9(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-function mediaExtFromUrlOrKey4(path7) {
-  const raw = String(path7 || "").trim();
-  if (!raw) return "";
-  try {
-    const u = new URL(raw);
-    return (u.pathname.split(".").pop() ?? "").toLowerCase();
-  } catch {
-    return (raw.split("?")[0]?.split("#")[0]?.split(".").pop() ?? "").toLowerCase();
-  }
-}
-function extractYoutubeMediaFromSettings(settings) {
-  if (!isPlainObject9(settings)) return [];
-  const media = settings.media;
-  if (Array.isArray(media)) {
-    return media.filter((m) => !!m && typeof m.path === "string" && m.path.length > 0);
-  }
-  const items = media?.items;
-  if (Array.isArray(items)) {
-    return items.filter((m) => !!m && typeof m.path === "string" && m.path.length > 0);
-  }
-  return [];
-}
-function resolveYoutubePublicMediaUrl(path7) {
-  const raw = path7.trim();
-  if (!raw) {
-    throw new Error("Media path is empty");
-  }
-  if (raw.startsWith("http://") || raw.startsWith("https://")) {
-    return raw;
-  }
-  const url = publicUrlForObjectKey(raw);
-  if (!url) {
-    throw new Error(
-      "Cannot build a public media URL for YouTube (set STORAGE_R2_PUBLIC_BASE_URL for R2, or use full https:// URLs)"
-    );
-  }
-  return url;
-}
-function validateYoutubeVideoMedia(media) {
-  if (media.length !== 1) {
-    throw new Error("YouTube requires one video attachment");
-  }
-  const ext = mediaExtFromUrlOrKey4(media[0].path);
-  if (ext !== "mp4") {
-    throw new Error("YouTube requires an MP4 video attachment");
-  }
-}
-function validateYoutubeTitle(title) {
-  const len = title.trim().length;
-  if (len < 2) {
-    throw new Error("YouTube title must be at least 2 characters");
-  }
-  if (len > 100) {
-    throw new Error("YouTube title must be at most 100 characters");
-  }
-}
-var YOUTUBE_THUMBNAIL_MAX_BYTES;
-var init_youtubePublishValidation = __esm({
-  "integrations/providers/youtube/youtubePublishValidation.ts"() {
-    init_MediaRepository();
-    YOUTUBE_THUMBNAIL_MAX_BYTES = 2 * 1024 * 1024;
-  }
-});
-function mapYoutubeApiError(err) {
-  if (!err || typeof err !== "object") return "YouTube upload failed";
-  const e = err;
-  const parts = (e.errors ?? []).map((row) => row.message || row.reason).filter((x) => typeof x === "string" && x.length > 0);
-  if (parts.length > 0) return parts.join("; ");
-  if (typeof e.message === "string" && e.message.trim()) return e.message.trim();
-  return "YouTube upload failed";
-}
-async function fetchAsNodeStream(url) {
-  const res = await fetch(url);
-  if (!res.ok || !res.body) {
-    throw new Error(`Failed to download media (${res.status})`);
-  }
-  return stream.Readable.fromWeb(res.body);
-}
-async function remoteContentLength(url) {
-  try {
-    const head = await fetch(url, { method: "HEAD" });
-    if (!head.ok) return null;
-    const raw = head.headers.get("content-length");
-    if (!raw) return null;
-    const n = Number.parseInt(raw, 10);
-    return Number.isFinite(n) && n >= 0 ? n : null;
-  } catch {
-    return null;
-  }
-}
-async function trySetYoutubeThumbnail(youtube, videoId, thumbnailPath, postId) {
-  const thumbUrl = resolveYoutubePublicMediaUrl(thumbnailPath);
-  const byteLength = await remoteContentLength(thumbUrl);
-  if (shouldSkipYoutubeThumbnail(byteLength)) {
-    logger.warn({
-      msg: "[YouTube] skipping custom thumbnail (exceeds 2 MiB limit)",
-      postId,
-      videoId,
-      byteLength,
-      limit: YOUTUBE_THUMBNAIL_MAX_BYTES
-    });
-    return;
-  }
-  const thumbBody = await fetchAsNodeStream(thumbUrl);
-  try {
-    await youtube.thumbnails.set({
-      videoId,
-      media: { body: thumbBody }
-    });
-  } catch (err) {
-    logger.warn({
-      msg: "[YouTube] custom thumbnail upload failed; video published without it",
-      postId,
-      videoId,
-      error: mapYoutubeApiError(err)
-    });
-  }
-}
-async function publishYoutubeVideo(_channelId, accessToken2, postDetails) {
-  const settings = resolveYoutubeSettings(postDetails.settings, postDetails.message ?? "");
-  validateYoutubeTitle(settings.title);
-  const media = extractYoutubeMediaFromSettings(postDetails.settings);
-  validateYoutubeVideoMedia(media);
-  const videoUrl = resolveYoutubePublicMediaUrl(media[0].path);
-  const oauth2 = new googleapis.google.auth.OAuth2();
-  oauth2.setCredentials({ access_token: accessToken2 });
-  const youtube = googleapis.google.youtube({ version: "v3", auth: oauth2 });
-  const videoBody = await fetchAsNodeStream(videoUrl);
-  let insertResponse;
-  try {
-    insertResponse = await youtube.videos.insert({
-      part: ["snippet", "status"],
-      requestBody: {
-        snippet: {
-          title: settings.title,
-          description: settings.description,
-          tags: settings.tags.length > 0 ? settings.tags : void 0
-        },
-        status: {
-          privacyStatus: settings.privacyStatus,
-          selfDeclaredMadeForKids: settings.selfDeclaredMadeForKids
-        }
-      },
-      media: {
-        body: videoBody
-      }
-    });
-  } catch (err) {
-    throw new Error(mapYoutubeApiError(err));
-  }
-  const videoId = insertResponse.data.id;
-  if (!videoId) {
-    throw new Error("YouTube upload succeeded but no video id was returned");
-  }
-  if (settings.thumbnailPath) {
-    await trySetYoutubeThumbnail(youtube, videoId, settings.thumbnailPath, postDetails.id);
-  }
-  return {
-    id: postDetails.id,
-    postId: videoId,
-    status: "success",
-    releaseURL: `https://www.youtube.com/watch?v=${videoId}`
-  };
-}
-var init_youtubeDataPublish = __esm({
-  "integrations/providers/youtube/youtubeDataPublish.ts"() {
-    init_resolveYoutubeSettings();
-    init_youtubePublishValidation();
-    init_Logger();
-  }
-});
-function youtubeOAuth() {
-  return config.integrations.youtube;
-}
-function youtubeRedirectUri() {
-  return `${oauthFrontendOrigin()}${oauthFrontendSocialCallbackPath("youtube")}`;
-}
-function createOAuth2Client() {
-  const { clientId, clientSecret } = youtubeOAuth();
-  return new googleapis.google.auth.OAuth2(clientId, clientSecret, youtubeRedirectUri());
-}
-function resolveChannelIdFromPayload(data) {
-  if (!data || typeof data !== "object") {
-    throw new Error("Missing channel selection");
-  }
-  const o = data;
-  const page = typeof o.page === "string" ? o.page.trim() : "";
-  const pageId = typeof o.pageId === "string" ? o.pageId.trim() : "";
-  const id = typeof o.id === "string" ? o.id.trim() : "";
-  const resolved = page || pageId || id;
-  if (!resolved) throw new Error("Missing channel selection");
-  return resolved;
-}
-var YOUTUBE_ANALYTICS_METRICS, METRIC_LABELS, YoutubeProvider;
-var init_youtubeProvider = __esm({
-  "integrations/providers/youtube/youtubeProvider.ts"() {
-    init_youtubeDataPublish();
-    init_GlobalConfig();
-    init_AppError();
-    init_makeId();
-    init_Logger();
-    init_oauthFrontendOrigin();
-    init_oauthFrontendCallbackPath();
-    YOUTUBE_ANALYTICS_METRICS = [
-      "views",
-      "estimatedMinutesWatched",
-      "averageViewDuration",
-      "averageViewPercentage",
-      "subscribersGained",
-      "likes",
-      "subscribersLost"
-    ].join(",");
-    METRIC_LABELS = {
-      views: "Views",
-      estimatedMinutesWatched: "Watch time (minutes)",
-      averageViewDuration: "Avg view duration",
-      averageViewPercentage: "Avg view percentage",
-      subscribersGained: "Subscribers gained",
-      likes: "Likes",
-      subscribersLost: "Subscribers lost"
-    };
-    YoutubeProvider = class {
-      identifier = "youtube";
-      name = "YouTube";
-      editor = "normal";
-      isBetweenSteps = true;
-      refreshCron = true;
-      scopes = [
-        "https://www.googleapis.com/auth/userinfo.profile",
-        "https://www.googleapis.com/auth/userinfo.email",
-        "https://www.googleapis.com/auth/youtube",
-        "https://www.googleapis.com/auth/youtube.force-ssl",
-        "https://www.googleapis.com/auth/youtube.readonly",
-        "https://www.googleapis.com/auth/youtube.upload",
-        "https://www.googleapis.com/auth/yt-analytics.readonly"
-      ];
-      maxLength(_additionalSettings) {
-        return 5e3;
-      }
-      rules = "YouTube posts require exactly one MP4 video. Set a title (2\u2013100 characters), privacy (public, private, or unlisted), optional tags, and an optional custom thumbnail image.";
-      validateCreatePost(input) {
-        if (input.status === "scheduled" && input.mediaCount !== 1) {
-          return "YouTube requires one video attachment";
-        }
-        return null;
-      }
-      async post(channelId, accessToken2, postDetails, _integration) {
-        if (!postDetails.length) return [];
-        const result = await publishYoutubeVideo(channelId, accessToken2, postDetails[0]);
-        return [result];
-      }
-      checkScopes(required, granted) {
-        const missing = required.filter((s) => !granted.includes(s));
-        if (missing.length > 0) {
-          throw new Error(`Missing permissions: ${missing.join(", ")}`);
-        }
-      }
-      async refreshToken(refreshToken) {
-        const { clientId, clientSecret } = youtubeOAuth();
-        if (!clientId || !clientSecret) {
-          throw new AppError(
-            "YouTube OAuth is not configured. Set YOUTUBE_CLIENT_ID and YOUTUBE_CLIENT_SECRET.",
-            503
-          );
-        }
-        const oauth2 = createOAuth2Client();
-        oauth2.setCredentials({ refresh_token: refreshToken });
-        const { credentials } = await oauth2.refreshAccessToken();
-        if (!credentials.access_token) {
-          throw new Error("YouTube token refresh failed");
-        }
-        oauth2.setCredentials(credentials);
-        const profile = await this.fetchGoogleProfile(oauth2);
-        return {
-          id: profile.id,
-          name: profile.name,
-          accessToken: credentials.access_token,
-          refreshToken: credentials.refresh_token ?? refreshToken,
-          expiresIn: credentials.expiry_date != null ? Math.max(0, Math.floor((credentials.expiry_date - Date.now()) / 1e3)) : dayjs6__default.default().add(55, "minutes").unix() - dayjs6__default.default().unix(),
-          picture: profile.picture,
-          username: profile.username
-        };
-      }
-      async generateAuthUrl() {
-        const { clientId } = youtubeOAuth();
-        if (!clientId) {
-          throw new AppError(
-            "YouTube OAuth is not configured. Set YOUTUBE_CLIENT_ID and YOUTUBE_CLIENT_SECRET.",
-            503
-          );
-        }
-        const state = makeId(6);
-        const codeVerifier = makeId(10);
-        const oauth2 = createOAuth2Client();
-        const url = oauth2.generateAuthUrl({
-          access_type: "offline",
-          prompt: "consent",
-          scope: this.scopes,
-          state
-        });
-        return { url, codeVerifier, state };
-      }
-      async authenticate(params) {
-        const { clientId, clientSecret } = youtubeOAuth();
-        if (!clientId || !clientSecret) return "YouTube OAuth is not configured";
-        const oauth2 = createOAuth2Client();
-        let tokens;
-        try {
-          const result = await oauth2.getToken(params.code);
-          tokens = result.tokens;
-        } catch (e) {
-          return e instanceof Error ? e.message : "YouTube token exchange failed";
-        }
-        if (!tokens.access_token) {
-          return "YouTube token exchange failed";
-        }
-        oauth2.setCredentials(tokens);
-        try {
-          const tokenInfo = await oauth2.getTokenInfo(tokens.access_token);
-          const granted = tokenInfo.scopes ?? [];
-          this.checkScopes(this.scopes, granted);
-        } catch (e) {
-          return e instanceof Error ? e.message : "Missing OAuth permissions";
-        }
-        const profile = await this.fetchGoogleProfile(oauth2);
-        return {
-          id: profile.id,
-          name: profile.name,
-          accessToken: tokens.access_token,
-          refreshToken: tokens.refresh_token ?? "",
-          expiresIn: tokens.expiry_date != null ? Math.max(0, Math.floor((tokens.expiry_date - Date.now()) / 1e3)) : dayjs6__default.default().add(55, "minutes").unix() - dayjs6__default.default().unix(),
-          picture: profile.picture,
-          username: profile.username
-        };
-      }
-      async fetchGoogleProfile(oauth2) {
-        const oauth2Api = googleapis.google.oauth2({ version: "v2", auth: oauth2 });
-        const res = await oauth2Api.userinfo.get();
-        const data = res.data;
-        return {
-          id: data.id ?? "",
-          name: data.name ?? data.email ?? "",
-          username: data.email ?? "",
-          picture: data.picture ?? ""
-        };
-      }
-      async pages(accessToken2) {
-        const oauth2 = new googleapis.google.auth.OAuth2();
-        oauth2.setCredentials({ access_token: accessToken2 });
-        const youtube = googleapis.google.youtube({ version: "v3", auth: oauth2 });
-        const res = await youtube.channels.list({
-          part: ["snippet"],
-          mine: true,
-          maxResults: 50
-        });
-        return (res.data.items ?? []).map((ch) => ({
-          id: ch.id ?? "",
-          name: ch.snippet?.title ?? ch.id ?? "",
-          pictureUrl: ch.snippet?.thumbnails?.default?.url ?? "",
-          username: ch.snippet?.customUrl ?? void 0
-        }));
-      }
-      async fetchPageInformation(accessToken2, data) {
-        const channelId = resolveChannelIdFromPayload(data);
-        const oauth2 = new googleapis.google.auth.OAuth2();
-        oauth2.setCredentials({ access_token: accessToken2 });
-        const youtube = googleapis.google.youtube({ version: "v3", auth: oauth2 });
-        const res = await youtube.channels.list({
-          part: ["snippet"],
-          id: [channelId]
-        });
-        const ch = res.data.items?.[0];
-        if (!ch?.id) {
-          throw new Error("Channel not found in your accounts");
-        }
-        return {
-          id: ch.id,
-          name: ch.snippet?.title ?? "",
-          access_token: accessToken2,
-          picture: ch.snippet?.thumbnails?.default?.url ?? "",
-          username: ch.snippet?.customUrl ?? ""
-        };
-      }
-      async reConnect(_googleUserId, channelId, accessToken2) {
-        const information = await this.fetchPageInformation(accessToken2, { id: channelId });
-        return {
-          id: information.id,
-          name: information.name,
-          accessToken: information.access_token,
-          picture: information.picture,
-          username: information.username
-        };
-      }
-      async analytics(channelId, accessToken2, dateWindowDays) {
-        const oauth2 = new googleapis.google.auth.OAuth2();
-        oauth2.setCredentials({ access_token: accessToken2 });
-        const analytics = googleapis.google.youtubeAnalytics({ version: "v2", auth: oauth2 });
-        const endDate = dayjs6__default.default().format("YYYY-MM-DD");
-        const startDate = dayjs6__default.default().subtract(dateWindowDays, "day").format("YYYY-MM-DD");
-        try {
-          const res = await analytics.reports.query({
-            ids: `channel==${channelId}`,
-            startDate,
-            endDate,
-            metrics: YOUTUBE_ANALYTICS_METRICS,
-            dimensions: "day"
-          });
-          const headers = res.data.columnHeaders ?? [];
-          const metricNames = headers.filter((h) => h.columnType === "METRIC").map((h) => h.name ?? "").filter(Boolean);
-          const byMetric = /* @__PURE__ */ new Map();
-          for (const name of metricNames) {
-            byMetric.set(name, []);
-          }
-          for (const row of res.data.rows ?? []) {
-            const day = String(row[0] ?? "");
-            metricNames.forEach((metric, idx) => {
-              const value = row[idx + 1];
-              const list = byMetric.get(metric);
-              if (list) {
-                list.push({ total: String(value ?? 0), date: day });
-              }
-            });
-          }
-          return metricNames.map((metric) => ({
-            label: METRIC_LABELS[metric] ?? metric,
-            percentageChange: 0,
-            data: byMetric.get(metric) ?? [],
-            average: metric === "averageViewDuration" || metric === "averageViewPercentage"
-          }));
-        } catch {
-          return [];
-        }
-      }
-      async postAnalytics(_integrationId, accessToken2, videoId, _fromDate) {
-        const trimmedVideoId = videoId.trim();
-        if (!trimmedVideoId) {
-          throw new Error("Missing YouTube video id for post analytics");
-        }
-        const today = dayjs6__default.default().format("YYYY-MM-DD");
-        const oauth2 = createOAuth2Client();
-        oauth2.setCredentials({ access_token: accessToken2 });
-        const youtube = googleapis.google.youtube({ version: "v3", auth: oauth2 });
-        try {
-          const res = await youtube.videos.list({
-            part: ["statistics"],
-            id: [trimmedVideoId]
-          });
-          const item = res.data.items?.[0];
-          if (!item) {
-            logger.warn({
-              msg: "[YouTube] postAnalytics video not found for connected account",
-              videoId: trimmedVideoId
-            });
-            throw new Error(
-              "YouTube video not found. Confirm the post is published on the connected channel, or reconnect YouTube."
-            );
-          }
-          const stats = item.statistics ?? {};
-          const rows = [];
-          const push = (label, total) => {
-            rows.push({
-              label,
-              percentageChange: 0,
-              data: [{ total: String(total ?? "0"), date: today }]
-            });
-          };
-          push("Views", stats.viewCount);
-          push("Likes", stats.likeCount);
-          push("Comments", stats.commentCount);
-          push("Favorites", stats.favoriteCount);
-          return rows;
-        } catch (err) {
-          if (err instanceof Error && err.message.includes("YouTube video not found")) {
-            throw err;
-          }
-          const message = mapYoutubeApiError(err);
-          logger.warn({
-            msg: "[YouTube] postAnalytics failed",
-            videoId: trimmedVideoId,
-            error: message
-          });
-          throw new Error(message);
-        }
-      }
-    };
-  }
-});
-
-// utils/integrations/additionalSettings.ts
-function parseAdditionalSettings(raw) {
-  if (!raw) return [];
-  try {
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-function isVerifiedFromAdditionalSettings(settings) {
-  const verified = settings.find((s) => s?.title === "Verified")?.value;
-  return verified === true;
-}
-var init_additionalSettings = __esm({
-  "utils/integrations/additionalSettings.ts"() {
-  }
-});
-function xRedirectUri() {
-  return `${oauthFrontendOrigin()}${oauthFrontendSocialCallbackPath("x")}`;
-}
-function xOAuth() {
-  return config.integrations.x;
-}
-function parseXAccessToken(stored) {
-  const idx = stored.indexOf(":");
-  if (idx <= 0) {
-    throw new ProviderAccessTokenExpiredError("X access token is malformed; reconnect the channel");
-  }
-  const accessToken2 = stored.slice(0, idx);
-  const accessSecret = stored.slice(idx + 1);
-  if (!accessToken2 || !accessSecret) {
-    throw new ProviderAccessTokenExpiredError("X access token is malformed; reconnect the channel");
-  }
-  return { accessToken: accessToken2, accessSecret };
-}
-function formatXAccessToken(accessToken2, accessSecret) {
-  return `${accessToken2}:${accessSecret}`;
-}
-function createXAppClient() {
-  const { apiKey, apiSecret } = xOAuth();
-  if (!apiKey || !apiSecret) {
-    throw new Error("X OAuth is not configured");
-  }
-  return new twitterApiV2.TwitterApi({ appKey: apiKey, appSecret: apiSecret });
-}
-function createXUserClient(storedToken) {
-  const { apiKey, apiSecret } = xOAuth();
-  const { accessToken: accessToken2, accessSecret } = parseXAccessToken(storedToken);
-  return new twitterApiV2.TwitterApi({
-    appKey: apiKey,
-    appSecret: apiSecret,
-    accessToken: accessToken2,
-    accessSecret
-  });
-}
-function xReleaseUrl(_username, tweetId) {
-  return `https://x.com/i/status/${tweetId}`;
-}
-function xArticleDraftEditUrl(draftId) {
-  const id = String(draftId ?? "").trim();
-  if (!id) {
-    return "https://x.com/compose/articles";
-  }
-  return `https://x.com/compose/articles/edit/${id}`;
-}
-var init_xCommon = __esm({
-  "integrations/providers/x/xCommon.ts"() {
-    init_GlobalConfig();
-    init_ProviderIntegrationErrors();
-    init_oauthFrontendOrigin();
-    init_oauthFrontendCallbackPath();
-  }
-});
-function readApiErrorCode(err) {
-  if (typeof err.code === "number") return err.code;
-  const data = err.data;
-  const nested = data?.errors?.[0]?.code;
-  return typeof nested === "number" ? nested : void 0;
-}
-function mapXApiError(err) {
-  if (err instanceof ProviderAccessTokenExpiredError) {
-    return err;
-  }
-  if (err instanceof twitterApiV2.ApiResponseError) {
-    const code = readApiErrorCode(err);
-    const data = err.data;
-    const detail = data?.detail ?? data?.title ?? err.message;
-    if (code != null && AUTH_ERROR_CODES.has(Number(code))) {
-      return new ProviderAccessTokenExpiredError(
-        "X rejected the access token. Reconnect the channel and try again."
-      );
-    }
-    const lower = String(detail ?? "").toLowerCase();
-    if (lower.includes("usage cap") || lower.includes("rate limit")) {
-      return new Error("X API usage limit reached. Wait a few minutes and try again.");
-    }
-    if (lower.includes("duplicate") || lower.includes("already posted")) {
-      return new Error("This post looks like a duplicate on X. Edit the text and try again.");
-    }
-    if (lower.includes("invalid url") || lower.includes("malformed url")) {
-      return new Error("X rejected a URL in this post. Check links and try again.");
-    }
-    if (lower.includes("video") && (lower.includes("140") || lower.includes("2 minute") || lower.includes("duration"))) {
-      return new Error("X videos must be 140 seconds or shorter for this account.");
-    }
-    if (lower.includes("not authorized to create or publish articles")) {
-      return new Error("Publishing X articles requires an X Premium subscription.");
-    }
-    if (detail) {
-      return new Error(String(detail));
-    }
-  }
-  if (err instanceof Error) {
-    const lower = err.message.toLowerCase();
-    if (lower.includes("could not authenticate") || lower.includes("invalid or expired token")) {
-      return new ProviderAccessTokenExpiredError(
-        "X rejected the access token. Reconnect the channel and try again."
-      );
-    }
-    if (lower.includes("usage cap") || lower.includes("rate limit")) {
-      return new Error("X API usage limit reached. Wait a few minutes and try again.");
-    }
-    if (lower.includes("duplicate") || lower.includes("already posted")) {
-      return new Error("This post looks like a duplicate on X. Edit the text and try again.");
-    }
-    if (lower.includes("invalid url") || lower.includes("malformed url")) {
-      return new Error("X rejected a URL in this post. Check links and try again.");
-    }
-    if (lower.includes("video") && (lower.includes("140") || lower.includes("2 minute") || lower.includes("duration"))) {
-      return new Error("X videos must be 140 seconds or shorter for this account.");
-    }
-    if (lower.includes("not authorized to create or publish articles")) {
-      return new Error("Publishing X articles requires an X Premium subscription.");
-    }
-    return err;
-  }
-  return new Error(String(err));
-}
-async function withXErrorMapping(fn) {
-  try {
-    return await fn();
-  } catch (err) {
-    throw mapXApiError(err);
-  }
-}
-var AUTH_ERROR_CODES;
-var init_xErrors = __esm({
-  "integrations/providers/x/xErrors.ts"() {
-    init_ProviderIntegrationErrors();
-    AUTH_ERROR_CODES = /* @__PURE__ */ new Set([32, 89, 215, 326, 401]);
-  }
-});
-
-// utils/http/fetchWithTimeout.ts
-async function fetchWithTimeout(url, init2 = {}) {
-  const { timeoutMs = DEFAULT_FETCH_TIMEOUT_MS, ...rest } = init2;
-  try {
-    return await fetch(url, { ...rest, signal: AbortSignal.timeout(timeoutMs) });
-  } catch (error) {
-    if (error instanceof Error && error.name === "TimeoutError") {
-      throw new Error(`HTTP request timed out after ${timeoutMs}ms (${url})`);
-    }
-    throw error;
-  }
-}
-var DEFAULT_FETCH_TIMEOUT_MS;
-var init_fetchWithTimeout = __esm({
-  "utils/http/fetchWithTimeout.ts"() {
-    DEFAULT_FETCH_TIMEOUT_MS = 6e4;
-  }
-});
-
-// utils/withOperationTimeout.ts
-async function withOperationTimeout(operation, timeoutMs, label) {
-  let timeoutId;
-  const timeout = new Promise((_, reject) => {
-    timeoutId = setTimeout(
-      () => reject(new Error(`${label} timed out after ${timeoutMs}ms`)),
-      timeoutMs
-    );
-  });
-  try {
-    return await Promise.race([operation, timeout]);
-  } finally {
-    if (timeoutId !== void 0) clearTimeout(timeoutId);
-  }
-}
-var init_withOperationTimeout = __esm({
-  "utils/withOperationTimeout.ts"() {
-  }
-});
-
-// integrations/utils/workspaceMediaBuffer.ts
-function assertPublishableMediaPath(trimmed) {
-  if (/^blob:/i.test(trimmed) || /^data:/i.test(trimmed)) {
-    throw new Error(
-      `${X_MEDIA_ERROR_PREFIX} (cover or media is still a browser-only URL; save or schedule again so it uploads to workspace storage)`
-    );
-  }
-}
-async function downloadObjectKey(key) {
-  const normalized = key.replace(/^\/+/, "").trim();
-  if (!normalized) return null;
-  try {
-    const upload4 = UploadFactory.createStorage(storageR2Repository);
-    const { buffer } = await withOperationTimeout(
-      upload4.downloadObject(normalized),
-      STORAGE_DOWNLOAD_TIMEOUT_MS,
-      "Storage media download"
-    );
-    return buffer;
-  } catch (error) {
-    if (error instanceof Error && /timed out/i.test(error.message)) {
-      throw error;
-    }
-    return null;
-  }
-}
-async function fetchHttpUrl(url) {
-  try {
-    const res = await fetchWithTimeout(url, { timeoutMs: MEDIA_HTTP_FETCH_TIMEOUT_MS });
-    if (!res.ok) {
-      return { status: res.status };
-    }
-    return { buffer: Buffer.from(await res.arrayBuffer()) };
-  } catch (error) {
-    if (error instanceof Error && /timed out/i.test(error.message)) {
-      throw error;
-    }
-    return null;
-  }
-}
-async function loadWorkspaceMediaBuffer(pathOrUrl) {
-  const trimmed = pathOrUrl.trim();
-  if (!trimmed) {
-    throw new Error("Media path is empty");
-  }
-  assertPublishableMediaPath(trimmed);
-  if (/^https?:\/\//i.test(trimmed)) {
-    const hostedKey = objectKeyFromPublicMediaUrl(trimmed);
-    if (hostedKey) {
-      const fromStorage2 = await downloadObjectKey(hostedKey);
-      if (fromStorage2) return fromStorage2;
-    }
-    const fetched = await fetchHttpUrl(trimmed);
-    if (fetched && "buffer" in fetched) return fetched.buffer;
-    if (fetched && "status" in fetched) {
-      throw new Error(`${X_MEDIA_ERROR_PREFIX} (HTTP ${fetched.status})`);
-    }
-    throw new Error(`${X_MEDIA_ERROR_PREFIX} (HTTP fetch failed)`);
-  }
-  const fromStorage = await downloadObjectKey(trimmed);
-  if (fromStorage) return fromStorage;
-  const publicUrl = publicUrlForObjectKey(trimmed);
-  if (publicUrl) {
-    const fetched = await fetchHttpUrl(publicUrl);
-    if (fetched && "buffer" in fetched) return fetched.buffer;
-    if (fetched && "status" in fetched) {
-      throw new Error(`${X_MEDIA_ERROR_PREFIX} (HTTP ${fetched.status})`);
-    }
-  }
-  throw new Error(`${X_MEDIA_ERROR_PREFIX} (could not load from storage or public URL)`);
-}
-var X_MEDIA_ERROR_PREFIX, STORAGE_DOWNLOAD_TIMEOUT_MS, MEDIA_HTTP_FETCH_TIMEOUT_MS;
-var init_workspaceMediaBuffer = __esm({
-  "integrations/utils/workspaceMediaBuffer.ts"() {
-    init_upload_factory();
-    init_repositories();
-    init_MediaRepository();
-    init_fetchWithTimeout();
-    init_withOperationTimeout();
-    X_MEDIA_ERROR_PREFIX = "Failed to download media for X";
-    STORAGE_DOWNLOAD_TIMEOUT_MS = 6e4;
-    MEDIA_HTTP_FETCH_TIMEOUT_MS = 6e4;
-  }
-});
-
-// integrations/providers/x/xMediaUpload.ts
-function isPlainObject10(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-function mediaExtFromPath(path7) {
-  const raw = String(path7 || "").trim();
-  if (!raw) return "";
-  try {
-    const u = new URL(raw);
-    return (u.pathname.split(".").pop() ?? "").toLowerCase();
-  } catch {
-    return (raw.split("?")[0]?.split("#")[0]?.split(".").pop() ?? "").toLowerCase();
-  }
-}
-function isVideoPath(path7) {
-  const ext = mediaExtFromPath(path7);
-  return ext === "mp4" || ext === "mov" || ext === "m4v" || path7.toLowerCase().includes("video");
-}
-async function loadMediaBuffer2(path7) {
-  return loadWorkspaceMediaBuffer(path7);
-}
-function mimeFromPath(path7) {
-  const ext = mediaExtFromPath(path7);
-  if (ext === "gif") return "image/gif";
-  if (ext === "png") return "image/png";
-  if (ext === "jpg" || ext === "jpeg") return "image/jpeg";
-  if (ext === "mp4" || ext === "mov" || ext === "m4v") return "video/mp4";
-  return "application/octet-stream";
-}
-async function prepareImageBuffer(raw, path7) {
-  const ext = mediaExtFromPath(path7);
-  if (ext === "gif") {
-    return { buffer: raw, mimeType: "image/gif" };
-  }
-  const sharp = (await import('sharp')).default;
-  const jpeg = await sharp(raw, { animated: ext === "gif" }).jpeg().resize({ width: 1e3 }).toBuffer();
-  return { buffer: jpeg, mimeType: "image/jpeg" };
-}
-function extractXMedia(settings) {
-  if (!isPlainObject10(settings)) return [];
-  const media = settings.media;
-  if (Array.isArray(media)) {
-    return media.filter((m) => !!m && typeof m.path === "string" && m.path.length > 0);
-  }
-  if (isPlainObject10(media) && Array.isArray(media.items)) {
-    return media.items.filter(
-      (m) => !!m && typeof m.path === "string" && m.path.length > 0
-    );
-  }
-  return [];
-}
-function isXVideoMediaPath(path7) {
-  return isVideoPath(path7);
-}
-async function readXMediaProcessingStatus(client, mediaId) {
-  const status = await client.v2.get("media/upload", { command: "STATUS", media_id: mediaId });
-  return status.data.processing_info;
-}
-async function uploadXVideoChunked(client, path7) {
-  const raw = await loadMediaBuffer2(path7);
-  const totalBytes = raw.length;
-  const mimeType = mimeFromPath(path7);
-  const init2 = await client.v2.post("media/upload/initialize", {
-    media_type: mimeType,
-    total_bytes: totalBytes,
-    media_category: "tweet_video"
-  });
-  const mediaId = init2.data.id;
-  const chunkSize = X_UPLOAD_CHUNK_SIZE;
-  const totalChunkCount = Math.ceil(totalBytes / chunkSize);
-  for (let index = 0; index < totalChunkCount; index++) {
-    const start = index * chunkSize;
-    const end = Math.min(start + chunkSize, totalBytes);
-    await client.v2.post(
-      `media/upload/${mediaId}/append`,
-      {
-        segment_index: index,
-        media: raw.subarray(start, end)
-      },
-      { forceBodyMode: "form-data" }
-    );
-  }
-  const finalize = await client.v2.post(`media/upload/${mediaId}/finalize`);
-  const processing = finalize.data.processing_info;
-  if (processing?.state === "failed") {
-    const detail = processing.error?.message ? `: ${processing.error.message}` : "";
-    throw new Error(`X failed to process the uploaded video${detail}`);
-  }
-  return {
-    mediaId,
-    processing: Boolean(processing && processing.state !== "succeeded")
-  };
-}
-async function uploadSingleXMediaPath(client, path7, asArticleImage) {
-  if (isVideoPath(path7)) {
-    if (asArticleImage) {
-      throw new Error("X articles only support images.");
-    }
-    return uploadXVideoChunked(client, path7);
-  }
-  const ext = mediaExtFromPath(path7);
-  if (asArticleImage && ext === "gif") {
-    throw new Error("X articles do not support GIF images.");
-  }
-  const raw = await loadMediaBuffer2(path7);
-  const sharp = (await import('sharp')).default;
-  if (asArticleImage) {
-    const jpeg = await sharp(raw).resize({ width: 1e3 }).jpeg().toBuffer();
-    const mediaId2 = await withOperationTimeout(
-      client.v2.uploadMedia(jpeg, {
-        media_type: "image/jpeg",
-        media_category: "tweet_image"
-      }),
-      X_MEDIA_UPLOAD_TIMEOUT_MS,
-      "X media upload"
-    );
-    return { mediaId: mediaId2, processing: false };
-  }
-  const { buffer, mimeType } = await prepareImageBuffer(raw, path7);
-  const mediaId = await withOperationTimeout(
-    client.v1.uploadMedia(buffer, { mimeType, target: "tweet" }),
-    X_MEDIA_UPLOAD_TIMEOUT_MS,
-    "X media upload"
-  );
-  return { mediaId, processing: false };
-}
-async function uploadXMediaPaths(client, paths, asArticleImage) {
-  const mediaIds = [];
-  const processingIds = [];
-  for (const path7 of paths) {
-    const uploaded = await uploadSingleXMediaPath(client, path7, asArticleImage);
-    mediaIds.push(uploaded.mediaId);
-    if (uploaded.processing) processingIds.push(uploaded.mediaId);
-  }
-  return { mediaIds, processingIds };
-}
-async function waitForXMediaProcessing(client, mediaId) {
-  let waitedMs = 0;
-  const maxWaitMs = 7 * 60 * 1e3;
-  let processing = await readXMediaProcessingStatus(client, mediaId);
-  while (processing && processing.state !== "succeeded") {
-    if (processing.state === "failed" || waitedMs >= maxWaitMs) {
-      const detail = processing.error?.message ? `: ${processing.error.message}` : "";
-      throw new Error(`X failed to process the uploaded video${detail}`);
-    }
-    const waitMs = (processing.check_after_secs || 1) * 1e3;
-    await new Promise((resolve) => setTimeout(resolve, waitMs));
-    waitedMs += waitMs;
-    processing = await readXMediaProcessingStatus(client, mediaId);
-  }
-}
-function assertXMediaConstraints(paths) {
-  if (paths.length === 0) return;
-  const hasVideo = paths.some((path7) => isVideoPath(path7));
-  if (hasVideo && paths.length > 1) {
-    throw new Error("X allows one video or up to four images per post, not both.");
-  }
-  if (paths.length > 4) {
-    throw new Error("X allows up to four images per post.");
-  }
-}
-async function uploadXMediaForSettings(client, settings) {
-  const media = extractXMedia(settings);
-  assertXMediaConstraints(media.map((item) => item.path));
-  if (media.length === 0) return [];
-  const { mediaIds, processingIds } = await uploadXMediaPaths(
-    client,
-    media.map((item) => item.path),
-    false
-  );
-  for (const mediaId of processingIds) {
-    await waitForXMediaProcessing(client, mediaId);
-  }
-  return mediaIds;
-}
-var X_MEDIA_UPLOAD_TIMEOUT_MS, X_UPLOAD_CHUNK_SIZE;
-var init_xMediaUpload = __esm({
-  "integrations/providers/x/xMediaUpload.ts"() {
-    init_workspaceMediaBuffer();
-    init_withOperationTimeout();
-    X_MEDIA_UPLOAD_TIMEOUT_MS = 12e4;
-    X_UPLOAD_CHUNK_SIZE = 1024 * 1024;
-  }
-});
-function isPlainObject11(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-function readString2(source, key) {
-  const value = source[key];
-  if (typeof value === "string" && value.trim()) return value.trim();
-  return void 0;
-}
-function readBoolean2(source, key) {
-  const value = source[key];
-  if (value === true || value === "true") return true;
-  if (value === false || value === "false") return false;
-  return void 0;
-}
-function normalizeReplySetting(raw) {
-  if (!raw) return void 0;
-  const normalized = raw.trim();
-  return REPLY_SETTING_VALUES.has(normalized) ? normalized : void 0;
-}
-function parseXCommunityIdFromUrl(url) {
-  const trimmed = url.trim();
-  if (!trimmed) return void 0;
-  const match = trimmed.match(/\/communities\/(\d+)/i);
-  if (match?.[1]) return match[1];
-  if (/^\d+$/.test(trimmed)) return trimmed;
-  return void 0;
-}
-function readReplySetting(source) {
-  return normalizeReplySetting(
-    readString2(source, "who_can_reply_post") ?? readString2(source, "whoCanReplyPost")
-  );
-}
-function readPostType2(source) {
-  const raw = readString2(source, "post_type") ?? readString2(source, "postType");
-  if (raw === "article" || raw === "post") return raw;
-  return void 0;
-}
-function readArticleStatus(source) {
-  const raw = readString2(source, "article_status") ?? readString2(source, "articleStatus");
-  if (raw === "draft" || raw === "published") return raw;
-  return void 0;
-}
-function readArticleCover(source) {
-  const raw = source.article_cover ?? source.articleCover;
-  if (typeof raw === "string" && raw.trim()) {
-    return { path: raw.trim() };
-  }
-  if (isPlainObject11(raw)) {
-    const path7 = readString2(raw, "path");
-    const id = readString2(raw, "id");
-    if (path7 || id) return { ...path7 ? { path: path7 } : {}, ...id ? { id } : {} };
-  }
-  return void 0;
-}
-function readCommunityId(source) {
-  const direct = readString2(source, "community_id") ?? readString2(source, "communityId");
-  if (direct) return parseXCommunityIdFromUrl(direct) ?? direct;
-  const url = readString2(source, "community") ?? readString2(source, "community_url");
-  if (url) return parseXCommunityIdFromUrl(url);
-  return void 0;
-}
-function mergeResolvedSettings(target, source) {
-  const who = readReplySetting(source);
-  if (who) target.who_can_reply = who;
-  const communityId = readCommunityId(source);
-  if (communityId) target.community_id = communityId;
-  const madeWithAi = readBoolean2(source, "made_with_ai") ?? readBoolean2(source, "madeWithAi");
-  if (typeof madeWithAi === "boolean") target.made_with_ai = madeWithAi;
-  const paidPartnership = readBoolean2(source, "paid_partnership") ?? readBoolean2(source, "paidPartnership");
-  if (typeof paidPartnership === "boolean") target.paid_partnership = paidPartnership;
-  const postType = readPostType2(source);
-  if (postType) target.post_type = postType;
-  const articleTitle = readString2(source, "article_title") ?? readString2(source, "articleTitle");
-  if (articleTitle) target.article_title = articleTitle;
-  const articleStatus = readArticleStatus(source);
-  if (articleStatus) target.article_status = articleStatus;
-  const articleCover = readArticleCover(source);
-  if (articleCover) target.article_cover = articleCover;
-  return target;
-}
-function resolveXSettings(settings) {
-  if (!isPlainObject11(settings)) return {};
-  const out = {};
-  mergeResolvedSettings(out, settings);
-  const providerSettings = settings.providerSettings;
-  if (isPlainObject11(providerSettings)) {
-    mergeResolvedSettings(out, providerSettings);
-    const xBucket = providerSettings.x;
-    if (isPlainObject11(xBucket)) {
-      mergeResolvedSettings(out, xBucket);
-    }
-  }
-  const xRoot = settings.x;
-  if (isPlainObject11(xRoot)) {
-    mergeResolvedSettings(out, xRoot);
-  }
-  if (out.post_type === "article" && !out.article_status) {
-    out.article_status = "published";
-  }
-  return out;
-}
-function isXArticleSettings(settings) {
-  return settings?.post_type === "article";
-}
-function buildTweetText(message, settings) {
-  if (isXArticleSettings(settings)) {
-    return stripComposerBodyForEditor("html", message ?? "", { inlineImages: true });
-  }
-  return stripComposerBodyForEditor("normal", message ?? "");
-}
-function resolveXMaxCaptionLength(verified, settings) {
-  if (isXArticleSettings(settings)) return X_ARTICLE_MAX_LENGTH;
-  return verified ? 4e3 : 280;
-}
-function validateTweetWeightedLength(text, maxLength) {
-  const parsed = twitterText__default.default.parseTweet(text);
-  if (parsed.weightedLength > maxLength) {
-    throw new Error(`Tweet exceeds the ${maxLength} character limit for this account.`);
-  }
-}
-function buildTweetPayload(text, settings, mediaIds, replyToTweetId) {
-  const payload = { text };
-  if (mediaIds.length > 0) {
-    const ids = mediaIds.slice(0, 4);
-    if (ids.length === 1) payload.media = { media_ids: [ids[0]] };
-    else if (ids.length === 2) payload.media = { media_ids: [ids[0], ids[1]] };
-    else if (ids.length === 3) payload.media = { media_ids: [ids[0], ids[1], ids[2]] };
-    else payload.media = { media_ids: [ids[0], ids[1], ids[2], ids[3]] };
-  }
-  if (settings.who_can_reply) {
-    payload.reply_settings = settings.who_can_reply;
-  }
-  if (settings.community_id) {
-    payload.community_id = settings.community_id;
-  }
-  if (replyToTweetId?.trim()) {
-    payload.reply = { in_reply_to_tweet_id: replyToTweetId.trim() };
-  }
-  if (settings.made_with_ai === true) {
-    payload.content_disclosure = {
-      made_with_ai: true,
-      ...settings.paid_partnership === true ? { paid_partnership: true } : {}
-    };
-  } else if (settings.paid_partnership === true) {
-    payload.content_disclosure = { paid_partnership: true };
-  }
-  return payload;
-}
-var X_ARTICLE_MAX_LENGTH, REPLY_SETTING_VALUES;
-var init_xPublish = __esm({
-  "integrations/providers/x/xPublish.ts"() {
-    init_stripComposerBodyForEditor();
-    X_ARTICLE_MAX_LENGTH = 1e5;
-    REPLY_SETTING_VALUES = /* @__PURE__ */ new Set([
-      "following",
-      "mentionedUsers",
-      "subscribers",
-      "verified"
-    ]);
-  }
-});
-function xAnalyticsDisabled() {
-  return config.integrations.x?.disableAnalytics === true;
-}
-function formatDateFromIso(iso) {
-  if (!iso) return dayjs6__default.default().format("YYYY-MM-DD");
-  return dayjs6__default.default(iso).format("YYYY-MM-DD");
-}
-async function fetchXAccountAnalytics(client, userId, dateWindowDays) {
-  if (xAnalyticsDisabled()) return [];
-  const since = dayjs6__default.default().subtract(dateWindowDays, "day").toISOString();
-  const timeline = await client.v2.userTimeline(userId, {
-    max_results: 100,
-    start_time: since,
-    "tweet.fields": ["public_metrics", "created_at"],
-    exclude: ["retweets", "replies"]
-  });
-  const buckets = {};
-  for await (const tweet of timeline) {
-    const date = formatDateFromIso(tweet.created_at);
-    const metrics = tweet.public_metrics;
-    if (!metrics) continue;
-    buckets[date] ??= {
-      Likes: 0,
-      Replies: 0,
-      Reposts: 0,
-      Quotes: 0,
-      Impressions: 0
-    };
-    buckets[date].Likes += metrics.like_count ?? 0;
-    buckets[date].Replies += metrics.reply_count ?? 0;
-    buckets[date].Reposts += metrics.retweet_count ?? 0;
-    buckets[date].Quotes += metrics.quote_count ?? 0;
-    buckets[date].Impressions += metrics.impression_count ?? 0;
-  }
-  const labels = ["Likes", "Replies", "Reposts", "Quotes", "Impressions"];
-  return labels.map((label) => ({
-    label,
-    percentageChange: 0,
-    data: Object.entries(buckets).map(([date, totals]) => ({
-      date,
-      total: String(totals[label] ?? 0)
-    }))
-  })).filter((row) => row.data.length > 0);
-}
-async function fetchXPostAnalytics(client, releaseId) {
-  if (xAnalyticsDisabled()) return [];
-  const tweet = await client.v2.singleTweet(releaseId, {
-    "tweet.fields": ["public_metrics", "created_at"]
-  });
-  const metrics = tweet.data.public_metrics;
-  if (!metrics) return [];
-  const date = formatDateFromIso(tweet.data.created_at);
-  const rows = [
-    { label: "Likes", data: [{ total: String(metrics.like_count ?? 0), date }], percentageChange: 0 },
-    { label: "Replies", data: [{ total: String(metrics.reply_count ?? 0), date }], percentageChange: 0 },
-    { label: "Reposts", data: [{ total: String(metrics.retweet_count ?? 0), date }], percentageChange: 0 },
-    { label: "Quotes", data: [{ total: String(metrics.quote_count ?? 0), date }], percentageChange: 0 }
-  ];
-  if (typeof metrics.impression_count === "number") {
-    rows.push({
-      label: "Impressions",
-      data: [{ total: String(metrics.impression_count), date }],
-      percentageChange: 0
-    });
-  }
-  return rows;
-}
-async function fetchXTweetLikeCount(client, tweetId) {
-  const tweet = await client.v2.singleTweet(tweetId, { "tweet.fields": ["public_metrics"] });
-  return tweet.data.public_metrics?.like_count ?? 0;
-}
-var init_xAnalytics = __esm({
-  "integrations/providers/x/xAnalytics.ts"() {
-    init_GlobalConfig();
-  }
-});
-
-// integrations/providers/x/xPlugs.ts
-function sleepMs6(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-async function runXAutoRepostPlug(client, userId, tweetId, fields) {
-  const threshold = Number(fields.likesAmount);
-  if (!Number.isFinite(threshold) || threshold < 0) return false;
-  const likes = await fetchXTweetLikeCount(client, tweetId);
-  if (likes < threshold) return false;
-  await sleepMs6(2e3);
-  await withXErrorMapping(() => client.v2.retweet(userId, tweetId));
-  return true;
-}
-async function runXAutoPlugPost(client, tweetId, fields, publishReply) {
-  const threshold = Number(fields.likesAmount);
-  if (!Number.isFinite(threshold) || threshold < 0) return false;
-  const likes = await fetchXTweetLikeCount(client, tweetId);
-  if (likes < threshold) return false;
-  await sleepMs6(2e3);
-  const text = stripComposerBodyForEditor("normal", fields.post ?? "");
-  if (text.length < 3) return false;
-  await publishReply(text, tweetId);
-  return true;
-}
-async function runXRepostFromAccount(client, userId, tweetId) {
-  if (!tweetId.trim()) return;
-  await withXErrorMapping(() => client.v2.retweet(userId, tweetId.trim()));
-}
-async function runXRepostPostUsersPlug(acting, _original, tweetId, _information, createClient3) {
-  const client = createClient3(acting.token);
-  await runXRepostFromAccount(client, acting.internal_id, tweetId);
-}
-var X_GLOBAL_PLUG_CATALOG, X_INTERNAL_PLUG_CATALOG;
-var init_xPlugs = __esm({
-  "integrations/providers/x/xPlugs.ts"() {
-    init_stripComposerBodyForEditor();
-    init_xAnalytics();
-    init_xErrors();
-    X_GLOBAL_PLUG_CATALOG = [
-      {
-        methodName: "autoRepostPost",
-        identifier: "x-auto-repost",
-        title: "Auto repost posts",
-        description: "When a post reaches a certain number of likes, repost it to increase engagement (runs up to 3 times, every 6 hours).",
-        runEveryMilliseconds: 216e5,
-        totalRuns: 3,
-        fields: [
-          {
-            name: "likesAmount",
-            description: "The number of likes required to trigger the repost",
-            type: "number",
-            placeholder: "Amount of likes",
-            validation: "/^\\d+$/"
-          }
-        ]
-      },
-      {
-        methodName: "autoPlugPost",
-        identifier: "x-auto-plug",
-        title: "Auto plug post",
-        description: "When a post reaches a certain number of likes, publish a reply from this account to promote it.",
-        runEveryMilliseconds: 216e5,
-        totalRuns: 3,
-        fields: [
-          {
-            name: "likesAmount",
-            description: "The number of likes required to trigger the reply",
-            type: "number",
-            placeholder: "Amount of likes",
-            validation: "/^\\d+$/"
-          },
-          {
-            name: "post",
-            description: "Message content for the reply",
-            type: "richtext",
-            placeholder: "Post to plug",
-            validation: "/^[\\s\\S]{3,}$/g"
-          }
-        ]
-      }
-    ];
-    X_INTERNAL_PLUG_CATALOG = [
-      {
-        identifier: "x-repost-post-users",
-        methodName: "repostPostUsers",
-        title: "Add re-posters",
-        description: "Choose other X channels to repost after publish.",
-        pickIntegration: ["x"],
-        fields: []
-      }
-    ];
   }
 });
 
@@ -36319,6 +30340,6127 @@ var init_dist2 = __esm({
   }
 });
 
+// utils/content/composerHtmlNormalize.ts
+function textFromNode(node) {
+  if (node.nodeName === "#text") return (node.value ?? "").replace(/\s+/g, " ").trim();
+  return (node.childNodes ?? []).map((child) => textFromNode(child)).filter(Boolean).join(" ").trim();
+}
+function extractTableMatrix(table) {
+  const rows = [];
+  const addRow = (tr) => {
+    const cells = [];
+    for (const cell of tr.childNodes ?? []) {
+      if (cell.nodeName === "td" || cell.nodeName === "th") {
+        cells.push(textFromNode(cell));
+      }
+    }
+    if (cells.some((c) => c.length > 0)) rows.push(cells);
+  };
+  for (const child of table.childNodes ?? []) {
+    if (child.nodeName === "tbody" || child.nodeName === "thead") {
+      for (const tr of child.childNodes ?? []) {
+        if (tr.nodeName === "tr") addRow(tr);
+      }
+    } else if (child.nodeName === "tr") {
+      addRow(child);
+    }
+  }
+  return rows;
+}
+function escapeHtml2(text) {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function tableMatrixToListHtml(rows) {
+  if (rows.length === 0) return "";
+  const header = rows[0] ?? [];
+  const bodyRows = rows.slice(1);
+  if (bodyRows.length === 0) {
+    return `<p>${escapeHtml2(header.join(" \u2014 "))}</p>`;
+  }
+  const colCount = Math.max(header.length, ...bodyRows.map((r) => r.length));
+  const h0 = (header[0] ?? "").trim();
+  const h1 = (header[1] ?? "").trim();
+  const h2 = (header[2] ?? "").trim();
+  const isMatrix = colCount >= 3 && bodyRows.every((r) => (r[0] ?? "").trim().length > 0) && (h1.length > 0 || h2.length > 0) && (!h0 || /converting/i.test(h1) || /not converting/i.test(h2));
+  if (isMatrix) {
+    const convertingLabel = h1 || "Converting";
+    const notLabel = h2 || "Not converting";
+    const items2 = bodyRows.map((row) => {
+      const rowTitle = (row[0] ?? "").trim();
+      const whenConverting = (row[1] ?? "").trim();
+      const whenNot = (row[2] ?? "").trim();
+      if (!rowTitle) return "";
+      const parts = [];
+      if (whenConverting) parts.push(`If ${convertingLabel.toLowerCase()}: "${whenConverting}"`);
+      if (whenNot) parts.push(`If ${notLabel.toLowerCase()}: "${whenNot}"`);
+      return `<li><p><strong>${escapeHtml2(rowTitle)}</strong> \u2014 ${escapeHtml2(parts.join(". "))}.</p></li>`;
+    }).filter(Boolean);
+    return `<ol>${items2.join("")}</ol>`;
+  }
+  const headerLabels = header.length >= colCount && header.some((h) => h.trim()) ? header : ["Column 1", "Column 2", "Column 3", "Column 4"].slice(0, colCount);
+  const items = bodyRows.map((row) => {
+    const label = (row[0] ?? "").trim();
+    if (!label) return "";
+    const segments = [];
+    for (let i = 1; i < colCount; i += 1) {
+      const val = (row[i] ?? "").trim();
+      if (!val) continue;
+      const head = (headerLabels[i] ?? `Column ${i + 1}`).trim();
+      segments.push(`<em>${escapeHtml2(head)}:</em> ${escapeHtml2(val)}`);
+    }
+    const detail = segments.length ? ` \u2014 ${segments.join(" \u2014 ")}` : "";
+    return `<li><p><strong>${escapeHtml2(label)}</strong>${detail}</p></li>`;
+  }).filter(Boolean);
+  return items.length ? `<ul>${items.join("")}</ul>` : "";
+}
+function tableHtmlToListHtml(tableHtml) {
+  const fragment = parseFragment(tableHtml);
+  const table = (fragment.childNodes ?? []).find((n) => n.nodeName === "table") ?? fragment.childNodes?.[0];
+  if (!table || table.nodeName !== "table") return tableHtml;
+  return tableMatrixToListHtml(extractTableMatrix(table));
+}
+function replaceBlockquotesForRichTargets(html) {
+  return html.replace(/<blockquote\b[^>]*>([\s\S]*?)<\/blockquote>/gi, (_, inner) => {
+    const text = inner.replace(/<\/?p[^>]*>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    if (!text) return "";
+    return `<p><em>${escapeHtml2(text)}</em></p>`;
+  });
+}
+function normalizeComposerHtmlForPublish(html, options2) {
+  const raw = typeof html === "string" ? html : "";
+  if (!raw.trim()) return raw;
+  let out = raw.replace(/<table\b[\s\S]*?<\/table>/gi, (match) => tableHtmlToListHtml(match));
+  if (options2?.blockquotesAsEmphasis) {
+    out = replaceBlockquotesForRichTargets(out);
+  }
+  return out;
+}
+function normalizeComposerHtmlForXArticle(html) {
+  return normalizeComposerHtmlForPublish(html, { blockquotesAsEmphasis: true });
+}
+var init_composerHtmlNormalize = __esm({
+  "utils/content/composerHtmlNormalize.ts"() {
+    init_dist2();
+  }
+});
+
+// utils/content/htmlToPlain.ts
+function htmlToPlainText(html) {
+  if (!html) return "";
+  return html.replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "").replace(/<style[\s\S]*?>[\s\S]*?<\/style>/gi, "").replace(/<a\b[^>]*\bhref=["']([^"']+)["'][^>]*>[\s\S]*?<\/a>/gi, "$1").replace(/<a\b[^>]*>[\s\S]*?<\/a>/gi, "").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(?:p|div|li|h[1-6])>/gi, "\n").replace(/<[^>]+>/g, "").replace(/[ \t]+\n/g, "\n").replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+}
+var init_htmlToPlain = __esm({
+  "utils/content/htmlToPlain.ts"() {
+  }
+});
+
+// utils/content/stripComposerBodyForEditor.ts
+function looksLikeHtml(value) {
+  return COMPOSER_HTML_TAG_RE.test(value);
+}
+function decodeBasicHtmlEntities(text) {
+  return text.replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&quot;/gi, '"').replace(/&#39;/gi, "'");
+}
+function collapseComposerWhitespace(text) {
+  return text.replace(/[ \t]+\n/g, "\n").replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+}
+function sanitizeComposerHtml(html, options2) {
+  if (!html.trim()) return "";
+  if (!looksLikeHtml(html)) {
+    return html;
+  }
+  const allowedTags = options2?.inlineImages ? /* @__PURE__ */ new Set([...ALLOWED_COMPOSER_HTML_TAGS, "img"]) : ALLOWED_COMPOSER_HTML_TAGS;
+  let out = html.replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "").replace(/<style[\s\S]*?>[\s\S]*?<\/style>/gi, "").replace(/\s+on\w+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "").replace(/<(iframe|object|embed|form|input|meta|link)\b[^>]*>[\s\S]*?<\/\1>/gi, "").replace(/<(iframe|object|embed|form|input|meta|link)\b[^>]*\/?>/gi, "");
+  out = out.replace(/<\/?([a-z][a-z0-9]*)\b[^>]*>/gi, (match, tagName) => {
+    const tag = tagName.toLowerCase();
+    return allowedTags.has(tag) ? match : "";
+  });
+  return out.replace(/\s+href\s*=\s*(?=\s|>)/gi, "");
+}
+function htmlToMarkdown(html) {
+  if (!html.trim()) return "";
+  if (!looksLikeHtml(html)) return html.trim();
+  let s = normalizeComposerHtmlForPublish(html).replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "").replace(/<style[\s\S]*?>[\s\S]*?<\/style>/gi, "");
+  s = s.replace(/<blockquote\b[^>]*>([\s\S]*?)<\/blockquote>/gi, (_, inner) => {
+    const text = inner.replace(/<\/?p[^>]*>/gi, "\n").replace(/<[^>]+>/g, "").split("\n").map((line) => line.trim()).filter(Boolean).join("\n");
+    if (!text) return "";
+    return `
+
+${text.split("\n").map((line) => `> ${line}`).join("\n")}
+
+`;
+  });
+  s = s.replace(/<img[^>]*\ssrc=["']([^"']+)["'][^>]*\salt=["']([^"']*)["'][^>]*\/?>/gi, "\n\n![$2]($1)\n\n");
+  s = s.replace(/<img[^>]*\ssrc=["']([^"']+)["'][^>]*\/?>/gi, "\n\n![]($1)\n\n");
+  s = s.replace(/<ol>([\s\S]*?)<\/ol>/gi, (_, inner) => {
+    let index = 0;
+    return inner.replace(/<li[^>]*>([\s\S]*?)<\/li>/gi, (_li, body) => {
+      index += 1;
+      const text = body.replace(/<[^>]+>/g, "").trim();
+      return text ? `
+${index}. ${text}
+` : "";
+    });
+  });
+  s = s.replace(
+    /<ul>([\s\S]*?)<\/ul>/gi,
+    (_, inner) => inner.replace(/<li[^>]*>([\s\S]*?)<\/li>/gi, (_li, body) => {
+      const text = body.replace(/<[^>]+>/g, "").trim();
+      return text ? `
+- ${text}
+` : "";
+    })
+  );
+  s = s.replace(/<br\s*\/?>/gi, "\n");
+  s = s.replace(/<\/p>\s*<p[^>]*>/gi, "\n\n");
+  s = s.replace(/<\/div>\s*<div[^>]*>/gi, "\n\n");
+  s = s.replace(/<h([1-3])[^>]*>([\s\S]*?)<\/h\1>/gi, (_, level, inner) => {
+    const hashes = "#".repeat(Number(level));
+    return `
+
+${hashes} ${inner.trim()}
+
+`;
+  });
+  s = s.replace(/<li[^>]*>/gi, "\n- ");
+  s = s.replace(/<\/li>/gi, "");
+  s = s.replace(/<\/?[uo]l[^>]*>/gi, "\n");
+  s = s.replace(/<(?:strong|b)>([\s\S]*?)<\/(?:strong|b)>/gi, "**$1**");
+  s = s.replace(/<(?:em|i)>([\s\S]*?)<\/(?:em|i)>/gi, "*$1*");
+  s = s.replace(/<a[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, "[$2]($1)");
+  s = s.replace(/<code>([\s\S]*?)<\/code>/gi, "`$1`");
+  s = s.replace(/<\/p>/gi, "\n\n");
+  s = s.replace(/<p[^>]*>/gi, "");
+  s = s.replace(/<[^>]+>/g, "");
+  s = decodeBasicHtmlEntities(s);
+  return collapseComposerWhitespace(s);
+}
+function stripComposerBodyForEditor(editor2, html, options2) {
+  const raw = typeof html === "string" ? html : "";
+  if (!raw.trim()) return "";
+  let out;
+  switch (editor2) {
+    case "none":
+    case "normal":
+      out = htmlToPlainText(raw);
+      break;
+    case "markdown":
+      out = htmlToMarkdown(raw);
+      break;
+    case "html":
+      out = sanitizeComposerHtml(raw, options2);
+      break;
+    default:
+      out = htmlToPlainText(raw);
+      break;
+  }
+  if (options2?.trim === false) return out;
+  return out.trim();
+}
+var COMPOSER_HTML_TAG_RE, ALLOWED_COMPOSER_HTML_TAGS;
+var init_stripComposerBodyForEditor = __esm({
+  "utils/content/stripComposerBodyForEditor.ts"() {
+    init_composerHtmlNormalize();
+    init_htmlToPlain();
+    COMPOSER_HTML_TAG_RE = /<[a-z][\s\S]*>/i;
+    ALLOWED_COMPOSER_HTML_TAGS = /* @__PURE__ */ new Set([
+      "p",
+      "br",
+      "strong",
+      "b",
+      "em",
+      "i",
+      "u",
+      "a",
+      "h1",
+      "h2",
+      "h3",
+      "ul",
+      "ol",
+      "li",
+      "blockquote",
+      "code",
+      "pre"
+    ]);
+  }
+});
+
+// errors/ProviderIntegrationErrors.ts
+var ProviderAccessTokenExpiredError;
+var init_ProviderIntegrationErrors = __esm({
+  "errors/ProviderIntegrationErrors.ts"() {
+    ProviderAccessTokenExpiredError = class extends Error {
+      name = "ProviderAccessTokenExpiredError";
+      constructor(message = "Provider rejected access token; refresh and retry") {
+        super(message);
+        Object.setPrototypeOf(this, new.target.prototype);
+      }
+    };
+  }
+});
+
+// errors/metaGraphTokenError.ts
+function throwIfMetaGraphInvalidAccessToken(json) {
+  const e = json.error;
+  if (!e) return;
+  const code = e.code;
+  const sub = e.error_subcode;
+  if (code === 190 || code === 102 || sub === 463) {
+    throw new ProviderAccessTokenExpiredError(e.message);
+  }
+}
+var init_metaGraphTokenError = __esm({
+  "errors/metaGraphTokenError.ts"() {
+    init_ProviderIntegrationErrors();
+  }
+});
+
+// integrations/providers/facebook/metaGraphApiVersion.ts
+var META_GRAPH_API_VERSION;
+var init_metaGraphApiVersion = __esm({
+  "integrations/providers/facebook/metaGraphApiVersion.ts"() {
+    META_GRAPH_API_VERSION = "v26.0";
+  }
+});
+
+// integrations/providers/meta/metaGraphApi.ts
+function normalizeMetaGraphApiVersion(raw) {
+  const trimmed = raw.trim();
+  if (!trimmed) return "v26.0";
+  return trimmed.startsWith("v") ? trimmed : `v${trimmed}`;
+}
+function metaGraphApiVersion() {
+  return normalizeMetaGraphApiVersion(META_GRAPH_API_VERSION);
+}
+function metaFacebookGraphRoot() {
+  return `https://graph.facebook.com/${metaGraphApiVersion()}`;
+}
+function metaInstagramGraphRoot() {
+  return `https://graph.instagram.com/${metaGraphApiVersion()}`;
+}
+function metaFacebookOAuthDialogUrl() {
+  return `https://www.facebook.com/${metaGraphApiVersion()}/dialog/oauth`;
+}
+var init_metaGraphApi = __esm({
+  "integrations/providers/meta/metaGraphApi.ts"() {
+    init_metaGraphApiVersion();
+  }
+});
+
+// integrations/providers/facebook/facebookGraphPublish.ts
+function extractMedia(settings) {
+  if (!settings || typeof settings !== "object") return [];
+  const media = settings.media;
+  if (Array.isArray(media)) {
+    return media.filter((m) => !!m && typeof m.path === "string" && m.path.length > 0);
+  }
+  const items = media?.items;
+  if (Array.isArray(items)) {
+    return items.filter((m) => !!m && typeof m.path === "string" && m.path.length > 0);
+  }
+  return [];
+}
+function resolvePublicMediaUrl(path7) {
+  const raw = path7.trim();
+  if (!raw) throw new Error("Media path is empty");
+  if (raw.startsWith("http://") || raw.startsWith("https://")) return raw;
+  const url = publicUrlForObjectKey(raw);
+  if (!url) {
+    throw new Error(
+      "Cannot build a public media URL for Facebook (set STORAGE_R2_PUBLIC_BASE_URL for R2, or use full https:// URLs)"
+    );
+  }
+  return url;
+}
+function isMp4Path(path7) {
+  return path7.toLowerCase().includes(".mp4") || path7.toLowerCase().includes("mp4");
+}
+async function graphPostJson(url, body, label) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  const json = await res.json();
+  throwIfMetaGraphInvalidAccessToken(json);
+  if (json.error?.message) {
+    throw new Error(`${label}: ${json.error.message}`);
+  }
+  return json;
+}
+function isPlainObject2(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function resolveFacebookLinkFromSettings(settings) {
+  if (!isPlainObject2(settings)) return void 0;
+  const readUrl = (source) => {
+    const url = source.url;
+    if (typeof url === "string" && url.trim()) return url.trim();
+    return void 0;
+  };
+  const providerSettings = settings.providerSettings;
+  if (isPlainObject2(providerSettings)) {
+    const flat = readUrl(providerSettings);
+    if (flat) return flat;
+    const facebook = providerSettings.facebook;
+    if (isPlainObject2(facebook)) {
+      const nested = readUrl(facebook);
+      if (nested) return nested;
+    }
+  }
+  if (isPlainObject2(settings.facebook)) {
+    return readUrl(settings.facebook);
+  }
+  return readUrl(settings);
+}
+function readLinkFromSettings(settings) {
+  return resolveFacebookLinkFromSettings(settings);
+}
+async function publishFacebookPagePost(pageId, accessToken2, postDetails) {
+  const message = stripComposerBodyForEditor("normal", postDetails.message ?? "");
+  const media = extractMedia(postDetails.settings).map((m) => ({
+    ...m,
+    path: resolvePublicMediaUrl(m.path)
+  }));
+  const link = readLinkFromSettings(postDetails.settings);
+  const enc = encodeURIComponent(accessToken2);
+  if (media.length > 0 && isMp4Path(media[0].path)) {
+    const videoJson = await graphPostJson(
+      `${metaFacebookGraphRoot()}/${pageId}/videos?access_token=${enc}&fields=id,permalink_url`,
+      {
+        file_url: media[0].path,
+        description: message,
+        published: true
+      },
+      "Facebook video upload"
+    );
+    const videoId = String(videoJson.id ?? "");
+    const permalink = String(videoJson.permalink_url ?? `https://www.facebook.com/reel/${videoId}`);
+    return {
+      id: postDetails.id,
+      postId: videoId,
+      status: "success",
+      releaseURL: permalink
+    };
+  }
+  const uploadPhotos = media.length === 0 ? [] : await Promise.all(
+    media.map(async (item) => {
+      const photoJson = await graphPostJson(
+        `${metaFacebookGraphRoot()}/${pageId}/photos?access_token=${enc}`,
+        { url: item.path, published: false },
+        "Facebook photo upload"
+      );
+      return { media_fbid: String(photoJson.id ?? "") };
+    })
+  );
+  const feedBody = {
+    message,
+    published: true,
+    ...uploadPhotos.length ? { attached_media: uploadPhotos } : {},
+    ...link ? { link } : {}
+  };
+  const feedJson = await graphPostJson(
+    `${metaFacebookGraphRoot()}/${pageId}/feed?access_token=${enc}&fields=id,permalink_url`,
+    feedBody,
+    "Facebook feed publish"
+  );
+  return {
+    id: postDetails.id,
+    postId: String(feedJson.id ?? ""),
+    status: "success",
+    releaseURL: String(feedJson.permalink_url ?? "")
+  };
+}
+async function publishFacebookComment(replyToId, accessToken2, postDetails) {
+  const message = stripComposerBodyForEditor("normal", postDetails.message ?? "");
+  const media = extractMedia(postDetails.settings);
+  const enc = encodeURIComponent(accessToken2);
+  const body = { message };
+  if (media.length > 0) {
+    body.attachment_url = resolvePublicMediaUrl(media[0].path);
+  }
+  const json = await graphPostJson(
+    `${metaFacebookGraphRoot()}/${replyToId}/comments?access_token=${enc}&fields=id,permalink_url`,
+    body,
+    "Facebook comment"
+  );
+  return {
+    id: postDetails.id,
+    postId: String(json.id ?? ""),
+    status: "success",
+    releaseURL: String(json.permalink_url ?? "")
+  };
+}
+var init_facebookGraphPublish = __esm({
+  "integrations/providers/facebook/facebookGraphPublish.ts"() {
+    init_MediaRepository();
+    init_stripComposerBodyForEditor();
+    init_metaGraphTokenError();
+    init_metaGraphApi();
+  }
+});
+
+// integrations/providers/facebook/facebookGraphStoryPublish.ts
+function isPlainObject3(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function extractMedia2(settings) {
+  if (!settings || typeof settings !== "object") return [];
+  const media = settings.media;
+  if (Array.isArray(media)) {
+    return media.filter((m) => !!m && typeof m.path === "string" && m.path.length > 0);
+  }
+  const items = media?.items;
+  if (Array.isArray(items)) {
+    return items.filter((m) => !!m && typeof m.path === "string" && m.path.length > 0);
+  }
+  return [];
+}
+function resolvePublicMediaUrl2(path7) {
+  const raw = path7.trim();
+  if (!raw) throw new Error("Media path is empty");
+  if (raw.startsWith("http://") || raw.startsWith("https://")) return raw;
+  const url = publicUrlForObjectKey(raw);
+  if (!url) {
+    throw new Error(
+      "Cannot build a public media URL for Facebook (set STORAGE_R2_PUBLIC_BASE_URL for R2, or use full https:// URLs)"
+    );
+  }
+  return url;
+}
+function isMp4Path2(path7) {
+  return path7.toLowerCase().includes(".mp4") || path7.toLowerCase().includes("mp4");
+}
+function sleepMs(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+async function graphPostJson2(url, body, label) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  const json = await res.json();
+  throwIfMetaGraphInvalidAccessToken(json);
+  if (json.error?.message) {
+    throw new Error(`${label}: ${json.error.message}`);
+  }
+  return json;
+}
+async function graphGetJson(url, label) {
+  const res = await fetch(url);
+  const json = await res.json();
+  throwIfMetaGraphInvalidAccessToken(json);
+  if (json.error?.message) {
+    throw new Error(`${label}: ${json.error.message}`);
+  }
+  return json;
+}
+function storyReleaseUrl(storyId) {
+  return `https://www.facebook.com/stories/${storyId}`;
+}
+function readFacebookPostType(settings) {
+  if (!isPlainObject3(settings)) return "post";
+  let source = { ...settings };
+  const providerSettings = settings.providerSettings;
+  if (isPlainObject3(providerSettings)) {
+    const { facebook: facebookBucket, ...flatProviderSettings } = providerSettings;
+    source = { ...source, ...flatProviderSettings };
+    if (isPlainObject3(facebookBucket)) {
+      source = { ...source, ...facebookBucket };
+    }
+  } else if (isPlainObject3(settings.facebook)) {
+    source = { ...source, ...settings.facebook };
+  }
+  if (source.postType === "story" || source.post_type === "story") return "story";
+  return "post";
+}
+async function uploadStoryPhoto(pageId, accessToken2, mediaUrl) {
+  const enc = encodeURIComponent(accessToken2);
+  const photoJson = await graphPostJson2(
+    `${metaFacebookGraphRoot()}/${pageId}/photos?access_token=${enc}`,
+    { url: mediaUrl, published: false },
+    "Facebook story photo upload"
+  );
+  const photoId = String(photoJson.id ?? "");
+  if (!photoId) {
+    throw new Error("Facebook story photo upload did not return a photo id");
+  }
+  const storyJson = await graphPostJson2(
+    `${metaFacebookGraphRoot()}/${pageId}/photo_stories?access_token=${enc}`,
+    { photo_id: photoId },
+    "Facebook photo story publish"
+  );
+  const storyId = String(storyJson.post_id ?? storyJson.id ?? photoId);
+  return storyId;
+}
+async function startStoryVideoUpload(pageId, accessToken2) {
+  const enc = encodeURIComponent(accessToken2);
+  const startJson = await graphPostJson2(
+    `${metaFacebookGraphRoot()}/${pageId}/video_stories?upload_phase=start&access_token=${enc}`,
+    {},
+    "Facebook video story start"
+  );
+  const videoId = String(startJson.video_id ?? "");
+  const uploadUrl = String(startJson.upload_url ?? "");
+  if (!videoId || !uploadUrl) {
+    throw new Error("Facebook video story start did not return video_id and upload_url");
+  }
+  return { videoId, uploadUrl };
+}
+async function uploadStoryVideoFile(uploadUrl, mediaUrl) {
+  const res = await fetch(uploadUrl, {
+    method: "POST",
+    body: new URLSearchParams({ file_url: mediaUrl })
+  });
+  const json = await res.json();
+  throwIfMetaGraphInvalidAccessToken(json);
+  if (json.error?.message) {
+    throw new Error(`Facebook video story file upload: ${json.error.message}`);
+  }
+  if (!res.ok && json.success !== true) {
+    throw new Error(`Facebook video story file upload failed (HTTP ${res.status})`);
+  }
+}
+function isFacebookVideoReady(status) {
+  if (!status || typeof status !== "object") return false;
+  const s = status;
+  if (s.uploading_phase === "complete" || s.uploading_phase === "upload_complete") return true;
+  if (s.processing_phase === "complete" || s.processing_phase === "ready") return true;
+  if (s.video_status === "ready" || s.video_status === "upload_complete") return true;
+  return false;
+}
+async function waitForFacebookVideoReady(videoId, accessToken2, deadlineMs) {
+  const enc = encodeURIComponent(accessToken2);
+  const deadline = Date.now() + deadlineMs;
+  while (Date.now() < deadline) {
+    const json = await graphGetJson(
+      `${metaFacebookGraphRoot()}/${videoId}?fields=status&access_token=${enc}`,
+      "Facebook video story status"
+    );
+    if (isFacebookVideoReady(json.status)) {
+      return;
+    }
+    await sleepMs(STORY_VIDEO_POLL_INTERVAL_MS);
+  }
+  throw new Error("Facebook video story processing timed out");
+}
+async function finishStoryVideo(pageId, accessToken2, videoId) {
+  const enc = encodeURIComponent(accessToken2);
+  const finishJson = await graphPostJson2(
+    `${metaFacebookGraphRoot()}/${pageId}/video_stories?upload_phase=finish&video_id=${encodeURIComponent(videoId)}&access_token=${enc}`,
+    {},
+    "Facebook video story finish"
+  );
+  return String(finishJson.post_id ?? finishJson.id ?? videoId);
+}
+async function publishStoryVideo(pageId, accessToken2, mediaUrl) {
+  const { videoId, uploadUrl } = await startStoryVideoUpload(pageId, accessToken2);
+  await uploadStoryVideoFile(uploadUrl, mediaUrl);
+  await waitForFacebookVideoReady(videoId, accessToken2, STORY_VIDEO_DEADLINE_MS);
+  return finishStoryVideo(pageId, accessToken2, videoId);
+}
+async function publishFacebookPageStories(pageId, accessToken2, postDetails) {
+  const media = extractMedia2(postDetails.settings).map((m) => ({
+    ...m,
+    path: resolvePublicMediaUrl2(m.path)
+  }));
+  if (media.length === 0) {
+    throw new Error("Story should have at least one media");
+  }
+  let lastStoryId = "";
+  let publishedCount = 0;
+  try {
+    for (const item of media) {
+      if (isMp4Path2(item.path)) {
+        lastStoryId = await publishStoryVideo(pageId, accessToken2, item.path);
+      } else {
+        lastStoryId = await uploadStoryPhoto(pageId, accessToken2, item.path);
+      }
+      publishedCount += 1;
+    }
+  } catch (error) {
+    if (publishedCount > 0) {
+      throw new Error(STORY_PARTIAL_PUBLISH_WARNING);
+    }
+    throw error;
+  }
+  return {
+    id: postDetails.id,
+    postId: lastStoryId,
+    status: "success",
+    releaseURL: storyReleaseUrl(lastStoryId)
+  };
+}
+var STORY_VIDEO_POLL_INTERVAL_MS, STORY_VIDEO_DEADLINE_MS, STORY_PARTIAL_PUBLISH_WARNING;
+var init_facebookGraphStoryPublish = __esm({
+  "integrations/providers/facebook/facebookGraphStoryPublish.ts"() {
+    init_MediaRepository();
+    init_metaGraphTokenError();
+    init_metaGraphApi();
+    STORY_VIDEO_POLL_INTERVAL_MS = 1e4;
+    STORY_VIDEO_DEADLINE_MS = 8 * 60 * 1e3;
+    STORY_PARTIAL_PUBLISH_WARNING = "Publishing may have partially completed. One or more Facebook Stories may already be live. Check your Page before retrying.";
+  }
+});
+function facebookPageAnalyticsMetricLabel(metricName) {
+  switch (metricName) {
+    case "page_total_media_view_unique":
+      return "Page views";
+    case "page_media_view":
+      return "Content views";
+    case "page_post_engagements":
+      return "Posts Engagement";
+    case "page_daily_follows":
+      return "Page followers";
+    case "page_video_views":
+      return "Videos views";
+    default:
+      return metricName;
+  }
+}
+function mapFacebookPageInsightsResponse(json) {
+  if (json.error) {
+    throw new Error(json.error.message ?? "Facebook Page insights request failed");
+  }
+  const byMetric = /* @__PURE__ */ new Map();
+  for (const d of json.data ?? []) {
+    const metricName = d.name ?? "";
+    if (!metricName || byMetric.has(metricName)) continue;
+    byMetric.set(metricName, {
+      label: facebookPageAnalyticsMetricLabel(metricName),
+      percentageChange: 0,
+      data: (d.values ?? []).map((v) => ({
+        total: String(v.value ?? 0),
+        date: dayjs6__default.default(v.end_time).format("YYYY-MM-DD")
+      }))
+    });
+  }
+  return [...byMetric.values()];
+}
+function mapFacebookPostInsightsResponse(json, today) {
+  if (json.error) {
+    throw new Error(json.error.message ?? "Facebook post insights request failed");
+  }
+  const byMetric = /* @__PURE__ */ new Map();
+  for (const metric of json.data ?? []) {
+    const metricName = metric.name ?? "";
+    if (!metricName || byMetric.has(metricName)) continue;
+    const value = metric.values?.[0]?.value;
+    if (value === void 0) continue;
+    let label = "";
+    let total = "";
+    switch (metricName) {
+      case "post_total_media_view_unique":
+        label = "Views";
+        total = String(value);
+        break;
+      case "post_clicks":
+        label = "Clicks";
+        total = String(value);
+        break;
+      case "post_clicks_by_type":
+        if (typeof value === "object") {
+          label = "Clicks by Type";
+          total = String(Object.values(value).reduce((sum, v) => sum + Number(v), 0));
+        }
+        break;
+      case "post_reactions_by_type_total":
+        if (typeof value === "object") {
+          label = "Reactions";
+          total = String(Object.values(value).reduce((sum, v) => sum + Number(v), 0));
+        }
+        break;
+    }
+    if (label) {
+      byMetric.set(metricName, { label, percentageChange: 0, data: [{ total, date: today }] });
+    }
+  }
+  return dedupeAnalyticsDataByLabel([...byMetric.values()]);
+}
+function dedupeAnalyticsDataByLabel(rows) {
+  const byLabel = /* @__PURE__ */ new Map();
+  for (const row of rows) {
+    const key = row.label.trim();
+    if (!key || byLabel.has(key)) continue;
+    byLabel.set(key, row);
+  }
+  return [...byLabel.values()];
+}
+var FACEBOOK_INSIGHTS_GRAPH, FACEBOOK_PAGE_ANALYTICS_METRICS, FACEBOOK_POST_ANALYTICS_METRICS;
+var init_facebookInsightsAnalytics = __esm({
+  "integrations/providers/facebook/facebookInsightsAnalytics.ts"() {
+    init_metaGraphApi();
+    FACEBOOK_INSIGHTS_GRAPH = metaFacebookGraphRoot();
+    FACEBOOK_PAGE_ANALYTICS_METRICS = [
+      "page_total_media_view_unique",
+      "page_media_view",
+      "page_post_engagements",
+      "page_daily_follows",
+      "page_video_views"
+    ].join(",");
+    FACEBOOK_POST_ANALYTICS_METRICS = [
+      "post_total_media_view_unique",
+      "post_reactions_by_type_total",
+      "post_clicks",
+      "post_clicks_by_type"
+    ].join(",");
+  }
+});
+
+// utils/ids/makeId.ts
+var makeId;
+var init_makeId = __esm({
+  "utils/ids/makeId.ts"() {
+    makeId = (length) => {
+      let text = "";
+      const possible = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+      for (let i = 0; i < length; i += 1) {
+        text += possible.charAt(Math.floor(Math.random() * possible.length));
+      }
+      return text;
+    };
+  }
+});
+
+// integrations/utils/oauthFrontendOrigin.ts
+function normalizeOAuthOriginInput(raw) {
+  return String(raw).trim().replace(/\/+$/, "");
+}
+function oauthFrontendOrigin() {
+  const raw = config.server?.frontendDomainUrl ?? "http://localhost:5173";
+  let candidate = normalizeOAuthOriginInput(raw);
+  if (!/^https?:\/\//i.test(candidate)) {
+    candidate = `https://${candidate}`;
+  }
+  try {
+    const u = new URL(candidate);
+    if (u.protocol === "https:") {
+      return u.origin;
+    }
+    return `https://redirectmeto.com/${u.origin}`;
+  } catch {
+    return candidate.toLowerCase().startsWith("https") ? candidate : `https://redirectmeto.com/${raw}`;
+  }
+}
+var init_oauthFrontendOrigin = __esm({
+  "integrations/utils/oauthFrontendOrigin.ts"() {
+    init_GlobalConfig();
+  }
+});
+
+// integrations/utils/oauthFrontendCallbackPath.ts
+function oauthFrontendSocialCallbackPath(provider) {
+  return `/integration/oauth/${encodeURIComponent(provider)}`;
+}
+var init_oauthFrontendCallbackPath = __esm({
+  "integrations/utils/oauthFrontendCallbackPath.ts"() {
+  }
+});
+function facebookOAuth() {
+  return config.integrations.facebook;
+}
+function facebookRedirectUri() {
+  return `${oauthFrontendOrigin()}${oauthFrontendSocialCallbackPath("facebook")}`;
+}
+function normalizePageRow(page) {
+  return {
+    id: page.id,
+    name: page.name ?? page.username ?? page.id,
+    pictureUrl: page.picture?.data?.url ?? "",
+    username: page.username
+  };
+}
+function resolvePageIdFromPayload(data) {
+  if (!data || typeof data !== "object") {
+    throw new Error("Missing page selection");
+  }
+  const o = data;
+  const page = typeof o.page === "string" ? o.page.trim() : "";
+  const pageId = typeof o.pageId === "string" ? o.pageId.trim() : "";
+  const id = typeof o.id === "string" ? o.id.trim() : "";
+  const resolved = page || pageId || id;
+  if (!resolved) throw new Error("Missing page selection");
+  return resolved;
+}
+var FacebookProvider;
+var init_facebookProvider = __esm({
+  "integrations/providers/facebook/facebookProvider.ts"() {
+    init_facebookGraphPublish();
+    init_facebookGraphStoryPublish();
+    init_facebookInsightsAnalytics();
+    init_GlobalConfig();
+    init_AppError();
+    init_makeId();
+    init_oauthFrontendOrigin();
+    init_oauthFrontendCallbackPath();
+    init_metaGraphApi();
+    FacebookProvider = class {
+      identifier = "facebook";
+      name = "Facebook Page";
+      editor = "normal";
+      isBetweenSteps = true;
+      refreshCron = true;
+      scopes = [
+        "pages_show_list",
+        "business_management",
+        "pages_manage_posts",
+        "pages_read_user_content",
+        "pages_manage_engagement",
+        "pages_read_engagement",
+        "read_insights"
+      ];
+      maxLength(_additionalSettings) {
+        return 63206;
+      }
+      rules = "Facebook Page posts support text, link previews (optional URL in provider settings), photos, multi-photo posts, MP4 videos, and Stories (image or MP4; each attachment publishes as its own Story). Follow-up comments may include one image attachment. App must be Live for media to be visible to all users.";
+      validateCreatePost(input) {
+        const postType = readFacebookPostType(input.providerSettings);
+        if (postType === "story" && input.mediaCount < 1) {
+          return "Story should have at least one media";
+        }
+        return null;
+      }
+      async post(pageId, accessToken2, postDetails, _integration) {
+        if (!postDetails.length) return [];
+        const postType = readFacebookPostType(postDetails[0].settings);
+        if (postType === "story") {
+          const result2 = await publishFacebookPageStories(pageId, accessToken2, postDetails[0]);
+          return [result2];
+        }
+        const result = await publishFacebookPagePost(pageId, accessToken2, postDetails[0]);
+        return [result];
+      }
+      async comment(_pageId, postId, lastCommentId, accessToken2, postDetails, _integration) {
+        if (!postDetails.length) return [];
+        const replyToId = lastCommentId || postId;
+        const result = await publishFacebookComment(replyToId, accessToken2, postDetails[0]);
+        return [result];
+      }
+      checkScopes(required, granted) {
+        const missing = required.filter((s) => !granted.includes(s));
+        if (missing.length > 0) {
+          throw new Error(`Missing permissions: ${missing.join(", ")}`);
+        }
+      }
+      async refreshToken(refresh_token) {
+        const { appId, appSecret } = facebookOAuth();
+        if (!appId || !appSecret) {
+          throw new AppError(
+            "Facebook OAuth is not configured. Set FACEBOOK_APP_ID and FACEBOOK_APP_SECRET.",
+            503
+          );
+        }
+        const tokenRes = await fetch(
+          `${metaFacebookGraphRoot()}/oauth/access_token?grant_type=fb_exchange_token&client_id=${encodeURIComponent(appId)}&client_secret=${encodeURIComponent(appSecret)}&fb_exchange_token=${encodeURIComponent(refresh_token)}`
+        );
+        const extended = await tokenRes.json();
+        if (!extended.access_token) {
+          throw new Error(extended.error?.message ?? "Facebook token refresh failed");
+        }
+        const meRes = await fetch(
+          `${metaFacebookGraphRoot()}/me?fields=id,name,picture&access_token=${encodeURIComponent(extended.access_token)}`
+        );
+        const me = await meRes.json();
+        return {
+          id: me.id ?? "",
+          name: me.name ?? "",
+          accessToken: extended.access_token,
+          refreshToken: extended.access_token,
+          expiresIn: extended.expires_in != null && extended.expires_in > 0 ? extended.expires_in : dayjs6__default.default().add(59, "days").unix() - dayjs6__default.default().unix(),
+          picture: me.picture?.data?.url ?? "",
+          username: ""
+        };
+      }
+      async generateAuthUrl() {
+        const { appId } = facebookOAuth();
+        if (!appId) {
+          throw new AppError(
+            "Facebook OAuth is not configured. Set FACEBOOK_APP_ID and FACEBOOK_APP_SECRET.",
+            503
+          );
+        }
+        const state = makeId(6);
+        const codeVerifier = makeId(10);
+        const redirectUri = facebookRedirectUri();
+        const url = metaFacebookOAuthDialogUrl() + `?client_id=${encodeURIComponent(appId)}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${state}&scope=${encodeURIComponent(this.scopes.join(","))}`;
+        return { url, codeVerifier, state };
+      }
+      async authenticate(params) {
+        const { appId, appSecret } = facebookOAuth();
+        if (!appId || !appSecret) return "Facebook OAuth is not configured";
+        const redirectUri = facebookRedirectUri();
+        const step1 = await fetch(
+          `${metaFacebookGraphRoot()}/oauth/access_token?client_id=${encodeURIComponent(appId)}&redirect_uri=${encodeURIComponent(redirectUri)}&grant_type=authorization_code&client_secret=${encodeURIComponent(appSecret)}&code=${encodeURIComponent(params.code)}`
+        );
+        const shortLived = await step1.json();
+        if (!shortLived.access_token) {
+          return shortLived.error?.message ?? "Facebook token exchange failed";
+        }
+        const step2 = await fetch(
+          `${metaFacebookGraphRoot()}/oauth/access_token?grant_type=fb_exchange_token&client_id=${encodeURIComponent(appId)}&client_secret=${encodeURIComponent(appSecret)}&fb_exchange_token=${encodeURIComponent(shortLived.access_token)}`
+        );
+        const longLived = await step2.json();
+        if (!longLived.access_token) {
+          return longLived.error?.message ?? "Facebook long-lived token exchange failed";
+        }
+        const permRes = await fetch(
+          `${metaFacebookGraphRoot()}/me/permissions?access_token=${encodeURIComponent(longLived.access_token)}`
+        );
+        const permJson = await permRes.json();
+        const permissions = (permJson.data ?? []).filter((d) => d.status === "granted").map((p) => p.permission).filter(Boolean);
+        try {
+          this.checkScopes(this.scopes, permissions);
+        } catch (e) {
+          return e instanceof Error ? e.message : "Missing OAuth permissions";
+        }
+        const meRes = await fetch(
+          `${metaFacebookGraphRoot()}/me?fields=id,name,picture&access_token=${encodeURIComponent(longLived.access_token)}`
+        );
+        const me = await meRes.json();
+        return {
+          id: me.id ?? "",
+          name: me.name ?? "",
+          accessToken: longLived.access_token,
+          refreshToken: longLived.access_token,
+          expiresIn: dayjs6__default.default().add(59, "days").unix() - dayjs6__default.default().unix(),
+          picture: me.picture?.data?.url ?? "",
+          username: ""
+        };
+      }
+      async pages(accessToken2) {
+        return this.listPages(accessToken2);
+      }
+      async listPages(accessToken2) {
+        const seenIds = /* @__PURE__ */ new Set();
+        const allPages = [];
+        const fields = "id,username,name,access_token,picture.type(large)";
+        const enc = encodeURIComponent(accessToken2);
+        const fetchPaginated = async (startUrl) => {
+          let nextUrl = startUrl;
+          while (nextUrl) {
+            const response = await fetch(nextUrl);
+            const json = await response.json();
+            for (const page of json.data ?? []) {
+              if (!seenIds.has(page.id)) {
+                seenIds.add(page.id);
+                allPages.push(page);
+              }
+            }
+            nextUrl = json.paging?.next;
+          }
+        };
+        await fetchPaginated(
+          `${metaFacebookGraphRoot()}/me/accounts?fields=${fields}&limit=100&access_token=${enc}`
+        );
+        try {
+          let bizUrl = `${metaFacebookGraphRoot()}/me/businesses?access_token=${enc}`;
+          while (bizUrl) {
+            const bizResponse = await fetch(bizUrl);
+            const bizJson = await bizResponse.json();
+            for (const business of bizJson.data ?? []) {
+              try {
+                await fetchPaginated(
+                  `${metaFacebookGraphRoot()}/${business.id}/owned_pages?fields=${fields}&limit=100&access_token=${enc}`
+                );
+              } catch {
+              }
+              try {
+                await fetchPaginated(
+                  `${metaFacebookGraphRoot()}/${business.id}/client_pages?fields=${fields}&limit=100&access_token=${enc}`
+                );
+              } catch {
+              }
+            }
+            bizUrl = bizJson.paging?.next;
+          }
+        } catch {
+        }
+        return allPages.map(normalizePageRow);
+      }
+      async fetchPageInformation(accessToken2, data) {
+        const pageId = resolvePageIdFromPayload(data);
+        const fields = "id,username,name,access_token,picture.type(large)";
+        const enc = encodeURIComponent(accessToken2);
+        const searchPaginated = async (startUrl) => {
+          let url = startUrl;
+          while (url) {
+            const response = await fetch(url);
+            const json = await response.json();
+            const page = (json.data ?? []).find((p) => String(p.id) === String(pageId));
+            if (page) return page;
+            url = json.paging?.next;
+          }
+          return null;
+        };
+        const fromAccounts = await searchPaginated(
+          `${metaFacebookGraphRoot()}/me/accounts?fields=${fields}&limit=100&access_token=${enc}`
+        );
+        if (fromAccounts?.access_token) {
+          return {
+            id: fromAccounts.id,
+            name: fromAccounts.name ?? "",
+            access_token: fromAccounts.access_token,
+            picture: fromAccounts.picture?.data?.url ?? "",
+            username: fromAccounts.username ?? ""
+          };
+        }
+        try {
+          let bizUrl = `${metaFacebookGraphRoot()}/me/businesses?access_token=${enc}`;
+          while (bizUrl) {
+            const bizResponse = await fetch(bizUrl);
+            const bizJson = await bizResponse.json();
+            for (const business of bizJson.data ?? []) {
+              const fromOwned = await searchPaginated(
+                `${metaFacebookGraphRoot()}/${business.id}/owned_pages?fields=${fields}&limit=100&access_token=${enc}`
+              );
+              if (fromOwned?.access_token) {
+                return {
+                  id: fromOwned.id,
+                  name: fromOwned.name ?? "",
+                  access_token: fromOwned.access_token,
+                  picture: fromOwned.picture?.data?.url ?? "",
+                  username: fromOwned.username ?? ""
+                };
+              }
+              const fromClient = await searchPaginated(
+                `${metaFacebookGraphRoot()}/${business.id}/client_pages?fields=${fields}&limit=100&access_token=${enc}`
+              );
+              if (fromClient?.access_token) {
+                return {
+                  id: fromClient.id,
+                  name: fromClient.name ?? "",
+                  access_token: fromClient.access_token,
+                  picture: fromClient.picture?.data?.url ?? "",
+                  username: fromClient.username ?? ""
+                };
+              }
+            }
+            bizUrl = bizJson.paging?.next;
+          }
+        } catch {
+        }
+        throw new Error("Page not found in your accounts");
+      }
+      async reConnect(_facebookUserId, pageId, accessToken2) {
+        const information = await this.fetchPageInformation(accessToken2, { page: pageId });
+        return {
+          id: information.id,
+          name: information.name,
+          accessToken: information.access_token,
+          picture: information.picture,
+          username: information.username
+        };
+      }
+      async analytics(pageId, accessToken2, dateWindowDays) {
+        const until = dayjs6__default.default().endOf("day").unix();
+        const since = dayjs6__default.default().subtract(dateWindowDays, "day").unix();
+        const enc = encodeURIComponent(accessToken2);
+        const res = await fetch(
+          `${FACEBOOK_INSIGHTS_GRAPH}/${pageId}/insights?metric=${FACEBOOK_PAGE_ANALYTICS_METRICS}&access_token=${enc}&period=day&since=${since}&until=${until}`
+        );
+        const json = await res.json();
+        return mapFacebookPageInsightsResponse(json);
+      }
+      async postAnalytics(_integrationId, accessToken2, postId, _fromDate) {
+        const today = dayjs6__default.default().format("YYYY-MM-DD");
+        const enc = encodeURIComponent(accessToken2);
+        const res = await fetch(
+          `${FACEBOOK_INSIGHTS_GRAPH}/${postId}/insights?metric=${FACEBOOK_POST_ANALYTICS_METRICS}&access_token=${enc}`
+        );
+        const json = await res.json();
+        return mapFacebookPostInsightsResponse(json, today);
+      }
+    };
+  }
+});
+function metricTitle(name) {
+  switch (name) {
+    case "likes":
+      return "Likes";
+    case "followers":
+      return "Followers";
+    case "reach":
+      return "Reach";
+    case "follower_count":
+      return "Follower Count";
+    case "views":
+      return "Views";
+    case "comments":
+      return "Comments";
+    case "shares":
+      return "Shares";
+    case "saves":
+      return "Saves";
+    case "replies":
+      return "Replies";
+    case "saved":
+      return "Saves";
+    case "engagement":
+      return "Engagement";
+    default:
+      return name;
+  }
+}
+async function fetchInstagramAccountInsights(graphBaseUrl, igUserId, accessToken2, dateWindowDays) {
+  const until = dayjs6__default.default().endOf("day").unix();
+  const since = dayjs6__default.default().subtract(dateWindowDays, "day").unix();
+  const enc = encodeURIComponent(accessToken2);
+  const res1 = await fetch(
+    `${graphBaseUrl}/${encodeURIComponent(igUserId)}/insights?metric=follower_count,reach&access_token=${enc}&period=day&since=${since}&until=${until}`
+  );
+  const json1 = await res1.json();
+  if (!res1.ok || json1.error) {
+    return [];
+  }
+  const res2 = await fetch(
+    `${graphBaseUrl}/${encodeURIComponent(igUserId)}/insights?metric_type=total_value&metric=likes,views,comments,shares,saves,replies&access_token=${enc}&period=day&since=${since}&until=${until}`
+  );
+  const json2 = await res2.json();
+  if (!res2.ok || json2.error) {
+    return [];
+  }
+  const today = dayjs6__default.default().format("YYYY-MM-DD");
+  const tomorrow = dayjs6__default.default().add(1, "day").format("YYYY-MM-DD");
+  const analytics = [];
+  for (const d of json1.data ?? []) {
+    const name = d.name ?? "";
+    const label = metricTitle(name);
+    if (!label) continue;
+    analytics.push({
+      label,
+      percentageChange: 0,
+      data: (d.values ?? []).map((v) => ({
+        total: String(v.value ?? 0),
+        date: v.end_time ? dayjs6__default.default(v.end_time).format("YYYY-MM-DD") : today
+      }))
+    });
+  }
+  for (const d of json2.data ?? []) {
+    const name = d.name ?? "";
+    const label = metricTitle(name);
+    if (!label) continue;
+    const raw = d.total_value?.value;
+    const totalStr = raw != null ? String(raw) : "0";
+    analytics.push({
+      label,
+      percentageChange: 0,
+      data: [
+        { total: totalStr, date: today },
+        { total: totalStr, date: tomorrow }
+      ]
+    });
+  }
+  return analytics;
+}
+async function fetchInstagramMediaInsights(graphBaseUrl, mediaId, accessToken2) {
+  const today = dayjs6__default.default().format("YYYY-MM-DD");
+  const enc = encodeURIComponent(accessToken2);
+  const res = await fetch(
+    `${graphBaseUrl}/${encodeURIComponent(mediaId)}/insights?metric=views,reach,saved,likes,comments,shares&access_token=${enc}`
+  );
+  const json = await res.json();
+  throwIfMetaGraphInvalidAccessToken(json);
+  if (!res.ok || json.error || !json.data?.length) {
+    return [];
+  }
+  const result = [];
+  const seenLabels = /* @__PURE__ */ new Set();
+  for (const metric of json.data) {
+    const value = metric.values?.[0]?.value;
+    if (value === void 0) continue;
+    const label = metricTitle(metric.name ?? "");
+    if (!label || seenLabels.has(label)) continue;
+    seenLabels.add(label);
+    result.push({
+      label,
+      percentageChange: 0,
+      data: [{ total: String(value), date: today }]
+    });
+  }
+  return result;
+}
+var init_instagramInsightsAnalytics = __esm({
+  "integrations/providers/instagram/instagramInsightsAnalytics.ts"() {
+    init_metaGraphTokenError();
+  }
+});
+
+// integrations/providers/instagram/instagramGraphErrors.ts
+function humanizeInstagramGraphError(raw) {
+  const body = raw || "";
+  if (body.indexOf("2207081") > -1) {
+    return "This account doesn't support Trial Reels";
+  }
+  if (body.indexOf("param collaborators is not allowed") > -1) {
+    return "Collaborators are not allowed for carousel posts";
+  }
+  if (body.toLowerCase().indexOf("the user is not an instagram business") > -1) {
+    return "Your Instagram account is not a business account; convert it to a professional account";
+  }
+  if (body.indexOf("2207042") > -1) {
+    return "You have reached the maximum of 25 posts per day for this account";
+  }
+  if (body.indexOf("2207028") > -1) {
+    return "Carousel validation failed";
+  }
+  if (body.indexOf("2207026") > -1) {
+    return "Unsupported video format";
+  }
+  if (body.indexOf("2207009") > -1 || body.indexOf("36003") > -1) {
+    return "Aspect ratio not supported; must be between 4:5 and 1.91:1";
+  }
+  if (body.indexOf("2207003") > -1) {
+    return "Timeout downloading media; please try again";
+  }
+  if (body.indexOf("2207020") > -1) {
+    return "Media expired; please upload again";
+  }
+  if (body.indexOf("2207004") > -1) {
+    return "Image is too large";
+  }
+  if (body.indexOf("Not enough permissions to post") > -1) {
+    return "Not enough permissions to post";
+  }
+  if (body.indexOf("Page request limit reached") > -1) {
+    return "Page posting for today is limited; please try again tomorrow";
+  }
+  return body;
+}
+var init_instagramGraphErrors = __esm({
+  "integrations/providers/instagram/instagramGraphErrors.ts"() {
+  }
+});
+
+// integrations/providers/instagram/instagramGraphComment.ts
+async function graphPostForm(url, params) {
+  const body = new URLSearchParams(params);
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body
+  });
+  const json = await res.json();
+  throwIfMetaGraphInvalidAccessToken(json);
+  return json;
+}
+async function graphGet(url) {
+  const res = await fetch(url);
+  const json = await res.json();
+  throwIfMetaGraphInvalidAccessToken(json);
+  return json;
+}
+function graphErrorMessage(json, fallback) {
+  const raw = json.error?.message?.trim();
+  if (!raw) return fallback;
+  return humanizeInstagramGraphError(raw);
+}
+async function publishInstagramGraphComment(params) {
+  const msg = stripComposerBodyForEditor("normal", params.message ?? "");
+  if (!msg.length) {
+    throw new Error("Instagram comment message is empty");
+  }
+  const mediaId = params.mediaId.trim();
+  if (!mediaId) {
+    throw new Error("Instagram media id is required to publish a comment");
+  }
+  const accessToken2 = params.accessToken.trim();
+  if (!accessToken2) {
+    throw new Error("Instagram access token is required to publish a comment");
+  }
+  const base = `https://${params.graphHost}/${params.apiVersion}`;
+  const last = (params.lastCommentId ?? "").trim();
+  const parentIsMedia = !last || last === mediaId;
+  const createPath = parentIsMedia ? `${base}/${encodeURIComponent(mediaId)}/comments` : `${base}/${encodeURIComponent(last)}/replies`;
+  const createBody = await graphPostForm(createPath, {
+    message: msg,
+    access_token: accessToken2
+  });
+  if (!createBody.id) {
+    throw new Error(graphErrorMessage(createBody, "Instagram comment failed"));
+  }
+  const permJson = await graphGet(
+    `${base}/${encodeURIComponent(mediaId)}?fields=permalink&access_token=${encodeURIComponent(accessToken2)}`
+  );
+  if (permJson.error?.message && !permJson.permalink) {
+    return { commentId: createBody.id, mediaPermalink: "" };
+  }
+  return {
+    commentId: createBody.id,
+    mediaPermalink: typeof permJson.permalink === "string" ? permJson.permalink : ""
+  };
+}
+var init_instagramGraphComment = __esm({
+  "integrations/providers/instagram/instagramGraphComment.ts"() {
+    init_metaGraphTokenError();
+    init_stripComposerBodyForEditor();
+    init_instagramGraphErrors();
+  }
+});
+
+// integrations/providers/instagram/instagramGraphContentPublish.ts
+function isPlainObject4(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function normalizeInstagramCollaborators(raw) {
+  if (typeof raw === "string") {
+    raw = raw.split(",").map((s) => s.trim()).filter(Boolean);
+  }
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  for (const item of raw) {
+    if (typeof item === "string") {
+      const label = item.replace(/^@/, "").trim();
+      if (label) out.push({ label });
+      continue;
+    }
+    if (isPlainObject4(item) && typeof item.label === "string") {
+      const label = item.label.replace(/^@/, "").trim();
+      if (label) out.push({ label });
+    }
+  }
+  return out.slice(0, 3);
+}
+function readPostType(source) {
+  if (source.postType === "story" || source.post_type === "story") return "story";
+  return "post";
+}
+function readTrialReel(source) {
+  if (source.trialReel === true || source.is_trial_reel === true) return true;
+  return false;
+}
+function readGraduationStrategy(source) {
+  const g = source.graduationStrategy ?? source.graduation_strategy;
+  return g === "SS_PERFORMANCE" ? "SS_PERFORMANCE" : "MANUAL";
+}
+function resolveInstagramPublishSettings(postDetailsSettings) {
+  if (!isPlainObject4(postDetailsSettings)) {
+    return { ...DEFAULT_PUBLISH_SETTINGS };
+  }
+  let source = { ...postDetailsSettings };
+  const providerSettings = postDetailsSettings.providerSettings;
+  if (isPlainObject4(providerSettings)) {
+    const { instagram: instagramBucket, ...flatProviderSettings } = providerSettings;
+    source = { ...source, ...flatProviderSettings };
+    if (isPlainObject4(instagramBucket)) {
+      source = { ...source, ...instagramBucket };
+    }
+  } else if (isPlainObject4(postDetailsSettings.instagram)) {
+    source = { ...source, ...postDetailsSettings.instagram };
+  }
+  return {
+    post_type: readPostType(source),
+    is_trial_reel: readTrialReel(source),
+    graduation_strategy: readGraduationStrategy(source),
+    collaborators: normalizeInstagramCollaborators(source.collaborators)
+  };
+}
+function sleepMs2(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+function mediaExtFromUrlOrKey(path7) {
+  const raw = String(path7 || "").trim();
+  if (!raw) return "";
+  try {
+    const u = new URL(raw);
+    const p = u.pathname || "";
+    return (p.split(".").pop() ?? "").toLowerCase();
+  } catch {
+    return (raw.split("?")[0]?.split("#")[0]?.split(".").pop() ?? "").toLowerCase();
+  }
+}
+function assertInstagramSupportedMedia(pathOrUrl) {
+  const ext = mediaExtFromUrlOrKey(pathOrUrl);
+  if (ext === "svg") {
+    throw new Error("Instagram does not support SVG. Use JPEG or PNG.");
+  }
+}
+function extractComposerMedia(settings) {
+  if (!settings || typeof settings !== "object") return [];
+  const s = settings;
+  const media = s.media;
+  if (Array.isArray(media)) {
+    return media.filter((m) => !!m && typeof m.path === "string");
+  }
+  const items = media?.items;
+  if (Array.isArray(items)) {
+    return items.filter((m) => !!m && typeof m.path === "string");
+  }
+  return [];
+}
+function resolvePublicMediaUrl3(path7) {
+  const raw = path7.trim();
+  if (!raw) throw new Error("Media path is empty");
+  assertInstagramSupportedMedia(raw);
+  if (raw.startsWith("http://") || raw.startsWith("https://")) {
+    return raw;
+  }
+  const url = publicUrlForObjectKey(raw);
+  if (!url) {
+    throw new Error(
+      "Cannot build a public media URL for Instagram (set STORAGE_R2_PUBLIC_BASE_URL for R2, or use full https:// URLs)"
+    );
+  }
+  return url;
+}
+async function readGraphJson(res) {
+  const text = await res.text();
+  if (!text) return {};
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { _nonJsonBody: text };
+  }
+}
+function formatGraphError(prefix, res, body) {
+  const b = body;
+  if (b?.error?.message) {
+    const extra = [b.error.error_user_msg].filter(Boolean).join(" \u2014 ");
+    const raw = `${b.error.message}${extra ? ` (${extra})` : ""}`;
+    const subcode = b.error.error_subcode != null ? String(b.error.error_subcode) : "";
+    const combined = [raw, subcode].filter(Boolean).join(" ");
+    return `${prefix}: ${humanizeInstagramGraphError(combined)}`;
+  }
+  if (b && typeof b === "object" && "_nonJsonBody" in b && typeof b._nonJsonBody === "string") {
+    return `${prefix}: ${humanizeInstagramGraphError(b._nonJsonBody.slice(0, 500))}`;
+  }
+  return `${prefix}: HTTP ${res.status}`;
+}
+function apiRoot(hostname, apiVersion) {
+  const host = hostname.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  const ver = apiVersion.replace(/^\//, "");
+  return `https://${host}/${ver}`;
+}
+async function assertUrlPubliclyReachable(url) {
+  let res = await fetch(url, { method: "HEAD", redirect: "follow" });
+  if (res.status === 405 || res.status === 501) {
+    res = await fetch(url, { method: "GET", headers: { Range: "bytes=0-0" }, redirect: "follow" });
+  }
+  if (!res.ok) {
+    throw new Error(
+      `Instagram media URL is not publicly reachable (HTTP ${res.status}). Meta must fetch this URL. url=${url}`
+    );
+  }
+}
+async function waitForMediaContainerReady(root, creationId, accessToken2) {
+  for (let i = 0; i < POLL_MAX_ROUNDS; i++) {
+    const res = await fetch(
+      `${root}/${encodeURIComponent(creationId)}?fields=status_code,status&access_token=${encodeURIComponent(accessToken2)}`
+    );
+    const json = await readGraphJson(res);
+    if (!res.ok) {
+      throw new Error(formatGraphError("Instagram media status check failed", res, json));
+    }
+    const code = (json.status_code ?? json.status ?? "").toUpperCase();
+    if (code === "ERROR" || code === "EXPIRED") {
+      throw new Error(`Instagram media container ${code}. ${JSON.stringify(json).slice(0, 800)}`);
+    }
+    if (code && code !== "IN_PROGRESS") {
+      return;
+    }
+    await sleepMs2(POLL_INTERVAL_MS);
+  }
+  throw new Error("Instagram media processing timed out");
+}
+async function postForm(url, params) {
+  const body = new URLSearchParams(params);
+  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body });
+  const json = await readGraphJson(res);
+  return { res, json };
+}
+async function publishInstagramGraphFeedPost(igUserId, accessToken2, first, target) {
+  const version = target.apiVersion ?? DEFAULT_API_VERSION;
+  const root = apiRoot(target.graphHostname, version);
+  const rawItems = extractComposerMedia(first.settings);
+  const medias = rawItems.map((m) => ({ ...m, path: resolvePublicMediaUrl3(String(m.path)) }));
+  if (medias.length === 0) {
+    throw new Error("Instagram requires at least one image or video");
+  }
+  for (const m of medias) {
+    await assertUrlPubliclyReachable(m.path);
+  }
+  const igSettings = resolveInstagramPublishSettings(first.settings);
+  const isStory = igSettings.post_type === "story";
+  const isTrialReel = igSettings.is_trial_reel;
+  const message = first.message ?? "";
+  logger.info({
+    msg: "[Instagram] publishing media",
+    igUserId,
+    graph: target.graphHostname,
+    mediaCount: medias.length,
+    isStory
+  });
+  const creationIds = [];
+  for (const m of medias) {
+    const isVideo = m.path.toLowerCase().includes(".mp4");
+    const caption = medias.length === 1 && !isStory ? `&caption=${encodeURIComponent(message)}` : "";
+    const isCarousel = medias.length > 1 && !isStory ? "&is_carousel_item=true" : "";
+    let mediaQuery;
+    if (isVideo) {
+      if (medias.length === 1) {
+        if (isStory) {
+          mediaQuery = `video_url=${encodeURIComponent(m.path)}&media_type=STORIES`;
+        } else {
+          mediaQuery = `video_url=${encodeURIComponent(m.path)}&media_type=REELS&thumb_offset=${encodeURIComponent(String(m.thumbnailTimestamp ?? 0))}`;
+        }
+      } else if (isStory) {
+        mediaQuery = `video_url=${encodeURIComponent(m.path)}&media_type=STORIES`;
+      } else {
+        mediaQuery = `video_url=${encodeURIComponent(m.path)}&media_type=VIDEO&thumb_offset=${encodeURIComponent(String(m.thumbnailTimestamp ?? 0))}`;
+      }
+    } else if (isStory) {
+      mediaQuery = `image_url=${encodeURIComponent(m.path)}&media_type=STORIES`;
+    } else {
+      mediaQuery = `image_url=${encodeURIComponent(m.path)}`;
+    }
+    const trialParams = isTrialReel ? `&trial_params=${encodeURIComponent(
+      JSON.stringify({
+        graduation_strategy: igSettings.graduation_strategy
+      })
+    )}` : "";
+    const collaborators = igSettings.collaborators.length > 0 && !isStory ? `&collaborators=${encodeURIComponent(JSON.stringify(igSettings.collaborators.map((p) => p.label)))}` : "";
+    const url = `${root}/${encodeURIComponent(igUserId)}/media?${mediaQuery}${isCarousel}${collaborators}${trialParams}${caption}&access_token=${encodeURIComponent(accessToken2)}`;
+    const createRes = await fetch(url, { method: "POST" });
+    const createJson = await readGraphJson(createRes);
+    if (!createRes.ok || !createJson.id) {
+      throw new Error(formatGraphError("Instagram create media container failed", createRes, createJson));
+    }
+    await waitForMediaContainerReady(root, createJson.id, accessToken2);
+    creationIds.push(createJson.id);
+  }
+  if (isStory && creationIds.length > 1) {
+    let lastMediaId = "";
+    let lastPermalink = "";
+    for (const creationId of creationIds) {
+      const pub = await postForm(`${root}/${encodeURIComponent(igUserId)}/media_publish`, {
+        creation_id: creationId,
+        access_token: accessToken2
+      });
+      const pubJson = pub.json;
+      if (!pub.res.ok || !pubJson.id) {
+        throw new Error(formatGraphError("Instagram media_publish failed", pub.res, pubJson));
+      }
+      lastMediaId = pubJson.id;
+      const permRes = await fetch(
+        `${root}/${encodeURIComponent(pubJson.id)}?fields=permalink&access_token=${encodeURIComponent(accessToken2)}`
+      );
+      const permJson = await readGraphJson(permRes);
+      if (permRes.ok && permJson.permalink) {
+        lastPermalink = permJson.permalink;
+      }
+    }
+    return [
+      {
+        id: first.id,
+        postId: lastMediaId,
+        releaseURL: lastPermalink,
+        status: "success"
+      }
+    ];
+  }
+  if (creationIds.length === 1) {
+    const pub = await postForm(`${root}/${encodeURIComponent(igUserId)}/media_publish`, {
+      creation_id: creationIds[0],
+      access_token: accessToken2
+    });
+    const pubJson = pub.json;
+    if (!pub.res.ok || !pubJson.id) {
+      throw new Error(formatGraphError("Instagram media_publish failed", pub.res, pubJson));
+    }
+    const permRes = await fetch(
+      `${root}/${encodeURIComponent(pubJson.id)}?fields=permalink&access_token=${encodeURIComponent(accessToken2)}`
+    );
+    const permJson = await readGraphJson(permRes);
+    if (!permRes.ok) {
+      throw new Error(formatGraphError("Instagram load permalink failed", permRes, permJson));
+    }
+    return [
+      {
+        id: first.id,
+        postId: pubJson.id,
+        releaseURL: permJson.permalink ?? "",
+        status: "success"
+      }
+    ];
+  }
+  const carouselUrl = `${root}/${encodeURIComponent(igUserId)}/media?caption=${encodeURIComponent(message)}&media_type=CAROUSEL&children=${encodeURIComponent(creationIds.join(","))}&access_token=${encodeURIComponent(accessToken2)}`;
+  const carRes = await fetch(carouselUrl, { method: "POST" });
+  const carJson = await readGraphJson(carRes);
+  if (!carRes.ok || !carJson.id) {
+    throw new Error(formatGraphError("Instagram create carousel container failed", carRes, carJson));
+  }
+  await waitForMediaContainerReady(root, carJson.id, accessToken2);
+  const pub2 = await postForm(`${root}/${encodeURIComponent(igUserId)}/media_publish`, {
+    creation_id: carJson.id,
+    access_token: accessToken2
+  });
+  const pub2Json = pub2.json;
+  if (!pub2.res.ok || !pub2Json.id) {
+    throw new Error(formatGraphError("Instagram carousel media_publish failed", pub2.res, pub2Json));
+  }
+  const perm2 = await fetch(
+    `${root}/${encodeURIComponent(pub2Json.id)}?fields=permalink&access_token=${encodeURIComponent(accessToken2)}`
+  );
+  const perm2Json = await readGraphJson(perm2);
+  if (!perm2.ok) {
+    throw new Error(formatGraphError("Instagram carousel permalink failed", perm2, perm2Json));
+  }
+  return [
+    {
+      id: first.id,
+      postId: pub2Json.id,
+      releaseURL: perm2Json.permalink ?? "",
+      status: "success"
+    }
+  ];
+}
+var DEFAULT_PUBLISH_SETTINGS, DEFAULT_API_VERSION, POLL_INTERVAL_MS, POLL_MAX_ROUNDS;
+var init_instagramGraphContentPublish = __esm({
+  "integrations/providers/instagram/instagramGraphContentPublish.ts"() {
+    init_instagramGraphErrors();
+    init_MediaRepository();
+    init_Logger();
+    init_metaGraphApi();
+    DEFAULT_PUBLISH_SETTINGS = {
+      post_type: "post",
+      is_trial_reel: false,
+      graduation_strategy: "MANUAL",
+      collaborators: []
+    };
+    DEFAULT_API_VERSION = metaGraphApiVersion();
+    POLL_INTERVAL_MS = 3e3;
+    POLL_MAX_ROUNDS = 60;
+  }
+});
+function facebookOAuth2() {
+  return config.integrations.facebook;
+}
+function instagramBusinessRedirectUri() {
+  return `${oauthFrontendOrigin()}${oauthFrontendSocialCallbackPath("instagram-business")}`;
+}
+var InstagramBusinessProvider;
+var init_instagramBusinessProvider = __esm({
+  "integrations/providers/instagram/instagramBusinessProvider.ts"() {
+    init_instagramInsightsAnalytics();
+    init_instagramGraphComment();
+    init_instagramGraphContentPublish();
+    init_GlobalConfig();
+    init_AppError();
+    init_makeId();
+    init_oauthFrontendOrigin();
+    init_oauthFrontendCallbackPath();
+    init_metaGraphApi();
+    InstagramBusinessProvider = class {
+      identifier = "instagram-business";
+      name = "Instagram (Business)";
+      editor = "normal";
+      isBetweenSteps = true;
+      refreshCron = true;
+      toolTip = "Instagram account must be business and linked to a Facebook Page";
+      scopes = [
+        "instagram_basic",
+        "pages_show_list",
+        "pages_read_engagement",
+        "business_management",
+        "instagram_content_publish",
+        "instagram_manage_comments",
+        "instagram_manage_insights"
+      ];
+      maxLength(_additionalSettings) {
+        return 2200;
+      }
+      validateCreatePost(input) {
+        if (input.status === "scheduled" && input.mediaCount < 1) {
+          return "Instagram should have at least one attachment";
+        }
+        return null;
+      }
+      /** Content Publishing on `graph.facebook.com` with Page token. */
+      async post(id, accessToken2, postDetails, _integration) {
+        if (!postDetails.length) return [];
+        return publishInstagramGraphFeedPost(id, accessToken2, postDetails[0], {
+          graphHostname: "graph.facebook.com",
+          apiVersion: metaGraphApiVersion()
+        });
+      }
+      /**
+       * Follow-up comment or nested reply on a published Instagram media id (Facebook Graph, Page token).
+       */
+      async comment(_userId, postId, lastCommentId, accessToken2, postDetails, _integration) {
+        if (!postDetails.length) return [];
+        const [first] = postDetails;
+        const { commentId, mediaPermalink } = await publishInstagramGraphComment({
+          graphHost: "graph.facebook.com",
+          apiVersion: metaGraphApiVersion(),
+          mediaId: postId,
+          lastCommentId,
+          message: first.message ?? "",
+          accessToken: accessToken2
+        });
+        return [
+          {
+            id: first.id,
+            postId: commentId,
+            status: "success",
+            releaseURL: mediaPermalink
+          }
+        ];
+      }
+      checkScopes(required, granted) {
+        const missing = required.filter((s) => !granted.includes(s));
+        if (missing.length > 0) {
+          throw new Error(`Missing permissions: ${missing.join(", ")}`);
+        }
+      }
+      async refreshToken(refresh_token) {
+        const { appId, appSecret } = facebookOAuth2();
+        if (!appId || !appSecret) {
+          throw new AppError(
+            "Facebook OAuth is not configured. Set FACEBOOK_APP_ID and FACEBOOK_APP_SECRET.",
+            503
+          );
+        }
+        const tokenRes = await fetch(
+          `${metaFacebookGraphRoot()}/oauth/access_token?grant_type=fb_exchange_token&client_id=${encodeURIComponent(appId)}&client_secret=${encodeURIComponent(appSecret)}&fb_exchange_token=${encodeURIComponent(refresh_token)}`
+        );
+        const extended = await tokenRes.json();
+        if (!extended.access_token) {
+          throw new Error(extended.error?.message ?? "Facebook token refresh failed");
+        }
+        const meRes = await fetch(
+          `${metaFacebookGraphRoot()}/me?fields=id,name,picture&access_token=${encodeURIComponent(extended.access_token)}`
+        );
+        const me = await meRes.json();
+        return {
+          id: me.id ?? "",
+          name: me.name ?? "",
+          accessToken: extended.access_token,
+          refreshToken: extended.access_token,
+          expiresIn: extended.expires_in != null && extended.expires_in > 0 ? extended.expires_in : dayjs6__default.default().add(59, "days").unix() - dayjs6__default.default().unix(),
+          picture: me.picture?.data?.url ?? "",
+          username: ""
+        };
+      }
+      async generateAuthUrl() {
+        const { appId } = facebookOAuth2();
+        if (!appId) {
+          throw new AppError(
+            "Facebook OAuth is not configured. Set FACEBOOK_APP_ID and FACEBOOK_APP_SECRET for the Meta app used by Instagram (Business).",
+            503
+          );
+        }
+        const state = makeId(6);
+        const codeVerifier = makeId(10);
+        const redirectUri = instagramBusinessRedirectUri();
+        const url = metaFacebookOAuthDialogUrl() + `?client_id=${encodeURIComponent(appId)}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${state}&scope=${encodeURIComponent(this.scopes.join(","))}`;
+        return { url, codeVerifier, state };
+      }
+      async authenticate(params) {
+        const { appId, appSecret } = facebookOAuth2();
+        if (!appId || !appSecret) return "Facebook OAuth is not configured";
+        const redirectUri = instagramBusinessRedirectUri();
+        const step1 = await fetch(
+          `${metaFacebookGraphRoot()}/oauth/access_token?client_id=${encodeURIComponent(appId)}&redirect_uri=${encodeURIComponent(redirectUri)}&grant_type=authorization_code&client_secret=${encodeURIComponent(appSecret)}&code=${encodeURIComponent(params.code)}`
+        );
+        const shortLived = await step1.json();
+        if (!shortLived.access_token) {
+          return shortLived.error?.message ?? "Facebook token exchange failed";
+        }
+        const step2 = await fetch(
+          `${metaFacebookGraphRoot()}/oauth/access_token?grant_type=fb_exchange_token&client_id=${encodeURIComponent(appId)}&client_secret=${encodeURIComponent(appSecret)}&fb_exchange_token=${encodeURIComponent(shortLived.access_token)}`
+        );
+        const longLived = await step2.json();
+        if (!longLived.access_token) {
+          return longLived.error?.message ?? "Facebook long-lived token exchange failed";
+        }
+        const permRes = await fetch(
+          `${metaFacebookGraphRoot()}/me/permissions?access_token=${encodeURIComponent(longLived.access_token)}`
+        );
+        const permJson = await permRes.json();
+        const permissions = (permJson.data ?? []).filter((d) => d.status === "granted").map((p) => p.permission).filter(Boolean);
+        try {
+          this.checkScopes(this.scopes, permissions);
+        } catch (e) {
+          return e instanceof Error ? e.message : "Missing OAuth permissions";
+        }
+        const meRes = await fetch(
+          `${metaFacebookGraphRoot()}/me?fields=id,name,picture&access_token=${encodeURIComponent(longLived.access_token)}`
+        );
+        const me = await meRes.json();
+        return {
+          id: me.id ?? "",
+          name: me.name ?? "",
+          accessToken: longLived.access_token,
+          refreshToken: longLived.access_token,
+          expiresIn: dayjs6__default.default().add(59, "days").unix() - dayjs6__default.default().unix(),
+          picture: me.picture?.data?.url ?? "",
+          username: ""
+        };
+      }
+      /** Same as {@link listBetweenStepAccounts}; name matches common integration “pages” step after OAuth. */
+      async pages(accessToken2) {
+        return this.listBetweenStepAccounts(accessToken2);
+      }
+      /** Facebook Pages that have a linked Instagram professional account (for the between-steps picker). */
+      async listBetweenStepAccounts(accessToken2) {
+        const seenPageIds = /* @__PURE__ */ new Set();
+        const allFacebookPages = [];
+        const fetchPaginated = async (startUrl) => {
+          let nextUrl = startUrl;
+          while (nextUrl) {
+            const response = await fetch(nextUrl);
+            const json = await response.json();
+            for (const page of json.data ?? []) {
+              if (!seenPageIds.has(page.id)) {
+                seenPageIds.add(page.id);
+                allFacebookPages.push(page);
+              }
+            }
+            nextUrl = json.paging?.next;
+          }
+        };
+        const enc = encodeURIComponent(accessToken2);
+        await fetchPaginated(
+          `${metaFacebookGraphRoot()}/me/accounts?fields=id,instagram_business_account,username,name,picture.type(large)&limit=100&access_token=${enc}`
+        );
+        try {
+          let bizUrl = `${metaFacebookGraphRoot()}/me/businesses?access_token=${enc}`;
+          while (bizUrl) {
+            const bizResponse = await fetch(bizUrl);
+            const bizJson = await bizResponse.json();
+            for (const business of bizJson.data ?? []) {
+              try {
+                await fetchPaginated(
+                  `${metaFacebookGraphRoot()}/${business.id}/owned_pages?fields=id,instagram_business_account,username,name,picture.type(large)&limit=100&access_token=${enc}`
+                );
+              } catch {
+              }
+              try {
+                await fetchPaginated(
+                  `${metaFacebookGraphRoot()}/${business.id}/client_pages?fields=id,instagram_business_account,username,name,picture.type(large)&limit=100&access_token=${enc}`
+                );
+              } catch {
+              }
+            }
+            bizUrl = bizJson.paging?.next;
+          }
+        } catch {
+        }
+        const withIg = allFacebookPages.filter((r) => r.instagram_business_account?.id);
+        const out = [];
+        for (const p of withIg) {
+          const igId = p.instagram_business_account.id;
+          const igRes = await fetch(
+            `${metaFacebookGraphRoot()}/${igId}?fields=name,profile_picture_url,username&access_token=${enc}`
+          );
+          const ig = await igRes.json();
+          out.push({
+            pageId: p.id,
+            id: igId,
+            name: ig.name ?? p.name ?? ig.username ?? igId,
+            pictureUrl: ig.profile_picture_url || p.picture?.data?.url || ""
+          });
+        }
+        return out;
+      }
+      async fetchPageInformation(accessToken2, data) {
+        const pageRes = await fetch(
+          `${metaFacebookGraphRoot()}/${data.pageId}?fields=access_token,name,picture.type(large)&access_token=${encodeURIComponent(accessToken2)}`
+        );
+        const pageJson = await pageRes.json();
+        const pageToken = pageJson.access_token;
+        if (!pageToken) throw new Error("Could not load Page access token");
+        const igRes = await fetch(
+          `${metaFacebookGraphRoot()}/${data.id}?fields=username,name,profile_picture_url&access_token=${encodeURIComponent(accessToken2)}`
+        );
+        const ig = await igRes.json();
+        return {
+          id: data.id,
+          name: ig.name ?? pageJson.name ?? "",
+          picture: ig.profile_picture_url ?? "",
+          access_token: pageToken,
+          username: ig.username ?? ""
+        };
+      }
+      async reConnect(_facebookUserId, instagramBusinessAccountId, accessToken2) {
+        const accounts = await this.listBetweenStepAccounts(accessToken2);
+        const match = accounts.find((a) => a.id === instagramBusinessAccountId);
+        if (!match) {
+          throw new Error("Selected Instagram account was not found for this login");
+        }
+        const information = await this.fetchPageInformation(accessToken2, {
+          id: instagramBusinessAccountId,
+          pageId: match.pageId
+        });
+        return {
+          id: information.id,
+          name: information.name,
+          accessToken: information.access_token,
+          picture: information.picture,
+          username: information.username
+        };
+      }
+      /** Instagram user insights via Facebook Graph (`instagram_manage_insights`). */
+      async analytics(igUserId, accessToken2, dateWindowDays) {
+        return fetchInstagramAccountInsights(metaFacebookGraphRoot(), igUserId, accessToken2, dateWindowDays);
+      }
+      /** Media insights for a published Instagram object id (`releaseId`). */
+      async postAnalytics(_integrationId, accessToken2, mediaId, _fromDate) {
+        return fetchInstagramMediaInsights(metaFacebookGraphRoot(), mediaId, accessToken2);
+      }
+    };
+  }
+});
+function instagramStandaloneOAuth() {
+  return config.integrations.instagramStandalone;
+}
+function instagramStandaloneRedirectUri() {
+  return `${oauthFrontendOrigin()}${oauthFrontendSocialCallbackPath("instagram-standalone")}`;
+}
+function normalizeOAuthPermissionList(raw) {
+  if (Array.isArray(raw)) {
+    return raw.filter((x) => typeof x === "string");
+  }
+  if (typeof raw === "string") {
+    return raw.split(",").map((s) => s.trim()).filter(Boolean);
+  }
+  return [];
+}
+var IG_GRAPH, InstagramStandaloneProvider;
+var init_instagramStandaloneProvider = __esm({
+  "integrations/providers/instagram/instagramStandaloneProvider.ts"() {
+    init_instagramInsightsAnalytics();
+    init_instagramGraphComment();
+    init_instagramGraphContentPublish();
+    init_GlobalConfig();
+    init_makeId();
+    init_oauthFrontendOrigin();
+    init_oauthFrontendCallbackPath();
+    init_metaGraphApi();
+    IG_GRAPH = "https://graph.instagram.com";
+    InstagramStandaloneProvider = class {
+      identifier = "instagram-standalone";
+      name = "Instagram (Standalone)";
+      editor = "normal";
+      isBetweenSteps = false;
+      refreshCron = true;
+      toolTip = "Professional Instagram account via Instagram Login (no Facebook Page)";
+      /** Matches Meta’s Business Login authorize example; omit scopes your app has not enabled in the dashboard. */
+      scopes = [
+        "instagram_business_basic",
+        "instagram_business_content_publish",
+        "instagram_business_manage_comments",
+        "instagram_business_manage_insights"
+      ];
+      maxLength(_additionalSettings) {
+        return 2200;
+      }
+      validateCreatePost(input) {
+        if (input.status === "scheduled" && input.mediaCount < 1) {
+          return "Instagram should have at least one attachment";
+        }
+        return null;
+      }
+      /** Content Publishing on `graph.instagram.com`. */
+      async post(id, accessToken2, postDetails, _integration) {
+        if (!postDetails.length) return [];
+        return publishInstagramGraphFeedPost(id, accessToken2, postDetails[0], {
+          graphHostname: "graph.instagram.com",
+          apiVersion: metaGraphApiVersion()
+        });
+      }
+      /**
+       * Follow-up comment or nested reply on a published Instagram media object (Business Login / Instagram Graph).
+       */
+      async comment(_userId, postId, lastCommentId, accessToken2, postDetails, _integration) {
+        if (!postDetails.length) return [];
+        const [first] = postDetails;
+        const { commentId, mediaPermalink } = await publishInstagramGraphComment({
+          graphHost: "graph.instagram.com",
+          apiVersion: metaGraphApiVersion(),
+          mediaId: postId,
+          lastCommentId,
+          message: first.message ?? "",
+          accessToken: accessToken2
+        });
+        return [
+          {
+            id: first.id,
+            postId: commentId,
+            status: "success",
+            releaseURL: mediaPermalink
+          }
+        ];
+      }
+      checkScopes(required, granted) {
+        const missing = required.filter((s) => !granted.includes(s));
+        if (missing.length > 0) {
+          throw new Error(`Missing permissions: ${missing.join(", ")}`);
+        }
+      }
+      async refreshToken(refresh_token) {
+        const res = await fetch(
+          `${IG_GRAPH}/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(refresh_token)}`
+        );
+        const body = await res.json();
+        if (!body.access_token) {
+          throw new Error(body.error?.message ?? "Instagram token refresh failed");
+        }
+        const meRes = await fetch(
+          `${metaInstagramGraphRoot()}/me?fields=user_id,username,name,profile_picture_url&access_token=${encodeURIComponent(body.access_token)}`
+        );
+        const me = await meRes.json();
+        const id = me.user_id ?? "";
+        return {
+          id,
+          name: me.name ?? me.username ?? "",
+          accessToken: body.access_token,
+          refreshToken: body.access_token,
+          expiresIn: dayjs6__default.default().add(58, "days").unix() - dayjs6__default.default().unix(),
+          picture: me.profile_picture_url ?? "",
+          username: me.username ?? ""
+        };
+      }
+      async generateAuthUrl() {
+        const { appId } = instagramStandaloneOAuth();
+        if (!appId) throw new Error("Instagram OAuth is not configured");
+        const state = makeId(6);
+        const codeVerifier = makeId(10);
+        const redirectUri = instagramStandaloneRedirectUri();
+        const url = `https://www.instagram.com/oauth/authorize?client_id=${encodeURIComponent(appId)}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=${encodeURIComponent(this.scopes.join(","))}&state=${encodeURIComponent(state)}`;
+        return { url, codeVerifier, state };
+      }
+      async authenticate(params) {
+        const { appId, appSecret } = instagramStandaloneOAuth();
+        if (!appId || !appSecret) return "Instagram OAuth is not configured";
+        const redirectUri = instagramStandaloneRedirectUri();
+        const formData = new FormData();
+        formData.append("client_id", appId);
+        formData.append("client_secret", appSecret);
+        formData.append("grant_type", "authorization_code");
+        formData.append("redirect_uri", redirectUri);
+        formData.append("code", params.code);
+        const shortRes = await fetch("https://api.instagram.com/oauth/access_token", {
+          method: "POST",
+          body: formData
+        });
+        const shortRaw = await shortRes.json();
+        const shortRow = shortRaw.data?.[0] ?? shortRaw;
+        const shortToken = shortRow.access_token;
+        if (!shortToken) {
+          return shortRaw.error_message ?? "Instagram token exchange failed";
+        }
+        const longRes = await fetch(
+          `${IG_GRAPH}/access_token?grant_type=ig_exchange_token&client_id=${encodeURIComponent(appId)}&client_secret=${encodeURIComponent(appSecret)}&access_token=${encodeURIComponent(shortToken)}`
+        );
+        const longLived = await longRes.json();
+        if (!longLived.access_token) {
+          return longLived.error?.message ?? "Instagram long-lived token exchange failed";
+        }
+        const granted = normalizeOAuthPermissionList(shortRow.permissions);
+        try {
+          this.checkScopes(this.scopes, granted);
+        } catch (e) {
+          return e instanceof Error ? e.message : "Missing OAuth permissions";
+        }
+        const meRes = await fetch(
+          `${metaInstagramGraphRoot()}/me?fields=user_id,username,name,profile_picture_url&access_token=${encodeURIComponent(longLived.access_token)}`
+        );
+        const me = await meRes.json();
+        const id = me.user_id ?? "";
+        return {
+          id,
+          name: me.name ?? me.username ?? "",
+          accessToken: longLived.access_token,
+          refreshToken: longLived.access_token,
+          expiresIn: dayjs6__default.default().add(58, "days").unix() - dayjs6__default.default().unix(),
+          picture: me.profile_picture_url ?? "",
+          username: me.username ?? ""
+        };
+      }
+      /** Same metrics as Instagram Business, via Instagram Graph host (Business Login). */
+      async analytics(igUserId, accessToken2, dateWindowDays) {
+        return fetchInstagramAccountInsights(metaInstagramGraphRoot(), igUserId, accessToken2, dateWindowDays);
+      }
+      async postAnalytics(_integrationId, accessToken2, mediaId, _fromDate) {
+        return fetchInstagramMediaInsights(metaInstagramGraphRoot(), mediaId, accessToken2);
+      }
+    };
+  }
+});
+function mapThreadsGraphBodyError(message) {
+  const normalized = message.trim().toLowerCase();
+  if (normalized.includes("text must be at most 500 characters")) {
+    return "Threads text exceeds the 500 character limit.";
+  }
+  return null;
+}
+function mediaExtFromUrlOrKey2(path7) {
+  const raw = String(path7 || "").trim();
+  if (!raw) return "";
+  try {
+    const u = new URL(raw);
+    const p = u.pathname || "";
+    return (p.split(".").pop() ?? "").toLowerCase();
+  } catch {
+    return (raw.split("?")[0]?.split("#")[0]?.split(".").pop() ?? "").toLowerCase();
+  }
+}
+function assertThreadsSupportedMedia(pathOrUrl) {
+  const ext = mediaExtFromUrlOrKey2(pathOrUrl);
+  if (ext === "svg") {
+    throw new Error("Threads does not support SVG uploads. Convert the image to PNG or JPEG and try again.");
+  }
+}
+function sleepMs3(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+function threadsRedirectUri() {
+  return `${oauthFrontendOrigin()}${oauthFrontendSocialCallbackPath("threads")}`;
+}
+function threadsOAuth() {
+  return config.integrations.threads;
+}
+var GRAPH, THREADS_GLOBAL_PLUG_CATALOG, THREADS_INTERNAL_PLUG_CATALOG, ThreadsProvider;
+var init_threadsProvider = __esm({
+  "integrations/providers/threads/threadsProvider.ts"() {
+    init_GlobalConfig();
+    init_makeId();
+    init_MediaRepository();
+    init_oauthFrontendOrigin();
+    init_oauthFrontendCallbackPath();
+    init_ProviderIntegrationErrors();
+    init_metaGraphTokenError();
+    init_Logger();
+    init_stripComposerBodyForEditor();
+    GRAPH = "https://graph.threads.net/v1.0";
+    THREADS_GLOBAL_PLUG_CATALOG = [
+      {
+        methodName: "autoPlugPost",
+        identifier: "threads-autoPlugPost",
+        title: "Auto plug post",
+        description: "When a thread reaches a certain number of likes, publish a reply so followers get another notification.",
+        runEveryMilliseconds: 216e5,
+        totalRuns: 3,
+        fields: [
+          {
+            name: "likesAmount",
+            description: "The number of likes required to trigger the reply",
+            type: "number",
+            placeholder: "Amount of likes",
+            validation: "/^\\d+$/"
+          },
+          {
+            name: "post",
+            description: "Message content for the reply",
+            type: "richtext",
+            placeholder: "Post to plug",
+            validation: "/^[\\s\\S]{3,}$/g"
+          }
+        ]
+      }
+    ];
+    THREADS_INTERNAL_PLUG_CATALOG = [
+      {
+        identifier: "threads-internal-follow-up",
+        methodName: "threadsInternalFollowUp",
+        title: "Delayed follow-up reply (same account)",
+        description: "Schedule an extra reply from this channel after your thread goes live."
+      },
+      {
+        identifier: "threads-cross-account-comment",
+        methodName: "threadsCrossAccountComment",
+        title: "Add comments by other accounts",
+        description: "Choose other Threads channels in this workspace to comment after publish.",
+        pickIntegration: ["threads"],
+        fields: [
+          {
+            name: "comment",
+            description: "The comment to add to the thread",
+            type: "textarea",
+            placeholder: "Enter your comment here"
+          }
+        ]
+      }
+    ];
+    ThreadsProvider = class {
+      identifier = "threads";
+      name = "Threads";
+      editor = "normal";
+      isBetweenSteps = false;
+      refreshCron = true;
+      scopes = [
+        "threads_basic",
+        "threads_content_publish",
+        "threads_manage_replies",
+        "threads_manage_insights",
+        "threads_manage_mentions"
+      ];
+      globalPlugCatalog() {
+        return THREADS_GLOBAL_PLUG_CATALOG;
+      }
+      internalPlugCatalog() {
+        return THREADS_INTERNAL_PLUG_CATALOG;
+      }
+      maxLength(_additionalSettings) {
+        return 500;
+      }
+      validateCreatePost(input) {
+        if (input.status !== "scheduled") return null;
+        const message = (input.message ?? "").trim();
+        if (message.length > 0) return null;
+        if (input.mediaCount > 0) return null;
+        return "Threads requires a caption or at least one image or video.";
+      }
+      async post(userId, accessToken2, postDetails, _integration) {
+        if (!postDetails.length) return [];
+        const [first] = postDetails;
+        const message = first.message ?? "";
+        const media = this.extractMedia(first.settings).map((m) => ({
+          ...m,
+          path: this.resolvePublicMediaUrl(m.path)
+        }));
+        if (media.length > 0) {
+          logger.info({
+            msg: "[Threads] publishing with media (resolved public URLs)",
+            postId: first.id,
+            urls: media.map((m) => m.path)
+          });
+          for (const m of media) {
+            await this.assertUrlReachableForThreads(m.path);
+          }
+        }
+        const creationId = media.length === 0 ? await this.createTextContent(userId, accessToken2, message) : media.length === 1 ? await this.createSingleMediaContent(userId, accessToken2, media[0], message) : await this.createCarouselContent(userId, accessToken2, media, message);
+        const { threadId, permalink } = await this.publishThread(userId, accessToken2, creationId);
+        return [
+          {
+            id: first.id,
+            postId: threadId,
+            status: "success",
+            releaseURL: permalink
+          }
+        ];
+      }
+      /**
+       * Create a reply (comment) under a Threads post.
+       *
+       * Threads uses the same two-step publish flow as posting:
+       * 1) create a TEXT, IMAGE/VIDEO, or CAROUSEL media container with `reply_to_id`
+       * 2) publish it via `/{threads-user-id}/threads_publish`
+       */
+      async comment(userId, postId, lastCommentId, accessToken2, postDetails, _integration) {
+        if (!postDetails.length) return [];
+        const [first] = postDetails;
+        const message = stripComposerBodyForEditor("normal", first.message ?? "");
+        const replyToId = (lastCommentId ?? postId ?? "").trim();
+        const media = this.extractMedia(first.settings).map((m) => ({
+          ...m,
+          path: this.resolvePublicMediaUrl(m.path)
+        }));
+        if (media.length > 0) {
+          logger.info({
+            msg: "[Threads] publishing comment with media (resolved public URLs)",
+            postId: first.id,
+            urls: media.map((m) => m.path)
+          });
+          for (const m of media) {
+            await this.assertUrlReachableForThreads(m.path);
+          }
+        }
+        if (!message.length && media.length === 0) {
+          throw new Error("Threads comment message is empty");
+        }
+        if (!replyToId) {
+          throw new Error("Threads reply_to_id is required to publish a comment");
+        }
+        const creationId = media.length === 0 ? await this.createTextContent(userId, accessToken2, message, replyToId) : media.length === 1 ? await this.createSingleMediaContent(userId, accessToken2, media[0], message, false, replyToId) : await this.createCarouselContent(userId, accessToken2, media, message, replyToId);
+        const { threadId, permalink } = await this.publishThread(userId, accessToken2, creationId);
+        return [
+          {
+            id: first.id,
+            postId: threadId,
+            status: "success",
+            releaseURL: permalink
+          }
+        ];
+      }
+      /**
+       * Internal plug: delayed follow-up reply from the same Threads account that published the thread.
+       */
+      async threadsInternalFollowUp(acting, _original, threadId, information) {
+        const raw = typeof information?.message === "string" ? information.message : "";
+        const msg = stripComposerBodyForEditor("normal", raw);
+        if (!msg.length || !threadId.trim()) return;
+        const parent = typeof information.replyToParentId === "string" && information.replyToParentId.trim().length > 0 ? information.replyToParentId.trim() : void 0;
+        await this.comment(
+          acting.internal_id,
+          threadId.trim(),
+          parent,
+          acting.token,
+          [{ id: "threads-internal-plug", message: msg, settings: {} }],
+          acting
+        );
+      }
+      /**
+       * Internal plug: comment from another Threads channel in the workspace.
+       *
+       * Cross-account replies require `threads_manage_mentions` so Meta allows `reply_to_id`
+       * on another user's root thread.
+       */
+      async threadsCrossAccountComment(acting, _original, threadId, information) {
+        const raw = typeof information?.comment === "string" ? information.comment : "";
+        const msg = stripComposerBodyForEditor("normal", raw);
+        if (!msg.length || !threadId.trim()) return;
+        await this.comment(
+          acting.internal_id,
+          threadId.trim(),
+          void 0,
+          acting.token,
+          [{ id: "threads-cross-account-plug", message: msg, settings: {} }],
+          acting
+        );
+      }
+      /**
+       * Global plug: when thread likes reach threshold, publish a reply (promotion / CTA).
+       */
+      async autoPlugPost(integration, threadId, fields) {
+        const threshold = Number(fields.likesAmount);
+        if (!Number.isFinite(threshold) || threshold < 0) return false;
+        const res = await fetch(
+          `${GRAPH}/${encodeURIComponent(threadId)}/insights?metric=likes&access_token=${encodeURIComponent(integration.token)}`
+        );
+        const body = await res.json();
+        if (!res.ok || body.error || !body.data?.length) {
+          logger.warn({
+            msg: "[Threads] autoPlugPost insights unavailable",
+            threadId,
+            err: body.error?.message
+          });
+          return false;
+        }
+        const likesMetric = body.data.find((p) => p.name === "likes");
+        const value = likesMetric?.values?.[0]?.value ?? likesMetric?.total_value?.value ?? 0;
+        if (value < threshold) {
+          return false;
+        }
+        await sleepMs3(2e3);
+        const text = stripComposerBodyForEditor("normal", fields.post ?? "");
+        const creationId = await this.createTextContent(integration.internal_id, integration.token, text, threadId.trim());
+        await sleepMs3(2e3);
+        await this.publishThread(integration.internal_id, integration.token, creationId);
+        return true;
+      }
+      async refreshToken(refresh_token) {
+        const { appId } = threadsOAuth();
+        if (!appId) throw new Error("THREADS_APP_ID is not configured");
+        const tokenRes = await fetch(
+          `https://graph.threads.net/refresh_access_token?grant_type=th_refresh_token&access_token=${encodeURIComponent(refresh_token)}`
+        );
+        const { access_token } = await tokenRes.json();
+        if (!access_token) throw new Error("Threads token refresh failed");
+        const { id, name, username, picture } = await this.fetchUserInfo(access_token);
+        return {
+          id,
+          name,
+          accessToken: access_token,
+          refreshToken: access_token,
+          expiresIn: dayjs6__default.default().add(58, "days").unix() - dayjs6__default.default().unix(),
+          picture: picture || "",
+          username: username || ""
+        };
+      }
+      async generateAuthUrl() {
+        const { appId } = threadsOAuth();
+        if (!appId) throw new Error("THREADS_APP_ID is not configured");
+        const state = makeId(6);
+        const codeVerifier = makeId(10);
+        const redirectUri = threadsRedirectUri();
+        const url = `https://www.threads.net/oauth/authorize?client_id=${appId}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${state}&scope=${encodeURIComponent(this.scopes.join(","))}`;
+        return { url, codeVerifier, state };
+      }
+      async authenticate(params) {
+        const { appId, appSecret: secret } = threadsOAuth();
+        if (!appId || !secret) return "Threads OAuth is not configured";
+        const step1 = await fetch(
+          `https://graph.threads.net/oauth/access_token?client_id=${appId}&redirect_uri=${encodeURIComponent(threadsRedirectUri())}&grant_type=authorization_code&client_secret=${secret}&code=${encodeURIComponent(params.code)}`
+        );
+        const getAccessToken = await step1.json();
+        if (!getAccessToken.access_token) {
+          return getAccessToken.error?.message ?? "Threads token exchange failed";
+        }
+        const step2 = await fetch(
+          `https://graph.threads.net/access_token?grant_type=th_exchange_token&client_secret=${secret}&access_token=${encodeURIComponent(getAccessToken.access_token)}`
+        );
+        const longLived = await step2.json();
+        if (!longLived.access_token) return "Threads long-lived token exchange failed";
+        const { id, name, username, picture } = await this.fetchUserInfo(longLived.access_token);
+        return {
+          id,
+          name,
+          accessToken: longLived.access_token,
+          refreshToken: longLived.access_token,
+          expiresIn: dayjs6__default.default().add(58, "days").unix() - dayjs6__default.default().unix(),
+          picture: picture || "",
+          username: username || ""
+        };
+      }
+      extractMedia(settings) {
+        const anySettings = settings ?? {};
+        const media = anySettings.media;
+        if (Array.isArray(media)) {
+          return media.filter((m) => !!m && typeof m.path === "string" && m.path.length > 0);
+        }
+        const items = media?.items;
+        if (Array.isArray(items)) {
+          return items.filter((m) => !!m && typeof m.path === "string" && m.path.length > 0);
+        }
+        return [];
+      }
+      /**
+       * Composer media stores an object key (R2) in `path`. Threads needs a public HTTPS URL in `image_url` / `video_url`
+       */
+      resolvePublicMediaUrl(path7) {
+        const raw = path7.trim();
+        if (!raw) {
+          throw new Error("Media path is empty");
+        }
+        assertThreadsSupportedMedia(raw);
+        if (raw.startsWith("http://") || raw.startsWith("https://")) {
+          return raw;
+        }
+        const url = publicUrlForObjectKey(raw);
+        if (!url) {
+          throw new Error(
+            "Cannot build a public media URL for Threads (set STORAGE_R2_PUBLIC_BASE_URL for R2, or use full https:// URLs)"
+          );
+        }
+        return url;
+      }
+      async readGraphJson(res) {
+        const text = await res.text();
+        if (!text) return {};
+        try {
+          return JSON.parse(text);
+        } catch {
+          return { _nonJsonBody: text };
+        }
+      }
+      formatGraphError(prefix, res, body) {
+        const b = body;
+        if (b?.error?.message) {
+          const mapped = mapThreadsGraphBodyError(b.error.message);
+          if (mapped) {
+            return `${prefix}: ${mapped}`;
+          }
+          const extra = [b.error.error_user_msg, b.error.error_user_title].filter(Boolean).join(" \u2014 ");
+          const base = `${prefix}: ${b.error.message}${extra ? ` (${extra})` : ""}`;
+          if (b.error.message === "An unknown error occurred" || b.error.message.toLowerCase().includes("unknown")) {
+            return `${base} [raw: ${JSON.stringify(b).slice(0, 1200)}]`;
+          }
+          return base;
+        }
+        if (b && typeof b === "object" && "_nonJsonBody" in b && typeof b._nonJsonBody === "string") {
+          return `${prefix}: HTTP ${res.status} \u2014 ${b._nonJsonBody.slice(0, 500)}`;
+        }
+        return `${prefix}: HTTP ${res.status} [raw: ${JSON.stringify(body).slice(0, 1200)}]`;
+      }
+      /** Meta fetches `image_url` from their servers; if the URL 403s or is localhost, publish fails with vague Graph errors. */
+      async assertUrlReachableForThreads(url) {
+        let res = await fetch(url, { method: "HEAD", redirect: "follow" });
+        if (res.status === 405 || res.status === 501) {
+          res = await fetch(url, { method: "GET", headers: { Range: "bytes=0-0" }, redirect: "follow" });
+        }
+        if (!res.ok) {
+          throw new Error(
+            `Threads media URL is not publicly reachable (HTTP ${res.status}). Meta must fetch this URL; fix STORAGE_R2_PUBLIC_BASE_URL, bucket policy, or use a public https URL. url=${url}`
+          );
+        }
+      }
+      async checkLoaded(creationId, accessToken2) {
+        for (let i = 0; i < 40; i++) {
+          const res = await fetch(
+            `${GRAPH}/${encodeURIComponent(creationId)}?fields=status,error_message&access_token=${encodeURIComponent(accessToken2)}`
+          );
+          const json = await this.readGraphJson(res);
+          if (!res.ok) {
+            throw new Error(this.formatGraphError("Threads media status check failed", res, json));
+          }
+          const status = json.status ?? "";
+          if (status === "ERROR") {
+            const detail = json.error_message || "Threads media processing failed";
+            const raw = JSON.stringify(json).slice(0, 2e3);
+            throw new Error(
+              `Threads media container ERROR: ${detail}. Full status payload: ${raw} (if this is UNKNOWN or a vague message, check image spec: JPEG/PNG, \u22648MB, public URL, sRGB)`
+            );
+          }
+          if (status === "FINISHED") {
+            await sleepMs3(2e3);
+            return;
+          }
+          await sleepMs3(2200);
+        }
+        throw new Error("Threads media processing timed out");
+      }
+      async formPostThreads(userId, form) {
+        return await fetch(`${GRAPH}/${encodeURIComponent(userId)}/threads`, { method: "POST", body: form });
+      }
+      async createTextContent(userId, accessToken2, message, replyToId) {
+        const form = new FormData();
+        form.append("media_type", "TEXT");
+        form.append("text", message);
+        if (replyToId && replyToId.trim().length > 0) {
+          form.append("reply_to_id", replyToId.trim());
+        }
+        form.append("access_token", accessToken2);
+        const res = await this.formPostThreads(userId, form);
+        const json = await this.readGraphJson(res);
+        if (!json.id) {
+          throw new Error(this.formatGraphError("Threads create text failed", res, json));
+        }
+        return json.id;
+      }
+      async createSingleMediaContent(userId, accessToken2, media, message, isCarouselItem = false, replyToId) {
+        const isVideo = media.path.toLowerCase().includes(".mp4");
+        const form = new FormData();
+        form.append("media_type", isVideo ? "VIDEO" : "IMAGE");
+        if (isVideo) {
+          form.append("video_url", media.path);
+        } else {
+          form.append("image_url", media.path);
+        }
+        if (isCarouselItem) {
+          form.append("is_carousel_item", "true");
+        }
+        if (!isCarouselItem && replyToId && replyToId.trim().length > 0) {
+          form.append("reply_to_id", replyToId.trim());
+        }
+        form.append("text", message);
+        form.append("access_token", accessToken2);
+        const res = await this.formPostThreads(userId, form);
+        const json = await this.readGraphJson(res);
+        if (!json.id) {
+          throw new Error(this.formatGraphError("Threads create media failed", res, json));
+        }
+        return json.id;
+      }
+      async createCarouselContent(userId, accessToken2, media, message, replyToId) {
+        const mediaIds = [];
+        for (const item of media) {
+          const mediaId = await this.createSingleMediaContent(userId, accessToken2, item, message, true);
+          mediaIds.push(mediaId);
+        }
+        await Promise.all(mediaIds.map((id) => this.checkLoaded(id, accessToken2)));
+        const form = new FormData();
+        form.append("text", message);
+        form.append("media_type", "CAROUSEL");
+        form.append("children", mediaIds.join(","));
+        if (replyToId && replyToId.trim().length > 0) {
+          form.append("reply_to_id", replyToId.trim());
+        }
+        form.append("access_token", accessToken2);
+        const res = await this.formPostThreads(userId, form);
+        const json = await this.readGraphJson(res);
+        if (!json.id) {
+          throw new Error(this.formatGraphError("Threads create carousel failed", res, json));
+        }
+        return json.id;
+      }
+      async publishThread(userId, accessToken2, creationId) {
+        await this.checkLoaded(creationId, accessToken2);
+        const pubForm = new FormData();
+        pubForm.append("creation_id", creationId);
+        pubForm.append("access_token", accessToken2);
+        const pubRes = await fetch(`${GRAPH}/${encodeURIComponent(userId)}/threads_publish`, {
+          method: "POST",
+          body: pubForm
+        });
+        const pubJson = await this.readGraphJson(pubRes);
+        if (!pubJson.id) {
+          throw new Error(this.formatGraphError("Threads publish failed", pubRes, pubJson));
+        }
+        const infoRes = await fetch(
+          `${GRAPH}/${encodeURIComponent(pubJson.id)}?fields=id,permalink&access_token=${encodeURIComponent(accessToken2)}`
+        );
+        const infoJson = await this.readGraphJson(infoRes);
+        if (!infoRes.ok) {
+          throw new Error(this.formatGraphError("Threads fetch permalink failed", infoRes, infoJson));
+        }
+        return { threadId: pubJson.id, permalink: infoJson.permalink ?? "" };
+      }
+      capitalizeMetric(name) {
+        if (!name) return name;
+        return name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
+      }
+      /**
+       * Account insights for the analytics dashboard (`threads_manage_insights`).
+       */
+      async analytics(id, accessToken2, dateWindowDays) {
+        const until = dayjs6__default.default().endOf("day").unix();
+        const since = dayjs6__default.default().subtract(dateWindowDays, "day").unix();
+        const url = `${GRAPH}/${encodeURIComponent(id)}/threads_insights?metric=views,likes,replies,reposts,quotes&access_token=${encodeURIComponent(accessToken2)}&period=day&since=${since}&until=${until}`;
+        const res = await fetch(url);
+        const body = await res.json();
+        if (!res.ok || body.error) {
+          return [];
+        }
+        const today = dayjs6__default.default().format("YYYY-MM-DD");
+        const rows = body.data?.map((d) => ({
+          label: this.capitalizeMetric(d.name ?? ""),
+          percentageChange: 0,
+          data: d.total_value ? [{ total: String(d.total_value.value ?? 0), date: today }] : (d.values ?? []).map((v) => ({
+            total: String(v.value ?? 0),
+            date: v.end_time ? dayjs6__default.default(v.end_time).format("YYYY-MM-DD") : today
+          }))
+        })) ?? [];
+        return rows.filter((r) => r.label.length > 0);
+      }
+      /**
+       * Per-thread insights for post statistics (`threads_manage_insights`).
+       */
+      async postAnalytics(_integrationId, accessToken2, threadMediaOrPostId, _fromDate) {
+        const today = dayjs6__default.default().format("YYYY-MM-DD");
+        try {
+          const res = await fetch(
+            `${GRAPH}/${encodeURIComponent(threadMediaOrPostId)}/insights?metric=views,likes,replies,reposts,quotes&access_token=${encodeURIComponent(accessToken2)}`
+          );
+          const json = await res.json();
+          throwIfMetaGraphInvalidAccessToken(json);
+          if (!res.ok || json.error || !json.data?.length) {
+            return [];
+          }
+          const result = [];
+          for (const metric of json.data) {
+            const value = metric.values?.[0]?.value ?? metric.total_value?.value;
+            if (value === void 0) continue;
+            let label = "";
+            switch (metric.name) {
+              case "views":
+                label = "Views";
+                break;
+              case "likes":
+                label = "Likes";
+                break;
+              case "replies":
+                label = "Replies";
+                break;
+              case "reposts":
+                label = "Reposts";
+                break;
+              case "quotes":
+                label = "Quotes";
+                break;
+              default:
+                label = "";
+            }
+            if (label) {
+              result.push({
+                label,
+                percentageChange: 0,
+                data: [{ total: String(value), date: today }]
+              });
+            }
+          }
+          return result;
+        } catch (e) {
+          if (e instanceof ProviderAccessTokenExpiredError) throw e;
+          return [];
+        }
+      }
+      async fetchUserInfo(accessToken2) {
+        const res = await fetch(
+          `https://graph.threads.net/v1.0/me?fields=id,username,threads_profile_picture_url&access_token=${encodeURIComponent(accessToken2)}`
+        );
+        const body = await res.json();
+        const id = body.id ?? "";
+        const username = body.username ?? "";
+        return {
+          id,
+          name: username,
+          picture: body.threads_profile_picture_url || "",
+          username
+        };
+      }
+    };
+  }
+});
+
+// integrations/providers/linkedin/linkedinCommon.ts
+function linkedinOAuth() {
+  return config.integrations.linkedin;
+}
+function linkedinRedirectUri(identifier) {
+  return `${oauthFrontendOrigin()}${oauthFrontendSocialCallbackPath(identifier)}`;
+}
+function linkedinRestHeaders(accessToken2) {
+  return {
+    Authorization: `Bearer ${accessToken2}`,
+    "X-Restli-Protocol-Version": "2.0.0",
+    "LinkedIn-Version": LINKEDIN_API_VERSION
+  };
+}
+function checkLinkedInScopes(required, grantedScope) {
+  const granted = (grantedScope ?? "").split(/[\s,]+/).map((s) => s.trim()).filter(Boolean);
+  const missing = required.filter((s) => !granted.includes(s));
+  if (missing.length > 0) {
+    throw new Error(`Missing LinkedIn permissions: ${missing.join(", ")}`);
+  }
+}
+function resolveLinkedInPageIdFromPayload(data) {
+  if (!data || typeof data !== "object") {
+    throw new Error("Missing page selection");
+  }
+  const o = data;
+  const page = typeof o.page === "string" ? o.page.trim() : "";
+  const pageId = typeof o.pageId === "string" ? o.pageId.trim() : "";
+  const id = typeof o.id === "string" ? o.id.trim() : "";
+  const resolved = page || pageId || id;
+  if (!resolved) throw new Error("Missing page selection");
+  return resolved;
+}
+var LINKEDIN_API_VERSION, LINKEDIN_SCOPES;
+var init_linkedinCommon = __esm({
+  "integrations/providers/linkedin/linkedinCommon.ts"() {
+    init_GlobalConfig();
+    init_oauthFrontendOrigin();
+    init_oauthFrontendCallbackPath();
+    LINKEDIN_API_VERSION = "202601";
+    LINKEDIN_SCOPES = [
+      "openid",
+      "profile",
+      "w_member_social",
+      "r_basicprofile",
+      "rw_organization_admin",
+      "w_organization_social",
+      "r_organization_social"
+    ];
+  }
+});
+function formatStatDate(ms) {
+  return dayjs6__default.default(ms ?? Date.now()).format("YYYY-MM-DD");
+}
+async function fetchLinkedInPageAnalytics(organizationId, accessToken2, dateWindowDays) {
+  const endDate = dayjs6__default.default().unix() * 1e3;
+  const startDate = dayjs6__default.default().subtract(dateWindowDays, "day").unix() * 1e3;
+  const orgUrn = encodeURIComponent(`urn:li:organization:${organizationId}`);
+  const interval = `(timeRange:(start:${startDate},end:${endDate}),timeGranularityType:DAY)`;
+  const headers = linkedinRestHeaders(accessToken2);
+  const [pageStats, followerStats, shareStats] = await Promise.all([
+    fetch(
+      `https://api.linkedin.com/v2/organizationPageStatistics?q=organization&organization=${orgUrn}&timeIntervals=${interval}`,
+      { headers }
+    ).then((r) => r.json()),
+    fetch(
+      `https://api.linkedin.com/v2/organizationalEntityFollowerStatistics?q=organizationalEntity&organizationalEntity=${orgUrn}&timeIntervals=${interval}`,
+      { headers }
+    ).then((r) => r.json()),
+    fetch(
+      `https://api.linkedin.com/v2/organizationalEntityShareStatistics?q=organizationalEntity&organizationalEntity=${orgUrn}&timeIntervals=${interval}`,
+      { headers }
+    ).then((r) => r.json())
+  ]);
+  const analytics = {
+    "Page Views": [],
+    Clicks: [],
+    Shares: [],
+    Engagement: [],
+    Comments: [],
+    "Organic Followers": [],
+    "Paid Followers": []
+  };
+  for (const current of [...followerStats.elements ?? [], ...pageStats.elements ?? [], ...shareStats.elements ?? []]) {
+    const date = formatStatDate(current.timeRange?.start);
+    const pageViews = current.totalPageStatistics?.views?.allPageViews?.pageViews;
+    if (typeof pageViews !== "undefined") {
+      analytics["Page Views"].push({ total: String(pageViews), date });
+    }
+    if (typeof current.followerGains?.organicFollowerGain !== "undefined") {
+      analytics["Organic Followers"].push({
+        total: String(current.followerGains.organicFollowerGain),
+        date
+      });
+    }
+    if (typeof current.followerGains?.paidFollowerGain !== "undefined") {
+      analytics["Paid Followers"].push({
+        total: String(current.followerGains.paidFollowerGain),
+        date
+      });
+    }
+    if (current.totalShareStatistics) {
+      const s = current.totalShareStatistics;
+      analytics.Clicks.push({ total: String(s.clickCount ?? 0), date });
+      analytics.Shares.push({ total: String(s.shareCount ?? 0), date });
+      analytics.Engagement.push({ total: String(s.engagement ?? 0), date });
+      analytics.Comments.push({ total: String(s.commentCount ?? 0), date });
+    }
+  }
+  return Object.entries(analytics).filter(([, data]) => data.length > 0).map(([label, data]) => ({
+    label,
+    data,
+    percentageChange: 0
+  }));
+}
+async function fetchLinkedInPostAnalytics(organizationId, accessToken2, releaseId, dateWindowDays) {
+  const endDate = dayjs6__default.default().unix() * 1e3;
+  const startDate = dayjs6__default.default().subtract(dateWindowDays, "day").unix() * 1e3;
+  const orgUrn = encodeURIComponent(`urn:li:organization:${organizationId}`);
+  const interval = `(timeRange:(start:${startDate},end:${endDate}),timeGranularityType:DAY)`;
+  const headers = linkedinRestHeaders(accessToken2);
+  const shareStatsUrl = `https://api.linkedin.com/v2/organizationalEntityShareStatistics?q=organizationalEntity&organizationalEntity=${orgUrn}&shares=List(${encodeURIComponent(releaseId)})&timeIntervals=${interval}`;
+  const { elements: shareElements } = await fetch(shareStatsUrl, { headers }).then(
+    (r) => r.json()
+  );
+  let socialActions = null;
+  try {
+    socialActions = await fetch(
+      `https://api.linkedin.com/v2/socialActions/${encodeURIComponent(releaseId)}`,
+      { headers }
+    ).then((r) => r.json());
+  } catch {
+    socialActions = null;
+  }
+  const analytics = {
+    Impressions: [],
+    "Unique Impressions": [],
+    Clicks: [],
+    Likes: [],
+    Comments: [],
+    Shares: [],
+    Engagement: []
+  };
+  for (const current of shareElements ?? []) {
+    if (!current.totalShareStatistics) continue;
+    const date = formatStatDate(current.timeRange?.start);
+    const s = current.totalShareStatistics;
+    analytics.Impressions.push({ total: String(s.impressionCount ?? 0), date });
+    analytics["Unique Impressions"].push({ total: String(s.uniqueImpressionsCount ?? 0), date });
+    analytics.Clicks.push({ total: String(s.clickCount ?? 0), date });
+    analytics.Likes.push({ total: String(s.likeCount ?? 0), date });
+    analytics.Comments.push({ total: String(s.commentCount ?? 0), date });
+    analytics.Shares.push({ total: String(s.shareCount ?? 0), date });
+    analytics.Engagement.push({ total: String(s.engagement ?? 0), date });
+  }
+  if (Object.values(analytics).every((arr) => arr.length === 0) && socialActions) {
+    const today = dayjs6__default.default().format("YYYY-MM-DD");
+    analytics.Likes.push({ total: String(socialActions.likesSummary?.totalLikes ?? 0), date: today });
+    analytics.Comments.push({
+      total: String(socialActions.commentsSummary?.totalFirstLevelComments ?? 0),
+      date: today
+    });
+  }
+  return Object.entries(analytics).filter(([, data]) => data.length > 0).map(([label, data]) => ({
+    label,
+    data,
+    percentageChange: 0
+  }));
+}
+var init_linkedinAnalytics = __esm({
+  "integrations/providers/linkedin/linkedinAnalytics.ts"() {
+    init_linkedinCommon();
+  }
+});
+function safeJoin(base, p) {
+  const out = path3__default.default.join(base, p);
+  const rel = path3__default.default.relative(base, out);
+  if (rel.startsWith("..") || path3__default.default.isAbsolute(rel)) {
+    throw new Error("Invalid upload path");
+  }
+  return out;
+}
+function buildPublicUrl(relativePath) {
+  const server2 = config.server;
+  const origin = String(server2.frontendDomainUrl ?? server2.backendDomainUrl ?? "").trim().replace(/\/+$/, "");
+  if (!origin) return null;
+  return `${origin}/uploads/${relativePath.replace(/^\/+/, "")}`;
+}
+var LocalStorage;
+var init_local_storage = __esm({
+  "connections/upload/local.storage.ts"() {
+    init_GlobalConfig();
+    init_makeId();
+    init_InfraError();
+    LocalStorage = class {
+      constructor(uploadDirectory) {
+        this.uploadDirectory = uploadDirectory;
+      }
+      supportsMultipart = false;
+      assertConfigured() {
+        if (!this.uploadDirectory?.trim()) {
+          throw new DatabaseError("Local upload storage is not configured for this environment", {
+            operation: "upload",
+            resource: { type: "storage", name: "local" },
+            statusCode: 503
+          });
+        }
+      }
+      async uploadFile(params) {
+        this.assertConfigured();
+        const ext = path3__default.default.extname(params.originalName) || "";
+        const fileName = `${makeId(20)}${ext}`;
+        const relative = fileName;
+        const onDisk = safeJoin(this.uploadDirectory, relative);
+        await fs__default.default.mkdir(path3__default.default.dirname(onDisk), { recursive: true });
+        await fs__default.default.writeFile(onDisk, params.buffer);
+        return { path: relative, publicUrl: buildPublicUrl(relative) };
+      }
+      async downloadObject(p) {
+        this.assertConfigured();
+        const onDisk = safeJoin(this.uploadDirectory, p);
+        const buffer = await fs__default.default.readFile(onDisk);
+        return { buffer, contentType: "application/octet-stream" };
+      }
+      async deleteObject(p) {
+        this.assertConfigured();
+        const onDisk = safeJoin(this.uploadDirectory, p);
+        await fs__default.default.rm(onDisk, { force: true });
+      }
+    };
+  }
+});
+var R2Storage;
+var init_r2_storage = __esm({
+  "connections/upload/r2.storage.ts"() {
+    init_MediaRepository();
+    init_makeId();
+    R2Storage = class {
+      constructor(storageR2Repository2) {
+        this.storageR2Repository = storageR2Repository2;
+      }
+      supportsMultipart = true;
+      async uploadFile(params) {
+        const ext = path3__default.default.extname(params.originalName) || "";
+        const key = `${makeId(20)}${ext || ".bin"}`;
+        await this.storageR2Repository.putObject(key, params.buffer, params.contentType);
+        return { path: key, publicUrl: publicUrlForObjectKey(key) };
+      }
+      async downloadObject(path7) {
+        const { data } = await this.storageR2Repository.downloadObject(path7);
+        const buffer = data instanceof Buffer ? data : Buffer.from(await data.arrayBuffer());
+        const contentType = data.type ?? "application/octet-stream";
+        return { buffer, contentType };
+      }
+      async deleteObject(path7) {
+        await this.storageR2Repository.deleteObject(path7);
+      }
+    };
+  }
+});
+
+// connections/upload/upload.factory.ts
+var UploadFactory;
+var init_upload_factory = __esm({
+  "connections/upload/upload.factory.ts"() {
+    init_GlobalConfig();
+    init_local_storage();
+    init_r2_storage();
+    UploadFactory = class {
+      static createStorage(storageR2Repository2) {
+        const storageCfg = config.storage;
+        const provider = String(storageCfg?.provider ?? "r2").toLowerCase();
+        if (provider === "local") {
+          const dir = String(storageCfg?.local?.uploadDirectory ?? "");
+          return new LocalStorage(dir);
+        }
+        return new R2Storage(storageR2Repository2);
+      }
+    };
+  }
+});
+
+// integrations/providers/tiktok/tiktokPublishValidation.ts
+function isPlainObject5(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function mediaExtFromUrlOrKey3(path7) {
+  const raw = String(path7 || "").trim();
+  if (!raw) return "";
+  try {
+    const u = new URL(raw);
+    return (u.pathname.split(".").pop() ?? "").toLowerCase();
+  } catch {
+    return (raw.split("?")[0]?.split("#")[0]?.split(".").pop() ?? "").toLowerCase();
+  }
+}
+function extractTiktokMediaFromSettings(settings) {
+  if (!isPlainObject5(settings)) return [];
+  const media = settings.media;
+  if (Array.isArray(media)) {
+    return media.filter((m) => !!m && typeof m.path === "string" && m.path.length > 0);
+  }
+  const items = media?.items;
+  if (Array.isArray(items)) {
+    return items.filter((m) => !!m && typeof m.path === "string" && m.path.length > 0);
+  }
+  return [];
+}
+function resolveTiktokPublicMediaUrl(path7) {
+  const raw = path7.trim();
+  if (!raw) {
+    throw new Error("Media path is empty");
+  }
+  if (raw.startsWith("http://") || raw.startsWith("https://")) {
+    return raw;
+  }
+  const url = publicUrlForObjectKey(raw);
+  if (!url) {
+    throw new Error(
+      "Cannot build a public media URL for TikTok (set STORAGE_R2_PUBLIC_BASE_URL for R2, STORAGE_PROVIDER=local with FRONTEND_DOMAIN_URL, or use full https:// URLs)"
+    );
+  }
+  return url;
+}
+function classifyTiktokMedia(media) {
+  if (media.length === 0) return null;
+  const exts = media.map((m) => mediaExtFromUrlOrKey3(m.path));
+  const hasVideo = exts.some((ext) => VIDEO_EXTENSIONS.has(ext));
+  const hasImage = exts.some((ext) => IMAGE_EXTENSIONS.has(ext));
+  if (hasVideo && hasImage) return null;
+  if (hasVideo) return media.length === 1 ? "video" : null;
+  if (hasImage) return "photo";
+  return null;
+}
+function validateTiktokMedia(media) {
+  if (media.length === 0) {
+    throw new Error("TikTok requires one video or one or more images");
+  }
+  const kind = classifyTiktokMedia(media);
+  if (!kind) {
+    const exts = media.map((m) => mediaExtFromUrlOrKey3(m.path)).join(", ");
+    if (media.length > 1 && media.some((m) => mediaExtFromUrlOrKey3(m.path) === "mp4")) {
+      throw new Error("TikTok does not support mixing video and images in one post");
+    }
+    if (media.length > 1 && media.every((m) => mediaExtFromUrlOrKey3(m.path) === "mp4")) {
+      throw new Error("TikTok requires exactly one MP4 video");
+    }
+    throw new Error(`TikTok media type is not supported (extensions: ${exts || "unknown"})`);
+  }
+  if (kind === "video") {
+    const ext = mediaExtFromUrlOrKey3(media[0].path);
+    if (ext !== "mp4") {
+      throw new Error("TikTok requires an MP4 video attachment");
+    }
+  } else {
+    for (const item of media) {
+      const ext = mediaExtFromUrlOrKey3(item.path);
+      if (!IMAGE_EXTENSIONS.has(ext)) {
+        throw new Error("TikTok photo posts require JPEG, PNG, or WEBP images");
+      }
+    }
+    if (media.length > 35) {
+      throw new Error("TikTok photo posts support at most 35 images");
+    }
+  }
+  return {
+    kind,
+    urls: media.map((m) => resolveTiktokPublicMediaUrl(m.path))
+  };
+}
+var IMAGE_EXTENSIONS, VIDEO_EXTENSIONS;
+var init_tiktokPublishValidation = __esm({
+  "integrations/providers/tiktok/tiktokPublishValidation.ts"() {
+    init_MediaRepository();
+    IMAGE_EXTENSIONS = /* @__PURE__ */ new Set(["jpg", "jpeg", "png", "webp"]);
+    VIDEO_EXTENSIONS = /* @__PURE__ */ new Set(["mp4"]);
+  }
+});
+
+// integrations/providers/linkedin/linkedinSettings.ts
+function isPlainObject6(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function readBoolean(source, key) {
+  const value = source[key];
+  if (value === true || value === "true") return true;
+  if (value === false || value === "false") return false;
+  return void 0;
+}
+function readString(source, key) {
+  const value = source[key];
+  if (typeof value === "string" && value.trim()) return value.trim();
+  return void 0;
+}
+function resolveLinkedInSettings(settings) {
+  if (!isPlainObject6(settings)) return {};
+  const out = {};
+  const readFrom = (source) => {
+    const carousel = readBoolean(source, "post_as_images_carousel") ?? readBoolean(source, "postAsImagesCarousel");
+    if (carousel !== void 0) out.post_as_images_carousel = carousel;
+    const carouselName = readString(source, "carousel_name") ?? readString(source, "carouselName");
+    if (carouselName) out.carousel_name = carouselName;
+  };
+  readFrom(settings);
+  const providerSettings = settings.providerSettings;
+  if (isPlainObject6(providerSettings)) {
+    readFrom(providerSettings);
+    const linkedin = providerSettings.linkedin;
+    if (isPlainObject6(linkedin)) {
+      readFrom(linkedin);
+    }
+  }
+  const linkedinRoot = settings.linkedin;
+  if (isPlainObject6(linkedinRoot)) {
+    readFrom(linkedinRoot);
+  }
+  return out;
+}
+var init_linkedinSettings = __esm({
+  "integrations/providers/linkedin/linkedinSettings.ts"() {
+  }
+});
+
+// integrations/providers/linkedin/linkedinUrn.ts
+function normalizeLinkedInPostUrnForSocialAction(postUrn) {
+  const trimmed = postUrn.trim();
+  if (/^urn:li:(share|ugcPost):/.test(trimmed)) return trimmed;
+  const activityMatch = trimmed.match(/^urn:li:activity:(\d+)$/);
+  if (activityMatch?.[1]) return `urn:li:share:${activityMatch[1]}`;
+  return trimmed;
+}
+function linkedInActivityUrnFromPostUrn(postUrn) {
+  const normalized = normalizeLinkedInPostUrnForSocialAction(postUrn);
+  const match = normalized.match(/^urn:li:(?:share|ugcPost|activity):(\d+)$/);
+  if (match?.[1]) return `urn:li:activity:${match[1]}`;
+  return normalized;
+}
+function encodeLinkedInUrnForRestPath(urn) {
+  return encodeURIComponent(urn.trim());
+}
+function linkedInReshareParentCandidates(postUrn) {
+  const normalized = normalizeLinkedInPostUrnForSocialAction(postUrn);
+  const match = normalized.match(/^urn:li:(?:share|ugcPost):(\d+)$/);
+  if (!match?.[1]) return [normalized];
+  const id = match[1];
+  const share = `urn:li:share:${id}`;
+  const ugcPost = `urn:li:ugcPost:${id}`;
+  if (normalized === share) return [share, ugcPost];
+  if (normalized === ugcPost) return [ugcPost, share];
+  return [normalized];
+}
+function linkedInRestSocialActionCommentsUrl(postUrn) {
+  const pathUrn = normalizeLinkedInPostUrnForSocialAction(postUrn);
+  return `https://api.linkedin.com/rest/socialActions/${encodeLinkedInUrnForRestPath(pathUrn)}/comments`;
+}
+var init_linkedinUrn = __esm({
+  "integrations/providers/linkedin/linkedinUrn.ts"() {
+  }
+});
+
+// integrations/providers/linkedin/linkedinPublish.ts
+function extractMedia3(settings) {
+  if (!settings || typeof settings !== "object") return [];
+  const media = settings.media;
+  if (Array.isArray(media)) {
+    return media.filter((m) => !!m && typeof m.path === "string" && m.path.length > 0);
+  }
+  const items = media?.items;
+  if (Array.isArray(items)) {
+    return items.filter((m) => !!m && typeof m.path === "string" && m.path.length > 0);
+  }
+  return [];
+}
+function resolvePublicMediaUrl4(path7) {
+  const raw = path7.trim();
+  if (!raw) throw new Error("Media path is empty");
+  if (raw.startsWith("http://") || raw.startsWith("https://")) return raw;
+  const url = publicUrlForObjectKey(raw);
+  if (!url) {
+    throw new Error(
+      "Cannot build a public media URL for LinkedIn (set STORAGE_R2_PUBLIC_BASE_URL for R2, or use full https:// URLs)"
+    );
+  }
+  return url;
+}
+function isMp4Path3(path7) {
+  return path7.toLowerCase().includes(".mp4") || path7.toLowerCase().includes("mp4");
+}
+async function loadMediaBuffer(path7) {
+  const resolved = path7.startsWith("http://") || path7.startsWith("https://") ? path7 : resolvePublicMediaUrl4(path7);
+  if (resolved.startsWith("http://") || resolved.startsWith("https://")) {
+    const res = await fetch(resolved);
+    if (!res.ok) {
+      throw new Error(`Failed to download media for LinkedIn (HTTP ${res.status})`);
+    }
+    return Buffer.from(await res.arrayBuffer());
+  }
+  const upload4 = UploadFactory.createStorage(storageR2Repository);
+  const { buffer } = await upload4.downloadObject(path7);
+  return buffer;
+}
+function fixLinkedInCommentary(text) {
+  const pattern = /@\[.+?]\(urn:li:organization.+?\)/g;
+  const matches = text.match(pattern) ?? [];
+  const splitAll = text.split(pattern);
+  const splitTextReformat = splitAll.map(
+    (p) => p.replace(/\\/g, "\\\\").replace(/</g, "\\<").replace(/>/g, "\\>").replace(/#/g, "\\#").replace(/~/g, "\\~").replace(/_/g, "\\_").replace(/\|/g, "\\|").replace(/\[/g, "\\[").replace(/]/g, "\\]").replace(/\*/g, "\\*").replace(/\(/g, "\\(").replace(/\)/g, "\\)").replace(/\{/g, "\\{").replace(/}/g, "\\}").replace(/@/g, "\\@")
+  );
+  const connectAll = splitTextReformat.reduce((all, current) => {
+    const match = matches.shift();
+    all.push(current);
+    if (match) all.push(match);
+    return all;
+  }, []);
+  return connectAll.join("");
+}
+function buildPostContent(isPdf, mediaIds, pdfTitle) {
+  if (mediaIds.length === 0) return {};
+  if (mediaIds.length === 1) {
+    return {
+      content: {
+        media: {
+          ...isPdf ? { title: pdfTitle || "slides" } : {},
+          id: mediaIds[0]
+        }
+      }
+    };
+  }
+  return {
+    content: {
+      multiImage: {
+        images: mediaIds.map((id) => ({ id }))
+      }
+    }
+  };
+}
+async function uploadLinkedInMedia(accessToken2, personOrOrgId, mediaPath, mediaBuffer, authorType) {
+  const isVideo = isMp4Path3(mediaPath);
+  const isPdf = mediaPath.toLowerCase().includes(".pdf");
+  const endpoint = isVideo ? "videos" : isPdf ? "documents" : "images";
+  const owner = authorType === "personal" ? `urn:li:person:${personOrOrgId}` : `urn:li:organization:${personOrOrgId}`;
+  const initRes = await fetch(`https://api.linkedin.com/rest/${endpoint}?action=initializeUpload`, {
+    method: "POST",
+    headers: {
+      ...linkedinRestHeaders(accessToken2),
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      initializeUploadRequest: {
+        owner,
+        ...isVideo ? {
+          fileSizeBytes: mediaBuffer.length,
+          uploadCaptions: false,
+          uploadThumbnail: false
+        } : {}
+      }
+    })
+  });
+  const initJson = await initRes.json();
+  if (!initRes.ok) {
+    throw new Error(initJson.message ?? `LinkedIn ${endpoint} initializeUpload failed (HTTP ${initRes.status})`);
+  }
+  const value = initJson.value ?? {};
+  const sendUrlRequest = value.uploadInstructions?.[0]?.uploadUrl ?? value.uploadUrl;
+  const finalOutput = value.video ?? value.image ?? value.document;
+  if (!sendUrlRequest || !finalOutput) {
+    throw new Error(`LinkedIn ${endpoint} initializeUpload returned an incomplete payload`);
+  }
+  const etags = [];
+  for (let i = 0; i < mediaBuffer.length; i += CHUNK_BYTES) {
+    const chunk = mediaBuffer.subarray(i, i + CHUNK_BYTES);
+    const uploadRes = await fetch(sendUrlRequest, {
+      method: "PUT",
+      headers: {
+        ...linkedinRestHeaders(accessToken2),
+        ...isVideo ? { "Content-Type": "application/octet-stream" } : isPdf ? { "Content-Type": "application/pdf" } : {}
+      },
+      body: new Uint8Array(chunk)
+    });
+    const etag = uploadRes.headers.get("etag");
+    if (etag) etags.push(etag);
+  }
+  if (isVideo) {
+    const finalizeRes = await fetch("https://api.linkedin.com/rest/videos?action=finalizeUpload", {
+      method: "POST",
+      headers: {
+        ...linkedinRestHeaders(accessToken2),
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        finalizeUploadRequest: {
+          video: value.video,
+          uploadToken: "",
+          uploadedPartIds: etags
+        }
+      })
+    });
+    if (!finalizeRes.ok) {
+      const finalizeJson = await finalizeRes.json().catch(() => ({}));
+      throw new Error(finalizeJson.message ?? "LinkedIn video finalizeUpload failed");
+    }
+  }
+  return finalOutput;
+}
+async function prepareMediaBuffer(mediaPath) {
+  if (isMp4Path3(mediaPath)) {
+    return loadMediaBuffer(mediaPath);
+  }
+  const sharp = (await import('sharp')).default;
+  const raw = await loadMediaBuffer(mediaPath);
+  const ext = mediaExtFromUrlOrKey3(mediaPath);
+  return sharp(raw, { animated: ext === "gif" }).jpeg().resize({ width: 1e3 }).toBuffer();
+}
+async function convertImagesToPdfCarousel(media) {
+  const sharp = (await import('sharp')).default;
+  const imageToPDF = (await import('image-to-pdf')).default;
+  const images = await Promise.all(
+    media.map(async (item) => {
+      const raw = await loadMediaBuffer(item.path);
+      const image = sharp(raw, { animated: false }).jpeg();
+      const { width, height } = await image.metadata();
+      const buffer = await image.toBuffer();
+      return { buffer, width: width ?? 0, height: height ?? 0 };
+    })
+  );
+  const largest = images.reduce(
+    (max, img) => img.width * img.height > max.width * max.height ? img : max
+  );
+  const pdfStream = imageToPDF(
+    images.map((img) => img.buffer),
+    [largest.width, largest.height]
+  );
+  const chunks = [];
+  for await (const chunk of pdfStream) {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  }
+  return Buffer.concat(chunks);
+}
+async function processMediaForPost(postDetails, accessToken2, authorId, authorType) {
+  const settings = resolveLinkedInSettings(postDetails.settings);
+  let media = extractMedia3(postDetails.settings);
+  if (settings.post_as_images_carousel) {
+    if (media.length >= 2) {
+      const pdfBuffer = await convertImagesToPdfCarousel(media);
+      return [
+        await uploadLinkedInMedia(accessToken2, authorId, "carousel.pdf", pdfBuffer, authorType)
+      ];
+    }
+  }
+  const uploaded = [];
+  for (const item of media) {
+    const buffer = await prepareMediaBuffer(item.path);
+    uploaded.push(await uploadLinkedInMedia(accessToken2, authorId, item.path, buffer, authorType));
+  }
+  return uploaded;
+}
+function createLinkedInPostPayload(authorId, authorType, message, mediaIds, isPdf, pdfTitle) {
+  const author = authorType === "personal" ? `urn:li:person:${authorId}` : `urn:li:organization:${authorId}`;
+  return {
+    author,
+    commentary: fixLinkedInCommentary(message),
+    visibility: "PUBLIC",
+    distribution: {
+      feedDistribution: "MAIN_FEED",
+      targetEntities: [],
+      thirdPartyDistributionChannels: []
+    },
+    ...buildPostContent(isPdf, mediaIds, pdfTitle),
+    lifecycleState: "PUBLISHED",
+    isReshareDisabledByAuthor: false
+  };
+}
+async function publishLinkedInPost(authorId, accessToken2, postDetails, authorType) {
+  const message = stripComposerBodyForEditor("normal", postDetails.message ?? "");
+  const settings = resolveLinkedInSettings(postDetails.settings);
+  const mediaIds = await processMediaForPost(postDetails, accessToken2, authorId, authorType);
+  const isPdf = Boolean(settings.post_as_images_carousel && mediaIds.length === 1);
+  const pdfTitle = isPdf ? settings.carousel_name || "slides" : void 0;
+  const payload = createLinkedInPostPayload(
+    authorId,
+    authorType,
+    message,
+    mediaIds,
+    isPdf,
+    pdfTitle
+  );
+  const res = await fetch("https://api.linkedin.com/rest/posts", {
+    method: "POST",
+    headers: {
+      ...linkedinRestHeaders(accessToken2),
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(payload)
+  });
+  if (res.status !== 201 && res.status !== 200) {
+    const errJson = await res.json().catch(() => ({}));
+    throw new Error(errJson.message ?? `LinkedIn post failed (HTTP ${res.status})`);
+  }
+  const postId = res.headers.get("x-restli-id") ?? "";
+  return {
+    id: postDetails.id,
+    postId,
+    status: "posted",
+    releaseURL: `https://www.linkedin.com/feed/update/${postId}`
+  };
+}
+async function publishLinkedInComment(authorId, accessToken2, parentPostId, postDetails, authorType) {
+  const message = stripComposerBodyForEditor("normal", postDetails.message ?? "");
+  const actor = authorType === "personal" ? `urn:li:person:${authorId}` : `urn:li:organization:${authorId}`;
+  const pathUrn = normalizeLinkedInPostUrnForSocialAction(parentPostId);
+  const objectUrn = linkedInActivityUrnFromPostUrn(pathUrn);
+  const res = await fetch(linkedInRestSocialActionCommentsUrl(pathUrn), {
+    method: "POST",
+    headers: {
+      ...linkedinRestHeaders(accessToken2),
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      actor,
+      object: objectUrn,
+      message: { text: fixLinkedInCommentary(message) }
+    })
+  });
+  if (res.status !== 201 && res.status !== 200) {
+    const errJson = await res.json().catch(() => ({}));
+    throw new Error(errJson.message ?? `LinkedIn comment failed (HTTP ${res.status})`);
+  }
+  const commentId = res.headers.get("x-restli-id") ?? "";
+  return {
+    id: postDetails.id,
+    postId: commentId,
+    status: "posted",
+    releaseURL: commentId ? `https://www.linkedin.com/embed/feed/update/${commentId}` : `https://www.linkedin.com/feed/update/${pathUrn}`
+  };
+}
+var CHUNK_BYTES;
+var init_linkedinPublish = __esm({
+  "integrations/providers/linkedin/linkedinPublish.ts"() {
+    init_upload_factory();
+    init_MediaRepository();
+    init_repositories();
+    init_stripComposerBodyForEditor();
+    init_tiktokPublishValidation();
+    init_linkedinSettings();
+    init_linkedinCommon();
+    init_linkedinUrn();
+    CHUNK_BYTES = 2 * 1024 * 1024;
+  }
+});
+
+// integrations/providers/linkedin/linkedinPlugs.ts
+function sleepMs4(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+async function fetchLinkedInPostLikes(accessToken2, postId) {
+  const res = await fetch(
+    `https://api.linkedin.com/v2/socialActions/${encodeURIComponent(postId)}`,
+    {
+      method: "GET",
+      headers: linkedinRestHeaders(accessToken2)
+    }
+  );
+  const json = await res.json();
+  if (!res.ok) {
+    throw new Error(json.message ?? `LinkedIn likes lookup failed (HTTP ${res.status})`);
+  }
+  return Number(json.likesSummary?.totalLikes ?? 0);
+}
+async function linkedInResharePost(integration, postId, authorType) {
+  const author = authorType === "personal" ? `urn:li:person:${integration.internal_id}` : `urn:li:organization:${integration.internal_id}`;
+  const parentCandidates = linkedInReshareParentCandidates(postId);
+  let lastError = null;
+  for (const parent of parentCandidates) {
+    const res = await fetch("https://api.linkedin.com/rest/posts", {
+      method: "POST",
+      headers: {
+        ...linkedinRestHeaders(integration.token),
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        author,
+        commentary: "",
+        visibility: "PUBLIC",
+        distribution: {
+          feedDistribution: "MAIN_FEED",
+          targetEntities: [],
+          thirdPartyDistributionChannels: []
+        },
+        lifecycleState: "PUBLISHED",
+        isReshareDisabledByAuthor: false,
+        reshareContext: {
+          parent
+        }
+      })
+    });
+    if (res.ok) return;
+    const errJson = await res.json().catch(() => ({}));
+    lastError = new Error(errJson.message ?? `LinkedIn reshare failed (HTTP ${res.status})`);
+  }
+  throw lastError ?? new Error("LinkedIn reshare failed");
+}
+async function runLinkedInAddCommentPlug(acting, postId, information, authorType) {
+  const comment = typeof information.comment === "string" ? information.comment.trim() : "";
+  if (!comment.length) return;
+  await publishLinkedInComment(
+    acting.internal_id,
+    acting.token,
+    postId,
+    { id: makeId(10), message: comment},
+    authorType
+  );
+}
+async function runLinkedInAutoPlugPost(integration, postId, fields, authorType) {
+  const threshold = Number(fields.likesAmount);
+  if (!Number.isFinite(threshold) || threshold < 0) return false;
+  const totalLikes = await fetchLinkedInPostLikes(integration.token, postId);
+  if (totalLikes < threshold) return false;
+  await sleepMs4(2e3);
+  const text = fixLinkedInCommentary(stripComposerBodyForEditor("normal", fields.post ?? ""));
+  if (text.length < 3) return false;
+  const actor = `urn:li:organization:${integration.internal_id}`;
+  const pathUrn = normalizeLinkedInPostUrnForSocialAction(postId);
+  const objectUrn = linkedInActivityUrnFromPostUrn(pathUrn);
+  const res = await fetch(linkedInRestSocialActionCommentsUrl(pathUrn), {
+    method: "POST",
+    headers: {
+      ...linkedinRestHeaders(integration.token),
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      actor,
+      object: objectUrn,
+      message: { text }
+    })
+  });
+  if (res.status !== 201 && res.status !== 200) {
+    const json = await res.json().catch(() => ({}));
+    throw new Error(json.message ?? `LinkedIn auto plug comment failed (HTTP ${res.status})`);
+  }
+  return true;
+}
+var LINKEDIN_INTERNAL_PLUG_CATALOG, LINKEDIN_PAGE_GLOBAL_PLUG_CATALOG;
+var init_linkedinPlugs = __esm({
+  "integrations/providers/linkedin/linkedinPlugs.ts"() {
+    init_makeId();
+    init_linkedinPublish();
+    init_linkedinCommon();
+    init_linkedinUrn();
+    init_stripComposerBodyForEditor();
+    LINKEDIN_INTERNAL_PLUG_CATALOG = [
+      {
+        identifier: "linkedin-add-comment",
+        methodName: "addComment",
+        title: "Add comments by a different account",
+        description: "Choose other LinkedIn channels to comment on this post after it goes live.",
+        pickIntegration: ["linkedin", "linkedin-page"],
+        fields: [
+          {
+            name: "comment",
+            description: "The comment to add to the post",
+            type: "textarea",
+            placeholder: "Enter your comment here"
+          }
+        ]
+      },
+      {
+        identifier: "linkedin-repost-post-users",
+        methodName: "repostPostUsers",
+        title: "Add re-posters",
+        description: "Choose other LinkedIn channels to reshare this post.",
+        pickIntegration: ["linkedin", "linkedin-page"],
+        fields: []
+      }
+    ];
+    LINKEDIN_PAGE_GLOBAL_PLUG_CATALOG = [
+      {
+        methodName: "autoRepostPost",
+        identifier: "linkedin-page-auto-repost",
+        title: "Auto repost posts",
+        description: "When a post reaches a certain number of likes, reshare it to increase engagement (runs up to 3 times, every 6 hours).",
+        runEveryMilliseconds: 216e5,
+        totalRuns: 3,
+        fields: [
+          {
+            name: "likesAmount",
+            description: "The number of likes required to trigger the repost",
+            type: "number",
+            placeholder: "Amount of likes",
+            validation: "/^\\d+$/"
+          }
+        ]
+      },
+      {
+        methodName: "autoPlugPost",
+        identifier: "linkedin-page-auto-plug",
+        title: "Auto plug post",
+        description: "When a post reaches a certain number of likes, add a comment from this Page to promote it.",
+        runEveryMilliseconds: 216e5,
+        totalRuns: 3,
+        fields: [
+          {
+            name: "likesAmount",
+            description: "The number of likes required to trigger the comment",
+            type: "number",
+            placeholder: "Amount of likes",
+            validation: "/^\\d+$/"
+          },
+          {
+            name: "post",
+            description: "Message content for the promotional comment",
+            type: "richtext",
+            placeholder: "Post to plug",
+            validation: "/^[\\s\\S]{3,}$/g"
+          }
+        ]
+      }
+    ];
+  }
+});
+
+// integrations/providers/linkedin/linkedinProvider.ts
+var LinkedInProvider;
+var init_linkedinProvider = __esm({
+  "integrations/providers/linkedin/linkedinProvider.ts"() {
+    init_AppError();
+    init_makeId();
+    init_linkedinCommon();
+    init_linkedinPlugs();
+    init_linkedinPublish();
+    LinkedInProvider = class {
+      identifier = "linkedin";
+      name = "LinkedIn";
+      editor = "normal";
+      isBetweenSteps = false;
+      refreshWait = true;
+      refreshCron = true;
+      oneTimeToken = true;
+      toolTip = "Personal LinkedIn profile \u2014 one OAuth step (no company Page)";
+      scopes = [...LINKEDIN_SCOPES];
+      rules = "LinkedIn posts support up to 3,000 characters, images, a single MP4 video, or a document carousel (2+ images converted to PDF). Follow-up comments are text-only. Video posts allow one attachment.";
+      maxLength(_additionalSettings) {
+        return 3e3;
+      }
+      validateCreatePost(_input) {
+        return null;
+      }
+      internalPlugCatalog() {
+        return LINKEDIN_INTERNAL_PLUG_CATALOG;
+      }
+      tools() {
+        return [
+          {
+            methodName: "company",
+            description: "Resolve a linkedin.com/company/{vanity} URL to an organization mention tag.",
+            dataSchema: {
+              type: "object",
+              properties: { url: { type: "string" } },
+              required: ["url"]
+            }
+          }
+        ];
+      }
+      async company(token, data, _internalId, _integration) {
+        const url = typeof data.url === "string" ? data.url.trim() : "";
+        const match = url.match(/^https?:\/\/(?:www\.)?linkedin\.com\/company\/([^/]+)\/?$/i);
+        if (!match?.[1]) {
+          throw new Error("Invalid LinkedIn company URL");
+        }
+        const res = await fetch(
+          `https://api.linkedin.com/v2/organizations?q=vanityName&vanityName=${encodeURIComponent(match[1])}`,
+          { headers: linkedinRestHeaders(token) }
+        );
+        const json = await res.json();
+        if (!res.ok || !json.elements?.length) {
+          throw new Error(json.message ?? "Company not found");
+        }
+        const org = json.elements[0];
+        const name = org.localizedName ?? String(org.id);
+        return {
+          options: {
+            label: name,
+            value: `@[${name}](urn:li:organization:${org.id})`
+          }
+        };
+      }
+      /**
+       * Cross-account internal plug: comment from another connected LinkedIn channel.
+       */
+      async addComment(acting, _original, postId, information, authorType = "personal") {
+        await runLinkedInAddCommentPlug(acting, postId, information, authorType);
+      }
+      /**
+       * Cross-account internal plug: reshare from another connected LinkedIn channel.
+       */
+      async repostPostUsers(acting, _original, postId, _information, authorType = "personal") {
+        await linkedInResharePost(acting, postId, authorType);
+      }
+      async generateAuthUrl() {
+        const { clientId } = linkedinOAuth();
+        if (!clientId) {
+          throw new AppError(
+            "LinkedIn OAuth is not configured. Set LINKEDIN_CLIENT_ID and LINKEDIN_CLIENT_SECRET.",
+            503
+          );
+        }
+        const state = makeId(6);
+        const codeVerifier = makeId(30);
+        const url = `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=${encodeURIComponent(clientId)}&prompt=none&redirect_uri=${encodeURIComponent(linkedinRedirectUri("linkedin"))}&state=${encodeURIComponent(state)}&scope=${encodeURIComponent(this.scopes.join(" "))}`;
+        return { url, codeVerifier, state };
+      }
+      async authenticate(params) {
+        const { clientId, clientSecret } = linkedinOAuth();
+        if (!clientId || !clientSecret) {
+          throw new AppError("LinkedIn OAuth is not configured.", 503);
+        }
+        const body = new URLSearchParams();
+        body.append("grant_type", "authorization_code");
+        body.append("code", params.code);
+        body.append("redirect_uri", linkedinRedirectUri("linkedin"));
+        body.append("client_id", clientId);
+        body.append("client_secret", clientSecret);
+        const tokenRes = await fetch("https://www.linkedin.com/oauth/v2/accessToken", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body
+        });
+        const tokenJson = await tokenRes.json();
+        if (!tokenJson.access_token) {
+          throw new Error(tokenJson.error_description ?? "LinkedIn token exchange failed");
+        }
+        checkLinkedInScopes(this.scopes, tokenJson.scope);
+        const profile = await this.fetchLinkedInProfile(tokenJson.access_token);
+        return {
+          id: profile.id,
+          name: profile.name,
+          accessToken: tokenJson.access_token,
+          refreshToken: tokenJson.refresh_token,
+          expiresIn: tokenJson.expires_in,
+          picture: profile.picture,
+          username: profile.username
+        };
+      }
+      async refreshToken(refresh_token) {
+        const { clientId, clientSecret } = linkedinOAuth();
+        if (!clientId || !clientSecret) {
+          throw new AppError("LinkedIn OAuth is not configured.", 503);
+        }
+        const tokenRes = await fetch("https://www.linkedin.com/oauth/v2/accessToken", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            grant_type: "refresh_token",
+            refresh_token,
+            client_id: clientId,
+            client_secret: clientSecret
+          })
+        });
+        const tokenJson = await tokenRes.json();
+        if (!tokenJson.access_token) {
+          throw new Error(tokenJson.error_description ?? "LinkedIn token refresh failed");
+        }
+        const profile = await this.fetchLinkedInProfile(tokenJson.access_token);
+        return {
+          id: profile.id,
+          name: profile.name,
+          accessToken: tokenJson.access_token,
+          refreshToken: tokenJson.refresh_token ?? refresh_token,
+          expiresIn: tokenJson.expires_in,
+          picture: profile.picture,
+          username: profile.username
+        };
+      }
+      async fetchLinkedInProfile(accessToken2) {
+        const [userinfoRes, meRes] = await Promise.all([
+          fetch("https://api.linkedin.com/v2/userinfo", {
+            headers: { Authorization: `Bearer ${accessToken2}` }
+          }),
+          fetch("https://api.linkedin.com/v2/me", {
+            headers: { Authorization: `Bearer ${accessToken2}` }
+          })
+        ]);
+        const userinfo = await userinfoRes.json();
+        const me = await meRes.json();
+        return {
+          id: String(userinfo.sub ?? ""),
+          name: userinfo.name ?? "",
+          picture: userinfo.picture ?? "",
+          username: me.vanityName ?? ""
+        };
+      }
+      async post(id, accessToken2, postDetails, _integration) {
+        if (!postDetails.length) return [];
+        const result = await publishLinkedInPost(id, accessToken2, postDetails[0], "personal");
+        return [result];
+      }
+      async comment(id, postId, _lastCommentId, accessToken2, postDetails, _integration) {
+        if (!postDetails.length) return [];
+        const result = await publishLinkedInComment(id, accessToken2, postId, postDetails[0], "personal");
+        return [result];
+      }
+      async mention(token, data, _id, _integration) {
+        const res = await fetch(
+          `https://api.linkedin.com/v2/organizations?q=vanityName&vanityName=${encodeURIComponent(data.query)}&projection=(elements*(id,localizedName,logoV2(original~:playableStreams)))`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "X-Restli-Protocol-Version": "2.0.0",
+              "LinkedIn-Version": "202601",
+              "Content-Type": "application/json"
+            }
+          }
+        );
+        const json = await res.json();
+        const elements = json.elements ?? [];
+        if (!elements.length) return { none: true };
+        return elements.map((p) => ({
+          id: String(p.id),
+          label: p.localizedName ?? String(p.id),
+          image: p.logoV2?.["original~"]?.elements?.[0]?.identifiers?.[0]?.identifier ?? ""
+        }));
+      }
+      mentionFormat(idOrHandle, name) {
+        return `@[${name.replace("@", "")}](urn:li:organization:${idOrHandle})`;
+      }
+    };
+  }
+});
+
+// integrations/providers/linkedin/linkedinPageProvider.ts
+var LinkedInPageProvider;
+var init_linkedinPageProvider = __esm({
+  "integrations/providers/linkedin/linkedinPageProvider.ts"() {
+    init_AppError();
+    init_makeId();
+    init_linkedinAnalytics();
+    init_linkedinPlugs();
+    init_linkedinCommon();
+    init_linkedinPublish();
+    init_linkedinProvider();
+    LinkedInPageProvider = class extends LinkedInProvider {
+      identifier = "linkedin-page";
+      name = "LinkedIn Page";
+      isBetweenSteps = true;
+      toolTip = "Company Page you administer \u2014 Page picker, document carousels, and analytics";
+      globalPlugCatalog() {
+        return LINKEDIN_PAGE_GLOBAL_PLUG_CATALOG;
+      }
+      async addComment(acting, original, postId, information) {
+        return super.addComment(acting, original, postId, information, "company");
+      }
+      async repostPostUsers(acting, original, postId, information) {
+        return super.repostPostUsers(acting, original, postId, information, "company");
+      }
+      async autoRepostPost(integration, postId, fields) {
+        const threshold = Number(fields.likesAmount);
+        if (!Number.isFinite(threshold) || threshold < 0) return false;
+        const totalLikes = await fetchLinkedInPostLikes(integration.token, postId);
+        if (totalLikes < threshold) return false;
+        await linkedInResharePost(integration, postId, "company");
+        return true;
+      }
+      async autoPlugPost(integration, postId, fields) {
+        return runLinkedInAutoPlugPost(integration, postId, fields);
+      }
+      async generateAuthUrl() {
+        const { clientId } = linkedinOAuth();
+        if (!clientId) {
+          throw new AppError(
+            "LinkedIn OAuth is not configured. Set LINKEDIN_CLIENT_ID and LINKEDIN_CLIENT_SECRET.",
+            503
+          );
+        }
+        const state = makeId(6);
+        const codeVerifier = makeId(30);
+        const url = `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=${encodeURIComponent(clientId)}&prompt=none&redirect_uri=${encodeURIComponent(linkedinRedirectUri("linkedin-page"))}&state=${encodeURIComponent(state)}&scope=${encodeURIComponent(this.scopes.join(" "))}`;
+        return { url, codeVerifier, state };
+      }
+      async authenticate(params) {
+        const { clientId, clientSecret } = linkedinOAuth();
+        if (!clientId || !clientSecret) {
+          throw new AppError("LinkedIn OAuth is not configured.", 503);
+        }
+        const body = new URLSearchParams();
+        body.append("grant_type", "authorization_code");
+        body.append("code", params.code);
+        body.append("redirect_uri", linkedinRedirectUri("linkedin-page"));
+        body.append("client_id", clientId);
+        body.append("client_secret", clientSecret);
+        const tokenRes = await fetch("https://www.linkedin.com/oauth/v2/accessToken", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body
+        });
+        const tokenJson = await tokenRes.json();
+        if (!tokenJson.access_token) {
+          throw new Error(tokenJson.error_description ?? "LinkedIn token exchange failed");
+        }
+        checkLinkedInScopes(this.scopes, tokenJson.scope);
+        const profile = await this.fetchLinkedInProfile(tokenJson.access_token);
+        return {
+          id: `p_${profile.id}`,
+          name: profile.name,
+          accessToken: tokenJson.access_token,
+          refreshToken: tokenJson.refresh_token,
+          expiresIn: tokenJson.expires_in,
+          picture: profile.picture,
+          username: profile.username
+        };
+      }
+      async pages(accessToken2) {
+        const rows = await this.listAdminOrganizations(accessToken2);
+        return rows.map((row) => ({
+          id: row.id,
+          name: row.name,
+          username: row.username,
+          pictureUrl: row.picture ?? ""
+        }));
+      }
+      async listAdminOrganizations(accessToken2) {
+        const res = await fetch(
+          "https://api.linkedin.com/v2/organizationalEntityAcls?q=roleAssignee&role=ADMINISTRATOR&projection=(elements*(organizationalTarget~(localizedName,vanityName,logoV2(original~:playableStreams))))",
+          { headers: linkedinRestHeaders(accessToken2) }
+        );
+        const json = await res.json();
+        if (!res.ok) {
+          throw new Error(json.message ?? "Could not list LinkedIn Pages");
+        }
+        return (json.elements ?? []).map((e) => {
+          const target = e.organizationalTarget ?? "";
+          const id = target.split(":").pop() ?? "";
+          const meta = e["organizationalTarget~"];
+          return {
+            id,
+            name: meta?.localizedName ?? id,
+            username: meta?.vanityName,
+            picture: meta?.logoV2?.["original~"]?.elements?.[0]?.identifiers?.[0]?.identifier
+          };
+        });
+      }
+      async fetchPageInformation(accessToken2, data) {
+        const pageId = resolveLinkedInPageIdFromPayload(data);
+        const res = await fetch(
+          `https://api.linkedin.com/v2/organizations/${pageId}?projection=(id,localizedName,vanityName,logoV2(original~:playableStreams))`,
+          { headers: { Authorization: `Bearer ${accessToken2}` } }
+        );
+        const org = await res.json();
+        if (!res.ok || org.id == null) {
+          throw new Error(org.message ?? "Could not load LinkedIn Page");
+        }
+        return {
+          id: String(org.id),
+          name: org.localizedName ?? String(org.id),
+          access_token: accessToken2,
+          picture: org.logoV2?.["original~"]?.elements?.[0]?.identifiers?.[0]?.identifier ?? "",
+          username: org.vanityName ?? ""
+        };
+      }
+      async reConnect(_userSub, pageId, accessToken2) {
+        const information = await this.fetchPageInformation(accessToken2, { page: pageId });
+        return {
+          id: information.id,
+          name: information.name,
+          accessToken: information.access_token,
+          picture: information.picture,
+          username: information.username
+        };
+      }
+      async post(id, accessToken2, postDetails, integration) {
+        if (!postDetails.length) return [];
+        const result = await publishLinkedInPost(id, accessToken2, postDetails[0], "company");
+        return [result];
+      }
+      async comment(id, postId, lastCommentId, accessToken2, postDetails, integration) {
+        if (!postDetails.length) return [];
+        const result = await publishLinkedInComment(id, accessToken2, postId, postDetails[0], "company");
+        return [result];
+      }
+      async analytics(id, accessToken2, dateWindowDays) {
+        return fetchLinkedInPageAnalytics(id, accessToken2, dateWindowDays);
+      }
+      async postAnalytics(integrationId, accessToken2, releaseId, fromDateDays) {
+        return fetchLinkedInPostAnalytics(integrationId, accessToken2, releaseId, fromDateDays);
+      }
+    };
+  }
+});
+
+// integrations/providers/tiktok/tiktokApiErrors.ts
+function mapTiktokApiErrorCode(code, fallbackMessage) {
+  const key = (code ?? "").trim();
+  if (key && ERROR_MESSAGES[key]) return ERROR_MESSAGES[key];
+  if (fallbackMessage?.trim()) return fallbackMessage.trim();
+  if (key && key !== "ok") return `TikTok API error: ${key}`;
+  return "TikTok request failed";
+}
+function mapTiktokFailReason(failReason) {
+  const key = (failReason ?? "").trim();
+  if (key && FAIL_REASON_MESSAGES[key]) return FAIL_REASON_MESSAGES[key];
+  if (key) return `TikTok publish failed: ${key}`;
+  return "TikTok publish failed";
+}
+function parseTiktokApiEnvelope(body) {
+  const root = body && typeof body === "object" ? body : {};
+  const data = root.data && typeof root.data === "object" ? root.data : {};
+  const error = root.error && typeof root.error === "object" ? root.error : {};
+  const errorCode = typeof error.code === "string" ? error.code : "";
+  const errorMessage = typeof error.message === "string" ? error.message : "";
+  const ok = errorCode === "" || errorCode === "ok";
+  return { ok, data, errorCode, errorMessage };
+}
+var ERROR_MESSAGES, FAIL_REASON_MESSAGES;
+var init_tiktokApiErrors = __esm({
+  "integrations/providers/tiktok/tiktokApiErrors.ts"() {
+    ERROR_MESSAGES = {
+      invalid_param: "TikTok rejected the post parameters. Check privacy level, media URLs, and caption length.",
+      app_version_check_failed: "TikTok inbox upload requires a newer TikTok app version on the creator device (at least 31.8).",
+      spam_risk_too_many_posts: "This TikTok account has reached the daily API post limit. Try again tomorrow or post from the TikTok app.",
+      spam_risk_user_banned_from_posting: "This TikTok account is banned from posting.",
+      spam_risk_too_many_pending_share: "This TikTok account has too many pending inbox uploads. Complete or clear drafts in TikTok before scheduling more.",
+      reached_active_user_cap: "Your TikTok app has reached its daily active publishing user quota.",
+      unaudited_client_can_only_post_to_private_accounts: "Your TikTok developer app is unaudited \u2014 direct posts require post privacy \u201COnly me\u201D (SELF_ONLY) and your TikTok account set to Private in the TikTok app (Settings \u2192 Privacy). Inbox upload does not require a private account. Submit your app for Content Posting API review to lift this limit.",
+      url_ownership_unverified: "TikTok cannot pull media from this URL. Verify your media domain in the TikTok developer portal (URL properties) and ensure STORAGE_R2_PUBLIC_BASE_URL or /uploads origin matches.",
+      privacy_level_option_mismatch: "The selected privacy level is not allowed for this TikTok account. Reconnect and choose a privacy option returned by TikTok.",
+      access_token_invalid: "TikTok access token expired or is invalid. Reconnect the channel and try again.",
+      scope_not_authorized: "TikTok access token is missing required scopes (video.publish or video.upload). Reconnect and approve all requested permissions.",
+      scope_permission_missed: "TikTok access token is missing required permissions. Reconnect and approve all requested scopes.",
+      rate_limit_exceeded: "TikTok API rate limit exceeded. Wait a minute and try again.",
+      internal_error: "TikTok server error. Try again later.",
+      token_not_authorized_for_specified_publish_id: "TikTok could not verify this publish request for the connected account.",
+      invalid_publish_id: "TikTok publish id was not found. The upload may have expired."
+    };
+    FAIL_REASON_MESSAGES = {
+      file_format_check_failed: "TikTok does not support this media format. Use MP4 for video or JPEG/WEBP for photos.",
+      duration_check_failed: "Video duration does not meet TikTok requirements.",
+      frame_rate_check_failed: "Video frame rate is not supported by TikTok.",
+      picture_size_check_failed: "Image dimensions or size are not supported by TikTok.",
+      internal: "TikTok processing failed. Try again later.",
+      video_pull_failed: "TikTok could not download the video URL. Ensure the file is publicly reachable over HTTPS and the domain is verified.",
+      photo_pull_failed: "TikTok could not download the image URL. Ensure files are publicly reachable over HTTPS and the domain is verified.",
+      publish_cancelled: "TikTok publish was cancelled.",
+      auth_removed: "The TikTok creator removed app access during publishing. Reconnect the channel.",
+      spam_risk_too_many_posts: "This TikTok account has posted too many times via the API in the last 24 hours.",
+      spam_risk_user_banned_from_posting: "This TikTok account is banned from posting.",
+      spam_risk_text: "TikTok flagged the caption text as risky or spammy.",
+      spam_risk: "TikTok flagged this publish request as risky."
+    };
+  }
+});
+
+// integrations/providers/tiktok/tiktokApiClient.ts
+async function parseTiktokHttpJson(res) {
+  try {
+    return await res.json();
+  } catch {
+    throw new Error(`TikTok API returned non-JSON response (HTTP ${res.status})`);
+  }
+}
+function envelopeFromResponse(res, parsed) {
+  const envelope = parseTiktokApiEnvelope(parsed);
+  if (!res.ok && envelope.ok) {
+    return { ...envelope, ok: false, errorCode: envelope.errorCode || `http_${res.status}` };
+  }
+  return envelope;
+}
+async function tiktokApiGet(accessToken2, path7) {
+  const res = await fetch(`${TIKTOK_API}${path7}`, {
+    method: "GET",
+    headers: { Authorization: `Bearer ${accessToken2}` }
+  });
+  const parsed = await parseTiktokHttpJson(res);
+  return envelopeFromResponse(res, parsed);
+}
+async function tiktokApiPost(accessToken2, path7, body) {
+  const res = await fetch(`${TIKTOK_API}${path7}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken2}`,
+      "Content-Type": "application/json; charset=UTF-8"
+    },
+    body: JSON.stringify(body)
+  });
+  const parsed = await parseTiktokHttpJson(res);
+  return envelopeFromResponse(res, parsed);
+}
+var TIKTOK_API;
+var init_tiktokApiClient = __esm({
+  "integrations/providers/tiktok/tiktokApiClient.ts"() {
+    init_tiktokApiErrors();
+    TIKTOK_API = "https://open.tiktokapis.com";
+  }
+});
+
+// integrations/providers/tiktok/resolveTiktokSettings.ts
+function isPlainObject7(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function readPrivacyLevel(source) {
+  const raw = source.privacy_level ?? source.privacyLevel;
+  if (raw === "PUBLIC_TO_EVERYONE" || raw === "MUTUAL_FOLLOW_FRIENDS" || raw === "FOLLOWER_OF_CREATOR" || raw === "SELF_ONLY") {
+    return raw;
+  }
+  return DEFAULT_PRIVACY;
+}
+function readPostingMethod(source) {
+  const raw = source.content_posting_method ?? source.contentPostingMethod;
+  if (raw === "UPLOAD" || raw === "MEDIA_UPLOAD") return "UPLOAD";
+  if (raw === "DIRECT_POST") return "DIRECT_POST";
+  return DEFAULT_POSTING_METHOD;
+}
+function readBool(source, ...keys) {
+  for (const key of keys) {
+    const raw = source[key];
+    if (raw === true || raw === "true" || raw === "yes" || raw === 1 || raw === "1") return true;
+    if (raw === false || raw === "false" || raw === "no" || raw === 0 || raw === "0") return false;
+  }
+  return false;
+}
+function readAllowToggle(source, allowKey, disableKey, defaultAllow) {
+  if (allowKey in source) return readBool(source, allowKey);
+  if (disableKey in source) return !readBool(source, disableKey);
+  return defaultAllow;
+}
+function readTitle(source) {
+  const title = source.title;
+  return typeof title === "string" ? title.trim().slice(0, 90) : "";
+}
+function resolveTiktokSettings(postDetailsSettings, message = "") {
+  const caption = typeof message === "string" ? message.trim() : "";
+  if (!isPlainObject7(postDetailsSettings)) {
+    return {
+      privacy_level: DEFAULT_PRIVACY,
+      content_posting_method: DEFAULT_POSTING_METHOD,
+      title: caption.slice(0, 90),
+      duet: true,
+      stitch: true,
+      comment: true,
+      autoAddMusic: false,
+      brand_content_toggle: false,
+      brand_organic_toggle: false,
+      video_made_with_ai: false
+    };
+  }
+  let source = { ...postDetailsSettings };
+  const providerSettings = postDetailsSettings.providerSettings;
+  if (isPlainObject7(providerSettings)) {
+    const { tiktok: tiktokBucket, ...flatProviderSettings } = providerSettings;
+    source = { ...source, ...flatProviderSettings };
+    if (isPlainObject7(tiktokBucket)) {
+      source = { ...source, ...tiktokBucket };
+    }
+  } else if (isPlainObject7(postDetailsSettings.tiktok)) {
+    source = { ...source, ...postDetailsSettings.tiktok };
+  }
+  const explicitTitle = readTitle(source);
+  return {
+    privacy_level: readPrivacyLevel(source),
+    content_posting_method: readPostingMethod(source),
+    title: explicitTitle || caption.slice(0, 90),
+    duet: readAllowToggle(source, "duet", "disable_duet", true),
+    stitch: readAllowToggle(source, "stitch", "disable_stitch", true),
+    comment: readAllowToggle(source, "comment", "disable_comment", true),
+    autoAddMusic: readBool(source, "autoAddMusic", "auto_add_music"),
+    brand_content_toggle: readBool(source, "brand_content_toggle", "brandContentToggle"),
+    brand_organic_toggle: readBool(source, "brand_organic_toggle", "brandOrganicToggle"),
+    video_made_with_ai: readBool(source, "video_made_with_ai", "videoMadeWithAi")
+  };
+}
+var DEFAULT_PRIVACY, DEFAULT_POSTING_METHOD;
+var init_resolveTiktokSettings = __esm({
+  "integrations/providers/tiktok/resolveTiktokSettings.ts"() {
+    DEFAULT_PRIVACY = "PUBLIC_TO_EVERYONE";
+    DEFAULT_POSTING_METHOD = "DIRECT_POST";
+  }
+});
+
+// integrations/providers/tiktok/tiktokDataPublish.ts
+function tiktokStatusPollMs() {
+  return process.env.JEST_WORKER_ID !== void 0 ? 10 : 1e4;
+}
+function tiktokStatusMaxPolls() {
+  return process.env.JEST_WORKER_ID !== void 0 ? 5 : 360;
+}
+function sleepMs5(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+function buildTiktokVideoPostInfoBody(settings, caption) {
+  const title = (caption || settings.title).trim();
+  return {
+    title,
+    privacy_level: settings.privacy_level,
+    disable_duet: !settings.duet,
+    disable_stitch: !settings.stitch,
+    disable_comment: !settings.comment,
+    brand_content_toggle: settings.brand_content_toggle,
+    brand_organic_toggle: settings.brand_organic_toggle,
+    is_aigc: settings.video_made_with_ai
+  };
+}
+function buildTiktokPhotoPostInfoBody(settings, caption, directPost) {
+  const title = settings.title.trim();
+  const description = caption.trim();
+  const body = {
+    title: title || void 0,
+    description: description || void 0,
+    brand_content_toggle: settings.brand_content_toggle,
+    brand_organic_toggle: settings.brand_organic_toggle
+  };
+  if (directPost) {
+    body.privacy_level = settings.privacy_level;
+    body.disable_comment = !settings.comment;
+    body.auto_add_music = settings.autoAddMusic;
+  }
+  return body;
+}
+function buildTiktokVideoSourceInfoBody(videoUrl) {
+  return {
+    source: "PULL_FROM_URL",
+    video_url: videoUrl
+  };
+}
+function buildTiktokPhotoSourceInfoBody(photoUrls) {
+  return {
+    source: "PULL_FROM_URL",
+    photo_images: photoUrls,
+    photo_cover_index: 0
+  };
+}
+async function pollTiktokPublishStatus(accessToken2, publishId) {
+  const maxPolls = tiktokStatusMaxPolls();
+  for (let i = 0; i < maxPolls; i++) {
+    const envelope = await tiktokApiPost(accessToken2, "/v2/post/publish/status/fetch/", {
+      publish_id: publishId
+    });
+    if (!envelope.ok) {
+      throw new Error(mapTiktokApiErrorCode(envelope.errorCode, envelope.errorMessage));
+    }
+    const status = typeof envelope.data.status === "string" ? envelope.data.status : "";
+    const failReason = typeof envelope.data.fail_reason === "string" ? envelope.data.fail_reason : "";
+    const postIds = envelope.data.publicaly_available_post_id;
+    const firstPostId = Array.isArray(postIds) && postIds.length > 0 && postIds[0] != null ? String(postIds[0]) : "";
+    if (status === "FAILED") {
+      throw new Error(mapTiktokFailReason(failReason));
+    }
+    if (status === "PUBLISH_COMPLETE" || status === "SEND_TO_USER_INBOX") {
+      return { status, postId: firstPostId, failReason };
+    }
+    await sleepMs5(tiktokStatusPollMs());
+  }
+  throw new Error("TikTok publish timed out while waiting for processing to complete");
+}
+function buildTiktokReleaseUrl(username, postId) {
+  if (!postId.trim()) return "";
+  const handle = (username ?? "").replace(/^@/, "").trim();
+  if (handle) {
+    return `https://www.tiktok.com/@${encodeURIComponent(handle)}/video/${encodeURIComponent(postId)}`;
+  }
+  return `https://www.tiktok.com`;
+}
+async function publishTiktokPost(_openId, accessToken2, postDetails, username) {
+  const settings = resolveTiktokSettings(postDetails.settings, postDetails.message ?? "");
+  const media = extractTiktokMediaFromSettings(postDetails.settings);
+  const { kind, urls } = validateTiktokMedia(media);
+  const caption = (postDetails.message ?? "").trim();
+  const isUpload = settings.content_posting_method === "UPLOAD";
+  let initPath;
+  let initBody;
+  if (kind === "video") {
+    const videoUrl = urls[0];
+    if (isUpload) {
+      initPath = "/v2/post/publish/inbox/video/init/";
+      initBody = {
+        source_info: buildTiktokVideoSourceInfoBody(videoUrl)
+      };
+    } else {
+      initPath = "/v2/post/publish/video/init/";
+      initBody = {
+        post_info: buildTiktokVideoPostInfoBody(settings, caption),
+        source_info: buildTiktokVideoSourceInfoBody(videoUrl)
+      };
+    }
+  } else {
+    initPath = "/v2/post/publish/content/init/";
+    initBody = {
+      media_type: "PHOTO",
+      post_mode: isUpload ? "MEDIA_UPLOAD" : "DIRECT_POST",
+      post_info: buildTiktokPhotoPostInfoBody(settings, caption, !isUpload),
+      source_info: buildTiktokPhotoSourceInfoBody(urls)
+    };
+  }
+  const init2 = await tiktokApiPost(accessToken2, initPath, initBody);
+  if (!init2.ok) {
+    throw new Error(mapTiktokApiErrorCode(init2.errorCode, init2.errorMessage));
+  }
+  const publishId = typeof init2.data.publish_id === "string" ? init2.data.publish_id : "";
+  if (!publishId) {
+    throw new Error("TikTok publish init succeeded but no publish_id was returned");
+  }
+  const polled = await pollTiktokPublishStatus(accessToken2, publishId);
+  if (polled.status === "SEND_TO_USER_INBOX") {
+    return {
+      id: postDetails.id,
+      postId: "missing",
+      status: "SEND_TO_USER_INBOX",
+      releaseURL: "https://www.tiktok.com/messages?lang=en"
+    };
+  }
+  const releaseURL = buildTiktokReleaseUrl(username, polled.postId);
+  return {
+    id: postDetails.id,
+    postId: polled.postId || publishId,
+    status: "success",
+    releaseURL
+  };
+}
+var init_tiktokDataPublish = __esm({
+  "integrations/providers/tiktok/tiktokDataPublish.ts"() {
+    init_resolveTiktokSettings();
+    init_tiktokPublishValidation();
+    init_tiktokApiClient();
+    init_tiktokApiErrors();
+  }
+});
+function generateTiktokPkcePair() {
+  const codeVerifier = crypto.randomBytes(48).toString("base64url").slice(0, 64);
+  const codeChallenge = crypto.createHash("sha256").update(codeVerifier).digest("hex");
+  return { codeVerifier, codeChallenge };
+}
+var init_tiktokPkce = __esm({
+  "integrations/providers/tiktok/tiktokPkce.ts"() {
+  }
+});
+function readVideoArray(data) {
+  const videos = data.videos;
+  return Array.isArray(videos) ? videos : [];
+}
+function readListedVideo(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const row = raw;
+  const id = row.id != null ? String(row.id).trim() : "";
+  if (!id) return null;
+  return {
+    id,
+    cover_image_url: typeof row.cover_image_url === "string" ? row.cover_image_url : void 0,
+    title: typeof row.title === "string" ? row.title : void 0
+  };
+}
+function readVideoMetrics(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const row = raw;
+  const id = row.id != null ? String(row.id).trim() : "";
+  if (!id) return null;
+  const num = (key) => {
+    const value = row[key];
+    return typeof value === "number" && Number.isFinite(value) ? value : void 0;
+  };
+  return {
+    id,
+    view_count: num("view_count"),
+    like_count: num("like_count"),
+    comment_count: num("comment_count"),
+    share_count: num("share_count")
+  };
+}
+async function listTiktokVideos(accessToken2, options2) {
+  const envelope = await tiktokApiPost(accessToken2, `/v2/video/list/?fields=${encodeURIComponent(options2.fields)}`, {
+    max_count: options2.maxCount ?? RECENT_VIDEO_LIST_MAX
+  });
+  if (!envelope.ok) return [];
+  const out = [];
+  for (const raw of readVideoArray(envelope.data)) {
+    const video = readListedVideo(raw);
+    if (video) out.push(video);
+  }
+  return out;
+}
+async function queryTiktokVideoMetrics(accessToken2, videoIds) {
+  const ids = [...new Set(videoIds.map((id) => id.trim()).filter(Boolean))];
+  if (!ids.length) return [];
+  const envelope = await tiktokApiPost(
+    accessToken2,
+    "/v2/video/query/?fields=id,like_count,comment_count,share_count,view_count",
+    { filters: { video_ids: ids } }
+  );
+  if (!envelope.ok) return [];
+  const out = [];
+  for (const raw of readVideoArray(envelope.data)) {
+    const metrics = readVideoMetrics(raw);
+    if (metrics) out.push(metrics);
+  }
+  return out;
+}
+async function resolveTiktokPublicVideoId(accessToken2, releaseId) {
+  const trimmed = releaseId.trim();
+  if (!trimmed || trimmed === "missing") return null;
+  if (!trimmed.includes("v_pub")) return trimmed;
+  const envelope = await tiktokApiPost(accessToken2, "/v2/post/publish/status/fetch/", {
+    publish_id: trimmed
+  });
+  if (!envelope.ok) return null;
+  const postIds = envelope.data.publicaly_available_post_id;
+  if (Array.isArray(postIds) && postIds.length > 0 && postIds[0] != null) {
+    return String(postIds[0]);
+  }
+  return null;
+}
+function pushSnapshotMetric(rows, label, total, today) {
+  rows.push({
+    label,
+    percentageChange: 0,
+    data: [{ total: String(total), date: today }]
+  });
+}
+async function appendTiktokRecentVideoEngagement(accessToken2, rows, today) {
+  const listed = await listTiktokVideos(accessToken2, { fields: "id" });
+  if (!listed.length) return;
+  const metrics = await queryTiktokVideoMetrics(
+    accessToken2,
+    listed.map((video) => video.id)
+  );
+  if (!metrics.length) return;
+  let totalViews = 0;
+  let totalLikes = 0;
+  let totalComments = 0;
+  let totalShares = 0;
+  for (const video of metrics) {
+    totalViews += video.view_count ?? 0;
+    totalLikes += video.like_count ?? 0;
+    totalComments += video.comment_count ?? 0;
+    totalShares += video.share_count ?? 0;
+  }
+  pushSnapshotMetric(rows, "Views", totalViews, today);
+  pushSnapshotMetric(rows, "Recent Likes", totalLikes, today);
+  pushSnapshotMetric(rows, "Recent Comments", totalComments, today);
+  pushSnapshotMetric(rows, "Recent Shares", totalShares, today);
+}
+function buildTiktokPostAnalyticsRows(metrics, today) {
+  const rows = [];
+  if (metrics.view_count !== void 0) {
+    pushSnapshotMetric(rows, "Views", metrics.view_count, today);
+  }
+  if (metrics.like_count !== void 0) {
+    pushSnapshotMetric(rows, "Likes", metrics.like_count, today);
+  }
+  if (metrics.comment_count !== void 0) {
+    pushSnapshotMetric(rows, "Comments", metrics.comment_count, today);
+  }
+  if (metrics.share_count !== void 0) {
+    pushSnapshotMetric(rows, "Shares", metrics.share_count, today);
+  }
+  return rows;
+}
+function tiktokAnalyticsToday() {
+  return dayjs6__default.default().format("YYYY-MM-DD");
+}
+var RECENT_VIDEO_LIST_MAX;
+var init_tiktokVideoApi = __esm({
+  "integrations/providers/tiktok/tiktokVideoApi.ts"() {
+    init_tiktokApiClient();
+    RECENT_VIDEO_LIST_MAX = 20;
+  }
+});
+function tiktokOAuth() {
+  return config.integrations.tiktok;
+}
+function tiktokRedirectUri() {
+  return `${oauthFrontendOrigin()}${oauthFrontendSocialCallbackPath("tiktok")}`;
+}
+function parseGrantedTiktokScopes(scope) {
+  if (!scope?.trim()) return [];
+  const decoded = decodeURIComponent(scope.trim());
+  const delimiter = decoded.includes(",") ? "," : " ";
+  return decoded.split(delimiter).map((part) => part.trim()).filter(Boolean);
+}
+function checkTiktokScopes(required, granted) {
+  const missing = required.filter((scope) => !granted.includes(scope));
+  if (missing.length > 0) {
+    throw new Error(`Missing permissions: ${missing.join(", ")}`);
+  }
+}
+async function exchangeTiktokToken(body) {
+  const params = new URLSearchParams(body);
+  const res = await fetch(TIKTOK_TOKEN_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      "Cache-Control": "no-cache"
+    },
+    body: params.toString()
+  });
+  return await res.json();
+}
+async function fetchTiktokUserProfile(accessToken2) {
+  const fields = [
+    "open_id",
+    "display_name",
+    "username",
+    "avatar_url"
+  ].join(",");
+  const res = await fetch(`${TIKTOK_API2}/v2/user/info/?fields=${encodeURIComponent(fields)}`, {
+    headers: { Authorization: `Bearer ${accessToken2}` }
+  });
+  const envelope = parseTiktokApiEnvelope(await res.json());
+  if (!envelope.ok) {
+    throw new Error(mapTiktokApiErrorCode(envelope.errorCode, envelope.errorMessage));
+  }
+  const user = envelope.data.user && typeof envelope.data.user === "object" ? envelope.data.user : {};
+  const openId = typeof user.open_id === "string" ? user.open_id : "";
+  const displayName = typeof user.display_name === "string" ? user.display_name : "";
+  const username = typeof user.username === "string" ? user.username : "";
+  const picture = typeof user.avatar_url === "string" ? user.avatar_url : "";
+  return {
+    id: openId,
+    name: displayName || username || openId,
+    username: username || displayName || openId,
+    picture
+  };
+}
+function authDetailsFromTokenResponse(token, profile, fallbackRefresh) {
+  return {
+    id: profile.id,
+    name: profile.name,
+    accessToken: token.access_token ?? "",
+    refreshToken: token.refresh_token ?? fallbackRefresh ?? "",
+    expiresIn: typeof token.expires_in === "number" && token.expires_in > 0 ? token.expires_in : dayjs6__default.default().add(23, "hours").unix() - dayjs6__default.default().unix(),
+    picture: profile.picture,
+    username: profile.username
+  };
+}
+var TIKTOK_TOKEN_URL, TIKTOK_AUTH_URL, TIKTOK_API2, TiktokProvider;
+var init_tiktokProvider = __esm({
+  "integrations/providers/tiktok/tiktokProvider.ts"() {
+    init_tiktokApiClient();
+    init_tiktokDataPublish();
+    init_tiktokPkce();
+    init_tiktokApiErrors();
+    init_tiktokVideoApi();
+    init_GlobalConfig();
+    init_AppError();
+    init_makeId();
+    init_oauthFrontendOrigin();
+    init_oauthFrontendCallbackPath();
+    TIKTOK_TOKEN_URL = "https://open.tiktokapis.com/v2/oauth/token/";
+    TIKTOK_AUTH_URL = "https://www.tiktok.com/v2/auth/authorize/";
+    TIKTOK_API2 = "https://open.tiktokapis.com";
+    TiktokProvider = class {
+      identifier = "tiktok";
+      name = "TikTok";
+      editor = "normal";
+      isBetweenSteps = false;
+      refreshCron = true;
+      convertToJPEG = true;
+      scopes = [
+        "user.info.basic",
+        "user.info.profile",
+        "user.info.stats",
+        "video.publish",
+        "video.upload",
+        "video.list"
+      ];
+      maxLength(_additionalSettings) {
+        return 2e3;
+      }
+      rules = "TikTok posts require one MP4 video or one to 35 images (JPEG, PNG, or WEBP). PNG images are converted to JPEG before publish. Set privacy, direct post vs inbox upload, and interaction toggles. Media must be on a verified HTTPS domain (PULL_FROM_URL).";
+      validateCreatePost(input) {
+        if (input.status === "scheduled" && input.mediaCount < 1) {
+          return "TikTok requires a video or image attachment";
+        }
+        return null;
+      }
+      async post(openId, accessToken2, postDetails, integration) {
+        if (!postDetails.length) return [];
+        const username = integration.name?.replace(/^@/, "") || void 0;
+        const result = await publishTiktokPost(openId, accessToken2, postDetails[0], username);
+        return [result];
+      }
+      async refreshToken(refreshToken) {
+        const { clientId, clientSecret } = tiktokOAuth();
+        if (!clientId || !clientSecret) {
+          throw new AppError(
+            "TikTok OAuth is not configured. Set TIKTOK_CLIENT_ID and TIKTOK_CLIENT_SECRET.",
+            503
+          );
+        }
+        const token = await exchangeTiktokToken({
+          client_key: clientId,
+          client_secret: clientSecret,
+          grant_type: "refresh_token",
+          refresh_token: refreshToken
+        });
+        if (!token.access_token) {
+          throw new Error(token.error_description ?? token.error ?? "TikTok token refresh failed");
+        }
+        const profile = await fetchTiktokUserProfile(token.access_token);
+        return authDetailsFromTokenResponse(token, profile, refreshToken);
+      }
+      async generateAuthUrl() {
+        const { clientId } = tiktokOAuth();
+        if (!clientId) {
+          throw new AppError(
+            "TikTok OAuth is not configured. Set TIKTOK_CLIENT_ID and TIKTOK_CLIENT_SECRET.",
+            503
+          );
+        }
+        const state = makeId(6);
+        const { codeVerifier, codeChallenge } = generateTiktokPkcePair();
+        const redirectUri = tiktokRedirectUri();
+        const params = new URLSearchParams({
+          client_key: clientId,
+          scope: this.scopes.join(","),
+          response_type: "code",
+          redirect_uri: redirectUri,
+          state,
+          code_challenge: codeChallenge,
+          code_challenge_method: "S256"
+        });
+        return { url: `${TIKTOK_AUTH_URL}?${params.toString()}`, codeVerifier, state };
+      }
+      async authenticate(params) {
+        const { clientId, clientSecret } = tiktokOAuth();
+        if (!clientId || !clientSecret) return "TikTok OAuth is not configured";
+        const token = await exchangeTiktokToken({
+          client_key: clientId,
+          client_secret: clientSecret,
+          code: params.code,
+          grant_type: "authorization_code",
+          redirect_uri: tiktokRedirectUri(),
+          code_verifier: params.codeVerifier
+        });
+        if (!token.access_token) {
+          return token.error_description ?? token.error ?? "TikTok token exchange failed";
+        }
+        try {
+          const granted = parseGrantedTiktokScopes(token.scope);
+          if (granted.length > 0) {
+            checkTiktokScopes(this.scopes, granted);
+          }
+        } catch (e) {
+          return e instanceof Error ? e.message : "Missing OAuth permissions";
+        }
+        try {
+          const profile = await fetchTiktokUserProfile(token.access_token);
+          return authDetailsFromTokenResponse(token, profile);
+        } catch (e) {
+          return e instanceof Error ? e.message : "TikTok user profile fetch failed";
+        }
+      }
+      async analytics(_openId, accessToken2, _dateWindowDays) {
+        const today = tiktokAnalyticsToday();
+        try {
+          const fields = ["follower_count", "following_count", "likes_count", "video_count"].join(",");
+          const envelope = await tiktokApiGet(
+            accessToken2,
+            `/v2/user/info/?fields=${encodeURIComponent(fields)}`
+          );
+          if (!envelope.ok) return [];
+          const user = envelope.data.user && typeof envelope.data.user === "object" ? envelope.data.user : {};
+          const rows = [];
+          const push = (label, value) => {
+            if (value == null) return;
+            rows.push({
+              label,
+              percentageChange: 0,
+              data: [{ total: String(value), date: today }]
+            });
+          };
+          push("Followers", user.follower_count);
+          push("Following", user.following_count);
+          push("Likes", user.likes_count);
+          push("Videos", user.video_count);
+          await appendTiktokRecentVideoEngagement(accessToken2, rows, today);
+          return rows;
+        } catch {
+          return [];
+        }
+      }
+      async postAnalytics(_integrationId, accessToken2, releaseId, _fromDateDays) {
+        const today = tiktokAnalyticsToday();
+        try {
+          const videoId = await resolveTiktokPublicVideoId(accessToken2, releaseId);
+          if (!videoId) return [];
+          const metrics = await queryTiktokVideoMetrics(accessToken2, [videoId]);
+          const first = metrics[0];
+          if (!first) return [];
+          return buildTiktokPostAnalyticsRows(first, today);
+        } catch {
+          return [];
+        }
+      }
+      async missing(_openId, accessToken2) {
+        try {
+          const videos = await listTiktokVideos(accessToken2, {
+            fields: "id,cover_image_url,title"
+          });
+          return videos.map((video) => ({
+            id: video.id,
+            url: video.cover_image_url ?? ""
+          }));
+        } catch {
+          return [];
+        }
+      }
+    };
+  }
+});
+
+// integrations/providers/youtube/resolveYoutubeSettings.ts
+function isPlainObject8(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function readPrivacyStatus(source) {
+  const raw = source.type ?? source.privacyStatus ?? source.privacy_status;
+  if (raw === "private" || raw === "unlisted" || raw === "public") return raw;
+  return DEFAULT_PRIVACY2;
+}
+function readMadeForKids(source) {
+  const raw = source.selfDeclaredMadeForKids ?? source.self_declared_made_for_kids;
+  if (raw === true || raw === "yes") return true;
+  return false;
+}
+function readTitle2(source) {
+  const title = source.title;
+  return typeof title === "string" ? title.trim() : "";
+}
+function normalizeTags(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  for (const item of raw) {
+    if (typeof item === "string") {
+      const label = item.trim();
+      if (label) out.push(label);
+      continue;
+    }
+    if (isPlainObject8(item)) {
+      const label = (typeof item.label === "string" ? item.label : typeof item.value === "string" ? item.value : "").trim();
+      if (label) out.push(label);
+    }
+  }
+  return out.slice(0, 500);
+}
+function readThumbnailPath(source) {
+  const thumb = source.thumbnail;
+  if (isPlainObject8(thumb) && typeof thumb.path === "string" && thumb.path.trim()) {
+    return thumb.path.trim();
+  }
+  if (typeof source.thumbnailPath === "string" && source.thumbnailPath.trim()) {
+    return source.thumbnailPath.trim();
+  }
+  return void 0;
+}
+function resolveYoutubeSettings(postDetailsSettings, message = "") {
+  const description = typeof message === "string" ? message : "";
+  if (!isPlainObject8(postDetailsSettings)) {
+    return {
+      title: "",
+      description,
+      privacyStatus: DEFAULT_PRIVACY2,
+      selfDeclaredMadeForKids: false,
+      tags: []
+    };
+  }
+  let source = { ...postDetailsSettings };
+  const providerSettings = postDetailsSettings.providerSettings;
+  if (isPlainObject8(providerSettings)) {
+    const { youtube: youtubeBucket, ...flatProviderSettings } = providerSettings;
+    source = { ...source, ...flatProviderSettings };
+    if (isPlainObject8(youtubeBucket)) {
+      source = { ...source, ...youtubeBucket };
+    }
+  } else if (isPlainObject8(postDetailsSettings.youtube)) {
+    source = { ...source, ...postDetailsSettings.youtube };
+  }
+  return {
+    title: readTitle2(source),
+    description,
+    privacyStatus: readPrivacyStatus(source),
+    selfDeclaredMadeForKids: readMadeForKids(source),
+    tags: normalizeTags(source.tags),
+    thumbnailPath: readThumbnailPath(source)
+  };
+}
+var DEFAULT_PRIVACY2;
+var init_resolveYoutubeSettings = __esm({
+  "integrations/providers/youtube/resolveYoutubeSettings.ts"() {
+    DEFAULT_PRIVACY2 = "public";
+  }
+});
+
+// integrations/providers/youtube/youtubePublishValidation.ts
+function shouldSkipYoutubeThumbnail(byteLength) {
+  if (byteLength == null || !Number.isFinite(byteLength)) return false;
+  return byteLength > YOUTUBE_THUMBNAIL_MAX_BYTES;
+}
+function isPlainObject9(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function mediaExtFromUrlOrKey4(path7) {
+  const raw = String(path7 || "").trim();
+  if (!raw) return "";
+  try {
+    const u = new URL(raw);
+    return (u.pathname.split(".").pop() ?? "").toLowerCase();
+  } catch {
+    return (raw.split("?")[0]?.split("#")[0]?.split(".").pop() ?? "").toLowerCase();
+  }
+}
+function extractYoutubeMediaFromSettings(settings) {
+  if (!isPlainObject9(settings)) return [];
+  const media = settings.media;
+  if (Array.isArray(media)) {
+    return media.filter((m) => !!m && typeof m.path === "string" && m.path.length > 0);
+  }
+  const items = media?.items;
+  if (Array.isArray(items)) {
+    return items.filter((m) => !!m && typeof m.path === "string" && m.path.length > 0);
+  }
+  return [];
+}
+function resolveYoutubePublicMediaUrl(path7) {
+  const raw = path7.trim();
+  if (!raw) {
+    throw new Error("Media path is empty");
+  }
+  if (raw.startsWith("http://") || raw.startsWith("https://")) {
+    return raw;
+  }
+  const url = publicUrlForObjectKey(raw);
+  if (!url) {
+    throw new Error(
+      "Cannot build a public media URL for YouTube (set STORAGE_R2_PUBLIC_BASE_URL for R2, or use full https:// URLs)"
+    );
+  }
+  return url;
+}
+function validateYoutubeVideoMedia(media) {
+  if (media.length !== 1) {
+    throw new Error("YouTube requires one video attachment");
+  }
+  const ext = mediaExtFromUrlOrKey4(media[0].path);
+  if (ext !== "mp4") {
+    throw new Error("YouTube requires an MP4 video attachment");
+  }
+}
+function validateYoutubeTitle(title) {
+  const len = title.trim().length;
+  if (len < 2) {
+    throw new Error("YouTube title must be at least 2 characters");
+  }
+  if (len > 100) {
+    throw new Error("YouTube title must be at most 100 characters");
+  }
+}
+var YOUTUBE_THUMBNAIL_MAX_BYTES;
+var init_youtubePublishValidation = __esm({
+  "integrations/providers/youtube/youtubePublishValidation.ts"() {
+    init_MediaRepository();
+    YOUTUBE_THUMBNAIL_MAX_BYTES = 2 * 1024 * 1024;
+  }
+});
+function mapYoutubeApiError(err) {
+  if (!err || typeof err !== "object") return "YouTube upload failed";
+  const e = err;
+  const parts = (e.errors ?? []).map((row) => row.message || row.reason).filter((x) => typeof x === "string" && x.length > 0);
+  if (parts.length > 0) return parts.join("; ");
+  if (typeof e.message === "string" && e.message.trim()) return e.message.trim();
+  return "YouTube upload failed";
+}
+async function fetchAsNodeStream(url) {
+  const res = await fetch(url);
+  if (!res.ok || !res.body) {
+    throw new Error(`Failed to download media (${res.status})`);
+  }
+  return stream.Readable.fromWeb(res.body);
+}
+async function remoteContentLength(url) {
+  try {
+    const head = await fetch(url, { method: "HEAD" });
+    if (!head.ok) return null;
+    const raw = head.headers.get("content-length");
+    if (!raw) return null;
+    const n = Number.parseInt(raw, 10);
+    return Number.isFinite(n) && n >= 0 ? n : null;
+  } catch {
+    return null;
+  }
+}
+async function trySetYoutubeThumbnail(youtube, videoId, thumbnailPath, postId) {
+  const thumbUrl = resolveYoutubePublicMediaUrl(thumbnailPath);
+  const byteLength = await remoteContentLength(thumbUrl);
+  if (shouldSkipYoutubeThumbnail(byteLength)) {
+    logger.warn({
+      msg: "[YouTube] skipping custom thumbnail (exceeds 2 MiB limit)",
+      postId,
+      videoId,
+      byteLength,
+      limit: YOUTUBE_THUMBNAIL_MAX_BYTES
+    });
+    return;
+  }
+  const thumbBody = await fetchAsNodeStream(thumbUrl);
+  try {
+    await youtube.thumbnails.set({
+      videoId,
+      media: { body: thumbBody }
+    });
+  } catch (err) {
+    logger.warn({
+      msg: "[YouTube] custom thumbnail upload failed; video published without it",
+      postId,
+      videoId,
+      error: mapYoutubeApiError(err)
+    });
+  }
+}
+async function publishYoutubeVideo(_channelId, accessToken2, postDetails) {
+  const settings = resolveYoutubeSettings(postDetails.settings, postDetails.message ?? "");
+  validateYoutubeTitle(settings.title);
+  const media = extractYoutubeMediaFromSettings(postDetails.settings);
+  validateYoutubeVideoMedia(media);
+  const videoUrl = resolveYoutubePublicMediaUrl(media[0].path);
+  const oauth2 = new googleapis.google.auth.OAuth2();
+  oauth2.setCredentials({ access_token: accessToken2 });
+  const youtube = googleapis.google.youtube({ version: "v3", auth: oauth2 });
+  const videoBody = await fetchAsNodeStream(videoUrl);
+  let insertResponse;
+  try {
+    insertResponse = await youtube.videos.insert({
+      part: ["snippet", "status"],
+      requestBody: {
+        snippet: {
+          title: settings.title,
+          description: settings.description,
+          tags: settings.tags.length > 0 ? settings.tags : void 0
+        },
+        status: {
+          privacyStatus: settings.privacyStatus,
+          selfDeclaredMadeForKids: settings.selfDeclaredMadeForKids
+        }
+      },
+      media: {
+        body: videoBody
+      }
+    });
+  } catch (err) {
+    throw new Error(mapYoutubeApiError(err));
+  }
+  const videoId = insertResponse.data.id;
+  if (!videoId) {
+    throw new Error("YouTube upload succeeded but no video id was returned");
+  }
+  if (settings.thumbnailPath) {
+    await trySetYoutubeThumbnail(youtube, videoId, settings.thumbnailPath, postDetails.id);
+  }
+  return {
+    id: postDetails.id,
+    postId: videoId,
+    status: "success",
+    releaseURL: `https://www.youtube.com/watch?v=${videoId}`
+  };
+}
+var init_youtubeDataPublish = __esm({
+  "integrations/providers/youtube/youtubeDataPublish.ts"() {
+    init_resolveYoutubeSettings();
+    init_youtubePublishValidation();
+    init_Logger();
+  }
+});
+function youtubeOAuth() {
+  return config.integrations.youtube;
+}
+function youtubeRedirectUri() {
+  return `${oauthFrontendOrigin()}${oauthFrontendSocialCallbackPath("youtube")}`;
+}
+function createOAuth2Client() {
+  const { clientId, clientSecret } = youtubeOAuth();
+  return new googleapis.google.auth.OAuth2(clientId, clientSecret, youtubeRedirectUri());
+}
+function resolveChannelIdFromPayload(data) {
+  if (!data || typeof data !== "object") {
+    throw new Error("Missing channel selection");
+  }
+  const o = data;
+  const page = typeof o.page === "string" ? o.page.trim() : "";
+  const pageId = typeof o.pageId === "string" ? o.pageId.trim() : "";
+  const id = typeof o.id === "string" ? o.id.trim() : "";
+  const resolved = page || pageId || id;
+  if (!resolved) throw new Error("Missing channel selection");
+  return resolved;
+}
+var YOUTUBE_ANALYTICS_METRICS, METRIC_LABELS, YoutubeProvider;
+var init_youtubeProvider = __esm({
+  "integrations/providers/youtube/youtubeProvider.ts"() {
+    init_youtubeDataPublish();
+    init_GlobalConfig();
+    init_AppError();
+    init_makeId();
+    init_Logger();
+    init_oauthFrontendOrigin();
+    init_oauthFrontendCallbackPath();
+    YOUTUBE_ANALYTICS_METRICS = [
+      "views",
+      "estimatedMinutesWatched",
+      "averageViewDuration",
+      "averageViewPercentage",
+      "subscribersGained",
+      "likes",
+      "subscribersLost"
+    ].join(",");
+    METRIC_LABELS = {
+      views: "Views",
+      estimatedMinutesWatched: "Watch time (minutes)",
+      averageViewDuration: "Avg view duration",
+      averageViewPercentage: "Avg view percentage",
+      subscribersGained: "Subscribers gained",
+      likes: "Likes",
+      subscribersLost: "Subscribers lost"
+    };
+    YoutubeProvider = class {
+      identifier = "youtube";
+      name = "YouTube";
+      editor = "normal";
+      isBetweenSteps = true;
+      refreshCron = true;
+      scopes = [
+        "https://www.googleapis.com/auth/userinfo.profile",
+        "https://www.googleapis.com/auth/userinfo.email",
+        "https://www.googleapis.com/auth/youtube",
+        "https://www.googleapis.com/auth/youtube.force-ssl",
+        "https://www.googleapis.com/auth/youtube.readonly",
+        "https://www.googleapis.com/auth/youtube.upload",
+        "https://www.googleapis.com/auth/yt-analytics.readonly"
+      ];
+      maxLength(_additionalSettings) {
+        return 5e3;
+      }
+      rules = "YouTube posts require exactly one MP4 video. Set a title (2\u2013100 characters), privacy (public, private, or unlisted), optional tags, and an optional custom thumbnail image.";
+      validateCreatePost(input) {
+        if (input.status === "scheduled" && input.mediaCount !== 1) {
+          return "YouTube requires one video attachment";
+        }
+        return null;
+      }
+      async post(channelId, accessToken2, postDetails, _integration) {
+        if (!postDetails.length) return [];
+        const result = await publishYoutubeVideo(channelId, accessToken2, postDetails[0]);
+        return [result];
+      }
+      checkScopes(required, granted) {
+        const missing = required.filter((s) => !granted.includes(s));
+        if (missing.length > 0) {
+          throw new Error(`Missing permissions: ${missing.join(", ")}`);
+        }
+      }
+      async refreshToken(refreshToken) {
+        const { clientId, clientSecret } = youtubeOAuth();
+        if (!clientId || !clientSecret) {
+          throw new AppError(
+            "YouTube OAuth is not configured. Set YOUTUBE_CLIENT_ID and YOUTUBE_CLIENT_SECRET.",
+            503
+          );
+        }
+        const oauth2 = createOAuth2Client();
+        oauth2.setCredentials({ refresh_token: refreshToken });
+        const { credentials } = await oauth2.refreshAccessToken();
+        if (!credentials.access_token) {
+          throw new Error("YouTube token refresh failed");
+        }
+        oauth2.setCredentials(credentials);
+        const profile = await this.fetchGoogleProfile(oauth2);
+        return {
+          id: profile.id,
+          name: profile.name,
+          accessToken: credentials.access_token,
+          refreshToken: credentials.refresh_token ?? refreshToken,
+          expiresIn: credentials.expiry_date != null ? Math.max(0, Math.floor((credentials.expiry_date - Date.now()) / 1e3)) : dayjs6__default.default().add(55, "minutes").unix() - dayjs6__default.default().unix(),
+          picture: profile.picture,
+          username: profile.username
+        };
+      }
+      async generateAuthUrl() {
+        const { clientId } = youtubeOAuth();
+        if (!clientId) {
+          throw new AppError(
+            "YouTube OAuth is not configured. Set YOUTUBE_CLIENT_ID and YOUTUBE_CLIENT_SECRET.",
+            503
+          );
+        }
+        const state = makeId(6);
+        const codeVerifier = makeId(10);
+        const oauth2 = createOAuth2Client();
+        const url = oauth2.generateAuthUrl({
+          access_type: "offline",
+          prompt: "consent",
+          scope: this.scopes,
+          state
+        });
+        return { url, codeVerifier, state };
+      }
+      async authenticate(params) {
+        const { clientId, clientSecret } = youtubeOAuth();
+        if (!clientId || !clientSecret) return "YouTube OAuth is not configured";
+        const oauth2 = createOAuth2Client();
+        let tokens;
+        try {
+          const result = await oauth2.getToken(params.code);
+          tokens = result.tokens;
+        } catch (e) {
+          return e instanceof Error ? e.message : "YouTube token exchange failed";
+        }
+        if (!tokens.access_token) {
+          return "YouTube token exchange failed";
+        }
+        oauth2.setCredentials(tokens);
+        try {
+          const tokenInfo = await oauth2.getTokenInfo(tokens.access_token);
+          const granted = tokenInfo.scopes ?? [];
+          this.checkScopes(this.scopes, granted);
+        } catch (e) {
+          return e instanceof Error ? e.message : "Missing OAuth permissions";
+        }
+        const profile = await this.fetchGoogleProfile(oauth2);
+        return {
+          id: profile.id,
+          name: profile.name,
+          accessToken: tokens.access_token,
+          refreshToken: tokens.refresh_token ?? "",
+          expiresIn: tokens.expiry_date != null ? Math.max(0, Math.floor((tokens.expiry_date - Date.now()) / 1e3)) : dayjs6__default.default().add(55, "minutes").unix() - dayjs6__default.default().unix(),
+          picture: profile.picture,
+          username: profile.username
+        };
+      }
+      async fetchGoogleProfile(oauth2) {
+        const oauth2Api = googleapis.google.oauth2({ version: "v2", auth: oauth2 });
+        const res = await oauth2Api.userinfo.get();
+        const data = res.data;
+        return {
+          id: data.id ?? "",
+          name: data.name ?? data.email ?? "",
+          username: data.email ?? "",
+          picture: data.picture ?? ""
+        };
+      }
+      async pages(accessToken2) {
+        const oauth2 = new googleapis.google.auth.OAuth2();
+        oauth2.setCredentials({ access_token: accessToken2 });
+        const youtube = googleapis.google.youtube({ version: "v3", auth: oauth2 });
+        const res = await youtube.channels.list({
+          part: ["snippet"],
+          mine: true,
+          maxResults: 50
+        });
+        return (res.data.items ?? []).map((ch) => ({
+          id: ch.id ?? "",
+          name: ch.snippet?.title ?? ch.id ?? "",
+          pictureUrl: ch.snippet?.thumbnails?.default?.url ?? "",
+          username: ch.snippet?.customUrl ?? void 0
+        }));
+      }
+      async fetchPageInformation(accessToken2, data) {
+        const channelId = resolveChannelIdFromPayload(data);
+        const oauth2 = new googleapis.google.auth.OAuth2();
+        oauth2.setCredentials({ access_token: accessToken2 });
+        const youtube = googleapis.google.youtube({ version: "v3", auth: oauth2 });
+        const res = await youtube.channels.list({
+          part: ["snippet"],
+          id: [channelId]
+        });
+        const ch = res.data.items?.[0];
+        if (!ch?.id) {
+          throw new Error("Channel not found in your accounts");
+        }
+        return {
+          id: ch.id,
+          name: ch.snippet?.title ?? "",
+          access_token: accessToken2,
+          picture: ch.snippet?.thumbnails?.default?.url ?? "",
+          username: ch.snippet?.customUrl ?? ""
+        };
+      }
+      async reConnect(_googleUserId, channelId, accessToken2) {
+        const information = await this.fetchPageInformation(accessToken2, { id: channelId });
+        return {
+          id: information.id,
+          name: information.name,
+          accessToken: information.access_token,
+          picture: information.picture,
+          username: information.username
+        };
+      }
+      async analytics(channelId, accessToken2, dateWindowDays) {
+        const oauth2 = new googleapis.google.auth.OAuth2();
+        oauth2.setCredentials({ access_token: accessToken2 });
+        const analytics = googleapis.google.youtubeAnalytics({ version: "v2", auth: oauth2 });
+        const endDate = dayjs6__default.default().format("YYYY-MM-DD");
+        const startDate = dayjs6__default.default().subtract(dateWindowDays, "day").format("YYYY-MM-DD");
+        try {
+          const res = await analytics.reports.query({
+            ids: `channel==${channelId}`,
+            startDate,
+            endDate,
+            metrics: YOUTUBE_ANALYTICS_METRICS,
+            dimensions: "day"
+          });
+          const headers = res.data.columnHeaders ?? [];
+          const metricNames = headers.filter((h) => h.columnType === "METRIC").map((h) => h.name ?? "").filter(Boolean);
+          const byMetric = /* @__PURE__ */ new Map();
+          for (const name of metricNames) {
+            byMetric.set(name, []);
+          }
+          for (const row of res.data.rows ?? []) {
+            const day = String(row[0] ?? "");
+            metricNames.forEach((metric, idx) => {
+              const value = row[idx + 1];
+              const list = byMetric.get(metric);
+              if (list) {
+                list.push({ total: String(value ?? 0), date: day });
+              }
+            });
+          }
+          return metricNames.map((metric) => ({
+            label: METRIC_LABELS[metric] ?? metric,
+            percentageChange: 0,
+            data: byMetric.get(metric) ?? [],
+            average: metric === "averageViewDuration" || metric === "averageViewPercentage"
+          }));
+        } catch {
+          return [];
+        }
+      }
+      async postAnalytics(_integrationId, accessToken2, videoId, _fromDate) {
+        const trimmedVideoId = videoId.trim();
+        if (!trimmedVideoId) {
+          throw new Error("Missing YouTube video id for post analytics");
+        }
+        const today = dayjs6__default.default().format("YYYY-MM-DD");
+        const oauth2 = createOAuth2Client();
+        oauth2.setCredentials({ access_token: accessToken2 });
+        const youtube = googleapis.google.youtube({ version: "v3", auth: oauth2 });
+        try {
+          const res = await youtube.videos.list({
+            part: ["statistics"],
+            id: [trimmedVideoId]
+          });
+          const item = res.data.items?.[0];
+          if (!item) {
+            logger.warn({
+              msg: "[YouTube] postAnalytics video not found for connected account",
+              videoId: trimmedVideoId
+            });
+            throw new Error(
+              "YouTube video not found. Confirm the post is published on the connected channel, or reconnect YouTube."
+            );
+          }
+          const stats = item.statistics ?? {};
+          const rows = [];
+          const push = (label, total) => {
+            rows.push({
+              label,
+              percentageChange: 0,
+              data: [{ total: String(total ?? "0"), date: today }]
+            });
+          };
+          push("Views", stats.viewCount);
+          push("Likes", stats.likeCount);
+          push("Comments", stats.commentCount);
+          push("Favorites", stats.favoriteCount);
+          return rows;
+        } catch (err) {
+          if (err instanceof Error && err.message.includes("YouTube video not found")) {
+            throw err;
+          }
+          const message = mapYoutubeApiError(err);
+          logger.warn({
+            msg: "[YouTube] postAnalytics failed",
+            videoId: trimmedVideoId,
+            error: message
+          });
+          throw new Error(message);
+        }
+      }
+    };
+  }
+});
+
+// utils/integrations/additionalSettings.ts
+function parseAdditionalSettings(raw) {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+function isVerifiedFromAdditionalSettings(settings) {
+  const verified = settings.find((s) => s?.title === "Verified")?.value;
+  return verified === true;
+}
+var init_additionalSettings = __esm({
+  "utils/integrations/additionalSettings.ts"() {
+  }
+});
+function xRedirectUri() {
+  return `${oauthFrontendOrigin()}${oauthFrontendSocialCallbackPath("x")}`;
+}
+function xOAuth() {
+  return config.integrations.x;
+}
+function parseXAccessToken(stored) {
+  const idx = stored.indexOf(":");
+  if (idx <= 0) {
+    throw new ProviderAccessTokenExpiredError("X access token is malformed; reconnect the channel");
+  }
+  const accessToken2 = stored.slice(0, idx);
+  const accessSecret = stored.slice(idx + 1);
+  if (!accessToken2 || !accessSecret) {
+    throw new ProviderAccessTokenExpiredError("X access token is malformed; reconnect the channel");
+  }
+  return { accessToken: accessToken2, accessSecret };
+}
+function formatXAccessToken(accessToken2, accessSecret) {
+  return `${accessToken2}:${accessSecret}`;
+}
+function createXAppClient() {
+  const { apiKey, apiSecret } = xOAuth();
+  if (!apiKey || !apiSecret) {
+    throw new Error("X OAuth is not configured");
+  }
+  return new twitterApiV2.TwitterApi({ appKey: apiKey, appSecret: apiSecret });
+}
+function createXUserClient(storedToken) {
+  const { apiKey, apiSecret } = xOAuth();
+  const { accessToken: accessToken2, accessSecret } = parseXAccessToken(storedToken);
+  return new twitterApiV2.TwitterApi({
+    appKey: apiKey,
+    appSecret: apiSecret,
+    accessToken: accessToken2,
+    accessSecret
+  });
+}
+function xReleaseUrl(_username, tweetId) {
+  return `https://x.com/i/status/${tweetId}`;
+}
+function xArticleDraftEditUrl(draftId) {
+  const id = String(draftId ?? "").trim();
+  if (!id) {
+    return "https://x.com/compose/articles";
+  }
+  return `https://x.com/compose/articles/edit/${id}`;
+}
+var init_xCommon = __esm({
+  "integrations/providers/x/xCommon.ts"() {
+    init_GlobalConfig();
+    init_ProviderIntegrationErrors();
+    init_oauthFrontendOrigin();
+    init_oauthFrontendCallbackPath();
+  }
+});
+function readApiErrorCode(err) {
+  if (typeof err.code === "number") return err.code;
+  const data = err.data;
+  const nested = data?.errors?.[0]?.code;
+  return typeof nested === "number" ? nested : void 0;
+}
+function mapXApiError(err) {
+  if (err instanceof ProviderAccessTokenExpiredError) {
+    return err;
+  }
+  if (err instanceof twitterApiV2.ApiResponseError) {
+    const code = readApiErrorCode(err);
+    const data = err.data;
+    const detail = data?.detail ?? data?.title ?? err.message;
+    if (code != null && AUTH_ERROR_CODES.has(Number(code))) {
+      return new ProviderAccessTokenExpiredError(
+        "X rejected the access token. Reconnect the channel and try again."
+      );
+    }
+    const lower = String(detail ?? "").toLowerCase();
+    if (lower.includes("usage cap") || lower.includes("rate limit")) {
+      return new Error("X API usage limit reached. Wait a few minutes and try again.");
+    }
+    if (lower.includes("duplicate") || lower.includes("already posted")) {
+      return new Error("This post looks like a duplicate on X. Edit the text and try again.");
+    }
+    if (lower.includes("invalid url") || lower.includes("malformed url")) {
+      return new Error("X rejected a URL in this post. Check links and try again.");
+    }
+    if (lower.includes("video") && (lower.includes("140") || lower.includes("2 minute") || lower.includes("duration"))) {
+      return new Error("X videos must be 140 seconds or shorter for this account.");
+    }
+    if (lower.includes("not authorized to create or publish articles")) {
+      return new Error("Publishing X articles requires an X Premium subscription.");
+    }
+    if (detail) {
+      return new Error(String(detail));
+    }
+  }
+  if (err instanceof Error) {
+    const lower = err.message.toLowerCase();
+    if (lower.includes("could not authenticate") || lower.includes("invalid or expired token")) {
+      return new ProviderAccessTokenExpiredError(
+        "X rejected the access token. Reconnect the channel and try again."
+      );
+    }
+    if (lower.includes("usage cap") || lower.includes("rate limit")) {
+      return new Error("X API usage limit reached. Wait a few minutes and try again.");
+    }
+    if (lower.includes("duplicate") || lower.includes("already posted")) {
+      return new Error("This post looks like a duplicate on X. Edit the text and try again.");
+    }
+    if (lower.includes("invalid url") || lower.includes("malformed url")) {
+      return new Error("X rejected a URL in this post. Check links and try again.");
+    }
+    if (lower.includes("video") && (lower.includes("140") || lower.includes("2 minute") || lower.includes("duration"))) {
+      return new Error("X videos must be 140 seconds or shorter for this account.");
+    }
+    if (lower.includes("not authorized to create or publish articles")) {
+      return new Error("Publishing X articles requires an X Premium subscription.");
+    }
+    return err;
+  }
+  return new Error(String(err));
+}
+async function withXErrorMapping(fn) {
+  try {
+    return await fn();
+  } catch (err) {
+    throw mapXApiError(err);
+  }
+}
+var AUTH_ERROR_CODES;
+var init_xErrors = __esm({
+  "integrations/providers/x/xErrors.ts"() {
+    init_ProviderIntegrationErrors();
+    AUTH_ERROR_CODES = /* @__PURE__ */ new Set([32, 89, 215, 326, 401]);
+  }
+});
+
+// utils/http/fetchWithTimeout.ts
+async function fetchWithTimeout(url, init2 = {}) {
+  const { timeoutMs = DEFAULT_FETCH_TIMEOUT_MS, ...rest } = init2;
+  try {
+    return await fetch(url, { ...rest, signal: AbortSignal.timeout(timeoutMs) });
+  } catch (error) {
+    if (error instanceof Error && error.name === "TimeoutError") {
+      throw new Error(`HTTP request timed out after ${timeoutMs}ms (${url})`);
+    }
+    throw error;
+  }
+}
+var DEFAULT_FETCH_TIMEOUT_MS;
+var init_fetchWithTimeout = __esm({
+  "utils/http/fetchWithTimeout.ts"() {
+    DEFAULT_FETCH_TIMEOUT_MS = 6e4;
+  }
+});
+
+// utils/withOperationTimeout.ts
+async function withOperationTimeout(operation, timeoutMs, label) {
+  let timeoutId;
+  const timeout = new Promise((_, reject) => {
+    timeoutId = setTimeout(
+      () => reject(new Error(`${label} timed out after ${timeoutMs}ms`)),
+      timeoutMs
+    );
+  });
+  try {
+    return await Promise.race([operation, timeout]);
+  } finally {
+    if (timeoutId !== void 0) clearTimeout(timeoutId);
+  }
+}
+var init_withOperationTimeout = __esm({
+  "utils/withOperationTimeout.ts"() {
+  }
+});
+
+// integrations/utils/workspaceMediaBuffer.ts
+function assertPublishableMediaPath(trimmed) {
+  if (/^blob:/i.test(trimmed) || /^data:/i.test(trimmed)) {
+    throw new Error(
+      `${X_MEDIA_ERROR_PREFIX} (cover or media is still a browser-only URL; save or schedule again so it uploads to workspace storage)`
+    );
+  }
+}
+async function downloadObjectKey(key) {
+  const normalized = key.replace(/^\/+/, "").trim();
+  if (!normalized) return null;
+  try {
+    const upload4 = UploadFactory.createStorage(storageR2Repository);
+    const { buffer } = await withOperationTimeout(
+      upload4.downloadObject(normalized),
+      STORAGE_DOWNLOAD_TIMEOUT_MS,
+      "Storage media download"
+    );
+    return buffer;
+  } catch (error) {
+    if (error instanceof Error && /timed out/i.test(error.message)) {
+      throw error;
+    }
+    return null;
+  }
+}
+async function fetchHttpUrl(url) {
+  try {
+    const res = await fetchWithTimeout(url, { timeoutMs: MEDIA_HTTP_FETCH_TIMEOUT_MS });
+    if (!res.ok) {
+      return { status: res.status };
+    }
+    return { buffer: Buffer.from(await res.arrayBuffer()) };
+  } catch (error) {
+    if (error instanceof Error && /timed out/i.test(error.message)) {
+      throw error;
+    }
+    return null;
+  }
+}
+async function loadWorkspaceMediaBuffer(pathOrUrl) {
+  const trimmed = pathOrUrl.trim();
+  if (!trimmed) {
+    throw new Error("Media path is empty");
+  }
+  assertPublishableMediaPath(trimmed);
+  if (/^https?:\/\//i.test(trimmed)) {
+    const hostedKey = objectKeyFromPublicMediaUrl(trimmed);
+    if (hostedKey) {
+      const fromStorage2 = await downloadObjectKey(hostedKey);
+      if (fromStorage2) return fromStorage2;
+    }
+    const fetched = await fetchHttpUrl(trimmed);
+    if (fetched && "buffer" in fetched) return fetched.buffer;
+    if (fetched && "status" in fetched) {
+      throw new Error(`${X_MEDIA_ERROR_PREFIX} (HTTP ${fetched.status})`);
+    }
+    throw new Error(`${X_MEDIA_ERROR_PREFIX} (HTTP fetch failed)`);
+  }
+  const fromStorage = await downloadObjectKey(trimmed);
+  if (fromStorage) return fromStorage;
+  const publicUrl = publicUrlForObjectKey(trimmed);
+  if (publicUrl) {
+    const fetched = await fetchHttpUrl(publicUrl);
+    if (fetched && "buffer" in fetched) return fetched.buffer;
+    if (fetched && "status" in fetched) {
+      throw new Error(`${X_MEDIA_ERROR_PREFIX} (HTTP ${fetched.status})`);
+    }
+  }
+  throw new Error(`${X_MEDIA_ERROR_PREFIX} (could not load from storage or public URL)`);
+}
+var X_MEDIA_ERROR_PREFIX, STORAGE_DOWNLOAD_TIMEOUT_MS, MEDIA_HTTP_FETCH_TIMEOUT_MS;
+var init_workspaceMediaBuffer = __esm({
+  "integrations/utils/workspaceMediaBuffer.ts"() {
+    init_upload_factory();
+    init_repositories();
+    init_MediaRepository();
+    init_fetchWithTimeout();
+    init_withOperationTimeout();
+    X_MEDIA_ERROR_PREFIX = "Failed to download media for X";
+    STORAGE_DOWNLOAD_TIMEOUT_MS = 6e4;
+    MEDIA_HTTP_FETCH_TIMEOUT_MS = 6e4;
+  }
+});
+
+// integrations/providers/x/xMediaUpload.ts
+function isPlainObject10(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function mediaExtFromPath(path7) {
+  const raw = String(path7 || "").trim();
+  if (!raw) return "";
+  try {
+    const u = new URL(raw);
+    return (u.pathname.split(".").pop() ?? "").toLowerCase();
+  } catch {
+    return (raw.split("?")[0]?.split("#")[0]?.split(".").pop() ?? "").toLowerCase();
+  }
+}
+function isVideoPath(path7) {
+  const ext = mediaExtFromPath(path7);
+  return ext === "mp4" || ext === "mov" || ext === "m4v" || path7.toLowerCase().includes("video");
+}
+async function loadMediaBuffer2(path7) {
+  return loadWorkspaceMediaBuffer(path7);
+}
+function mimeFromPath(path7) {
+  const ext = mediaExtFromPath(path7);
+  if (ext === "gif") return "image/gif";
+  if (ext === "png") return "image/png";
+  if (ext === "jpg" || ext === "jpeg") return "image/jpeg";
+  if (ext === "mp4" || ext === "mov" || ext === "m4v") return "video/mp4";
+  return "application/octet-stream";
+}
+async function prepareImageBuffer(raw, path7) {
+  const ext = mediaExtFromPath(path7);
+  if (ext === "gif") {
+    return { buffer: raw, mimeType: "image/gif" };
+  }
+  const sharp = (await import('sharp')).default;
+  const jpeg = await sharp(raw, { animated: ext === "gif" }).jpeg().resize({ width: 1e3 }).toBuffer();
+  return { buffer: jpeg, mimeType: "image/jpeg" };
+}
+function extractXMedia(settings) {
+  if (!isPlainObject10(settings)) return [];
+  const media = settings.media;
+  if (Array.isArray(media)) {
+    return media.filter((m) => !!m && typeof m.path === "string" && m.path.length > 0);
+  }
+  if (isPlainObject10(media) && Array.isArray(media.items)) {
+    return media.items.filter(
+      (m) => !!m && typeof m.path === "string" && m.path.length > 0
+    );
+  }
+  return [];
+}
+function isXVideoMediaPath(path7) {
+  return isVideoPath(path7);
+}
+async function readXMediaProcessingStatus(client, mediaId) {
+  const status = await client.v2.get("media/upload", { command: "STATUS", media_id: mediaId });
+  return status.data.processing_info;
+}
+async function uploadXVideoChunked(client, path7) {
+  const raw = await loadMediaBuffer2(path7);
+  const totalBytes = raw.length;
+  const mimeType = mimeFromPath(path7);
+  const init2 = await client.v2.post("media/upload/initialize", {
+    media_type: mimeType,
+    total_bytes: totalBytes,
+    media_category: "tweet_video"
+  });
+  const mediaId = init2.data.id;
+  const chunkSize = X_UPLOAD_CHUNK_SIZE;
+  const totalChunkCount = Math.ceil(totalBytes / chunkSize);
+  for (let index = 0; index < totalChunkCount; index++) {
+    const start = index * chunkSize;
+    const end = Math.min(start + chunkSize, totalBytes);
+    await client.v2.post(
+      `media/upload/${mediaId}/append`,
+      {
+        segment_index: index,
+        media: raw.subarray(start, end)
+      },
+      { forceBodyMode: "form-data" }
+    );
+  }
+  const finalize = await client.v2.post(`media/upload/${mediaId}/finalize`);
+  const processing = finalize.data.processing_info;
+  if (processing?.state === "failed") {
+    const detail = processing.error?.message ? `: ${processing.error.message}` : "";
+    throw new Error(`X failed to process the uploaded video${detail}`);
+  }
+  return {
+    mediaId,
+    processing: Boolean(processing && processing.state !== "succeeded")
+  };
+}
+async function uploadSingleXMediaPath(client, path7, asArticleImage) {
+  if (isVideoPath(path7)) {
+    if (asArticleImage) {
+      throw new Error("X articles only support images.");
+    }
+    return uploadXVideoChunked(client, path7);
+  }
+  const ext = mediaExtFromPath(path7);
+  if (asArticleImage && ext === "gif") {
+    throw new Error("X articles do not support GIF images.");
+  }
+  const raw = await loadMediaBuffer2(path7);
+  const sharp = (await import('sharp')).default;
+  if (asArticleImage) {
+    const jpeg = await sharp(raw).resize({ width: 1e3 }).jpeg().toBuffer();
+    const mediaId2 = await withOperationTimeout(
+      client.v2.uploadMedia(jpeg, {
+        media_type: "image/jpeg",
+        media_category: "tweet_image"
+      }),
+      X_MEDIA_UPLOAD_TIMEOUT_MS,
+      "X media upload"
+    );
+    return { mediaId: mediaId2, processing: false };
+  }
+  const { buffer, mimeType } = await prepareImageBuffer(raw, path7);
+  const mediaId = await withOperationTimeout(
+    client.v1.uploadMedia(buffer, { mimeType, target: "tweet" }),
+    X_MEDIA_UPLOAD_TIMEOUT_MS,
+    "X media upload"
+  );
+  return { mediaId, processing: false };
+}
+async function uploadXMediaPaths(client, paths, asArticleImage) {
+  const mediaIds = [];
+  const processingIds = [];
+  for (const path7 of paths) {
+    const uploaded = await uploadSingleXMediaPath(client, path7, asArticleImage);
+    mediaIds.push(uploaded.mediaId);
+    if (uploaded.processing) processingIds.push(uploaded.mediaId);
+  }
+  return { mediaIds, processingIds };
+}
+async function waitForXMediaProcessing(client, mediaId) {
+  let waitedMs = 0;
+  const maxWaitMs = 7 * 60 * 1e3;
+  let processing = await readXMediaProcessingStatus(client, mediaId);
+  while (processing && processing.state !== "succeeded") {
+    if (processing.state === "failed" || waitedMs >= maxWaitMs) {
+      const detail = processing.error?.message ? `: ${processing.error.message}` : "";
+      throw new Error(`X failed to process the uploaded video${detail}`);
+    }
+    const waitMs = (processing.check_after_secs || 1) * 1e3;
+    await new Promise((resolve) => setTimeout(resolve, waitMs));
+    waitedMs += waitMs;
+    processing = await readXMediaProcessingStatus(client, mediaId);
+  }
+}
+function assertXMediaConstraints(paths) {
+  if (paths.length === 0) return;
+  const hasVideo = paths.some((path7) => isVideoPath(path7));
+  if (hasVideo && paths.length > 1) {
+    throw new Error("X allows one video or up to four images per post, not both.");
+  }
+  if (paths.length > 4) {
+    throw new Error("X allows up to four images per post.");
+  }
+}
+async function uploadXMediaForSettings(client, settings) {
+  const media = extractXMedia(settings);
+  assertXMediaConstraints(media.map((item) => item.path));
+  if (media.length === 0) return [];
+  const { mediaIds, processingIds } = await uploadXMediaPaths(
+    client,
+    media.map((item) => item.path),
+    false
+  );
+  for (const mediaId of processingIds) {
+    await waitForXMediaProcessing(client, mediaId);
+  }
+  return mediaIds;
+}
+var X_MEDIA_UPLOAD_TIMEOUT_MS, X_UPLOAD_CHUNK_SIZE;
+var init_xMediaUpload = __esm({
+  "integrations/providers/x/xMediaUpload.ts"() {
+    init_workspaceMediaBuffer();
+    init_withOperationTimeout();
+    X_MEDIA_UPLOAD_TIMEOUT_MS = 12e4;
+    X_UPLOAD_CHUNK_SIZE = 1024 * 1024;
+  }
+});
+function isPlainObject11(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function readString2(source, key) {
+  const value = source[key];
+  if (typeof value === "string" && value.trim()) return value.trim();
+  return void 0;
+}
+function readBoolean2(source, key) {
+  const value = source[key];
+  if (value === true || value === "true") return true;
+  if (value === false || value === "false") return false;
+  return void 0;
+}
+function normalizeReplySetting(raw) {
+  if (!raw) return void 0;
+  const normalized = raw.trim();
+  return REPLY_SETTING_VALUES.has(normalized) ? normalized : void 0;
+}
+function parseXCommunityIdFromUrl(url) {
+  const trimmed = url.trim();
+  if (!trimmed) return void 0;
+  const match = trimmed.match(/\/communities\/(\d+)/i);
+  if (match?.[1]) return match[1];
+  if (/^\d+$/.test(trimmed)) return trimmed;
+  return void 0;
+}
+function readReplySetting(source) {
+  return normalizeReplySetting(
+    readString2(source, "who_can_reply_post") ?? readString2(source, "whoCanReplyPost")
+  );
+}
+function readPostType2(source) {
+  const raw = readString2(source, "post_type") ?? readString2(source, "postType");
+  if (raw === "article" || raw === "post") return raw;
+  return void 0;
+}
+function readArticleStatus(source) {
+  const raw = readString2(source, "article_status") ?? readString2(source, "articleStatus");
+  if (raw === "draft" || raw === "published") return raw;
+  return void 0;
+}
+function readArticleCover(source) {
+  const raw = source.article_cover ?? source.articleCover;
+  if (typeof raw === "string" && raw.trim()) {
+    return { path: raw.trim() };
+  }
+  if (isPlainObject11(raw)) {
+    const path7 = readString2(raw, "path");
+    const id = readString2(raw, "id");
+    if (path7 || id) return { ...path7 ? { path: path7 } : {}, ...id ? { id } : {} };
+  }
+  return void 0;
+}
+function readCommunityId(source) {
+  const direct = readString2(source, "community_id") ?? readString2(source, "communityId");
+  if (direct) return parseXCommunityIdFromUrl(direct) ?? direct;
+  const url = readString2(source, "community") ?? readString2(source, "community_url");
+  if (url) return parseXCommunityIdFromUrl(url);
+  return void 0;
+}
+function mergeResolvedSettings(target, source) {
+  const who = readReplySetting(source);
+  if (who) target.who_can_reply = who;
+  const communityId = readCommunityId(source);
+  if (communityId) target.community_id = communityId;
+  const madeWithAi = readBoolean2(source, "made_with_ai") ?? readBoolean2(source, "madeWithAi");
+  if (typeof madeWithAi === "boolean") target.made_with_ai = madeWithAi;
+  const paidPartnership = readBoolean2(source, "paid_partnership") ?? readBoolean2(source, "paidPartnership");
+  if (typeof paidPartnership === "boolean") target.paid_partnership = paidPartnership;
+  const postType = readPostType2(source);
+  if (postType) target.post_type = postType;
+  const articleTitle = readString2(source, "article_title") ?? readString2(source, "articleTitle");
+  if (articleTitle) target.article_title = articleTitle;
+  const articleStatus = readArticleStatus(source);
+  if (articleStatus) target.article_status = articleStatus;
+  const articleCover = readArticleCover(source);
+  if (articleCover) target.article_cover = articleCover;
+  return target;
+}
+function resolveXSettings(settings) {
+  if (!isPlainObject11(settings)) return {};
+  const out = {};
+  mergeResolvedSettings(out, settings);
+  const providerSettings = settings.providerSettings;
+  if (isPlainObject11(providerSettings)) {
+    mergeResolvedSettings(out, providerSettings);
+    const xBucket = providerSettings.x;
+    if (isPlainObject11(xBucket)) {
+      mergeResolvedSettings(out, xBucket);
+    }
+  }
+  const xRoot = settings.x;
+  if (isPlainObject11(xRoot)) {
+    mergeResolvedSettings(out, xRoot);
+  }
+  if (out.post_type === "article" && !out.article_status) {
+    out.article_status = "published";
+  }
+  return out;
+}
+function isXArticleSettings(settings) {
+  return settings?.post_type === "article";
+}
+function buildTweetText(message, settings) {
+  if (isXArticleSettings(settings)) {
+    return stripComposerBodyForEditor("html", message ?? "", { inlineImages: true });
+  }
+  return stripComposerBodyForEditor("normal", message ?? "");
+}
+function resolveXMaxCaptionLength(verified, settings) {
+  if (isXArticleSettings(settings)) return X_ARTICLE_MAX_LENGTH;
+  return verified ? 4e3 : 280;
+}
+function validateTweetWeightedLength(text, maxLength) {
+  const parsed = twitterText__default.default.parseTweet(text);
+  if (parsed.weightedLength > maxLength) {
+    throw new Error(`Tweet exceeds the ${maxLength} character limit for this account.`);
+  }
+}
+function buildTweetPayload(text, settings, mediaIds, replyToTweetId) {
+  const payload = { text };
+  if (mediaIds.length > 0) {
+    const ids = mediaIds.slice(0, 4);
+    if (ids.length === 1) payload.media = { media_ids: [ids[0]] };
+    else if (ids.length === 2) payload.media = { media_ids: [ids[0], ids[1]] };
+    else if (ids.length === 3) payload.media = { media_ids: [ids[0], ids[1], ids[2]] };
+    else payload.media = { media_ids: [ids[0], ids[1], ids[2], ids[3]] };
+  }
+  if (settings.who_can_reply) {
+    payload.reply_settings = settings.who_can_reply;
+  }
+  if (settings.community_id) {
+    payload.community_id = settings.community_id;
+  }
+  if (replyToTweetId?.trim()) {
+    payload.reply = { in_reply_to_tweet_id: replyToTweetId.trim() };
+  }
+  if (settings.made_with_ai === true) {
+    payload.content_disclosure = {
+      made_with_ai: true,
+      ...settings.paid_partnership === true ? { paid_partnership: true } : {}
+    };
+  } else if (settings.paid_partnership === true) {
+    payload.content_disclosure = { paid_partnership: true };
+  }
+  return payload;
+}
+var X_ARTICLE_MAX_LENGTH, REPLY_SETTING_VALUES;
+var init_xPublish = __esm({
+  "integrations/providers/x/xPublish.ts"() {
+    init_stripComposerBodyForEditor();
+    X_ARTICLE_MAX_LENGTH = 1e5;
+    REPLY_SETTING_VALUES = /* @__PURE__ */ new Set([
+      "following",
+      "mentionedUsers",
+      "subscribers",
+      "verified"
+    ]);
+  }
+});
+function xAnalyticsDisabled() {
+  return config.integrations.x?.disableAnalytics === true;
+}
+function formatDateFromIso(iso) {
+  if (!iso) return dayjs6__default.default().format("YYYY-MM-DD");
+  return dayjs6__default.default(iso).format("YYYY-MM-DD");
+}
+async function fetchXAccountAnalytics(client, userId, dateWindowDays) {
+  if (xAnalyticsDisabled()) return [];
+  const since = dayjs6__default.default().subtract(dateWindowDays, "day").toISOString();
+  const timeline = await client.v2.userTimeline(userId, {
+    max_results: 100,
+    start_time: since,
+    "tweet.fields": ["public_metrics", "created_at"],
+    exclude: ["retweets", "replies"]
+  });
+  const buckets = {};
+  for await (const tweet of timeline) {
+    const date = formatDateFromIso(tweet.created_at);
+    const metrics = tweet.public_metrics;
+    if (!metrics) continue;
+    buckets[date] ??= {
+      Likes: 0,
+      Replies: 0,
+      Reposts: 0,
+      Quotes: 0,
+      Impressions: 0
+    };
+    buckets[date].Likes += metrics.like_count ?? 0;
+    buckets[date].Replies += metrics.reply_count ?? 0;
+    buckets[date].Reposts += metrics.retweet_count ?? 0;
+    buckets[date].Quotes += metrics.quote_count ?? 0;
+    buckets[date].Impressions += metrics.impression_count ?? 0;
+  }
+  const labels = ["Likes", "Replies", "Reposts", "Quotes", "Impressions"];
+  return labels.map((label) => ({
+    label,
+    percentageChange: 0,
+    data: Object.entries(buckets).map(([date, totals]) => ({
+      date,
+      total: String(totals[label] ?? 0)
+    }))
+  })).filter((row) => row.data.length > 0);
+}
+async function fetchXPostAnalytics(client, releaseId) {
+  if (xAnalyticsDisabled()) return [];
+  const tweet = await client.v2.singleTweet(releaseId, {
+    "tweet.fields": ["public_metrics", "created_at"]
+  });
+  const metrics = tweet.data.public_metrics;
+  if (!metrics) return [];
+  const date = formatDateFromIso(tweet.data.created_at);
+  const rows = [
+    { label: "Likes", data: [{ total: String(metrics.like_count ?? 0), date }], percentageChange: 0 },
+    { label: "Replies", data: [{ total: String(metrics.reply_count ?? 0), date }], percentageChange: 0 },
+    { label: "Reposts", data: [{ total: String(metrics.retweet_count ?? 0), date }], percentageChange: 0 },
+    { label: "Quotes", data: [{ total: String(metrics.quote_count ?? 0), date }], percentageChange: 0 }
+  ];
+  if (typeof metrics.impression_count === "number") {
+    rows.push({
+      label: "Impressions",
+      data: [{ total: String(metrics.impression_count), date }],
+      percentageChange: 0
+    });
+  }
+  return rows;
+}
+async function fetchXTweetLikeCount(client, tweetId) {
+  const tweet = await client.v2.singleTweet(tweetId, { "tweet.fields": ["public_metrics"] });
+  return tweet.data.public_metrics?.like_count ?? 0;
+}
+var init_xAnalytics = __esm({
+  "integrations/providers/x/xAnalytics.ts"() {
+    init_GlobalConfig();
+  }
+});
+
+// integrations/providers/x/xPlugs.ts
+function sleepMs6(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+async function runXAutoRepostPlug(client, userId, tweetId, fields) {
+  const threshold = Number(fields.likesAmount);
+  if (!Number.isFinite(threshold) || threshold < 0) return false;
+  const likes = await fetchXTweetLikeCount(client, tweetId);
+  if (likes < threshold) return false;
+  await sleepMs6(2e3);
+  await withXErrorMapping(() => client.v2.retweet(userId, tweetId));
+  return true;
+}
+async function runXAutoPlugPost(client, tweetId, fields, publishReply) {
+  const threshold = Number(fields.likesAmount);
+  if (!Number.isFinite(threshold) || threshold < 0) return false;
+  const likes = await fetchXTweetLikeCount(client, tweetId);
+  if (likes < threshold) return false;
+  await sleepMs6(2e3);
+  const text = stripComposerBodyForEditor("normal", fields.post ?? "");
+  if (text.length < 3) return false;
+  await publishReply(text, tweetId);
+  return true;
+}
+async function runXRepostFromAccount(client, userId, tweetId) {
+  if (!tweetId.trim()) return;
+  await withXErrorMapping(() => client.v2.retweet(userId, tweetId.trim()));
+}
+async function runXRepostPostUsersPlug(acting, _original, tweetId, _information, createClient3) {
+  const client = createClient3(acting.token);
+  await runXRepostFromAccount(client, acting.internal_id, tweetId);
+}
+var X_GLOBAL_PLUG_CATALOG, X_INTERNAL_PLUG_CATALOG;
+var init_xPlugs = __esm({
+  "integrations/providers/x/xPlugs.ts"() {
+    init_stripComposerBodyForEditor();
+    init_xAnalytics();
+    init_xErrors();
+    X_GLOBAL_PLUG_CATALOG = [
+      {
+        methodName: "autoRepostPost",
+        identifier: "x-auto-repost",
+        title: "Auto repost posts",
+        description: "When a post reaches a certain number of likes, repost it to increase engagement (runs up to 3 times, every 6 hours).",
+        runEveryMilliseconds: 216e5,
+        totalRuns: 3,
+        fields: [
+          {
+            name: "likesAmount",
+            description: "The number of likes required to trigger the repost",
+            type: "number",
+            placeholder: "Amount of likes",
+            validation: "/^\\d+$/"
+          }
+        ]
+      },
+      {
+        methodName: "autoPlugPost",
+        identifier: "x-auto-plug",
+        title: "Auto plug post",
+        description: "When a post reaches a certain number of likes, publish a reply from this account to promote it.",
+        runEveryMilliseconds: 216e5,
+        totalRuns: 3,
+        fields: [
+          {
+            name: "likesAmount",
+            description: "The number of likes required to trigger the reply",
+            type: "number",
+            placeholder: "Amount of likes",
+            validation: "/^\\d+$/"
+          },
+          {
+            name: "post",
+            description: "Message content for the reply",
+            type: "richtext",
+            placeholder: "Post to plug",
+            validation: "/^[\\s\\S]{3,}$/g"
+          }
+        ]
+      }
+    ];
+    X_INTERNAL_PLUG_CATALOG = [
+      {
+        identifier: "x-repost-post-users",
+        methodName: "repostPostUsers",
+        title: "Add re-posters",
+        description: "Choose other X channels to repost after publish.",
+        pickIntegration: ["x"],
+        fields: []
+      }
+    ];
+  }
+});
+
 // integrations/providers/x/xInlineImageUrl.ts
 function isAllowedXInlineImageSrc(src) {
   const trimmed = (src ?? "").trim();
@@ -36480,7 +36622,7 @@ async function finalizeXArticle(client, pendingData, integration) {
   const draftBody = {
     title: settings.article_title,
     content_state: articleContentState(
-      pendingData.message,
+      normalizeComposerHtmlForXArticle(pendingData.message ?? ""),
       embeddedMediaIds,
       pendingData.inlineMediaIds ?? {}
     ),
@@ -36527,6 +36669,7 @@ var init_xArticlePublish = __esm({
     init_Logger();
     init_xCommon();
     init_xErrors();
+    init_composerHtmlNormalize();
     init_xArticleContentState();
   }
 });
@@ -37035,6 +37178,12 @@ function readArticleStatusString(source) {
   if (raw === "draft" || raw === "published") return raw;
   return void 0;
 }
+function readAiDisclosureLevel(source) {
+  const raw = source.ai_disclosure_level ?? source.aiDisclosureLevel ?? source.ai_disclosure ?? source.aiDisclosure;
+  if (typeof raw !== "string") return void 0;
+  const normalized = raw.trim();
+  return DEVTO_AI_DISCLOSURE_LEVELS.includes(normalized) ? normalized : void 0;
+}
 function readDevtoPublished(source) {
   if (typeof source.published === "boolean") return source.published;
   const status = readArticleStatusString(source);
@@ -37057,22 +37206,30 @@ function resolveDevtoSettings(postDetailsSettings) {
   } else if (isPlainObject12(postDetailsSettings.devto)) {
     source = { ...source, ...postDetailsSettings.devto };
   }
+  const aiDisclosureLevel = readAiDisclosureLevel(source);
   return {
     title: readTitle3(source),
     tags: normalizeTags2(source.tags),
     published: readDevtoPublished(source),
+    ...aiDisclosureLevel ? { aiDisclosureLevel } : {},
     canonical: readCanonical(source),
     organizationId: readOrganizationId(source),
     mainImagePath: readMainImagePath(source),
     series: readSeries(source)
   };
 }
-var DEVTO_MAX_TAGS, DEVTO_TITLE_MIN_LENGTH, DEVTO_MAX_LENGTH, DEVTO_SETTINGS_SCHEMA;
+var DEVTO_MAX_TAGS, DEVTO_TITLE_MIN_LENGTH, DEVTO_MAX_LENGTH, DEVTO_AI_DISCLOSURE_LEVELS, DEVTO_SETTINGS_SCHEMA;
 var init_resolveDevtoSettings = __esm({
   "integrations/providers/devto/resolveDevtoSettings.ts"() {
     DEVTO_MAX_TAGS = 4;
     DEVTO_TITLE_MIN_LENGTH = 2;
     DEVTO_MAX_LENGTH = 1e5;
+    DEVTO_AI_DISCLOSURE_LEVELS = [
+      "not_disclosed",
+      "no_ai",
+      "some_ai",
+      "fully_autonomous"
+    ];
     DEVTO_SETTINGS_SCHEMA = {
       type: "object",
       required: ["title"],
@@ -37106,6 +37263,11 @@ var init_resolveDevtoSettings = __esm({
           type: "string",
           enum: ["draft", "published"],
           description: "draft saves on Dev.to without going live; published (default) lists in feeds."
+        },
+        ai_disclosure_level: {
+          type: "string",
+          enum: ["not_disclosed", "no_ai", "some_ai", "fully_autonomous"],
+          description: "Dev.to AI content disclosure (matches the editor AI label)."
         }
       }
     };
@@ -37192,6 +37354,9 @@ function buildDevtoArticlePayload(settings, bodyMarkdown, mainImageUrl) {
   if (mainImageUrl) article.main_image = mainImageUrl;
   if (settings.organizationId !== void 0) article.organization_id = settings.organizationId;
   if (settings.series) article.series = settings.series;
+  if (settings.aiDisclosureLevel && settings.aiDisclosureLevel !== "not_disclosed") {
+    article.ai_disclosure_level = settings.aiDisclosureLevel;
+  }
   return { article };
 }
 async function fetchDevtoCurrentUser(apiKey) {
@@ -37492,7 +37657,7 @@ var init_devtoProvider = __esm({
       isBetweenSteps = false;
       scopes = [];
       toolTip = "Connect with a Dev.to API key (no OAuth app)";
-      rules = "Dev.to articles are markdown. Title must be at least 2 characters. Optional cover image, up to 4 tags, organization id, canonical URL, and series name. Use article_status (draft or published) or published (boolean) to save a Dev.to draft instead of going live; omit both to publish immediately. Follow-up comments are not supported.";
+      rules = "Dev.to articles are markdown. Title must be at least 2 characters. Optional cover image, up to 4 tags, organization id, canonical URL, and series name. Use article_status (draft or published) or published (boolean) to save a Dev.to draft instead of going live; omit both to publish immediately.";
       maxLength(_additionalSettings) {
         return DEVTO_MAX_LENGTH;
       }
@@ -47385,11 +47550,11 @@ var init_TrackService = __esm({
 });
 
 // services/InternalOpsEmailService.ts
-function escapeHtml2(value) {
+function escapeHtml3(value) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 function textToHtml(text) {
-  return `<pre style="font-family:monospace;white-space:pre-wrap">${escapeHtml2(text)}</pre>`;
+  return `<pre style="font-family:monospace;white-space:pre-wrap">${escapeHtml3(text)}</pre>`;
 }
 function parseRecipientList(raw) {
   return raw.split(",").map((entry) => entry.trim()).filter(Boolean);
@@ -50909,7 +51074,8 @@ var init_BlogController = __esm({
             sortByKey: opts.sortByKey ?? void 0,
             sortByOrder: opts.sortByOrder ?? false,
             range: opts.range ?? null,
-            authorId: opts.authorId ?? null
+            authorId: opts.authorId ?? null,
+            isFeatured: opts.isFeatured ?? null
           });
           if (!result) {
             res.status(404).json({
@@ -60205,7 +60371,11 @@ var CommonQueryParsers = {
   pagination: { limit: QueryParsers.number, skipId: QueryParsers.string },
   skip: { skip: QueryParsers.number },
   search: { searchTerm: QueryParsers.string },
-  blogFiltering: { topicId: QueryParsers.string, authorId: QueryParsers.string },
+  blogFiltering: {
+    topicId: QueryParsers.string,
+    authorId: QueryParsers.string,
+    isFeatured: QueryParsers.boolean
+  },
   sorting: { sortByKey: QueryParsers.string, sortByOrder: QueryParsers.boolean },
   range: { range: QueryParsers.json }
 };
