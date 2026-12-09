@@ -14,10 +14,12 @@
 	import Pagination from '$lib/ui/templates/Pagination.svelte';
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import { Card, CardContent } from '$lib/ui/card';
-	import SectionOuterContainer from '$lib/ui/layouts/SectionOuterContainer.svelte';
-	import SubSectionInnerContainer from '$lib/ui/layouts/SubSectionInnerContainer.svelte';
-	import SubSectionOuterContainer from '$lib/ui/layouts/SubSectionOuterContainer.svelte';
+	import LayoutInnerContainer from '$lib/ui/layouts/LayoutInnerContainer.svelte';
+	import LayoutOuterContainer from '$lib/ui/layouts/LayoutOuterContainer.svelte';
+	import OneColSection from '$lib/ui/layouts/OneColSection.svelte';
 	import JsonLdHead from '$lib/ui/components/seo/JsonLdHead.svelte';
+	import SidebarCtaBanner from '$lib/ui/templates/banners/SidebarCtaBanner.svelte';
+	import PublicHeroTitle from '$lib/ui/templates/titles/PublicHeroTitle.svelte';
 	import {
 		BLOG_PUBLIC_LIST_PAGE_SIZE_OPTIONS,
 		buildBlogPublicListUrl
@@ -71,40 +73,44 @@
 
 <JsonLdHead schemaData={schemaData} />
 
-<SectionOuterContainer class="bg-base-100">
-	<SubSectionOuterContainer class="md:py-10">
-		<SubSectionInnerContainer class="max-w-7xl py-8">
-			<section class="flex flex-col gap-2">
-				{#if !topic}
-					<h1 class="mb-8 text-3xl font-bold">
-						{TOPIC_NOT_FOUND}
-					</h1>
-				{:else}
-					<BlogHubBreadcrumb pageTitle={topic.name} class="mb-4" />
-					<div class="flex w-full flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-						<div>
-							<h1 class="mb-4 text-3xl font-bold">
-								{topic.name}</h1>
-							{#if topic.description}
-								<p class="text-base-content/70 mb-8">
-									{topic.description}</p>
-							{/if}
-						</div>
-						<Button variant="outline" href={topicsOverviewHref}>
-							{VIEW_ALL_TOPICS}</Button>
+<LayoutOuterContainer class="bg-base-100 pt-6 pb-6 md:pt-8 md:pb-10">
+	<LayoutInnerContainer class="mx-auto w-full pb-4">
+		{#if !topic}
+			<PublicHeroTitle
+				title={TOPIC_NOT_FOUND}
+				headingId="blog-topic-not-found-heading"
+				class="mb-8"
+			/>
+		{:else}
+			<div class="flex flex-col gap-4 pb-8">
+				<BlogHubBreadcrumb pageTitle={topic.name} class="mb-2" />
+				<div class="flex w-full flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+					<div>
+						<PublicHeroTitle title={topic.name} headingId="blog-topic-hero-heading" class="mb-4" />
+						{#if topic.description}
+							<p class="text-base-content/70 max-w-3xl">{topic.description}</p>
+						{/if}
 					</div>
+					<Button variant="outline" href={topicsOverviewHref} class="sm:shrink-0">
+						{VIEW_ALL_TOPICS}
+					</Button>
+				</div>
 
-					<BlogTopicsNavigation activeTopicSlug={topicSlug} class="my-8" topics={topicsNav} />
+				<BlogTopicsNavigation activeTopicSlug={topicSlug} class="mb-2" topics={topicsNav} />
+			</div>
 
-					{#if !posts.length}
-						<Card>
-							<CardContent class="p-6 text-center">
-								<p class="text-base-content/80">
-									{NO_POSTS}</p>
-							</CardContent>
-						</Card>
-					{:else}
-						<div class="grid gap-6">
+			<OneColSection class="w-full pb-8">
+				<div
+					class="relative flex w-full flex-col gap-y-8 md:flex-row md:gap-x-6 md:gap-y-0 lg:gap-x-8"
+				>
+					<div class="flex w-full min-w-0 flex-1 flex-col gap-6">
+						{#if !posts.length}
+							<Card>
+								<CardContent class="p-6 text-center">
+									<p class="text-base-content/80">{NO_POSTS}</p>
+								</CardContent>
+							</Card>
+						{:else}
 							<div class="hidden md:block">
 								<BlogPostCardHighlightedPublic post={firstPost} href={postHref(firstPost.slug)} />
 							</div>
@@ -129,10 +135,18 @@
 									pageSizeOptions={[...BLOG_PUBLIC_LIST_PAGE_SIZE_OPTIONS]}
 								/>
 							{/if}
+						{/if}
+					</div>
+
+					<div class="hidden shrink-0 md:block md:w-52 lg:w-60">
+						<div class="sticky top-[180px] z-10 w-full">
+							<aside aria-label="OpenQuok trial">
+								<SidebarCtaBanner />
+							</aside>
 						</div>
-					{/if}
-				{/if}
-			</section>
-		</SubSectionInnerContainer>
-	</SubSectionOuterContainer>
-</SectionOuterContainer>
+					</div>
+				</div>
+			</OneColSection>
+		{/if}
+	</LayoutInnerContainer>
+</LayoutOuterContainer>
