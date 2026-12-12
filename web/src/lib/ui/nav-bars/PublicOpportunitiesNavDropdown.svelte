@@ -24,6 +24,11 @@
 	import { ShiftingTabDropdown } from '$lib/ui/dropdown-shifting';
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
 	import PublicNavCollapsibleSection from '$lib/ui/nav-bars/PublicNavCollapsibleSection.svelte';
+	import { useNavDropdownSmBreakpoint } from '$lib/ui/nav-bars/navDropdownSmBreakpoint.svelte';
+	import {
+		effectiveColumnCountForNavGrid,
+		splitIntoColumns
+	} from '$lib/utils/splitIntoColumns';
 
 	type Props = {
 		title: string;
@@ -65,6 +70,8 @@
 		onAfterNavigate
 	}: Props = $props();
 
+	const smBreakpoint = useNavDropdownSmBreakpoint();
+
 	let open = $state(false);
 	let selectedTabId = $state<(typeof tabs)[number]['id']>('backlinks');
 
@@ -86,14 +93,6 @@
 
 	function closePanel() {
 		open = false;
-	}
-
-	function splitIntoColumns<T>(items: readonly T[], columnCount: number): T[][] {
-		if (columnCount <= 0 || items.length === 0) return [];
-		const size = Math.ceil(items.length / columnCount);
-		return Array.from({ length: columnCount }, (_, index) =>
-			items.slice(index * size, (index + 1) * size)
-		).filter((column) => column.length > 0);
 	}
 
 	function groupListingsForMenu(group: PublicOpportunitiesNavGroupCatalog): {
@@ -227,7 +226,10 @@
 	layout: NavGroupLayout
 )}
 	{@const menu = groupListingsForMenu(group)}
-	{@const columns = splitIntoColumns(menu.items, layout.columnCount)}
+	{@const columns = splitIntoColumns(
+		menu.items,
+		effectiveColumnCountForNavGrid(layout.columnCount, smBreakpoint.isSmUp)
+	)}
 	{@const showSeeMore = menu.showSeeMore || group.seeMoreAlways === true}
 	{@const headingMarketing = hostedMarketingAnchorAttrs(group.headingPathname, page.url.origin)}
 	<div class={isFirst ? '' : 'mt-3 border-t border-base-content/10 pt-3'}>

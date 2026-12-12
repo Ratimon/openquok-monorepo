@@ -14,6 +14,11 @@
 	import * as DropdownMenu from '$lib/ui/dropdown-menu/index.js';
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
 	import PublicNavCollapsibleSection from '$lib/ui/nav-bars/PublicNavCollapsibleSection.svelte';
+	import { useNavDropdownSmBreakpoint } from '$lib/ui/nav-bars/navDropdownSmBreakpoint.svelte';
+	import {
+		effectiveColumnCountForNavGrid,
+		splitIntoColumns
+	} from '$lib/utils/splitIntoColumns';
 
 	type Props = {
 		title: string;
@@ -43,11 +48,22 @@
 	}: Props = $props();
 
 	const navDropdownColumnCount = 3;
+	const smBreakpoint = useNavDropdownSmBreakpoint();
 
 	const agentHosts = sortByAgentLabel(listPublicAgentsForHub());
 	const mcpClients = sortByAgentLabel(listPublicMcpLandingPages());
-	const agentColumns = splitIntoColumns(agentHosts.map(toNavEntry), navDropdownColumnCount);
-	const mcpColumns = splitIntoColumns(mcpClients.map(toNavEntry), navDropdownColumnCount);
+	const agentColumns = $derived(
+		splitIntoColumns(
+			agentHosts.map(toNavEntry),
+			effectiveColumnCountForNavGrid(navDropdownColumnCount, smBreakpoint.isSmUp)
+		)
+	);
+	const mcpColumns = $derived(
+		splitIntoColumns(
+			mcpClients.map(toNavEntry),
+			effectiveColumnCountForNavGrid(navDropdownColumnCount, smBreakpoint.isSmUp)
+		)
+	);
 
 	let isActive = $derived(isParentRoute(page.url.pathname, agentsPath));
 
@@ -66,14 +82,6 @@
 			icon: landingPage.icon,
 			available: landingPage.available
 		};
-	}
-
-	function splitIntoColumns<T>(items: readonly T[], columnCount: number): T[][] {
-		if (columnCount <= 0 || items.length === 0) return [];
-		const size = Math.ceil(items.length / columnCount);
-		return Array.from({ length: columnCount }, (_, index) =>
-			items.slice(index * size, (index + 1) * size)
-		).filter((column) => column.length > 0);
 	}
 
 	function entryHref(entry: AgentsNavEntry): string | undefined {

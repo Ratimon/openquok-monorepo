@@ -15,6 +15,11 @@
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
 	import PublicNavCollapsibleSection from '$lib/ui/nav-bars/PublicNavCollapsibleSection.svelte';
 	import PublicSoonBadge from '$lib/ui/components/PublicSoonBadge.svelte';
+	import { useNavDropdownSmBreakpoint } from '$lib/ui/nav-bars/navDropdownSmBreakpoint.svelte';
+	import {
+		effectiveColumnCountForNavGrid,
+		splitIntoColumns
+	} from '$lib/utils/splitIntoColumns';
 
 	type Props = {
 		title: string;
@@ -36,20 +41,25 @@
 		onAfterNavigate
 	}: Props = $props();
 
+	const navDropdownColumnCount = 3;
+	const smBreakpoint = useNavDropdownSmBreakpoint();
+
 	const socialChannels = listPublicChannelsForHub();
 	const directoryChannels = listPublicDirectoryChannelsForHub();
-	const socialColumns = splitIntoColumns(socialChannels, 3);
-	const directoryColumns = splitIntoColumns(directoryChannels, 3);
+	const socialColumns = $derived(
+		splitIntoColumns(
+			socialChannels,
+			effectiveColumnCountForNavGrid(navDropdownColumnCount, smBreakpoint.isSmUp)
+		)
+	);
+	const directoryColumns = $derived(
+		splitIntoColumns(
+			directoryChannels,
+			effectiveColumnCountForNavGrid(navDropdownColumnCount, smBreakpoint.isSmUp)
+		)
+	);
 
 	let isActive = $derived(isParentRoute(page.url.pathname, channelsPath));
-
-	function splitIntoColumns<T>(items: readonly T[], columnCount: number): T[][] {
-		if (columnCount <= 0 || items.length === 0) return [];
-		const size = Math.ceil(items.length / columnCount);
-		return Array.from({ length: columnCount }, (_, index) =>
-			items.slice(index * size, (index + 1) * size)
-		).filter((column) => column.length > 0);
-	}
 
 	function channelAnchor(channel: PublicChannelLandingPageViewModel) {
 		return hostedMarketingAnchorAttrs(route(getRootPathPublicChannel(channel.slug)), page.url.origin);
