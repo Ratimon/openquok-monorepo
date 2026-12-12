@@ -3,8 +3,8 @@ import type { MetaTagsProps } from 'svelte-meta-tags';
 import { CONFIG_SCHEMA_COMPANY } from '$lib/config/constants/config';
 import { resolveOrganizationSameAsUrls } from '$lib/config/utils/resolveOrganizationSameAsUrls';
 import {
-	countPublicDocumentedAgentIntegrations,
-	countPublicSocialChannelsForHub
+	countPublicChannelsForAboutPage,
+	countPublicDocumentedAgentIntegrations
 } from '$lib/content/constants/about/aboutStats';
 import {
 	buildAboutPageStatBadges,
@@ -43,7 +43,7 @@ export async function load({ url, cookies, parent }) {
 	const customTitle = 'About Us';
 	const customDescription = getAboutPageMetaDescription();
 
-	const channelCount = countPublicSocialChannelsForHub();
+	const channelCount = countPublicChannelsForAboutPage();
 	const agentIntegrationCount = countPublicDocumentedAgentIntegrations();
 	const aboutStatBadges = buildAboutPageStatBadges({ channelCount, agentIntegrationCount });
 

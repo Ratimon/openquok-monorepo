@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+	countPublicChannelsForAboutPage,
 	countPublicDocumentedAgentIntegrations,
 	countPublicSocialChannelsForHub
 } from '$lib/content/constants/about/aboutStats';
@@ -23,6 +24,15 @@ describe('about/aboutStats', () => {
 				countPublicSocialChannelsForHub() + directoryCount
 			);
 		}
+	});
+
+	it('countPublicChannelsForAboutPage includes social and directory launch catalog seeds', () => {
+		const directoryCount = listPublicDirectoryChannelsForHub().length;
+		expect(directoryCount).toBeGreaterThan(0);
+		expect(countPublicChannelsForAboutPage()).toBe(
+			countPublicSocialChannelsForHub() + directoryCount
+		);
+		expect(countPublicChannelsForAboutPage()).toBe(countPublicOpenQuokHubPlatformTotal());
 	});
 
 	it('countPublicDocumentedAgentIntegrations matches agent host and MCP landing seeds', () => {

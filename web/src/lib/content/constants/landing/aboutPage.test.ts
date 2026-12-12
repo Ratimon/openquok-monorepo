@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-	countPublicDocumentedAgentIntegrations,
-	countPublicSocialChannelsForHub
+	countPublicChannelsForAboutPage,
+	countPublicDocumentedAgentIntegrations
 } from '$lib/content/constants/about/aboutStats';
 import {
 	buildAboutPageStatBadges,
@@ -24,7 +24,7 @@ import { route } from '$lib/utils/path';
 
 describe('landing/aboutPage', () => {
 	it('buildAboutPageStatBadges returns three linked cards with catalog counts', () => {
-		const channelCount = countPublicSocialChannelsForHub();
+		const channelCount = countPublicChannelsForAboutPage();
 		const agentIntegrationCount = countPublicDocumentedAgentIntegrations();
 
 		const badges = buildAboutPageStatBadges({ channelCount, agentIntegrationCount });
@@ -58,7 +58,7 @@ describe('landing/aboutPage', () => {
 	});
 
 	it('About stat badges wire to ItemList JSON-LD like +page.server.ts', () => {
-		const channelCount = countPublicSocialChannelsForHub();
+		const channelCount = countPublicChannelsForAboutPage();
 		const agentIntegrationCount = countPublicDocumentedAgentIntegrations();
 		const badges = buildAboutPageStatBadges({ channelCount, agentIntegrationCount });
 		const aboutCanonical = 'https://www.openquok.com/about';
