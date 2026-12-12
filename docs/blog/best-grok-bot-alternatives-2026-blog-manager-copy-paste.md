@@ -4,7 +4,7 @@
 **Live:** [best-grok-bot-alternatives-in-2026-for-openquok-social-scheduling](https://www.openquok.com/blog/best-grok-bot-alternatives-in-2026-for-openquok-social-scheduling) (synced from production, 2026-11-26).  
 **Topic:** [Buyer Decision Frameworks](https://www.openquok.com/blog/topic/buyerdecisionframeworks)  
 **Rule:** FAQ, HowTo, Product, and **Audience card** live in **form fields only** — do not duplicate in `content` HTML ([web-seo-blog](../.cursor/rules/web-seo-blog.mdc)).  
-**Glance table + host sections:** row and section order follow `PUBLIC_AGENT_HOST_LANDING_PAGES` in `web/src/lib/content/constants/agents/seeds.ts` (OpenClaw → Hermes → Dots → Claude Duet → Rakazo → OpenBot → MausBot → Tucano).
+**Glance table + host sections:** row and section order follow `PUBLIC_AGENT_HOST_LANDING_PAGES` in `web/src/lib/content/constants/agents/seeds.ts` (OpenClaw → Hermes → Dots → Claude Duet → Rakazo → OpenBot → MausBot → Tucano → Codync).
 
 **Images:** Four inline `data-storage-path` images in `content` (cost screenshot, Grok Bot + OpenQuok, OpenClaw vs GrokBot, OpenQuok Kanban).
 
@@ -25,7 +25,7 @@ best-grok-bot-alternatives-in-2026-for-openquok-social-scheduling
 ## description
 
 ```
-Grok Bot usage tightened after xAI said serving cost outran revenue. Compare Rakazo, OpenClaw, Dots, and Claude Duet for OpenQuok—draft, review, approve on the calendar.
+Grok Bot usage tightened after xAI said serving cost outran revenue. Compare Rakazo, OpenClaw, Codync, Dots, and Claude Duet for OpenQuok—draft, review, approve on the calendar.
 ```
 
 ## topic
@@ -59,7 +59,7 @@ Founders
 ## Audience card — description
 
 ```
-You pick an always-on agent surface and want scheduling that fits your stack.
+Grok Bot limits or serving cost pushed you to compare hosts. You need predictable always-on agents for social drafts—and OpenQuok still owns channels, review, and what actually publishes.
 ```
 
 ## Audience card — audience_type (optional)
@@ -79,7 +79,7 @@ OpenQuok - Social Scheudler
 ## product.description
 
 ```
-Social scheduler for AI agents. Draft from Rakazo, OpenClaw, Dots, or Grok Bot. You review and approve before anything goes live.
+Social scheduler for AI agents. Draft from Rakazo, OpenClaw, Codync, Dots, or Grok Bot. You review and approve before anything goes live.
 ```
 
 ## product.brand
@@ -166,7 +166,7 @@ Ask for one real draft with a real integration UUID. Approve it on the calendar 
 
 ## FAQ (form fields)
 
-**Note:** Production JSON-LD stores these as plain text (links stripped). Prefer HTML with root-relative links when you next edit in blog-manager (see suggested HTML after each answer).
+**Note:** Paste each FAQ answer below into blog-manager as HTML with root-relative links. Exported JSON-LD may show plain text without links—that is expected.
 
 ### FAQ 1 question
 
@@ -174,10 +174,10 @@ Ask for one real draft with a real integration UUID. Approve it on the calendar 
 What is the best open-source alternative to Grok Bot for OpenQuok?
 ```
 
-### FAQ 1 answer (production plain text)
+### FAQ 1 answer
 
-```
-Rakazo is the main open-source alternative in the OpenQuok agent directory. You self-host bots with sandbox computers and run openquok-core on each sandbox. OpenQuok still holds channel OAuth and approval.
+```html
+<p><a href="/agents/rakazo">Rakazo</a> and <a href="/agents/codync">Codync</a> are Apache-licensed alternatives in the <a href="/agents">OpenQuok agent directory</a>. Rakazo uses self-hosted sandboxes; Codync runs ACP bots on your Mac, PC, or Linux with an iPhone app. Both use <code>openquok-core</code> on the bot sandbox. OpenQuok still holds channel OAuth and <a href="/docs/posts-management/approvals">approval</a>.</p>
 ```
 
 ### FAQ 2 question
@@ -186,10 +186,10 @@ Rakazo is the main open-source alternative in the OpenQuok agent directory. You 
 Is Rakazo a drop-in replacement for Grok Bot?
 ```
 
-### FAQ 2 answer (production plain text)
+### FAQ 2 answer
 
-```
-No. Grok Bot is a managed xAI cloud desktop with iOS and Cursor paths. Rakazo is software you install and operate. The shared piece is the openquok-core skill pattern: list integrations, draft posts, queue rows you approve in OpenQuok.
+```html
+<p>No. <a href="/agents/grok-bot">Grok Bot</a> is a managed xAI cloud desktop with iOS and <a href="/agents/cursor">Cursor</a> paths. <a href="/agents/rakazo">Rakazo</a> is software you install and operate. The shared piece is the <code>openquok-core</code> skill pattern: list integrations, draft posts, queue rows you approve in OpenQuok.</p>
 ```
 
 ### FAQ 3 question
@@ -198,10 +198,10 @@ No. Grok Bot is a managed xAI cloud desktop with iOS and Cursor paths. Rakazo is
 Should I pick OpenClaw or Rakazo when I leave Grok Bot?
 ```
 
-### FAQ 3 answer (production plain text)
+### FAQ 3 answer
 
-```
-Pick OpenClaw when Telegram, WhatsApp, or Slack is the main surface. Pick Rakazo when you want a full self-hosted teammate platform with many sandboxes. Read Grok Bot vs OpenClaw for detail.
+```html
+<p>Pick <a href="/agents/openclaw">OpenClaw</a> when Telegram, WhatsApp, or Slack is the main surface. Pick <a href="/agents/rakazo">Rakazo</a> when you want a full self-hosted teammate platform with many sandboxes. Read <a href="/blog/grok-bot-vs-openclaw-pick-your-openquok-social-scheduler-agent">Grok Bot vs OpenClaw</a> for detail.</p>
 ```
 
 ### FAQ 4 question
@@ -210,10 +210,10 @@ Pick OpenClaw when Telegram, WhatsApp, or Slack is the main surface. Pick Rakazo
 Do Grok Bot alternatives autopublish to social networks?
 ```
 
-### FAQ 4 answer (production plain text)
+### FAQ 4 answer
 
-```
-Not by default with OpenQuok. Agents can save drafts, schedule, or publish now. Most teams use draft or schedule language so a human approves on the calendar or kanban.
+```html
+<p>Not by default with OpenQuok. Agents can save drafts, schedule, or publish now. Most teams use draft or schedule language so a human approves on the <a href="/docs/posts-management/approvals">calendar or kanban</a>.</p>
 ```
 
 ### FAQ 5 question
@@ -222,10 +222,10 @@ Not by default with OpenQuok. Agents can save drafts, schedule, or publish now. 
 Does switching hosts change OpenQuok pricing?
 ```
 
-### FAQ 5 answer (production plain text)
+### FAQ 5 answer
 
-```
-No. OpenQuok billing covers scheduling, channels, and workspace features. Agent hosts charge separately through their own cloud, subscription, or server costs. See Pricing for OpenQuok plans.
+```html
+<p>No. OpenQuok billing covers scheduling, channels, and workspace features. Agent hosts charge separately through their own cloud, subscription, or server costs. See <a href="/pricing">Pricing</a> for OpenQuok plans.</p>
 ```
 
 ### FAQ 6 question
@@ -234,16 +234,10 @@ No. OpenQuok billing covers scheduling, channels, and workspace features. Agent 
 Can I still use Grok Bot after usage limits tighten?
 ```
 
-### FAQ 6 answer (production plain text)
-
-```
-Yes, if your plan still fits your routine volume. Trim always-on jobs, use fewer named Bots for heavy work, or move stable social routines to Rakazo or OpenClaw.
-```
-
-### FAQ 6 answer (HTML — suggested on next edit)
+### FAQ 6 answer
 
 ```html
-<p>Yes, if your plan still fits your routine volume. Trim always-on jobs, use fewer named Bots for heavy work, or move stable social routines to <a href="/agents/rakazo">Rakazo</a> or <a href="/agents/openclaw">OpenClaw</a>. Keep Grok Bot for ad hoc teammate tasks.</p>
+<p>Yes, if your plan still fits your routine volume. Trim always-on jobs, use fewer named Bots for heavy work, or move stable social routines to <a href="/agents/rakazo">Rakazo</a>, <a href="/agents/codync">Codync</a>, or <a href="/agents/openclaw">OpenClaw</a>. Keep <a href="/agents/grok-bot">Grok Bot</a> for ad hoc teammate tasks.</p>
 ```
 
 ---
@@ -254,7 +248,7 @@ Yes, if your plan still fits your routine volume. Trim always-on jobs, use fewer
 <p>In early November 2026, xAI leadership said publicly that the cost to run Grok Bot was too high for current revenue.</p>
 
 <img class="mx-auto block h-auto w-auto max-h-[min(70vh,26rem)] max-w-full rounded-md border border-base-300" src="https://abkydcstowozoggfxaei.supabase.co/storage/v1/object/public/blog_images/aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.9524618100885639.png" alt="Elon Musk states that Grok Bot experience high serving costs" data-storage-path="aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.9524618100885639.png"><p>Many users also reported weekly usage limits filling earlier than before. Grok Bot is still a strong xAI teammate for some teams. The open question is what to run next when you need predictable load, self-host control, or a lower ops surprise bill.</p>
-<p><strong>OpenQuok</strong> does not change in this guide. OpenQuok is only the social scheduler. You connect channels once. Agents draft and queue rows. You approve on the calendar or kanban before anything goes live. This post compares <strong>agent hosts</strong> that can run <code>openquok-core</code> instead of Grok Bot. For a full bring-your-own-model harness map—including <a href="/agents/openbot">OpenBot</a>, <a href="/agents/mausbot">MausBot</a>, and <a href="/agents/tucano">Tucano</a>—read <a href="/blog/how-to-choose-your-own-ai-agent-harness-for-social-media-management">How to Choose Your Own AI Agent Harness for Social Media Management</a>.</p>
+<p><strong>OpenQuok</strong> does not change in this guide. OpenQuok is only the social scheduler. You connect channels once. Agents draft and queue rows. You approve on the calendar or kanban before anything goes live. This post compares <strong>agent hosts</strong> that can run <code>openquok-core</code> instead of Grok Bot. For a full bring-your-own-model harness map—including <a href="/agents/openbot">OpenBot</a>, <a href="/agents/mausbot">MausBot</a>, <a href="/agents/tucano">Tucano</a>, and <a href="/agents/codync">Codync</a>—read <a href="/blog/how-to-choose-your-own-ai-agent-harness-for-social-media-management">How to Choose Your Own AI Agent Harness for Social Media Management</a>.</p>
 <p>For always-on vendor hosts in one map, read <a href="/blog/pick-your-always-on-agent-claude-duet-dots-grok-bot-gemini-task-or-meta-muse">Pick Your Always-On Agent</a>. For self-host vs xAI cloud, read <a href="/blog/grok-bot-vs-openclaw-pick-your-openquok-social-scheduler-agent">Grok Bot vs OpenClaw</a>. For terminal vs teammate inside xAI, read <a href="/blog/grok-bot-vs-grok-build-pick-your-openquok-xai-surface">Grok Bot vs Grok Build</a>.</p>
 <p>Browse all paths on the <a href="/agents">agent integrations directory</a>.</p>
 <p>For a full Grok Bot second-brain workflow (Notion or Obsidian, Virlo, four paste prompts, and OpenQuok drafts), see <a href="/blog/grokbot-second-brain-full-guide-openquok-ai-social-media-manager-full-prompts">Grokbot Second Brain Full Guide: OpenQuok AI Social Media Manager (+ Full Prompts)</a>.</p>
@@ -318,8 +312,14 @@ Yes, if your plan still fits your routine volume. Trim always-on jobs, use fewer
 </td><td colspan="1" rowspan="1"><p>Channel-style agent teams</p>
 </td><td colspan="1" rowspan="1"><p><code>openquok-core</code> on the agent computer</p>
 </td><td colspan="1" rowspan="1"><p>Routines and per-agent harness choice (Claude Code, Codex, Grok, …)</p>
-</td></tr></tbody></table><p>Rakazo and OpenClaw are the classic self-host answers when Grok Bot limits or cost push you off the xAI desktop. <a href="/agents/openbot">OpenBot</a>, <a href="/agents/mausbot">MausBot</a>, and <a href="/agents/tucano">Tucano</a> are the latest desktop refresh: bring your own model for every teammate. Dots and Claude Duet stay the managed-cloud moves when you refuse servers.</p>
-<p>Per-network setup pages reuse the same host: <a href="/agents/openbot/facebook">OpenBot + Facebook</a>, <a href="/agents/mausbot/instagram">MausBot + Instagram</a>, <a href="/agents/tucano/linkedin">Tucano + LinkedIn</a>.</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><a href="/agents/codync">Codync</a></p>
+</td><td colspan="1" rowspan="1"><p>Your sandbox (Apache-2.0 host; optional Codync Cloud on your provider)</p>
+</td><td colspan="1" rowspan="1"><p>iPhone + desktop; group rooms; approval cards</p>
+</td><td colspan="1" rowspan="1"><p><code>openquok-core</code> on the bot sandbox</p>
+</td><td colspan="1" rowspan="1"><p>Free OSS teammate with ACP agents and phone approvals—not xAI’s managed desktop</p>
+</td></tr></tbody></table><p>Rakazo and OpenClaw are the classic self-host answers when Grok Bot limits or cost push you off the xAI desktop. <a href="/agents/openbot">OpenBot</a>, <a href="/agents/mausbot">MausBot</a>, <a href="/agents/tucano">Tucano</a>, and <a href="/agents/codync">Codync</a> are the latest desktop refresh: bring your own model for every teammate. Dots and Claude Duet stay the managed-cloud moves when you refuse servers.</p>
+<p>Per-network setup pages reuse the same host: <a href="/agents/openbot/facebook">OpenBot + Facebook</a>, <a href="/agents/mausbot/instagram">MausBot + Instagram</a>, <a href="/agents/tucano/linkedin">Tucano + LinkedIn</a>, <a href="/agents/codync/x">Codync + X</a>.</p>
 
 <h2>1. OpenClaw</h2>
 <p><a href="/agents/openclaw">OpenClaw</a> is a self-hosted agent gateway built for chat apps you already use. You run the gateway. You message from Telegram, WhatsApp, Slack, or similar surfaces.</p>
@@ -388,15 +388,29 @@ Yes, if your plan still fits your routine volume. Trim always-on jobs, use fewer
 <p><a href="/agents/tucano">Tucano</a> organizes agents in channels with routines and per-agent harness choice—Claude Code, Codex, Cursor, Grok, Pi, and more. Pair a brand agent with a scheduling agent that runs <code>openquok-core</code> after humans sign off in chat.</p>
 <p>Optional cloud keeps agents warm when laptops sleep. Confirm license terms on the <a href="/agents/tucano">Tucano integration</a> page before production. Try <a href="/agents/tucano/x">Tucano + X</a> when X is still your flagship network.</p>
 
+<h2>8. Codync — Apache host with phone approvals</h2>
+<p><a href="/agents/codync">Codync</a> is a strong Grok Bot exit when you want a persistent teammate on hardware you control—but you message from an iPhone app and approve edits from notification cards. The host is free under Apache 2.0 with no paid Codync tier. Each bot uses ACP to run Claude Code, Codex, Grok, Cursor, Gemini CLI, Copilot, OpenCode, and dozens more with logins already on your Mac, Windows PC, or Linux sandbox.</p>
+<p>Install <code>openquok-core</code> on the Codync sandbox, pair your phone, and ask a scheduling bot to list integrations and queue drafts. Group rooms let copy and launch bots hand work to scheduling; routines can fire weekday social checks. Optional Codync Cloud keeps bots on a provider computer you own without xAI’s usage pool. Setup: <a href="/docs/agent-setup-guides/codync">Codync agent setup guide</a>. Network-first? Try <a href="/agents/codync/threads">Codync + Threads</a> or <a href="/agents/codync/instagram">Codync + Instagram</a>.</p>
+
+<h3>Where Codync wins over Grok Bot</h3>
+<ul><li><p>You want $0 harness software and BYO subscriptions instead of xAI desktop tiers.</p>
+</li><li><p>Phone approvals and encrypted relay matter more than a vendor-managed cloud desktop.</p>
+</li><li><p>You already run Claude Code or Codex on a laptop and want the same agents from mobile chat.</p>
+</li></ul>
+<h3>Where Codync is heavier than staying on Grok Bot</h3>
+<ul><li><p>You must install and maintain the host—not just sign into xAI’s app.</p>
+</li><li><p>You want zero local ops and accept vendor usage caps.</p>
+</li></ul>
+
 <h2>What about Grok Build?</h2>
-<p><a href="/agents/grok-build">Grok Build</a> is not a Grok Bot replacement. It is a terminal MCP client for coding work. Use it when the shell is home. Keep Grok Bot—or Rakazo, OpenClaw, OpenBot, MausBot, or a dot—when you want a persistent teammate that runs weekly social routines while you are away.</p>
+<p><a href="/agents/grok-build">Grok Build</a> is not a Grok Bot replacement. It is a terminal MCP client for coding work. Use it when the shell is home. Keep Grok Bot—or Rakazo, OpenClaw, OpenBot, MausBot, Codync, Tucano, or a dot—when you want a persistent teammate that runs weekly social routines while you are away.</p>
 
 <h2>Cost and usage: a simple decision lens</h2>
 <p>Public comments about Grok Bot cost do not give your team a price sheet. They signal that heavy always-on cloud load may stay capped. Use this lens:</p>
 <table class="blog-content-table" style="min-width: 50px;"><colgroup><col style="min-width: 25px;"><col style="min-width: 25px;"></colgroup><tbody><tr><th colspan="1" rowspan="1"><p>If your pain is</p>
 </th><th colspan="1" rowspan="1"><p>Lean toward</p>
 </th></tr><tr><td colspan="1" rowspan="1"><p>Weekly Grok Bot quota ends too early</p>
-</td><td colspan="1" rowspan="1"><p>Lower routine count on one Bot, or move routines to self-host or desktop BYO (<a href="/agents/rakazo">Rakazo</a>, <a href="/agents/openclaw">OpenClaw</a>, <a href="/agents/openbot">OpenBot</a>, <a href="/agents/mausbot">MausBot</a>)</p>
+</td><td colspan="1" rowspan="1"><p>Lower routine count on one Bot, or move routines to self-host or desktop BYO (<a href="/agents/rakazo">Rakazo</a>, <a href="/agents/openclaw">OpenClaw</a>, <a href="/agents/openbot">OpenBot</a>, <a href="/agents/mausbot">MausBot</a>, <a href="/agents/codync">Codync</a>)</p>
 </td></tr><tr><td colspan="1" rowspan="1"><p>You must own data and sandboxes</p>
 </td><td colspan="1" rowspan="1"><p><a href="/agents/rakazo">Rakazo</a> or <a href="/agents/openclaw">OpenClaw</a></p>
 </td></tr><tr><td colspan="1" rowspan="1"><p>Org admins set keys; users only chat</p>
@@ -430,17 +444,19 @@ Yes, if your plan still fits your routine volume. Trim always-on jobs, use fewer
 </td><td colspan="1" rowspan="1"><p><strong>MausBot</strong> + <a href="/agents/mausbot">MausBot landing</a></p>
 </td></tr><tr><td colspan="1" rowspan="1"><p>A team that thinks in channels and routines</p>
 </td><td colspan="1" rowspan="1"><p><strong>Tucano</strong> + <a href="/agents/tucano">Tucano landing</a></p>
+</td></tr><tr><td colspan="1" rowspan="1"><p>A builder who wants Apache Codync with iPhone chat and approvals</p>
+</td><td colspan="1" rowspan="1"><p><strong>Codync</strong> + <a href="/agents/codync">Codync landing</a> (try <a href="/agents/codync/x">Codync + X</a>)</p>
 </td></tr><tr><td colspan="1" rowspan="1"><p>Happy with Grok Bot limits after you trim routines</p>
 </td><td colspan="1" rowspan="1"><p>Stay on <strong>Grok Bot</strong>—see <a href="/agents/grok-bot">Grok Bot + OpenQuok</a></p>
 </td></tr></tbody></table><p>For deeper harness scoring across every BYO host, read <a href="/blog/how-to-choose-your-own-ai-agent-harness-for-social-media-management">choose your agent harness for social media management</a>.</p>
 
 <h2>Bottom line</h2>
-<p>Grok Bot is still the fastest path when xAI’s cloud desktop matches how you work. When usage or cost push you to change, you do not need to give up OpenQuok. <strong>OpenClaw</strong> and <strong>Hermes</strong> fit messaging-first self-host. <strong>Dots</strong> and <strong>Claude Duet</strong> fit managed cloud without xAI. <strong>Rakazo</strong> is the closest open-source answer to a persistent multi-bot teammate you operate yourself. <strong>OpenBot</strong>, <strong>MausBot</strong>, and <strong>Tucano</strong> are the practical 2026 desktop exits when you want bring-your-own-model without a full VPS program. Wire one host, connect channels, run one real draft, and approve it before you migrate every routine.</p>
+<p>Grok Bot is still the fastest path when xAI’s cloud desktop matches how you work. When usage or cost push you to change, you do not need to give up OpenQuok. <strong>OpenClaw</strong> and <strong>Hermes</strong> fit messaging-first self-host. <strong>Dots</strong> and <strong>Claude Duet</strong> fit managed cloud without xAI. <strong>Rakazo</strong> is the closest open-source answer to a persistent multi-bot teammate you operate yourself. <strong>OpenBot</strong>, <strong>MausBot</strong>, <strong>Tucano</strong>, and <strong>Codync</strong> are the practical 2026 desktop exits when you want bring-your-own-model without a full VPS program—Codync adds a native iPhone surface and approval cards on a free Apache host. Wire one host, connect channels, run one real draft, and approve it before you migrate every routine.</p>
 
 <h2>Next steps</h2>
 <p>Staying on Grok Bot? Use the <a href="/blog/grokbot-second-brain-full-guide-openquok-ai-social-media-manager-full-prompts">Grokbot Second Brain Full Guide: OpenQuok AI Social Media Manager (+ Full Prompts)</a> to wire research, notes, and scheduling in one stack.</p>
 <ol><li><p>Name whether you need self-host, desktop BYO, messaging, or vendor-managed cloud.</p>
-</li><li><p>Open the matching <a href="/agents">agent landing</a>—or a channel page such as <a href="/agents/tucano/linkedin">Tucano + LinkedIn</a>—and follow its setup guide.</p>
+</li><li><p>Open the matching <a href="/agents">agent landing</a>—or a channel page such as <a href="/agents/codync/linkedin">Codync + LinkedIn</a> or <a href="/agents/tucano/linkedin">Tucano + LinkedIn</a>—and follow its setup guide.</p>
 </li><li><p>Connect social accounts in OpenQuok. Create an <code>opo_…</code> token under Developers → Access.</p>
 </li><li><p>Ask the agent to list integrations, then draft one post with a real integration UUID.</p>
 </li><li><p>Approve that row on the calendar before you move more Grok Bot routines.</p>
@@ -457,6 +473,6 @@ Yes, if your plan still fits your routine volume. Trim always-on jobs, use fewer
 - [ ] 0.6499862253995765.png — Grok Bot + OpenQuok.
 - [ ] 0.7188132505600516.jpg — OpenClaw vs GrokBot.
 - [ ] 0.713449825067078.png — Schedule posts via CLI / OpenQuok Kanban.
-- [ ] **description** matches meta: Grok cost + Rakazo, OpenClaw, Dots, Claude Duet (body also covers OpenBot, MausBot, Tucano).
-- [ ] FAQ / HowTo: plain text in production; add internal links on next SEO pass.
-- [ ] Smoke: `/agents/openbot`, `/agents/mausbot`, `/agents/tucano`, `/blog/how-to-choose-your-own-ai-agent-harness-for-social-media-management`.
+- [ ] **description** matches meta: Grok cost + Rakazo, OpenClaw, Codync, Dots, Claude Duet (body also covers OpenBot, MausBot, Tucano).
+- [ ] FAQ / HowTo: HTML answers with internal links pasted in form fields (1–6).
+- [ ] Smoke: `/agents/openbot`, `/agents/mausbot`, `/agents/tucano`, `/agents/codync`, `/blog/how-to-choose-your-own-ai-agent-harness-for-social-media-management`.

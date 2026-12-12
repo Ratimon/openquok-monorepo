@@ -17,13 +17,14 @@
 | [OpenBot](/agents/openbot) | **Yes** | BYO subscriptions, custom routers, local models; multi-agent rooms — admins may paste Gemini API keys; read key-ban risk in body |
 | [MausBot](/agents/mausbot) | **Yes** | Per-bot engine + native CLIs (Claude Code, Codex, Grok, …) on your machine |
 | [Tucano](/agents/tucano) | **Yes** | Per-agent harness (Claude Code, Codex, Cursor, Grok, Pi, …) |
+| [Codync](/agents/codync) | **Yes** | ACP agents per bot (Claude Code, Codex, Cursor, Grok, …) on your sandbox |
 | [Rakazo](/agents/rakazo) | **Yes** | Self-hosted sandboxes; your API keys |
 
 **Excluded from this article:** [Cue](/agents/cue) and [Manus](/agents/manus) are personal or studio cloud agents on the vendor stack—you do not pick your own LLM like on MausBot or OpenBot. Use their integration pages for official-API scheduling, not this BYO harness guide.
 
-Channel SEO (same harness, per network): e.g. <a href="/agents/openbot/facebook">OpenBot + Facebook</a>, <a href="/agents/mausbot/instagram">MausBot + Instagram</a>, <a href="/agents/tucano/linkedin">Tucano + LinkedIn</a>, <a href="/agents/openclaw/threads">OpenClaw + Threads</a>.
+Channel SEO (same harness, per network): e.g. <a href="/agents/openbot/facebook">OpenBot + Facebook</a>, <a href="/agents/mausbot/instagram">MausBot + Instagram</a>, <a href="/agents/tucano/linkedin">Tucano + LinkedIn</a>, <a href="/agents/codync/threads">Codync + Threads</a>, <a href="/agents/openclaw/threads">OpenClaw + Threads</a>.
 
-**Comparison table row order (popularity):** mass-market MCP surfaces first (`MCP_LANDING_SEEDS`: ChatGPT, Cursor), then agent hosts in `PUBLIC_AGENT_HOST_LANDING_PAGES` hub order (OpenClaw → Hermes → … → OpenBot → MausBot → Tucano), then Rakazo.
+**Comparison table row order (popularity):** mass-market MCP surfaces first (`MCP_LANDING_SEEDS`: ChatGPT, Cursor), then agent hosts in `PUBLIC_AGENT_HOST_LANDING_PAGES` hub order (OpenClaw → Hermes → … → OpenBot → MausBot → Tucano → Codync), then Rakazo.
 
 ---
 
@@ -42,7 +43,7 @@ how-to-choose-your-own-ai-agent-harness-for-social-media-management
 ## description
 
 ```
-Bring your own ChatGPT, Claude, or Grok plan. Compare agent harnesses—MausBot, Tucano, OpenBot, OpenClaw, Hermes, Cursor, and Rakazo—then run channels, review, and publishing in OpenQuok.
+Bring your own ChatGPT, Claude, or Grok plan. Compare agent harnesses—MausBot, Tucano, Codync, OpenBot, OpenClaw, Hermes, Cursor, and Rakazo—then run channels, review, and publishing in OpenQuok.
 ```
 
 ## topic
@@ -138,7 +139,7 @@ Decide who runs the computer
 ### howto_step 2 text
 
 ```html
-<p>Pick vendor cloud, your laptop, or your own server. Self-hosted paths include <a href="/agents/openclaw">OpenClaw</a>, <a href="/agents/hermes">Hermes Agent</a>, <a href="/agents/rakazo">Rakazo</a>, <a href="/agents/mausbot">MausBot</a>, <a href="/agents/tucano">Tucano</a>, and personal <a href="/agents/openbot">OpenBot</a>. Managed clouds include Grok Bot and Dots—see <a href="/blog/grok-bot-vs-openclaw-pick-your-openquok-social-scheduler-agent">Grok Bot vs OpenClaw</a> when you want a shorter compare.</p>
+<p>Pick vendor cloud, your laptop, or your own server. Self-hosted paths include <a href="/agents/openclaw">OpenClaw</a>, <a href="/agents/hermes">Hermes Agent</a>, <a href="/agents/rakazo">Rakazo</a>, <a href="/agents/mausbot">MausBot</a>, <a href="/agents/tucano">Tucano</a>, <a href="/agents/codync">Codync</a>, and personal <a href="/agents/openbot">OpenBot</a>. Managed clouds include Grok Bot and Dots—see <a href="/blog/grok-bot-vs-openclaw-pick-your-openquok-social-scheduler-agent">Grok Bot vs OpenClaw</a> when you want a shorter compare.</p>
 ```
 
 ### howto_step 3 name
@@ -150,7 +151,7 @@ Shortlist bring-your-own-model hosts and Cursor billing
 ### howto_step 3 text
 
 ```html
-<p>Use the comparison table in the article body. Confirm each finalist accepts your model keys today. Compare <a href="/agents/mausbot">MausBot</a>, <a href="/agents/tucano">Tucano</a>, and <a href="/agents/openbot">OpenBot</a> when you want desktop BYO teams. For <a href="/agents/cursor">Cursor</a>, check legacy Other Models vs Premium prepaid third-party billing—see <a href="/docs/mcp-setup-guides/cursor">Cursor MCP setup</a>. Personal cloud agents such as <a href="/agents/cue">Cue</a> are out of scope here—you do not choose the LLM on Cue OS.</p>
+<p>Use the comparison table in the article body. Confirm each finalist accepts your model keys today. Compare <a href="/agents/mausbot">MausBot</a>, <a href="/agents/tucano">Tucano</a>, <a href="/agents/codync">Codync</a>, and <a href="/agents/openbot">OpenBot</a> when you want desktop BYO teams. For <a href="/agents/cursor">Cursor</a>, check legacy Other Models vs Premium prepaid third-party billing—see <a href="/docs/mcp-setup-guides/cursor">Cursor MCP setup</a>. Personal cloud agents such as <a href="/agents/cue">Cue</a> are out of scope here—you do not choose the LLM on Cue OS.</p>
 ```
 
 ### howto_step 4 name
@@ -190,7 +191,7 @@ What does bring your own model mean for social media management?
 ### FAQ 1 answer
 
 ```html
-<p>You keep the AI subscriptions you already pay for—ChatGPT, Claude, Grok, Gemini, or others—and pick an agent harness that talks to them. OpenQuok stays your social layer: connected accounts, drafts, schedules, approvals, and performance data. You can switch models or harnesses without reconnecting every network.</p>
+<p>You keep the AI subscriptions you already pay for—ChatGPT, Claude, Grok, Gemini, or others—and pick an agent harness on the <a href="/agents">Agents hub</a> that talks to them. OpenQuok stays your social layer: connected accounts, drafts, schedules, <a href="/docs/posts-management/approvals">approvals</a>, and performance data. You can switch models or harnesses without reconnecting every network on <a href="/channels">Supported channels</a>.</p>
 ```
 
 ### FAQ 2 question
@@ -202,19 +203,19 @@ When should I pick MausBot instead of Grok Bot?
 ### FAQ 2 answer
 
 ```html
-<p>Pick <a href="/agents/mausbot">MausBot</a> when you want a free open-source desktop chat app, many parallel bots, and native Claude, Codex, or Grok CLIs on hardware you control. Pick <a href="/agents/grok-bot">Grok Bot</a> when you prefer xAI’s managed cloud teammate without running desktop software. Also compare <a href="/agents/tucano">Tucano</a>, <a href="/agents/openbot">OpenBot</a>, and <a href="/agents/rakazo">Rakazo</a> on the <a href="/agents">Agents hub</a>.</p>
+<p>Pick <a href="/agents/mausbot">MausBot</a> when you want a free open-source desktop chat app, many parallel bots, and native Claude, Codex, or Grok CLIs on hardware you control. Pick <a href="/agents/codync">Codync</a> when you want the same BYO pattern with iPhone pairing, approval cards, and group rooms on an Apache-licensed host. Pick <a href="/agents/grok-bot">Grok Bot</a> when you prefer xAI’s managed cloud teammate without running desktop software. Also compare <a href="/agents/tucano">Tucano</a>, <a href="/agents/openbot">OpenBot</a>, and <a href="/agents/rakazo">Rakazo</a> on the <a href="/agents">Agents hub</a>.</p>
 ```
 
 ### FAQ 2b question
 
 ```
-How do MausBot, Tucano, and OpenBot differ?
+How do MausBot, Tucano, Codync, and OpenBot differ?
 ```
 
 ### FAQ 2b answer
 
 ```html
-<p><a href="/agents/mausbot">MausBot</a> is open-source multi-bot desktop chat—bot list, automations, optional always-on cloud. <a href="/agents/tucano">Tucano</a> is channel-based agent teams with routines and per-agent harness choice. <a href="/agents/openbot">OpenBot</a> is macOS-first multi-agent rooms with strong agent settings and BYO providers. All three let you bring your own model. See host-specific channel pages such as <a href="/agents/openbot/youtube">OpenBot + YouTube</a> or <a href="/agents/mausbot/threads">MausBot + Threads</a>.</p>
+<p><a href="/agents/mausbot">MausBot</a> is open-source multi-bot desktop chat—bot list, automations, optional always-on cloud. <a href="/agents/tucano">Tucano</a> is channel-based agent teams with routines and per-agent harness choice. <a href="/agents/codync">Codync</a> is a free Apache host with ACP agents, group rooms, phone approvals, and routines on your sandbox. <a href="/agents/openbot">OpenBot</a> is macOS-first multi-agent rooms with strong agent settings and BYO providers. All four let you bring your own model. See host-specific channel pages such as <a href="/agents/openbot/youtube">OpenBot + YouTube</a>, <a href="/agents/mausbot/threads">MausBot + Threads</a>, or <a href="/agents/codync/x">Codync + X</a>.</p>
 ```
 
 ### FAQ 3 question
@@ -226,7 +227,7 @@ Can Cursor or Codex replace a full agent host?
 ### FAQ 3 answer
 
 ```html
-<p><a href="/agents/cursor">Cursor</a> fits in-repo MCP sessions while you code—not a 24/7 messaging gateway. Codex-style work usually flows through <a href="/agents/chatgpt">ChatGPT MCP</a> or a desktop host like OpenBot with a ChatGPT provider. Use a host when scheduling must run outside your editor.</p>
+<p><a href="/agents/cursor">Cursor</a> fits in-repo MCP sessions while you code—not a 24/7 messaging gateway. Codex-style work usually flows through <a href="/agents/chatgpt">ChatGPT MCP</a> or a desktop host like <a href="/agents/openbot">OpenBot</a> with a ChatGPT provider. Use a host when scheduling must run outside your editor.</p>
 ```
 
 ### FAQ 4 question
@@ -250,7 +251,7 @@ Does OpenQuok lock me to one LLM for social media management?
 ### FAQ 5 answer
 
 ```html
-<p>No. OpenQuok does not choose your model. Your harness does. You can run Claude on one machine and ChatGPT on another workspace, or failover inside MausBot, Tucano, or OpenBot—OpenQuok still lists the same integrations for each approved workspace.</p>
+<p>No. OpenQuok does not choose your model. Your harness does. You can run Claude on one machine and ChatGPT on another workspace, or failover inside <a href="/agents/mausbot">MausBot</a>, <a href="/agents/tucano">Tucano</a>, <a href="/agents/codync">Codync</a>, or <a href="/agents/openbot">OpenBot</a>. OpenQuok still lists the same connected <a href="/channels">channels</a> for each approved workspace—run <code>openquok integrations:list</code> after you wire a new host.</p>
 ```
 
 ### FAQ 6 question
@@ -286,7 +287,7 @@ Paste into **Content → HTML source**. The block below matches the **published*
 ```html
 <p>You want agents to help with social media management: briefs, drafts, media, schedules, and follow-up. You also want freedom to change AI vendors when prices, limits, or quality shift. <strong>Bring your own model</strong> and <strong>choose your own harness</strong>. Your agent works better if you choose the harness that already owns your chat history and context. OpenQuok is the second half: connected networks, calendar, kanban, plugs, analytics, and human approval.</p>
 
-<p>This article is a buyer decision framework. It does not crown a single winner. It helps you match ChatGPT, Cursor, OpenClaw, Hermes Agent, OpenBot, MausBot, Tucano, and Rakazo to how you already work—only harnesses where you bring your own model or keys. For sibling reads, use <a href="/blog/pick-your-openquok-harness-openai-claude-microsoft-or-google">pick your OpenQuok harness by ecosystem</a>, <a href="/blog/best-grok-bot-alternatives-in-2026-for-openquok-social-scheduling">Grok Bot alternatives for OpenQuok</a>, and <a href="/blog/grok-bot-vs-openclaw-pick-your-openquok-social-scheduler-agent">Grok Bot vs OpenClaw</a>. The <a href="/agents">Agents hub</a> lists every host and MCP client with setup guides.</p>
+<p>This article is a buyer decision framework. It does not crown a single winner. It helps you match ChatGPT, Cursor, OpenClaw, Hermes Agent, OpenBot, MausBot, Tucano, Codync, and Rakazo to how you already work—only harnesses where you bring your own model or keys. For sibling reads, use <a href="/blog/pick-your-openquok-harness-openai-claude-microsoft-or-google">pick your OpenQuok harness by ecosystem</a>, <a href="/blog/best-grok-bot-alternatives-in-2026-for-openquok-social-scheduling">Grok Bot alternatives for OpenQuok</a>, and <a href="/blog/grok-bot-vs-openclaw-pick-your-openquok-social-scheduler-agent">Grok Bot vs OpenClaw</a>. The <a href="/agents">Agents hub</a> lists every host and MCP client with setup guides.</p>
 
 <img class="mx-auto block h-auto w-auto max-h-[min(70vh,26rem)] max-w-full rounded-md border border-base-300" src="https://abkydcstowozoggfxaei.supabase.co/storage/v1/object/public/blog_images/aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.6453889541315309.jpg" alt="Grok Bot Alternatives" data-storage-path="aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.6453889541315309.jpg">
 
@@ -331,15 +332,15 @@ Paste into **Content → HTML source**. The block below matches the **published*
 
 <h3>1. Where do you want to manage social work each day?</h3>
 
-<p>Desktop app, phone, Telegram, WhatsApp, Slack, or inside your repository editor—pick one primary surface. Messaging-first gateways favor <a href="/agents/openclaw">OpenClaw</a> and <a href="/agents/hermes">Hermes Agent</a>. Open-source multi-bot desktop chat favors <a href="/agents/mausbot">MausBot</a>. Channel-based agent teams with routines favor <a href="/agents/tucano">Tucano</a>. Polished desktop multi-agent rooms favor <a href="/agents/openbot">OpenBot</a>. In-editor tool calls favor <a href="/agents/cursor">Cursor</a>. Codex-style coding plus chat often flows through <a href="/agents/chatgpt">ChatGPT MCP</a> or a desktop host with a ChatGPT provider.</p>
+<p>Desktop app, phone, Telegram, WhatsApp, Slack, or inside your repository editor—pick one primary surface. Messaging-first gateways favor <a href="/agents/openclaw">OpenClaw</a> and <a href="/agents/hermes">Hermes Agent</a>. Open-source multi-bot desktop chat favors <a href="/agents/mausbot">MausBot</a>. Channel-based agent teams with routines favor <a href="/agents/tucano">Tucano</a>. Phone-first Apache hosts with approval cards favor <a href="/agents/codync">Codync</a>. Polished desktop multi-agent rooms favor <a href="/agents/openbot">OpenBot</a>. In-editor tool calls favor <a href="/agents/cursor">Cursor</a>. Codex-style coding plus chat often flows through <a href="/agents/chatgpt">ChatGPT MCP</a> or a desktop host with a ChatGPT provider.</p>
 
 <h3>2. Who runs the computer?</h3>
 
-<p>Vendor cloud teammates avoid server ops but move sandboxes off your hardware. Self-hosted gateways and Rakazo put credentials and logs where you configure them. MausBot and personal OpenBot run on your Mac, Windows, or Linux box; optional always-on cloud is separate—check license and hosting notes on the <a href="/docs/agent-setup-guides/mausbot">MausBot guide</a> and <a href="/docs/agent-setup-guides/openbot">OpenBot guide</a>.</p>
+<p>Vendor cloud teammates avoid server ops but move sandboxes off your hardware. Self-hosted gateways and Rakazo put credentials and logs where you configure them. MausBot, Codync, and personal OpenBot run on your Mac, Windows, or Linux box; optional always-on cloud is separate—check license and hosting notes on the <a href="/docs/agent-setup-guides/mausbot">MausBot guide</a>, <a href="/docs/agent-setup-guides/codync">Codync guide</a>, and <a href="/docs/agent-setup-guides/openbot">OpenBot guide</a>.</p>
 
 <h3>3. How many agents do you need in one room?</h3>
 
-<p>A single scheduling agent may be enough for steady publishing. Campaigns often need QA, brand, and subject-matter agents to brainstorm before a scheduling agent queues drafts and media. MausBot, Tucano, and OpenBot emphasize many agents in parallel on desktop. OpenClaw and Hermes emphasize gateway sessions you message from phones. Rakazo emphasizes one bot per sandbox with your model keys.</p>
+<p>A single scheduling agent may be enough for steady publishing. Campaigns often need QA, brand, and subject-matter agents to brainstorm before a scheduling agent queues drafts and media. MausBot, Tucano, Codync, and OpenBot emphasize many agents in parallel on desktop or phone. OpenClaw and Hermes emphasize gateway sessions you message from phones. Rakazo emphasizes one bot per sandbox with your model keys.</p>
 
 <h3>4. How will the agent call OpenQuok?</h3>
 
@@ -438,6 +439,14 @@ Paste into **Content → HTML source**. The block below matches the **published*
 <td>You want channel-based agent teams with routines and explicit approval gates</td>
 </tr>
 <tr>
+<td><a href="/agents/codync">Codync</a></td>
+<td>BYO ACP agents per bot; Claude Code, Codex, Cursor, Grok, and 40+ more</td>
+<td>Open source — Apache License 2.0; no paid Codync tier</td>
+<td>iPhone + desktop; group rooms; approval cards</td>
+<td>Your sandbox or Codync Cloud on your provider account</td>
+<td>You want free Apache-licensed bots with phone approvals—not Grok Bot’s managed cloud</td>
+</tr>
+<tr>
 <td><a href="/agents/rakazo">Rakazo</a></td>
 <td>Your API keys on self-hosted platform</td>
 <td>Open source — Apache License 2.0</td>
@@ -448,7 +457,7 @@ Paste into **Content → HTML source**. The block below matches the **published*
 </tbody>
 </table>
 
-<p><strong>Open source vs source-available:</strong> Apache 2.0 hosts (MausBot, Rakazo) suit teams that want to fork, audit, and self-host without a commercial desktop license. OpenClaw and Hermes are open-source gateways on the Agents hub billing FAQ—still read each project’s SPDX before you redistribute. OpenBot publishes source for audit but uses PolyForm Noncommercial for personal use, not a permissive OSS license. ChatGPT, Cursor, and Tucano are proprietary clients—you bring models, but you do not own the harness code. OpenQuok itself is <a href="/self-hosting">open source</a> separately from these agent products.</p>
+<p><strong>Open source vs source-available:</strong> Apache 2.0 hosts (MausBot, Codync, Rakazo) suit teams that want to fork, audit, and self-host without a commercial desktop license. OpenClaw and Hermes are open-source gateways on the Agents hub billing FAQ—still read each project’s SPDX before you redistribute. OpenBot publishes source for audit but uses PolyForm Noncommercial for personal use, not a permissive OSS license. ChatGPT, Cursor, and Tucano are proprietary clients—you bring models, but you do not own the harness code. OpenQuok itself is <a href="/self-hosting">open source</a> separately from these agent products.</p>
 
 <h2>MausBot: open-source multi-bot desktop</h2>
 
@@ -460,7 +469,13 @@ Paste into **Content → HTML source**. The block below matches the **published*
 
 <p>Tucano fits operators who organize work in channels and want each agent on its own harness. You sign in to Claude Code, Codex, Cursor, Gemini, Grok, OpenCode, or Pi once. Tuca can propose specialists; you edit tools and limits before they run. Routines keep weekday social drafting on a calendar while sensitive actions wait for your yes.</p>
 
-<p>Pair a brand or launch agent in one channel with a scheduling agent that runs <code>openquok-core</code> on your computer or an isolated Linux box. Optional Tucano Pro keeps the team in the cloud when your laptop sleeps. The desktop app is proprietary with a free tier—unlike Apache-licensed <a href="/agents/mausbot">MausBot</a>. Read <a href="/docs/agent-setup-guides/tucano">Tucano setup</a> and the <a href="/agents/tucano">Tucano integration page</a> for current license and cloud terms.</p>
+<p>Pair a brand or launch agent in one channel with a scheduling agent that runs <code>openquok-core</code> on your computer or an isolated Linux box. Optional Tucano Pro keeps the team in the cloud when your laptop sleeps. The desktop app is proprietary with a free tier—unlike Apache-licensed <a href="/agents/mausbot">MausBot</a> or <a href="/agents/codync">Codync</a>. Read <a href="/docs/agent-setup-guides/tucano">Tucano setup</a> and the <a href="/agents/tucano">Tucano integration page</a> for current license and cloud terms.</p>
+
+<h2>Codync: phone-first Apache host</h2>
+
+<p>Codync fits operators who want persistent named bots on hardware they control—with a native iPhone app for chat, approval cards, and notifications. Each bot picks an ACP agent (Claude Code, Codex, Cursor, Gemini CLI, Copilot, OpenCode, and dozens more) with the subscription or login already on the sandbox. Group rooms let reviewers and schedulers read each other; optional agent fallbacks continue a turn when one plan hits a usage limit.</p>
+
+<p>Install <code>openquok-core</code> on the Codync sandbox, pair your phone, and message a scheduling bot to queue drafts. Routines can run weekday social checks while sensitive commands wait for allow-once or deny on your phone. Codync software is free under Apache 2.0—you pay only agent providers and any cloud computer you start on your own provider account. Read <a href="/docs/agent-setup-guides/codync">Codync setup</a> and the <a href="/agents/codync">Codync integration page</a>. When you leave <a href="/agents/grok-bot">Grok Bot</a> for BYO control, Codync sits beside <a href="/agents/mausbot">MausBot</a> and <a href="/agents/tucano">Tucano</a> in the <a href="/blog/best-grok-bot-alternatives-in-2026-for-openquok-social-scheduling">Grok Bot alternatives</a> guide.</p>
 
 <h2>OpenBot: desktop team, BYO AI</h2>
 
@@ -479,9 +494,9 @@ Paste into **Content → HTML source**. The block below matches the **published*
 
 <p>Multi-agent rooms fit campaigns and launches: specialists align in a shared channel; then a scheduling agent with <code>openquok-core</code> queues drafts and media. Native app connectors are still growing; when a suite is missing, you add a skill or MCP bridge—the same OpenQuok workspace still holds channels and review. Read the full wiring on <a href="/docs/agent-setup-guides/openbot">OpenBot setup</a> and the <a href="/agents/openbot">OpenBot integration page</a>. For network-specific playbooks, open a channel page—e.g. <a href="/agents/openbot/facebook">OpenBot + Facebook</a> or <a href="/agents/openbot/linkedin">OpenBot + LinkedIn</a>.</p>
 
-<h2>Compare MausBot, Tucano, and OpenBot on the desktop</h2>
+<h2>Compare MausBot, Tucano, Codync, and OpenBot on the desktop</h2>
 
-<p>All three let you bring subscriptions you already pay for and assign different models or harnesses per agent. The UX differs. MausBot feels like a bot list and automations in an open-source messenger. Tucano feels like Slack-style channels, routines, and optional Telegram approvals. OpenBot feels like polished agent settings, multi-agent rooms, and strong macOS-first UX—best when admins configure providers and end users only chat. If you only need one scheduling bot, any of the three works. If you run parallel specialists, MausBot and Tucano emphasize many named agents; OpenBot emphasizes rooms and publish settings. Smoke a channel URL before you commit—<a href="/agents/tucano/x">Tucano + X</a> and <a href="/agents/mausbot/youtube">MausBot + YouTube</a> reuse the same OpenQuok workspace rules as the parent host page.</p>
+<p>All four let you bring subscriptions you already pay for and assign different models or harnesses per agent. The UX differs. MausBot feels like a bot list and automations in an open-source messenger. Tucano feels like Slack-style channels, routines, and optional Telegram approvals. Codync feels like mobile-first chat with approval cards and group rooms on a Rust host. OpenBot feels like polished agent settings, multi-agent rooms, and strong macOS-first UX—best when admins configure providers and end users only chat. If you only need one scheduling bot, any of the four works. If you run parallel specialists, MausBot, Tucano, and Codync emphasize many named agents; OpenBot emphasizes rooms and publish settings. Smoke a channel URL before you commit—<a href="/agents/tucano/x">Tucano + X</a>, <a href="/agents/codync/instagram">Codync + Instagram</a>, and <a href="/agents/mausbot/youtube">MausBot + YouTube</a> reuse the same OpenQuok workspace rules as the parent host page.</p>
 
 <h2>Rakazo: self-hosted sandboxes and your keys</h2>
 
@@ -505,7 +520,7 @@ Paste into **Content → HTML source**. The block below matches the **published*
 
 <p>For <strong>Gemini specifically</strong>, Cursor is often the lower-risk Google path next to OpenBot with a pasted API key. Cursor sells Gemini access through its own product billing—you are not usually maintaining a standalone Google AI Studio key inside the editor. If your team already lives in Google Workspace, also compare <a href="/agents/gemini">Gemini Task</a> Connected Apps before you standardize on OpenBot for every Gemini agent.</p>
 
-<p>OpenQuok does not depend on which side you pick. You still add <code>openquok</code> in <code>.cursor/mcp.json</code>, verify integrations, and approve on the calendar or kanban. If Cursor’s third-party economics push you away from the editor, <a href="/agents/mausbot">MausBot</a>, <a href="/agents/tucano">Tucano</a>, <a href="/agents/openbot">OpenBot</a>, and <a href="/agents/rakazo">Rakazo</a> stay on the model-agnostic host side with BYO keys you control outside Cursor pools.</p>
+<p>OpenQuok does not depend on which side you pick. You still add <code>openquok</code> in <code>.cursor/mcp.json</code>, verify integrations, and approve on the calendar or kanban. If Cursor’s third-party economics push you away from the editor, <a href="/agents/mausbot">MausBot</a>, <a href="/agents/tucano">Tucano</a>, <a href="/agents/codync">Codync</a>, <a href="/agents/openbot">OpenBot</a>, and <a href="/agents/rakazo">Rakazo</a> stay on the model-agnostic host side with BYO keys you control outside Cursor pools.</p>
 
 <h2>Codex-style flows through ChatGPT</h2>
 
@@ -515,7 +530,7 @@ Paste into **Content → HTML source**. The block below matches the **published*
 
 <h2>Per-channel landings on OpenQuok</h2>
 
-<p>Each host has programmatic pages at <code>/agents/{host}/{channel}</code>—same harness, network-specific setup language. Examples: <a href="/agents/openbot/facebook">OpenBot + Facebook</a>, <a href="/agents/mausbot/instagram">MausBot + Instagram</a>, <a href="/agents/tucano/linkedin">Tucano + LinkedIn</a>, and <a href="/agents/openclaw/threads">OpenClaw + Threads</a>. Pick a channel page when your team cares about one network first; the parent host page stays the overview.</p>
+<p>Each host has programmatic pages at <code>/agents/{host}/{channel}</code>—same harness, network-specific setup language. Examples: <a href="/agents/openbot/facebook">OpenBot + Facebook</a>, <a href="/agents/mausbot/instagram">MausBot + Instagram</a>, <a href="/agents/tucano/linkedin">Tucano + LinkedIn</a>, <a href="/agents/codync/threads">Codync + Threads</a>, and <a href="/agents/openclaw/threads">OpenClaw + Threads</a>. Pick a channel page when your team cares about one network first; the parent host page stays the overview.</p>
 
 <h2>How OpenQuok stays constant across harnesses</h2>
 
@@ -523,7 +538,7 @@ Paste into **Content → HTML source**. The block below matches the **published*
 
 <p>Operational checklist:</p>
 <ul>
-<li>One OAuth or device login per MausBot bot computer, Tucano agent computer, OpenBot machine, gateway, or sandbox.</li>
+<li>One OAuth or device login per MausBot bot computer, Tucano agent computer, Codync sandbox, OpenBot machine, gateway, or Rakazo sandbox.</li>
 <li>Store programmatic tokens only on that machine—not in shared chat logs.</li>
 <li>Default agent recipes to draft status; require explicit schedule or approval notes.</li>
 <li>Use <a href="/channels">supported channels</a> when you add a new network mid-quarter.</li>
@@ -537,7 +552,7 @@ Paste into **Content → HTML source**. The block below matches the **published*
 
 <h3>You want failover across Claude, ChatGPT, and Grok subscriptions</h3>
 
-<p>Shortlist MausBot, Tucano, or OpenBot. Map each subscription to agents or harnesses; use a scheduling agent with stable OpenQuok instructions. Confirm license terms for commercial use before production. If you also route Gemini through OpenBot API keys, read question 7 above before you rely on failover alone. Use channel pages—e.g. <a href="/agents/openbot/threads">OpenBot + Threads</a>—for network-specific CLI examples.</p>
+<p>Shortlist MausBot, Tucano, Codync, or OpenBot. Map each subscription to agents or harnesses; use a scheduling agent with stable OpenQuok instructions. Confirm license terms for commercial use before production. If you also route Gemini through OpenBot API keys, read question 7 above before you rely on failover alone. Use channel pages—e.g. <a href="/agents/codync/threads">Codync + Threads</a> or <a href="/agents/openbot/threads">OpenBot + Threads</a>—for network-specific CLI examples.</p>
 
 <h3>You run bots as isolated tenants for clients</h3>
 
@@ -545,7 +560,7 @@ Paste into **Content → HTML source**. The block below matches the **published*
 
 <h3>You already live in Cursor for product work</h3>
 
-<p>Wire MCP first for quick wins with <a href="/docs/mcp-setup-guides/cursor">Cursor MCP setup</a>. Confirm whether you still have legacy Other Models or you are on Premium with prepaid third-party usage. If third-party routing gets costly, add <a href="/agents/mausbot">MausBot</a>, <a href="/agents/tucano">Tucano</a>, or <a href="/agents/openbot">OpenBot</a> for marketing-heavy drafting while you keep Cursor for repo-tied posts. Add a gateway host later if non-developers must schedule without the IDE.</p>
+<p>Wire MCP first for quick wins with <a href="/docs/mcp-setup-guides/cursor">Cursor MCP setup</a>. Confirm whether you still have legacy Other Models or you are on Premium with prepaid third-party usage. If third-party routing gets costly, add <a href="/agents/mausbot">MausBot</a>, <a href="/agents/tucano">Tucano</a>, <a href="/agents/codync">Codync</a>, or <a href="/agents/openbot">OpenBot</a> for marketing-heavy drafting while you keep Cursor for repo-tied posts. Add a gateway host later if non-developers must schedule without the IDE.</p>
 
 <h3>You are standardizing on one vendor ecosystem</h3>
 
@@ -578,4 +593,4 @@ Paste into **Content → HTML source**. The block below matches the **published*
 - [ ] FAQ / HowTo / Audience in form fields only (7 FAQs including Gemini key risk)
 - [ ] User published + **Admin approved**
 - [ ] Smoke: `/blog/how-to-choose-your-own-ai-agent-harness-for-social-media-management`, internal links, table renders
-- [ ] Smoke host + channel links: `/agents/openbot/facebook`, `/agents/mausbot/instagram`, `/agents/tucano/linkedin`, `/agents/openclaw/threads`
+- [ ] Smoke host + channel links: `/agents/openbot/facebook`, `/agents/mausbot/instagram`, `/agents/tucano/linkedin`, `/agents/codync/threads`, `/agents/openclaw/threads`
