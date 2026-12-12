@@ -49,7 +49,7 @@ export class PublicBlogPagePresenter {
 				skip,
 				topicId,
 				authorId: authorId ?? null,
-				isFeatured: false
+				isFeatured: null
 			}),
 			page === 1
 				? this.getBlogPresenter.loadPublishedBlogFeaturedPostsVm({

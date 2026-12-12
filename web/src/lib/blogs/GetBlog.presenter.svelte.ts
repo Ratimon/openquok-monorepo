@@ -197,7 +197,7 @@ export class GetBlogPresenter {
 		};
 	}
 
-	/** Published featured posts for the blog index hero grid (non-featured pagination is separate). */
+	/** Published featured posts for the blog index hero grid (page 1); paginated latest includes all posts. */
 	public async loadPublishedBlogFeaturedPostsVm({
 		fetch,
 		limit,

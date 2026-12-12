@@ -171,10 +171,10 @@ export type CreateBlogIndexSEOSchemaParams = {
 	companyName: string;
 	name: string;
 	description: string;
-	/** Latest (non-featured) posts on the current page. */
+	/** Paginated published posts on the current page (includes featured by publish date). */
 	posts: BlogPostPublicViewModel[];
 	featuredPosts?: BlogPostPublicViewModel[];
-	/** Total latest posts across pagination (excludes featured). */
+	/** Total published posts across pagination (includes featured). */
 	latestTotalCount: number;
 	latestListOffset?: number;
 };
@@ -197,7 +197,12 @@ export function createBlogIndexSEOSchema(params: CreateBlogIndexSEOSchemaParams)
 	} = params;
 	const blogIndexUrl = absoluteAppUrl(origin, `/${getRootPathPublicBlog()}`);
 
-	const postsForBlogNode = [...featuredPosts, ...posts];
+	const seenBlogPostIds = new Set<string>();
+	const postsForBlogNode = [...featuredPosts, ...posts].filter((post) => {
+		if (seenBlogPostIds.has(post.id)) return false;
+		seenBlogPostIds.add(post.id);
+		return true;
+	});
 
 	const blogNode: Blog = {
 		'@type': 'Blog',
