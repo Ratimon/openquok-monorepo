@@ -1,5 +1,7 @@
 # Launch showcase (future domain)
 
+> **Product direction (2026-12-12):** public discovery, ranking, dofollow, and launch SKUs are specified in [Social chart directory](../launch-directory/social-chart-directory.md). This file stays the v1 schema split (`launch_showcase_*` stubs vs auto-launch execution). Rank is earned from social metrics. Payment buys review speed, listing slots, and dofollow rules. It does not buy a chart position.
+
 Launch showcase is a **post–auto-launch** product surface: public discovery of shipped products, optional paid **boost** placement, and accounting that can incorporate **reported directory spend** from completed auto-launch submissions. It is **not** part of auto-launch v1 execution (extension handoff, profiles, destinations, submissions). v1 only reserves schema and documents the intended split so auto-launch and editorial link-directory work can land without redesign.
 
 ---
