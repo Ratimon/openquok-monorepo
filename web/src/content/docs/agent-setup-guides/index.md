@@ -1,6 +1,6 @@
 ---
 title: Overview - Setup Guides for different agents
-description: Set up the OpenQuok CLI and skill on AI agent hosts (OpenClaw, Hermes, Grok Bot, Rakazo, OpenBot, MausBot, Tucano, OpenAI Dots, Meta Muse, ThinkRail, Manus, Cue, Gemini Task, Claude Duet, and more).
+description: Set up the OpenQuok CLI and skill on AI agent hosts (OpenClaw, Hermes, Grok Bot, Rakazo, OpenBot, MausBot, Tucano, OpenAI Dots, Meta Muse, ThinkRail, Orca, Manus, Cue, Gemini Task, Claude Duet, and more).
 order: 0
 lastUpdated: 2026-09-21
 sidebar:
@@ -45,6 +45,7 @@ Each host guide repeats install and verify prompts in context (Telegram slash co
 <LinkCard title="Tucano" description="Channel-based agent teams with routines and BYO harnesses. Add openquok-core where your scheduling agent runs the CLI." href="/docs/agent-setup-guides/tucano" />
 <LinkCard title="Dots" description="OpenAI Dots are always-on agents in ChatGPT with a cloud computer. Message from ChatGPT, Slack, or Teams." href="/docs/agent-setup-guides/dots" />
 <LinkCard title="ThinkRail" description="ThinkRail is a worktree IDE. Install openquok-core as a pi skill. Schedule posts. You approve on OpenQuok." href="/docs/agent-setup-guides/thinkrail" />
+<LinkCard title="Orca" description="Orca is an open-source agent IDE. Install openquok-core for Claude Code or Codex in a worktree. You approve on OpenQuok." href="/docs/agent-setup-guides/orca" />
 <LinkCard title="Meta Muse" description="Meta's consumer agent can build a custom OpenQuok connector from the public API. Optional CLI in the Secure VM." href="/docs/agent-setup-guides/meta-muse" />
 <LinkCard title="Manus" description="Import openquok-core as a Manus Skill from GitHub or upload. Run the CLI on a Cloud Computer." href="/docs/agent-setup-guides/manus" />
 <LinkCard title="Cue" description="Install openquok-core with Cue CLI on your agent computer. Schedule brand channels via official APIs." href="/docs/agent-setup-guides/cue" />

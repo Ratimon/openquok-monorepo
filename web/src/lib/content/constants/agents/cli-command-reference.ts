@@ -140,6 +140,21 @@ export const THINKRAIL_SKILL_INSTALL_OPTIONS: readonly SkillInstallOption[] = [
 	{ id: 'worktree', label: 'Worktree (.pi/skills)', command: OPENQUOK_CORE_SKILL_INSTALL_THINKRAIL_WORKTREE }
 ];
 
+/** Orca / Claude Code harness: global skill directory the agent discovers. */
+export const OPENQUOK_CORE_SKILL_INSTALL_ORCA_GLOBAL = `mkdir -p ~/.claude/skills/openquok-core
+curl -fsSL "${OPENQUOK_CORE_SKILL_RAW_URL}" \\
+  -o ~/.claude/skills/openquok-core/SKILL.md`;
+
+/** Orca: skill scoped to the active git worktree (project-local). */
+export const OPENQUOK_CORE_SKILL_INSTALL_ORCA_WORKTREE = `mkdir -p .claude/skills/openquok-core
+curl -fsSL "${OPENQUOK_CORE_SKILL_RAW_URL}" \\
+  -o .claude/skills/openquok-core/SKILL.md`;
+
+export const ORCA_SKILL_INSTALL_OPTIONS: readonly SkillInstallOption[] = [
+	{ id: 'global', label: 'Global (~/.claude)', command: OPENQUOK_CORE_SKILL_INSTALL_ORCA_GLOBAL },
+	{ id: 'worktree', label: 'Worktree (.claude/skills)', command: OPENQUOK_CORE_SKILL_INSTALL_ORCA_WORKTREE }
+];
+
 /** Meta Muse: ask Muse to build a custom connector from the public OpenAPI document (consumer agent). */
 export const OPENQUOK_META_MUSE_CUSTOM_CONNECTOR_PROMPT = `Create a custom connector for OpenQuok using the public API spec at https://www.openquok.com/api/v1/openapi.json. Do not publish anything yet. First list my connected social accounts and the available scheduling operations.`;
 

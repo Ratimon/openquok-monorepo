@@ -12,6 +12,7 @@
 	import OpenquokSkillInstallMausbotMock from '$lib/ui/templates/device-mocks/terminal/content/OpenquokSkillInstallMausbotMock.svelte';
 	import OpenquokSkillInstallTucanoMock from '$lib/ui/templates/device-mocks/terminal/content/OpenquokSkillInstallTucanoMock.svelte';
 	import OpenquokSkillInstallThinkrailMock from '$lib/ui/templates/device-mocks/terminal/content/OpenquokSkillInstallThinkrailMock.svelte';
+	import OpenquokSkillInstallOrcaMock from '$lib/ui/templates/device-mocks/terminal/content/OpenquokSkillInstallOrcaMock.svelte';
 	import OpenquokSkillInstallHermesMock from '$lib/ui/templates/device-mocks/terminal/content/OpenquokSkillInstallHermesMock.svelte';
 	import OpenquokSkillInstallMock from '$lib/ui/templates/device-mocks/terminal/content/OpenquokSkillInstallMock.svelte';
 
@@ -34,6 +35,8 @@
 	<OpenquokSkillInstallMetaMuseMock />
 {:else if content === 'openquok-skill-install-thinkrail'}
 	<OpenquokSkillInstallThinkrailMock />
+{:else if content === 'openquok-skill-install-orca'}
+	<OpenquokSkillInstallOrcaMock />
 {:else if content === 'openquok-skill-install-manus'}
 	<OpenquokSkillInstallManusMock />
 {:else if content === 'openquok-skill-install-cue'}

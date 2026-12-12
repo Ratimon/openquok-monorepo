@@ -47,7 +47,7 @@ export const AGENT_HOST_DECISION_SCENARIOS: readonly AgentHostDecisionScenario[]
 	{
 		id: 'model-agnostic',
 		title: 'Any LLM vendor or self-hosted model',
-		hostSlugs: ['openclaw', 'hermes', 'thinkrail', 'rakazo', 'openbot', 'mausbot', 'tucano']
+		hostSlugs: ['openclaw', 'hermes', 'thinkrail', 'orca', 'rakazo', 'openbot', 'mausbot', 'tucano']
 	},
 	{
 		id: 'editor-mcp-sessions',

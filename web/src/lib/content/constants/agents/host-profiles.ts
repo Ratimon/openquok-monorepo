@@ -82,6 +82,13 @@ export const AGENT_HOST_PROFILES: readonly AgentHostProfile[] = [
 		featureHighlights: []
 	},
 	{
+		slug: 'orca',
+		uiArchetype: 'desktop-skill-ide',
+		scenarioIds: ['model-agnostic'],
+		traits: ['desktop-ide', 'worktree', 'parallel-agents', 'skill-path'],
+		featureHighlights: []
+	},
+	{
 		slug: 'gemini',
 		uiArchetype: 'connector-personal-agent',
 		scenarioIds: [],

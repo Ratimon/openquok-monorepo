@@ -37,13 +37,13 @@ function hasOfficialApiAudienceCard(cards: readonly AudienceCard[]): boolean {
 /** Shared WhoIsFor card for `/agents/{slug}` — official APIs vs browser passwords in agent chat. */
 export function buildOfficialApiAgentHostAudienceCard(agentLabel?: string): AudienceCard {
 	const tail = agentLabel
-		? ` Message ${agentLabel} to draft. You approve on OpenQuok before anything goes live.`
-		: ' You approve on OpenQuok before anything goes live.';
+		? ` Message ${agentLabel} to draft; approve on OpenQuok before publish.`
+		: ' Approve on OpenQuok before publish.';
 	return {
 		iconName: icons.ShieldCheck.name,
 		iconClass: 'text-stone-400',
 		title: OFFICIAL_API_AGENT_HOST_AUDIENCE_TITLE,
-		description: `OpenQuok uses official platform APIs, not passwords in agent chat. The stack is open source. Human approval cuts ban risk from scripted logins.${tail}`,
+		description: `Official APIs—not passwords in agent chat. Open source stack.${tail}`,
 		containerClass: CARD_CONTAINER_CLASS
 	};
 }

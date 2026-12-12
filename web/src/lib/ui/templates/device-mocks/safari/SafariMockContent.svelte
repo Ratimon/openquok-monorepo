@@ -11,6 +11,7 @@
 	import ClaudeDuetDocsOverviewMock from '$lib/ui/templates/device-mocks/safari/content/ClaudeDuetDocsOverviewMock.svelte';
 	import MetaMuseDocsOverviewMock from '$lib/ui/templates/device-mocks/safari/content/MetaMuseDocsOverviewMock.svelte';
 	import ThinkRailDocsOverviewMock from '$lib/ui/templates/device-mocks/safari/content/ThinkRailDocsOverviewMock.svelte';
+	import OrcaDocsOverviewMock from '$lib/ui/templates/device-mocks/safari/content/OrcaDocsOverviewMock.svelte';
 	import HermesDocsOverviewMock from '$lib/ui/templates/device-mocks/safari/content/HermesDocsOverviewMock.svelte';
 	import McpClientInstallMock from '$lib/ui/templates/device-mocks/safari/content/McpClientInstallMock.svelte';
 	import McpClientVerifyMock from '$lib/ui/templates/device-mocks/safari/content/McpClientVerifyMock.svelte';
@@ -90,6 +91,8 @@
 	<MetaMuseDocsOverviewMock />
 {:else if content === 'thinkrail-docs-overview'}
 	<ThinkRailDocsOverviewMock />
+{:else if content === 'orca-docs-overview'}
+	<OrcaDocsOverviewMock />
 {:else if content === 'manus-docs-overview'}
 	<ManusDocsOverviewMock />
 {:else if content === 'cue-docs-overview'}

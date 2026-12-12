@@ -55,6 +55,7 @@ describe('filterMissingCatalogListingTags', () => {
 
 		expect(missingSlugs).toContain('grok-bot');
 		expect(missingSlugs).toContain('thinkrail');
+		expect(missingSlugs).toContain('orca');
 		expect(missingSlugs).toContain('devto');
 		expect(missingSlugs).not.toContain('openclaw');
 		expect(missingSlugs).not.toContain('threads');

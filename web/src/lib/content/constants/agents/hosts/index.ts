@@ -4,6 +4,7 @@ export { grokBotAgent } from './grok-bot';
 export { dotsAgent } from './dots';
 export { metaMuseAgent } from './meta-muse';
 export { thinkrailAgent } from './thinkrail';
+export { orcaAgent } from './orca';
 export { manusAgent } from './manus';
 export { cueAgent } from './cue';
 export { geminiAgent } from './gemini';

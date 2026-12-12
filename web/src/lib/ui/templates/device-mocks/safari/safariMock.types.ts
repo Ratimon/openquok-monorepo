@@ -18,6 +18,7 @@ export type SafariMockContentId =
 	| 'dots-docs-overview'
 	| 'meta-muse-docs-overview'
 	| 'thinkrail-docs-overview'
+	| 'orca-docs-overview'
 	| 'manus-docs-overview'
 	| 'cue-docs-overview'
 	| 'gemini-docs-overview'

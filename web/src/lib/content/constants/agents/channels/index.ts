@@ -20,6 +20,7 @@ import {
 	thinkrailAgentChannelConfigs,
 	thinkrailAgentChannelHost
 } from '$lib/content/constants/agents/channels/hosts/thinkrail';
+import { orcaAgentChannelConfigs, orcaAgentChannelHost } from '$lib/content/constants/agents/channels/hosts/orca';
 import {
 	metaMuseAgentChannelConfigs,
 	metaMuseAgentChannelHost
@@ -66,6 +67,7 @@ export {
 	thinkrailAgentChannelHost,
 	thinkrailAgentChannelConfigs
 } from '$lib/content/constants/agents/channels/hosts/thinkrail';
+export { orcaAgentChannelHost, orcaAgentChannelConfigs } from '$lib/content/constants/agents/channels/hosts/orca';
 export {
 	metaMuseAgentChannelHost,
 	metaMuseAgentChannelConfigs
@@ -89,6 +91,7 @@ export const PUBLIC_AGENT_CHANNEL_HOST_SLUGS = [
 	'grok-bot',
 	'dots',
 	'thinkrail',
+	'orca',
 	'meta-muse',
 	'manus',
 	'cue',
@@ -111,6 +114,7 @@ const channelConfigsByHostSlug: Record<
 	'grok-bot': grokBotAgentChannelConfigs,
 	dots: dotsAgentChannelConfigs,
 	thinkrail: thinkrailAgentChannelConfigs,
+	orca: orcaAgentChannelConfigs,
 	'meta-muse': metaMuseAgentChannelConfigs,
 	manus: manusAgentChannelConfigs,
 	cue: cueAgentChannelConfigs,
@@ -221,6 +225,7 @@ export const AGENT_CHANNEL_HOSTS = [
 	grokBotAgentChannelHost,
 	dotsAgentChannelHost,
 	thinkrailAgentChannelHost,
+	orcaAgentChannelHost,
 	metaMuseAgentChannelHost,
 	manusAgentChannelHost,
 	cueAgentChannelHost,

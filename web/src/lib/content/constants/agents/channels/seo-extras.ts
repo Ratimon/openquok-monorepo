@@ -129,7 +129,13 @@ const HOST_GLOBAL_SEO_EXTRAS: Readonly<Record<string, readonly string[]>> = {
 		'Dots proactive social drafts',
 		'OpenAI dot cloud computer CLI'
 	],
-	thinkrail: ['ThinkRail pi agent scheduler', 'git worktree social media posts']
+	thinkrail: ['ThinkRail pi agent scheduler', 'git worktree social media posts'],
+	orca: [
+		'Orca agent IDE scheduler',
+		'parallel coding agents OpenQuok',
+		'Orca Claude Code social posts',
+		'git worktree ADE scheduling'
+	]
 };
 
 export function buildAgentChannelSeoExtras(
