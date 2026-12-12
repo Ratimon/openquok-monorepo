@@ -66,6 +66,7 @@ export const COMPARE_PRODUCT_WEBSITE_URLS = {
 	postpeer: 'https://www.postpeer.dev',
 	post2all: 'https://www.post2all.com',
 	postiz: 'https://postiz.com',
+	postking: 'https://postking.app',
 	postpone: 'https://www.postpone.app',
 	publer: 'https://publer.com',
 	recurpost: 'https://recurpost.com',
@@ -101,6 +102,7 @@ export const COMPARE_PRODUCT_WEBSITE_URLS = {
 	| 'postpeer'
 	| 'post2all'
 	| 'postiz'
+	| 'postking'
 	| 'postpone'
 	| 'publer'
 	| 'recurpost'

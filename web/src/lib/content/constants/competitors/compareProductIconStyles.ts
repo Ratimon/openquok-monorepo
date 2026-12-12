@@ -169,6 +169,12 @@ const BASE = {
 		cardContainerClass:
 			'bg-linear-to-br from-violet-400/20 via-purple-300/16 to-fuchsia-300/16 text-violet-100 ring-violet-300/28'
 	},
+	postking: {
+		heroContainerClass:
+			'bg-linear-to-br from-emerald-600/35 via-green-500/22 to-lime-400/18 text-emerald-50 ring-emerald-400/38',
+		cardContainerClass:
+			'bg-linear-to-br from-emerald-600/26 via-green-500/18 to-lime-400/14 text-emerald-50 ring-emerald-400/30'
+	},
 	postpone: {
 		heroContainerClass:
 			'bg-linear-to-br from-blue-600/30 via-blue-500/20 to-sky-400/20 text-blue-50 ring-blue-500/35',
