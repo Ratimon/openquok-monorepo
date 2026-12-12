@@ -20,6 +20,7 @@ export type BrandedIconName =
     | "ChatGPT"
     | 'Cursor'
     | 'Copilot'
+    | "Codync"
     | "Cue"
     | "Claude"
     | "ClaudeDuet"
@@ -604,6 +605,13 @@ export const brandedIcons = {
         box: 64,
         fill: true,
         svg: `<image href="/icons/mausbot.svg" width="64" height="64"/>`
+    },
+    /** Codync product mark. Codync is a trademark of its respective owner. */
+    Codync: {
+        name: "Codync",
+        box: 64,
+        fill: true,
+        svg: `<image href="/icons/codync.svg" width="64" height="64"/>`
     },
     /** Meta Muse consumer agent tile mark. Meta Muse is a trademark of Meta. */
     MetaMuse: {

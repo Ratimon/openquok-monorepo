@@ -129,6 +129,13 @@ export const AGENT_HOST_PROFILES: readonly AgentHostProfile[] = [
 		scenarioIds: ['model-agnostic', 'self-hosted-data-control'],
 		traits: ['desktop', 'multi-agent-channels', 'byo-harness', 'routines', 'approvals'],
 		featureHighlights: []
+	},
+	{
+		slug: 'codync',
+		uiArchetype: 'desktop-skill-ide',
+		scenarioIds: ['model-agnostic', 'self-hosted-data-control'],
+		traits: ['desktop-mobile', 'multi-bot-rooms', 'acp-agents', 'open-source', 'phone-approvals'],
+		featureHighlights: []
 	}
 ];
 

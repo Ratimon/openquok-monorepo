@@ -59,6 +59,10 @@
 		TUCANO_CORE_MESSAGING_CHANNELS,
 		TUCANO_EXTENSION_MESSAGING_CHANNELS
 	} from '$data/tucano-messaging-channels';
+	import {
+		CODYNC_CORE_MESSAGING_CHANNELS,
+		CODYNC_EXTENSION_MESSAGING_CHANNELS
+	} from '$data/codync-messaging-channels';
 
 	import { page } from '$app/state';
 	import { getRootPathSignup } from '$lib/user-auth/constants/getRootpathUserAuth';
@@ -196,6 +200,10 @@
 		tucano: {
 			core: TUCANO_CORE_MESSAGING_CHANNELS,
 			extension: TUCANO_EXTENSION_MESSAGING_CHANNELS
+		},
+		codync: {
+			core: CODYNC_CORE_MESSAGING_CHANNELS,
+			extension: CODYNC_EXTENSION_MESSAGING_CHANNELS
 		}
 	} as const;
 

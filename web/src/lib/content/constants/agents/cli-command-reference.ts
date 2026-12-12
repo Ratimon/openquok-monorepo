@@ -112,6 +112,19 @@ export const TUCANO_SKILL_INSTALL_OPTIONS: readonly SkillInstallOption[] = [
 	{ id: 'curl', label: 'curl + folder', command: OPENQUOK_CORE_SKILL_INSTALL_TUCANO_CURL }
 ];
 
+/** Codync: install the global CLI on the sandbox where the bot runs commands. */
+export const OPENQUOK_CORE_SKILL_INSTALL_CODYNC_ASK = `npm install -g @openquok/auto-cli@latest`;
+
+/** Codync: fetch SKILL.md into the bot project folder. */
+export const OPENQUOK_CORE_SKILL_INSTALL_CODYNC_CURL = `mkdir -p ~/openquok-core
+curl -fsSL "${OPENQUOK_CORE_SKILL_RAW_URL}" \\
+  -o ~/openquok-core/SKILL.md`;
+
+export const CODYNC_SKILL_INSTALL_OPTIONS: readonly SkillInstallOption[] = [
+	{ id: 'ask-bot', label: 'Ask your bot', command: OPENQUOK_CORE_SKILL_INSTALL_CODYNC_ASK },
+	{ id: 'curl', label: 'curl + project folder', command: OPENQUOK_CORE_SKILL_INSTALL_CODYNC_CURL }
+];
+
 /** Dots: ask your dot to install the global CLI on its cloud computer. */
 export const OPENQUOK_CORE_SKILL_INSTALL_DOTS_ASK = `npm install -g @openquok/auto-cli@latest`;
 

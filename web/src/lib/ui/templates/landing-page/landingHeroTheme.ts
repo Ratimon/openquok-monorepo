@@ -68,7 +68,8 @@ export const LANDING_HERO_SOCIAL_AGENT_ROTATE_OPTIONS: readonly LandingHeroSocia
 		{ label: 'Rakazo', iconName: icons.Rakazo.name },
 		{ label: 'OpenBot', iconName: icons.OpenBot.name },
 		{ label: 'MausBot', iconName: icons.MausBot.name },
-		{ label: 'Tucano', iconName: icons.Tucano.name }
+		{ label: 'Tucano', iconName: icons.Tucano.name },
+		{ label: 'Codync', iconName: icons.Codync.name }
 	];
 
 /** @deprecated Use `LANDING_HERO_SOCIAL_AGENT_ROTATE_OPTIONS` — labels only for `TextRotate` fallbacks. */
@@ -169,6 +170,7 @@ const LANDING_HERO_TITLE_HIGHLIGHT_WORDS = [
 	'OpenBot',
 	'MausBot',
 	'Tucano',
+	'Codync',
 	'openclaw',
 	'hermes',
 	'agent hosts',

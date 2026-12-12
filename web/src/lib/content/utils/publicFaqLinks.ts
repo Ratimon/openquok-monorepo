@@ -246,6 +246,8 @@ export const publicFaqHref = {
 	mausbotAgentGuide: faqHrefDocs('agent-setup-guides/mausbot'),
 	tucanoLanding: faqHrefAgent('tucano'),
 	tucanoAgentGuide: faqHrefDocs('agent-setup-guides/tucano'),
+	codyncLanding: faqHrefAgent('codync'),
+	codyncAgentGuide: faqHrefDocs('agent-setup-guides/codync'),
 	claudeDuetAgentGuide: faqHrefDocs('agent-setup-guides/claude-duet'),
 	claudeCodeLanding: faqHrefAgent('claude-code'),
 	claudeDesktopLanding: faqHrefAgent('claude'),

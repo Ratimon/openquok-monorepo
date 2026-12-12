@@ -12,4 +12,5 @@ export type TerminalMockContentId =
 	| 'openquok-skill-install-rakazo'
 	| 'openquok-skill-install-openbot'
 	| 'openquok-skill-install-mausbot'
-	| 'openquok-skill-install-tucano';
+	| 'openquok-skill-install-tucano'
+	| 'openquok-skill-install-codync';

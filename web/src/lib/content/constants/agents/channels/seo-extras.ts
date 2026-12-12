@@ -121,6 +121,12 @@ const HOST_GLOBAL_SEO_EXTRAS: Readonly<Record<string, readonly string[]>> = {
 		'BYO harness Tucano scheduler',
 		'Tucano vs MausBot scheduling'
 	],
+	codync: [
+		'Codync open source social scheduling',
+		'Codync ACP agents OpenQuok',
+		'phone approval Codync scheduler',
+		'Codync vs MausBot scheduling'
+	],
 	dots: [
 		'OpenAI Dots social scheduler',
 		'ChatGPT dot OpenQuok',

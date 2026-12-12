@@ -32,7 +32,7 @@ export const AGENT_HOST_DECISION_SCENARIOS: readonly AgentHostDecisionScenario[]
 	{
 		id: 'self-hosted-data-control',
 		title: 'Credentials on infrastructure you control',
-		hostSlugs: ['openclaw', 'hermes', 'rakazo', 'openbot', 'mausbot', 'tucano']
+		hostSlugs: ['openclaw', 'hermes', 'rakazo', 'openbot', 'mausbot', 'tucano', 'codync']
 	},
 	{
 		id: 'messaging-gateway-ui',
@@ -47,7 +47,17 @@ export const AGENT_HOST_DECISION_SCENARIOS: readonly AgentHostDecisionScenario[]
 	{
 		id: 'model-agnostic',
 		title: 'Any LLM vendor or self-hosted model',
-		hostSlugs: ['openclaw', 'hermes', 'thinkrail', 'orca', 'rakazo', 'openbot', 'mausbot', 'tucano']
+		hostSlugs: [
+			'openclaw',
+			'hermes',
+			'thinkrail',
+			'orca',
+			'rakazo',
+			'openbot',
+			'mausbot',
+			'tucano',
+			'codync'
+		]
 	},
 	{
 		id: 'editor-mcp-sessions',
@@ -108,6 +118,10 @@ export function buildAgentHostPickerFaqDescription(forHostSlug: string): string 
 
 	if (slug === 'tucano') {
 		return `Choose ${faqLink(publicFaqHref.tucanoLanding, 'Tucano')} when you want channel-based agent teams, routines, and per-agent harness choice on your desktop. Choose ${faqLink(publicFaqHref.mausbotLanding, 'MausBot')} for open-source multi-bot chat with a bot list and skill recorder. Choose ${faqLink(publicFaqHref.openbotLanding, 'OpenBot')} for macOS-first multi-agent rooms. See the ${blog}.`;
+	}
+
+	if (slug === 'codync') {
+		return `Choose ${faqLink(publicFaqHref.codyncLanding, 'Codync')} when you want a free Apache host with ACP agents, group rooms, phone approvals, and routines on your sandbox. Choose ${faqLink(publicFaqHref.mausbotLanding, 'MausBot')} for a bot-list desktop app with automations and skill recorder. Choose ${faqLink(publicFaqHref.tucanoLanding, 'Tucano')} for channel-based harness teams. See the ${blog}.`;
 	}
 
 	if (slug === 'openclaw' || slug === 'hermes') {

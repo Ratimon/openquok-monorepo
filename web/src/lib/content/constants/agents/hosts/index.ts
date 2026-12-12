@@ -13,3 +13,4 @@ export { rakazoAgent } from './rakazo';
 export { openbotAgent } from './openbot';
 export { mausbotAgent } from './mausbot';
 export { tucanoAgent } from './tucano';
+export { codyncAgent } from './codync';

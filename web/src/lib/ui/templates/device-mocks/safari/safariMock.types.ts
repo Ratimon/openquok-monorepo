@@ -27,5 +27,6 @@ export type SafariMockContentId =
 	| 'openbot-docs-overview'
 	| 'mausbot-docs-overview'
 	| 'tucano-docs-overview'
+	| 'codync-docs-overview'
 	| import('$lib/ui/templates/device-mocks/safari/mcpClientVerifyMockConfig').McpVerifySafariMockContentId
 	| import('$lib/ui/templates/device-mocks/safari/mcpClientVerifyMockConfig').McpInstallSafariMockContentId;

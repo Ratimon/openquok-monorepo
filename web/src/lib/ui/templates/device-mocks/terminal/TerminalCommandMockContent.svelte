@@ -11,6 +11,7 @@
 	import OpenquokSkillInstallOpenbotMock from '$lib/ui/templates/device-mocks/terminal/content/OpenquokSkillInstallOpenbotMock.svelte';
 	import OpenquokSkillInstallMausbotMock from '$lib/ui/templates/device-mocks/terminal/content/OpenquokSkillInstallMausbotMock.svelte';
 	import OpenquokSkillInstallTucanoMock from '$lib/ui/templates/device-mocks/terminal/content/OpenquokSkillInstallTucanoMock.svelte';
+	import OpenquokSkillInstallCodyncMock from '$lib/ui/templates/device-mocks/terminal/content/OpenquokSkillInstallCodyncMock.svelte';
 	import OpenquokSkillInstallThinkrailMock from '$lib/ui/templates/device-mocks/terminal/content/OpenquokSkillInstallThinkrailMock.svelte';
 	import OpenquokSkillInstallOrcaMock from '$lib/ui/templates/device-mocks/terminal/content/OpenquokSkillInstallOrcaMock.svelte';
 	import OpenquokSkillInstallHermesMock from '$lib/ui/templates/device-mocks/terminal/content/OpenquokSkillInstallHermesMock.svelte';
@@ -51,4 +52,6 @@
 	<OpenquokSkillInstallMausbotMock />
 {:else if content === 'openquok-skill-install-tucano'}
 	<OpenquokSkillInstallTucanoMock />
+{:else if content === 'openquok-skill-install-codync'}
+	<OpenquokSkillInstallCodyncMock />
 {/if}

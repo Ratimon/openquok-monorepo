@@ -46,6 +46,7 @@ Each host guide repeats install and verify prompts in context (Telegram slash co
 <LinkCard title="Dots" description="OpenAI Dots are always-on agents in ChatGPT with a cloud computer. Message from ChatGPT, Slack, or Teams." href="/docs/agent-setup-guides/dots" />
 <LinkCard title="ThinkRail" description="ThinkRail is a worktree IDE. Install openquok-core as a pi skill. Schedule posts. You approve on OpenQuok." href="/docs/agent-setup-guides/thinkrail" />
 <LinkCard title="Orca" description="Orca is an open-source agent IDE. Install openquok-core for Claude Code or Codex in a worktree. You approve on OpenQuok." href="/docs/agent-setup-guides/orca" />
+<LinkCard title="Codync" description="Free ACP host with phone approvals and group rooms. Add openquok-core on your bot sandbox." href="/docs/agent-setup-guides/codync" />
 <LinkCard title="Meta Muse" description="Meta's consumer agent can build a custom OpenQuok connector from the public API. Optional CLI in the Secure VM." href="/docs/agent-setup-guides/meta-muse" />
 <LinkCard title="Manus" description="Import openquok-core as a Manus Skill from GitHub or upload. Run the CLI on a Cloud Computer." href="/docs/agent-setup-guides/manus" />
 <LinkCard title="Cue" description="Install openquok-core with Cue CLI on your agent computer. Schedule brand channels via official APIs." href="/docs/agent-setup-guides/cue" />

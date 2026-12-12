@@ -50,6 +50,10 @@ import {
 	tucanoAgentChannelConfigs,
 	tucanoAgentChannelHost
 } from '$lib/content/constants/agents/channels/hosts/tucano';
+import {
+	codyncAgentChannelConfigs,
+	codyncAgentChannelHost
+} from '$lib/content/constants/agents/channels/hosts/codync';
 
 export * from '$lib/content/constants/agents/channels/types';
 export {
@@ -83,6 +87,7 @@ export { rakazoAgentChannelHost, rakazoAgentChannelConfigs } from '$lib/content/
 export { openbotAgentChannelHost, openbotAgentChannelConfigs } from '$lib/content/constants/agents/channels/hosts/openbot';
 export { mausbotAgentChannelHost, mausbotAgentChannelConfigs } from '$lib/content/constants/agents/channels/hosts/mausbot';
 export { tucanoAgentChannelHost, tucanoAgentChannelConfigs } from '$lib/content/constants/agents/channels/hosts/tucano';
+export { codyncAgentChannelHost, codyncAgentChannelConfigs } from '$lib/content/constants/agents/channels/hosts/codync';
 
 /** Agent host slugs that support `/agents/{agentSlug}/{channelSlug}` SEO pages. */
 export const PUBLIC_AGENT_CHANNEL_HOST_SLUGS = [
@@ -100,7 +105,8 @@ export const PUBLIC_AGENT_CHANNEL_HOST_SLUGS = [
 	'rakazo',
 	'openbot',
 	'mausbot',
-	'tucano'
+	'tucano',
+	'codync'
 ] as const;
 
 export type PublicAgentChannelHostSlug = (typeof PUBLIC_AGENT_CHANNEL_HOST_SLUGS)[number];
@@ -123,7 +129,8 @@ const channelConfigsByHostSlug: Record<
 	rakazo: rakazoAgentChannelConfigs,
 	openbot: openbotAgentChannelConfigs,
 	mausbot: mausbotAgentChannelConfigs,
-	tucano: tucanoAgentChannelConfigs
+	tucano: tucanoAgentChannelConfigs,
+	codync: codyncAgentChannelConfigs
 };
 
 const channelConfigByHostAndSlug = new Map<string, PublicAgentChannelPageConfig>();
@@ -234,5 +241,6 @@ export const AGENT_CHANNEL_HOSTS = [
 	rakazoAgentChannelHost,
 	openbotAgentChannelHost,
 	mausbotAgentChannelHost,
-	tucanoAgentChannelHost
+	tucanoAgentChannelHost,
+	codyncAgentChannelHost
 ] as const;
