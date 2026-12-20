@@ -25,11 +25,13 @@ import { ProtectedMediaPagePresenter } from '$lib/area-protected/ProtectedMediaP
 import { ProtectedAnalyticsPagePresenter } from '$lib/area-protected/ProtectedAnalyticsPage.presenter.svelte';
 import { ProtectedPlugsPagePresenter } from '$lib/area-protected/ProtectedPlugsPage.presenter.svelte';
 import { ProtectedTemplatesPagePresenter } from '$lib/area-protected/ProtectedTemplatesPage.presenter.svelte';
+import { ProtectedAccountProductsPagePresenter } from '$lib/area-protected/ProtectedAccountProductsPage.presenter.svelte';
 import { ProtectedPayloadWizardPagePresenter } from '$lib/area-protected/ProtectedPayloadWizardPage.presenter.svelte';
 import { ProtectedBillingPagePresenter } from '$lib/area-protected/ProtectedBillingPage.presenter.svelte';
 import { ProtectedAccountBuildingBlocksPagePresenter } from '$lib/area-protected/ProtectedAccountBuildingBlocksPage.presenter.svelte';
 import { UserListingEditorPagePresenter } from '$lib/area-protected/UserListingEditorPage.presenter.svelte';
 import { UserListingsManagerPagePresenter } from '$lib/area-protected/UserListingsManagerPage.presenter.svelte';
+import { launchShowcaseOwnerPresenter } from '$lib/launch-showcase/index';
 import { HumanizePresenter } from '$lib/ai-humanize';
 import { SummarizerPresenter } from '$lib/ai-summarizer';
 import { WriterPresenter } from '$lib/ai-writer';
@@ -173,6 +175,11 @@ const protectedAnalyticsPagePresenter = new ProtectedAnalyticsPagePresenter(
 	getBillingPresenter
 );
 
+const protectedAccountProductsPagePresenter = new ProtectedAccountProductsPagePresenter(
+	workspaceSettingsPresenter,
+	launchShowcaseOwnerPresenter
+);
+
 const protectedPayloadWizardPagePresenter = new ProtectedPayloadWizardPagePresenter(
 	integrationsRepository,
 	workspaceSettingsPresenter,
@@ -275,6 +282,8 @@ export {
 	protectedBillingPagePresenter,
 	ProtectedMediaPagePresenter,
 	protectedMediaPagePresenter,
+	ProtectedAccountProductsPagePresenter,
+	protectedAccountProductsPagePresenter,
 	ProtectedPayloadWizardPagePresenter,
 	protectedPayloadWizardPagePresenter,
 	autoLaunchProductsPresenter,

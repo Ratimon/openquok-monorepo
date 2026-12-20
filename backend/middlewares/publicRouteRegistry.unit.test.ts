@@ -23,6 +23,33 @@ describe("publicRouteRegistry", () => {
             expect(isAuthExemptRoute(asReq({ method: "GET" }), "/blog-system/rss")).toBe(true);
             expect(isAuthExemptRoute(asReq({ method: "GET" }), "/listings/published")).toBe(true);
             expect(isAuthExemptRoute(asReq({ method: "GET" }), "/listings/creators")).toBe(true);
+            expect(isAuthExemptRoute(asReq({ method: "GET" }), "/launch-showcase/products")).toBe(
+                true
+            );
+            expect(isAuthExemptRoute(asReq({ method: "GET" }), "/launch-showcase/products/tags")).toBe(
+                true
+            );
+        });
+
+        it("does not treat /launch-showcase/products/tags as a product slug page", () => {
+            expect(
+                isAuthExemptRoute(asReq({ method: "GET" }), "/launch-showcase/products/openquok-demo")
+            ).toBe(true);
+            expect(
+                isAuthExemptRoute(asReq({ method: "GET" }), "/launch-showcase/products/tags")
+            ).toBe(true);
+        });
+
+        it("exempts launch showcase product share preview GET by token", () => {
+            expect(
+                isAuthExemptRoute(
+                    asReq({ method: "GET" }),
+                    "/launch-showcase/products/preview/abc123token"
+                )
+            ).toBe(true);
+            expect(
+                isAuthExemptRoute(asReq({ method: "POST" }), "/launch-showcase/products/preview/tok")
+            ).toBe(false);
         });
 
         it("exempts blog posts by slug on GET only", () => {

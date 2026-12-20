@@ -178,7 +178,7 @@ When adding an agent host or MCP client, update highlights in the same PR as the
 | Surface | CTA pattern |
 | --- | --- |
 | Channel detail | **Hero:** `PUBLIC_LANDING_HERO_TRIAL_CTA` → `/pricing`; **feature rows / repeats:** `PUBLIC_LANDING_COMPACT_TRIAL_CTA` (presenter `heroCtaText` / `featureCtaText`, `hero-copy.ts`) |
-| Tool pages | `PUBLIC_BANNER_CTA_TEXT` / sign-up paths from `centeredDarkCtaBannerCopy` and tool-specific banner copy |
+| Tool pages | `PUBLIC_BANNER_CTA_TEXT` / sign-up paths from `banners/copy/centeredDarkCta` and tool-specific modules under `banners/copy/` |
 | FAQ connect answers | Prefer `publicFaqHref.signUp` and `connectChannelsGuide` over operator docs (connect funnel below) |
 
 Do not add login-dependent hero CTAs on indexable landings. FAQ and banners may link `/sign-up` and `/pricing` for trial questions.

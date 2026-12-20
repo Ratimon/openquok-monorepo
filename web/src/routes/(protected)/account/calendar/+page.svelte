@@ -15,7 +15,8 @@
 		protectedCalendarPagePresenter,
 		protectedHomePagePresenter
 	} from '$lib/area-protected';
-	import { firstBillingGatePresenter } from '$lib/billing';
+	import { firstBillingGatePresenter, isSubscriptionSchedulerLocked } from '$lib/billing';
+	import SubscriptionSchedulerLockPanel from '$lib/ui/components/billing/SubscriptionSchedulerLockPanel.svelte';
 	import { getSetPresenter } from '$lib/sets';
 	import { workspaceSettingsPresenter } from '$lib/settings';
 
@@ -105,6 +106,9 @@
 
 	// --- Routes & workspace ---
 	const accountRoot = accountPath;
+	const schedulerLocked = $derived(
+		isSubscriptionSchedulerLocked(firstBillingGatePresenter.restrictFreeUser)
+	);
 	const workspaceId = $derived(workspaceSettingsPresenter.currentWorkspaceId);
 	const connectedChannelsVm = $derived(protectedHomePagePresenter.connectedChannelsVm);
 	const workspaceTagsVm = $derived(createSocialPostModalPresenter.tagsVm);
@@ -391,6 +395,9 @@
 	description="View and manage scheduled posts for this workspace."
 />
 
+{#if schedulerLocked}
+	<SubscriptionSchedulerLockPanel />
+{:else}
 <div class="min-w-0 max-w-full overflow-x-hidden rounded-lg border border-base-300 bg-base-100 p-4 shadow-sm space-y-6 sm:p-6">
 	<div class="flex flex-wrap items-center justify-end gap-3">
 		<div class="flex items-center gap-2">
@@ -523,6 +530,7 @@
 		{/if}
 	</section>
 </div>
+{/if}
 
 <ShowPostActionsModal
 	open={actionsOpen}

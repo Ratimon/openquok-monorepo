@@ -20,13 +20,13 @@
 		CENTERED_DARK_CTA_BANNER_DESCRIPTION,
 		CENTERED_DARK_CTA_BANNER_TITLE,
 		PUBLIC_BANNER_CTA_TEXT
-	} from '$lib/ui/templates/banners/centeredDarkCtaBannerCopy';
+	} from '$lib/ui/templates/banners/copy/centeredDarkCta';
 	import {
 		BEST_TIME_TO_POST_DOCS_BANNER,
 		accentSplitBestTimeChannelCtaBannerDescription,
 		accentSplitBestTimeChannelCtaBannerText,
 		accentSplitBestTimeChannelCtaBannerTitle
-	} from '$lib/ui/templates/banners/bestTimeToPostBannerCopy';
+	} from '$lib/ui/templates/banners/copy/bestTimeToPost';
 	import PublicToolChannelSeoIntro from '$lib/ui/components/tools/PublicToolChannelSeoIntro.svelte';
 	import BestTimeToPostCalculatorPanel from '$lib/ui/templates/best-time-to-post/BestTimeToPostCalculatorPanel.svelte';
 	import PublicFaq from '$lib/ui/templates/faq/PublicFaq.svelte';

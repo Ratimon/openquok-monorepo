@@ -145,4 +145,10 @@ describe("parseBusinessProfileDataInput", () => {
             logo_label: "App icon",
         });
     });
+
+    it("accepts chart_changelog for launch showcase product pages", () => {
+        expect(parseBusinessProfileDataPatch({ chart_changelog: "## v1\n- Launched" })).toEqual({
+            chart_changelog: "## v1\n- Launched",
+        });
+    });
 });

@@ -130,6 +130,61 @@ export const ACCOUNT_SIDEBAR_TOUR_CONTENT: Record<
 			}
 		]
 	},
+	products: {
+		id: 'products',
+		steps: [
+			{
+				title: 'Chart listings',
+				subtitle: 'Social chart pages for products you launch in the showcase.',
+				iconName: icons.Rocket.name,
+				image: {
+					src: '/docs/_assets/directory-submission/profile-main-card.webp',
+					alt: 'Products page with chart listing rows and Launch product'
+				},
+				paragraphs: [
+					[
+						'Click ',
+						{ highlight: 'Products' },
+						' in the account sidebar (under My Dashboard). This page lists ',
+						{ highlight: 'chart listings' },
+						' — public launch showcase pages tied to your workspace.'
+					],
+					[
+						'Use ',
+						{ highlight: 'Launch product' },
+						' to submit a new listing. Open an approved row for badges, edits, and the live chart URL.'
+					]
+				]
+			},
+			{
+				title: 'Business profiles',
+				subtitle: 'Directory launches and directory channels live on My Dashboard.',
+				iconName: icons.Rocket.name,
+				image: {
+					src: '/docs/_assets/directory-submission/profile-directory-channels.webp',
+					alt: 'My Dashboard Products tab with business profile cards and directory channels'
+				},
+				paragraphs: [
+					[
+						'On ',
+						{ highlight: 'My Dashboard' },
+						', open the ',
+						{ highlight: 'Products' },
+						' tab to create ',
+						{ highlight: 'business profiles' },
+						', connect ',
+						{ highlight: 'directory channels' },
+						', and track directory submissions with the browser extension.'
+					],
+					[
+						'Chart listings and directory launches share the same profiles. See ',
+						{ link: { label: 'Directory submission', href: GUIDE.directorySubmission } },
+						' in the Guide.'
+					]
+				]
+			}
+		]
+	},
 	calendar: {
 		id: 'calendar',
 		steps: [
@@ -339,11 +394,11 @@ export const ACCOUNT_SIDEBAR_TOUR_CONTENT: Record<
 					[
 						'Launches and ',
 						{ highlight: 'Directory channels' },
-						' on a product card live under ',
-						{ highlight: 'My Dashboard' },
-						' → ',
+						' on a product card live under sidebar ',
 						{ highlight: 'Products' },
-						'. The Directory tab tracks your site DR over time (paid plans). See ',
+						' (chart listings) and the ',
+						{ highlight: 'Products' },
+						' tab on My Dashboard (business profiles). The Directory tab tracks your site DR over time (paid plans). See ',
 						{ link: { label: 'Directory analytics', href: GUIDE.directoryAnalytics } },
 						' and ',
 						{ link: { label: 'Directory submission', href: GUIDE.directorySubmission } },

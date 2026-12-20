@@ -45,6 +45,11 @@ globs:
   - web/src/lib/link-directory/utils/site/resolveSchedulePostComposerBentoId.ts
   - web/src/data/landing-social-platforms.ts
   - backend/swagger/jsdoc/**
+  - backend/integrations/providers/**/launchShowcaseOwnedPosts.ts
+  - backend/services/LaunchShowcaseIngestService.ts
+  - backend/utils/launchShowcase/**
+  - web/src/lib/launch-showcase/utils/parseSocialPostUrl.ts
+  - web/src/lib/ui/components/launch-showcase/**
 alwaysApply: false
 ---
 
@@ -77,6 +82,22 @@ One kebab-case slug everywhere: `provider.identifier`, DB `provider_identifier`,
 7. **Tests** — connect, publish, follow-ups, cross-account plugs as applicable.
 8. **Analytics** — if `analytics()` / `postAnalytics()` ship, add exact `provider.identifier` to `SUPPORTED_ANALYTICS_PROVIDER_IDENTIFIERS` in `web/src/data/social-providers.ts` (same PR). Skip when no analytics (e.g. extension-only Skool).
 9. **Cross-account plugs** — `internalPlugCatalog()` + orchestrator handlers + `crossAccountPlugs` in settings when applicable; skip otherwise.
+10. **Launch directory ingest** — when the channel can list **owned** posts via official API (OAuth user/Page context), same PR adds showcase read paths beside publish; skip for credentials-only, extension-only, or networks with no owned-post listing API (document skip in PR).
+
+## Launch directory (social chart)
+
+Users can import **their** posts into the public chart (`/`, `/charts`, `/products/{slug}`). Scheduling OAuth alone is not enough—wire showcase read helpers when the network supports native import.
+
+| Step | Action |
+| --- | --- |
+| Provider module | Add `backend/integrations/providers/{id}/launchShowcaseOwnedPosts.ts` exporting **`list*OwnedPosts`**, **`fetch*OwnedPostById`**, **`fetch*ShowcaseMetrics`** returning `ShowcaseOwnedPost` / `ShowcasePostMetrics` (see `x/launchShowcaseOwnedPosts.ts`). Reuse existing Graph/video clients; map metrics via `showcaseMetrics.ts` helpers where applicable. Exclude **stories** and unsupported shapes (match publish rules). |
+| Ingest service | Branch in `LaunchShowcaseIngestService` (`listOwnedPostsForIntegration`, `resolveOwnedPost`, `fetchMetrics`, daily refresh targets). |
+| URL + identifier map | Extend **`providerIdentifierToShowcasePlatform`** and **`parseSocialPostUrl`** in `backend/utils/launchShowcase/parseSocialPostUrl.ts` **and** mirror in `web/src/lib/launch-showcase/utils/parseSocialPostUrl.ts` (submit wizard + add-post flow). |
+| Types / validation | If new `LaunchShowcasePlatform` value: update `launchShowcaseTypes.ts`, Zod in `launchShowcaseSchemas.ts`, chart SQL platform allow-list only when product/compliance docs say go-live (`docs/launch-directory/platform-go-live-todos.md`). |
+| After scheduler publish | `LaunchShowcaseIngestService.afterOpenQuokPublish` attaches when integration is claimed on an approved listing—no extra provider hook if publish already returns `releaseId` / `releaseUrl`. |
+| Tests | Unit tests on URL parse; optional harness test for list/fetch when integration test env exists. |
+
+**Do not** scrape HTML. Import must prove ownership via connected-account API (same token as scheduling).
 
 ## Extensions Hub listing tag
 
@@ -189,6 +210,7 @@ Use as the execution list; details above only when you need them.
 - [ ] Extension: cookie catalog, `extension/`, `extensionToken`, refresh route, legal/docs
 - [ ] `providerSettings` resolvers + CLI/API shapes documented
 - [ ] Analytics allow-list only if `analytics()` ships
+- [ ] **Launch directory:** `launchShowcaseOwnedPosts.ts` + `LaunchShowcaseIngestService` branches + `parseSocialPostUrl` / `providerIdentifierToShowcasePlatform` (backend + web), or explicit PR note why skipped
 
 **Web**
 
@@ -197,6 +219,7 @@ Use as the execution list; details above only when you need them.
 - [ ] **Follow-up comment preview** (if `comment()`): `{id}Preview` + `PreviewScheduledSocialReplies` variant with correct contrast; `ShowAllProviders` + `/p/[postId]`; bento mock `threadReplies` when follow-ups are marketed
 - [ ] Follow-up / plug **gates** (orchestrator, `followUp.ts`, `PostDTO`) only if backend supports them
 - [ ] `writing-the-post.md` editor row when composer ships
+- [ ] Submit/add-post URL paste accepts the network’s public post URLs when showcase ingest ships
 
 **Catalog & marketing**
 
@@ -227,3 +250,4 @@ Use as the execution list; details above only when you need them.
 - Hand-edit `openquok.ts` channel list, `PUBLIC_FOOTER_LINKS`, per-channel nav, or `self-hosting-landing.ts` integration card lists for each slug (add `social-integration/{id}.md` instead; optional branded icon ring in `buildPublicSelfHostingIntegrationLinkCards.ts` → `SELF_HOST_INTEGRATION_DOC_CARD_VISUALS`)
 - SQL-seed listing tags or oversell analytics / follow-ups on extension-only channels
 - Ship go-live channel pages with placeholder MP4 instead of bentos
+- Enable a new network on the **public chart** before `docs/launch-directory/platform-go-live-todos.md` gates pass

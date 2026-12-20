@@ -38,7 +38,13 @@ export type AutoLaunchProfileMediaPatch = {
 };
 
 export type AutoLaunchProfileMutationResultViewModel =
-	| { ok: true; created: boolean; shouldRefreshChannelGroups: boolean; successToast?: string }
+	| {
+			ok: true;
+			created: boolean;
+			profileId: string;
+			shouldRefreshChannelGroups: boolean;
+			successToast?: string;
+	  }
 	| { ok: false; error: string };
 
 export type DirectoryProfileVariantRowViewModel = {
@@ -219,6 +225,12 @@ export class AutoLaunchProductsPresenter {
 		this.composerOpen = true;
 	}
 
+	/** Load profile into the composer without opening the dialog (embedded / inline pages). */
+	selectProfileForEditing(profileId: string, tab?: AutoLaunchProductsComposerTab): void {
+		this.editingProfileId = profileId;
+		this.composerInitialTab = tab ?? null;
+	}
+
 	closeComposer(): void {
 		this.editingProfileId = null;
 		this.composerInitialTab = null;
@@ -327,13 +339,19 @@ export class AutoLaunchProductsPresenter {
 				if (!resultPm.ok) {
 					return { ok: false, error: resultPm.error };
 				}
-				this.composerOpen = false;
-				this.closeComposer();
+				const keepEditingId = this.editingProfileId;
+				if (this.composerOpen) {
+					this.composerOpen = false;
+					this.closeComposer();
+				} else if (keepEditingId) {
+					this.editingProfileId = keepEditingId;
+				}
 				await this.loadProductsTab();
 				void requestDirectoryLaunchProfileRefresh();
 				return {
 					ok: true,
 					created: false,
+					profileId: keepEditingId,
 					shouldRefreshChannelGroups: true,
 					successToast: this.resolveSaveSuccessToast(payload, false)
 				};
@@ -372,6 +390,7 @@ export class AutoLaunchProductsPresenter {
 			return {
 				ok: true,
 				created: true,
+				profileId: newId,
 				shouldRefreshChannelGroups: true,
 				successToast: this.resolveSaveSuccessToast(values, true)
 			};
@@ -413,6 +432,6 @@ export class AutoLaunchProductsPresenter {
 			this.closeComposer();
 		}
 		await this.loadProductsTab();
-		return { ok: true, created: false, shouldRefreshChannelGroups: false };
+		return { ok: true, created: false, profileId, shouldRefreshChannelGroups: false };
 	}
 }

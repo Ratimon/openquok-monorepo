@@ -1,0 +1,85 @@
+import type { LaunchShowcaseNoteVm } from '$lib/launch-showcase/launch-showcase.types';
+
+/** Matches chart SQL: top note requires at least two ratings and positive score. */
+export const LAUNCH_SHOWCASE_CHART_TOP_NOTE_MIN_RATINGS = 2;
+
+export type LaunchShowcaseCommunityNoteRateContext = {
+	viewerUserId: string | null;
+	viewerOwnsListing: boolean;
+	viewerWorkspaceOwnsListing: boolean;
+};
+
+export type LaunchShowcaseCommunityNoteHeroKind = 'top' | 'latest';
+
+export function qualifiesAsChartTopCommunityNote(note: LaunchShowcaseNoteVm): boolean {
+	return note.ratingCount >= LAUNCH_SHOWCASE_CHART_TOP_NOTE_MIN_RATINGS && note.score > 0;
+}
+
+export function compareNotesByChartTopRanking(
+	a: LaunchShowcaseNoteVm,
+	b: LaunchShowcaseNoteVm
+): number {
+	if (b.score !== a.score) return b.score - a.score;
+	if (b.ratingCount !== a.ratingCount) return b.ratingCount - a.ratingCount;
+	const byDate = b.createdAt.localeCompare(a.createdAt);
+	if (byDate !== 0) return byDate;
+	return a.id.localeCompare(b.id);
+}
+
+export function compareNotesByNewest(a: LaunchShowcaseNoteVm, b: LaunchShowcaseNoteVm): number {
+	const byDate = b.createdAt.localeCompare(a.createdAt);
+	if (byDate !== 0) return byDate;
+	return a.id.localeCompare(b.id);
+}
+
+export function pickChartTopCommunityNote(
+	notes: readonly LaunchShowcaseNoteVm[]
+): LaunchShowcaseNoteVm | null {
+	const eligible = notes.filter(qualifiesAsChartTopCommunityNote);
+	if (eligible.length === 0) return null;
+	return [...eligible].sort(compareNotesByChartTopRanking)[0] ?? null;
+}
+
+export function splitCommunityNotesHeroAndFeed(notes: readonly LaunchShowcaseNoteVm[]): {
+	hero: LaunchShowcaseNoteVm | null;
+	heroKind: LaunchShowcaseCommunityNoteHeroKind;
+	feed: LaunchShowcaseNoteVm[];
+} {
+	if (notes.length === 0) {
+		return { hero: null, heroKind: 'latest', feed: [] };
+	}
+
+	const chartTop = pickChartTopCommunityNote(notes);
+	if (chartTop) {
+		const feed = notes.filter((note) => note.id !== chartTop.id).sort(compareNotesByNewest);
+		return { hero: chartTop, heroKind: 'top', feed };
+	}
+
+	const sorted = [...notes].sort(compareNotesByNewest);
+	return {
+		hero: sorted[0] ?? null,
+		heroKind: 'latest',
+		feed: sorted.slice(1)
+	};
+}
+
+export function launchShowcaseViewerCanRateNote(
+	note: LaunchShowcaseNoteVm,
+	ctx: LaunchShowcaseCommunityNoteRateContext
+): boolean {
+	if (ctx.viewerOwnsListing || ctx.viewerWorkspaceOwnsListing) return false;
+	if (!ctx.viewerUserId) return false;
+	if (note.authorUserId === ctx.viewerUserId) return false;
+	if (note.viewerRating) return false;
+	return true;
+}
+
+export function sortNotesForRatingPriority(
+	notes: readonly LaunchShowcaseNoteVm[]
+): LaunchShowcaseNoteVm[] {
+	return [...notes].sort((a, b) => {
+		const topRank = compareNotesByChartTopRanking(a, b);
+		if (topRank !== 0) return topRank;
+		return compareNotesByNewest(a, b);
+	});
+}

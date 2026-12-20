@@ -37,6 +37,12 @@ import { getPublicPricingPresenter } from '$lib/billing';
 import { generalFeedbackPresenter } from '$lib/feedbacks';
 import { getListingPresenter, listingRepository } from '$lib/listings/index';
 import { mediaRepository } from '$lib/medias';
+import {
+	launchShowcaseCommunityPresenter,
+	launchShowcaseRepository
+} from '$lib/launch-showcase/index';
+import { PublicLaunchProductBySlugPagePresenter } from '$lib/area-public/PublicLaunchProductBySlugPage.presenter.svelte';
+import { PublicLaunchProductsHubPagePresenter } from '$lib/area-public/PublicLaunchProductsHubPage.presenter.svelte';
 
 const publicLayoutPagePresenter = new PublicLayoutPagePresenter();
 const publicBlogPagePresenter = new PublicBlogPagePresenter(getBlogPresenter);
@@ -79,6 +85,11 @@ const publicHumanizePagePresenter = new PublicHumanizePagePresenter();
 const publicPayloadWizardPagePresenter = new PublicPayloadWizardPagePresenter();
 const publicBestTimeToPostPagePresenter = new PublicBestTimeToPostPagePresenter();
 const publicPhotoEditorCanvasPresenter = new GenerateMediaModalPresenter(mediaRepository);
+const publicLaunchProductBySlugPagePresenter = new PublicLaunchProductBySlugPagePresenter(
+	launchShowcaseRepository,
+	launchShowcaseCommunityPresenter
+);
+const publicLaunchProductsHubPagePresenter = new PublicLaunchProductsHubPagePresenter();
 
 export {
 	publicAgentByPagePresenter,
@@ -110,6 +121,8 @@ export {
 	publicBlogAuthorByIdentifierPagePresenter,
 	publicBlogBySlugPagePresenter,
 	publicPreviewPostByIdPagePresenter,
+	publicLaunchProductBySlugPagePresenter,
+	publicLaunchProductsHubPagePresenter,
 	PublicPricingPagePresenter,
 	isPublicAgentHostLandingPage,
 	isPublicMcpLandingPage

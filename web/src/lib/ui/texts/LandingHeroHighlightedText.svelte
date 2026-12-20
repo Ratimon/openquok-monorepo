@@ -16,10 +16,20 @@
 
 <HighlightedText
 	class={cn('-rotate-1 rounded-md', className)}
-	backgroundClass="bg-white"
-	textClass="px-2 py-0.5 text-black sm:px-3 sm:py-1"
+	backgroundClass="landing-hero-highlight-bg bg-neutral"
+	textClass="landing-hero-highlight-label text-neutral-content px-2 py-0.5 sm:px-3 sm:py-1"
 	{delay}
 	{triggerOnView}
 >
 	{@render children?.()}
 </HighlightedText>
+
+<style>
+	/** Forest (dark): white chip on marketing heroes. Light / lemonade use `neutral` utilities above. */
+	:global(html[data-theme='forest'] .landing-hero-highlight-bg) {
+		background-color: #fff !important;
+	}
+	:global(html[data-theme='forest'] .landing-hero-highlight-label) {
+		color: #000 !important;
+	}
+</style>

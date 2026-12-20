@@ -121,6 +121,21 @@ async function deleteBlogPostsForUserIds(
     }
 }
 
+/** Showcase posts reference integrations with ON DELETE RESTRICT; remove listings before organizations. */
+async function deleteLaunchShowcaseEntriesForOrganizations(
+    adminSupabase: SupabaseClient,
+    organizationIds: string[]
+): Promise<void> {
+    if (!organizationIds.length) return;
+    const { error } = await adminSupabase
+        .from("launch_showcase_entries")
+        .delete()
+        .in("organization_id", organizationIds);
+    if (error) {
+        throw new Error(`Failed to delete launch showcase entries for test org cleanup: ${error.message}`);
+    }
+}
+
 async function deleteOrganizationInvitesForTestEmails(adminSupabase: SupabaseClient): Promise<void> {
     const { error } = await adminSupabase
         .from("organization_invites")
@@ -175,6 +190,7 @@ export async function cleanTestOrganizationsAndUsers(
 
     await deleteOrganizationInvitesForTestEmails(adminSupabase);
     await deleteBlogPostsForUserIds(adminSupabase, testUserIds);
+    await deleteLaunchShowcaseEntriesForOrganizations(adminSupabase, organizationIds);
     await deleteOrganizationsByIds(adminSupabase, organizationIds);
 
     const authIds = Array.from(

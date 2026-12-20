@@ -10,6 +10,11 @@ import {
     BUSINESS_PROFILE_MAX_TAGS,
     BUSINESS_PROFILE_MAX_TARGET_AUDIENCES,
     BUSINESS_PROFILE_MAX_USE_CASES,
+    BUSINESS_PROFILE_PRICE_PERIODS,
+    BUSINESS_PROFILE_PRICING_PLAN_MAX_COUNT,
+    BUSINESS_PROFILE_PRICING_PLAN_MAX_FEATURES,
+    BUSINESS_PROFILE_PRICING_PLAN_NAME_MAX,
+    BUSINESS_PROFILE_PRICING_PAGE_SUMMARY_MAX,
     BUSINESS_PROFILE_PRICING_TYPES,
     BUSINESS_PROFILE_SELLING_REASON_MIN_LENGTH,
     type BusinessProfileData,
@@ -139,6 +144,36 @@ export const businessProfileDataSchema = z
         selling_reason: nullableTrimmedString(10_000),
         included_assets: z
             .array(z.enum(BUSINESS_PROFILE_INCLUDED_ASSET_SLUGS))
+            .nullable()
+            .optional(),
+        chart_changelog: nullableTrimmedString(20_000),
+        pricing_page: z
+            .object({
+                summary: nullableTrimmedString(BUSINESS_PROFILE_PRICING_PAGE_SUMMARY_MAX),
+                source_url: optionalHttpUrl,
+                verified_at: nullableTrimmedString(40),
+                plans: z
+                    .array(
+                        z.object({
+                            name: z.string().trim().min(1).max(BUSINESS_PROFILE_PRICING_PLAN_NAME_MAX),
+                            price_amount: optionalUsdAmount,
+                            price_currency: nullableTrimmedString(8),
+                            price_period: z.enum(BUSINESS_PROFILE_PRICE_PERIODS).nullable().optional(),
+                            price_display: nullableTrimmedString(80),
+                            description: nullableTrimmedString(500),
+                            features: z
+                                .array(z.string().trim().min(1).max(200))
+                                .max(BUSINESS_PROFILE_PRICING_PLAN_MAX_FEATURES)
+                                .nullable()
+                                .optional(),
+                            highlighted: z.boolean().nullable().optional(),
+                            sort_order: z.number().int().nullable().optional(),
+                        })
+                    )
+                    .max(BUSINESS_PROFILE_PRICING_PLAN_MAX_COUNT)
+                    .nullable()
+                    .optional(),
+            })
             .nullable()
             .optional(),
     })

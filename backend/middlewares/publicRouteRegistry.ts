@@ -18,6 +18,12 @@ export const EDITOR_MANAGED_PUBLIC_DETAIL_CACHE_CONTROL =
     "private, no-cache, must-revalidate";
 
 /** Prefix trees that skip user JWT auth (any HTTP method unless narrowed below). */
+/** Slug product page; excludes `/products/preview/:token` share-preview URLs. */
+export const LAUNCH_SHOWCASE_PRODUCT_GET_PATH =
+    /^\/launch-showcase\/products\/(?!preview\/|tags$)[^/]+$/;
+export const LAUNCH_SHOWCASE_PRODUCT_PREVIEW_GET_PATH =
+    /^\/launch-showcase\/products\/preview\/[^/]+$/;
+
 export const PUBLIC_PATH_PREFIXES = [
     "/auth",
     "/company",
@@ -53,6 +59,9 @@ export const PUBLIC_PATH_EXACT = [
     "/link-directory/categories/active",
     "/link-directory/tags/active",
     "/link-directory/opportunity-types",
+    "/launch-showcase/chart",
+    "/launch-showcase/products",
+    "/launch-showcase/products/tags",
     "/openapi.json",
     /** Join-org page: invitees validate the link before sign-in. */
     "/settings/invite/validate",
@@ -164,6 +173,14 @@ export const isAuthExemptRoute = (req: Request, routePath: string): boolean => {
     }
 
     if (req.method === "POST" && isIntegrationConnectPath(routePath)) {
+        return true;
+    }
+
+    if (req.method === "GET" && LAUNCH_SHOWCASE_PRODUCT_PREVIEW_GET_PATH.test(routePath)) {
+        return true;
+    }
+
+    if (req.method === "GET" && LAUNCH_SHOWCASE_PRODUCT_GET_PATH.test(routePath)) {
         return true;
     }
 

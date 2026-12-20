@@ -2,6 +2,7 @@ import type { IconName } from '$data/icons';
 
 export type AccountSidebarTourId =
 	| 'home'
+	| 'products'
 	| 'calendar'
 	| 'templates'
 	| 'saved'
@@ -11,6 +12,7 @@ export type AccountSidebarTourId =
 
 export const ACCOUNT_SIDEBAR_TOUR_IDS: AccountSidebarTourId[] = [
 	'home',
+	'products',
 	'calendar',
 	'templates',
 	'saved',

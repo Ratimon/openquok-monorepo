@@ -75,6 +75,7 @@ import {
 	getRootPathCalendar,
 	getRootPathMedia,
 	getRootPathPlugs,
+	getRootPathProducts,
 	getRootPathSavedHub,
 	getRootPathTemplates
 } from '$lib/area-protected/getRootPathProtectedArea';
@@ -1002,6 +1003,7 @@ export type AccountMainSidebarLinkConfig = {
 /** Protected app main sidebar (My Dashboard, Calendar, …) — map segments to `route()` in account layout. */
 export const ACCOUNT_MAIN_SIDEBAR_LINKS: AccountMainSidebarLinkConfig[] = [
 	{ segment: '', title: 'My Dashboard', iconName: icons.House.name },
+	{ segment: getRootPathProducts(), title: 'Products', iconName: icons.Rocket.name },
 	{ segment: getRootPathCalendar(), title: 'Calendar', iconName: icons.CalendarClock.name },
 	{ segment: getRootPathTemplates(), title: 'Templates', iconName: icons.LayoutTemplate.name },
 	{ segment: getRootPathSavedHub(), title: 'Saved', iconName: icons.Bookmark.name },

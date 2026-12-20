@@ -10,6 +10,11 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { getRootPathAccount } from '$lib/area-protected';
+	import { buildPostConnectRedirectUrl } from '$lib/integrations/utils/buildPostConnectRedirectUrl';
+	import {
+		persistIntegrationOAuthReturnTo,
+		resolveIntegrationOAuthReturnTo
+	} from '$lib/integrations/utils/integrationOAuthReturnStorage';
 	import { integrationOAuthCallbackPath } from '$lib/integrations/utils/oauthCallbackPath';
 	import {
 		DEFAULT_API_KEY_CUSTOM_FIELDS,
@@ -151,12 +156,12 @@
 	/** Provider sent an error (denied, etc.): do not start OAuth again or we loop back to consent. */
 	async function handleOAuthProviderError(
 		p: string,
-		externalReturn: string,
+		_externalReturn: string,
 		errorCode: string,
 		description: string
 	) {
 		try {
-			const safeReturn = externalReturn || accountPath;
+			const safeReturn = resolveIntegrationOAuthReturnTo(page.url.searchParams.get('returnTo'), accountPath);
 			if (errorCode === 'access_denied') {
 				toast('Connection cancelled', {
 					description: 'You can connect this channel anytime from integrations.'
@@ -179,18 +184,22 @@
 		authState: string,
 		refreshParam: string | undefined
 	) {
-		try {
-			const accountUrl = absoluteUrl(accountPath);
+		const returnAfterConnect = resolveIntegrationOAuthReturnTo(
+			page.url.searchParams.get('returnTo'),
+			accountPath
+		);
+		const returnAfterConnectUrl = absoluteUrl(returnAfterConnect);
 
+		try {
 			if (!p) {
 				toast.error('Missing provider.');
-				await goto(accountUrl, { replaceState: true });
+				await goto(returnAfterConnectUrl, { replaceState: true });
 				return;
 			}
 
 			if (!authCode || !authState) {
 				toast.error('Missing OAuth parameters.');
-				await goto(accountUrl, { replaceState: true });
+				await goto(returnAfterConnectUrl, { replaceState: true });
 				return;
 			}
 
@@ -207,7 +216,7 @@
 					toast.error(continueIntegrationPresenter.toastMessage);
 					continueIntegrationPresenter.showToastMessage = false;
 				}
-				await goto(accountUrl, { replaceState: true });
+				await goto(returnAfterConnectUrl, { replaceState: true });
 				return;
 			}
 
@@ -226,7 +235,6 @@
 				continueIntegrationPresenter.showToastMessage = false;
 			}
 
-			const accountRoot = accountPath;
 			const data: ContinueSocialIntegrationViewModel = connectResult.data;
 
 			if (data.inBetweenSteps && data.internalId && data.organizationId) {
@@ -235,7 +243,7 @@
 					const pages = data.pages ?? [];
 					if (pages.length === 0) {
 						toast.error(stepConfig.emptyPagesMessage);
-						await goto(accountUrl, { replaceState: true });
+						await goto(returnAfterConnectUrl, { replaceState: true });
 						return;
 					}
 
@@ -268,7 +276,7 @@
 							});
 						} else {
 							toast.error(stepConfig.emptyPagesMessage);
-							await goto(accountUrl, { replaceState: true });
+							await goto(returnAfterConnectUrl, { replaceState: true });
 							return;
 						}
 					}
@@ -282,16 +290,18 @@
 						pages: availablePages,
 						...(emptyStateMessage && { emptyStateMessage }),
 						...(accountConflict && { accountConflict }),
-						successReturnPath: returnTo,
+						successReturnPath: returnAfterConnect,
 						onboarding: data.onboarding
 					};
-					await goto(oauthContinueAbsolute(p), { replaceState: true });
+					const pickerContinueQs = new URLSearchParams({ returnTo: returnAfterConnect });
+					pickerContinueQs.set('organizationId', data.organizationId);
+					await goto(oauthContinueAbsolute(p, pickerContinueQs), { replaceState: true });
 					busy = false;
 					return;
 				}
 				const qs = new URLSearchParams({
 					organizationId: data.organizationId,
-					returnTo: accountRoot,
+					returnTo: returnAfterConnect,
 					refresh: data.internalId,
 					...(onboarding === 'true' && { onboarding: 'true' })
 				});
@@ -299,14 +309,15 @@
 				return;
 			}
 
-			const successQs = new URLSearchParams({ added: p });
-			if (data.onboarding) successQs.set('onboarding', 'true');
 			if (!authenticationRepository.isAuthenticated()) {
 				oauthAnonymousSuccess = { provider: p, onboarding: data.onboarding };
 				busy = false;
 				return;
 			}
-			await goto(absoluteUrl(`${accountRoot}?${successQs}`), { replaceState: true });
+			await goto(
+				buildPostConnectRedirectUrl(returnAfterConnect, accountPath, p, data.onboarding),
+				{ replaceState: true }
+			);
 		} finally {
 			busy = false;
 		}
@@ -360,15 +371,20 @@
 				return;
 			}
 			toast.success(stepConfig.successToast);
-			const accountRoot = accountPath;
-			const successQs = new URLSearchParams({ added: stepConfig.addedQueryProvider });
-			if (vm.onboarding) successQs.set('onboarding', 'true');
 			if (!authenticationRepository.isAuthenticated()) {
 				oauthAnonymousSuccess = { provider: vm.provider, onboarding: vm.onboarding };
 				twoStepPicker = null;
 				return;
 			}
-			await goto(absoluteUrl(`${accountRoot}?${successQs}`), { replaceState: true });
+			await goto(
+				buildPostConnectRedirectUrl(
+					vm.successReturnPath,
+					accountPath,
+					stepConfig.addedQueryProvider,
+					vm.onboarding
+				),
+				{ replaceState: true }
+			);
 			twoStepPicker = null;
 		} catch {
 			toast.error('Could not complete setup.');
@@ -517,6 +533,7 @@
 				return;
 			}
 
+			persistIntegrationOAuthReturnTo(externalReturn || accountPath);
 			authenticationRepository.prepareForOAuthRedirect();
 			window.location.href = resPm.url;
 		} finally {

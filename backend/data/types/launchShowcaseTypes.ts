@@ -1,0 +1,196 @@
+export type LaunchShowcasePlatform = "x" | "facebook" | "instagram" | "threads" | "tiktok" | "youtube";
+
+export type LaunchShowcaseEntryStatus = "draft" | "queued" | "approved" | "rejected" | "unpublished";
+
+export type LaunchShowcaseSku = "free" | "standard" | "premium";
+
+export type LaunchShowcaseBundledSku = "standard" | "premium";
+
+export type LaunchShowcaseOrganizationEntitlementsRow = {
+    organization_id: string;
+    bundled_launch_sku: LaunchShowcaseBundledSku | null;
+    bundled_launch_grant_consumed: boolean;
+    credit_balance: number;
+    extra_slot_expires_at: string | null;
+    default_import_product_profile_id: string | null;
+};
+
+export type LaunchShowcasePostSource = "openquok" | "native";
+
+export type LaunchShowcaseMediaKind = "video" | "text" | "image";
+
+export type LaunchShowcaseEntryPreviewShareSettings = {
+    preview_share_enabled: boolean;
+    preview_share_token_hash: string | null;
+    preview_share_rotated_at: string | null;
+};
+
+export type LaunchShowcaseEntryRow = {
+    id: string;
+    organization_id: string;
+    product_profile_id: string;
+    slug: string;
+    status: LaunchShowcaseEntryStatus;
+    launch_sku: LaunchShowcaseSku;
+    approved_at: string | null;
+    review_queued_at: string | null;
+    dofollow_override: "follow" | "nofollow" | null;
+    submit_gate_waived: boolean;
+    top3_dofollow_grace_until?: string | null;
+    created_by_user_id: string | null;
+    preview_share_enabled?: boolean;
+    preview_share_token_hash?: string | null;
+    preview_share_rotated_at?: string | null;
+};
+
+export type LaunchShowcaseNoteRating = "not_helpful" | "somewhat_helpful" | "helpful";
+
+export type LaunchShowcaseNoteDetailRow = {
+    id: string;
+    post_group_id: string;
+    body: string;
+    prompt_key: string;
+    question_text: string;
+    author_user_id: string;
+    author_product_profile_id: string | null;
+    created_at: string;
+};
+
+export type LaunchShowcaseProductProfileJoin = {
+    id: string;
+    name: string;
+    tagline: string | null;
+    description: string | null;
+    website_url: string | null;
+    logo_url: string | null;
+    profile_data: Record<string, unknown> | null;
+};
+
+export type LaunchShowcasePostGroupRow = {
+    id: string;
+    entry_id: string;
+    scheduler_post_group: string | null;
+    on_chart: boolean;
+    published_at: string;
+};
+
+export type LaunchShowcasePostRow = {
+    id: string;
+    post_group_id: string;
+    integration_id: string;
+    external_id: string;
+    post_id: string | null;
+    source: LaunchShowcasePostSource;
+    media_kind: LaunchShowcaseMediaKind;
+    platform: LaunchShowcasePlatform;
+    title: string | null;
+    caption: string | null;
+    post_url: string;
+    published_at: string;
+};
+
+export type LaunchShowcaseClaimPrefill = {
+    recipientEmail: string;
+    businessName: string;
+    tagline?: string | null;
+    logoUrl?: string | null;
+    sourceUrl?: string | null;
+    outreachSentAt?: string | null;
+};
+
+export type LaunchShowcaseClaimRow = {
+    id: string;
+    token_hash: string;
+    product_profile_id: string | null;
+    prefill: LaunchShowcaseClaimPrefill;
+    claimed_by_user_id: string | null;
+    claimed_at: string | null;
+    expires_at: string | null;
+    created_at: string;
+};
+
+export type ShowcasePostMetrics = {
+    viewCount: number | null;
+    likeCount: number | null;
+    commentCount: number | null;
+    shareCount: number | null;
+};
+
+export type ShowcaseOwnedPost = {
+    externalId: string;
+    postUrl: string;
+    title: string | null;
+    caption: string;
+    publishedAt: string;
+    mediaKind: LaunchShowcaseMediaKind;
+    metrics: ShowcasePostMetrics;
+};
+
+export type ShowcasePostSnapshotTarget = LaunchShowcasePostRow & {
+    organization_id: string;
+    entry_id: string;
+    provider_identifier: string;
+};
+
+export type LaunchShowcaseChartTab =
+    | "top"
+    | "rising"
+    | "new"
+    | "video"
+    | "text"
+    | "images"
+    | "useful_insights";
+
+export type LaunchShowcaseChartRowRpc = {
+    post_group_id: string;
+    entry_id: string;
+    listing_slug: string;
+    business_name: string;
+    business_logo_url: string | null;
+    rank: number;
+    rank_delta: number | null;
+    view_gain: number;
+    comment_gain: number;
+    share_gain: number;
+    like_gain: number;
+    gain_is_lifetime: boolean;
+    group_published_at: string;
+    has_video: boolean;
+    has_text: boolean;
+    has_image: boolean;
+    top_note_id: string | null;
+    top_note_score: number | null;
+    top_note_rating_count: number | null;
+    rising_view_gain_delta: number | null;
+    week_community_note_count: number;
+    total_count: number;
+};
+
+export type LaunchShowcaseNoteRow = {
+    id: string;
+    post_group_id: string;
+    body: string;
+    prompt_key: string;
+    question_text: string;
+    author_user_id: string;
+};
+
+export type LaunchShowcasePublicProductCatalogSort = "newest" | "name";
+
+export type LaunchShowcasePublicProductCatalogRowRpc = {
+    slug: string;
+    launch_sku: LaunchShowcaseSku;
+    approved_at: string;
+    name: string;
+    tagline: string | null;
+    logo_url: string | null;
+    website_url: string | null;
+    profile_data: Record<string, unknown>;
+    total_count: number;
+};
+
+export type LaunchShowcasePublicProductTagRowRpc = {
+    tag_label: string;
+    tag_slug: string;
+    product_count: number;
+};

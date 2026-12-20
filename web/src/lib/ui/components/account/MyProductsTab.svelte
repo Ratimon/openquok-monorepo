@@ -55,6 +55,7 @@
 			productProfileId: string;
 			submissionId: string;
 		}) => void | Promise<void>;
+		autoSubmitLocked?: boolean;
 	};
 
 	let {
@@ -74,7 +75,8 @@
 		onSaveProfile,
 		onComposerCancel,
 		onDirectoryListingSaved,
-		onDirectoryListingRemoved
+		onDirectoryListingRemoved,
+		autoSubmitLocked = false
 	}: Props = $props();
 
 	let composerRef: ProductProfileComposer | undefined = $state();
@@ -129,6 +131,7 @@
 					onDirectoryListingSaved={onDirectoryListingSaved}
 					onDirectoryListingRemoved={onDirectoryListingRemoved}
 					onEdit={onOpenEdit}
+					{autoSubmitLocked}
 					{deleteBusinessProfileForModal}
 				/>
 			</li>

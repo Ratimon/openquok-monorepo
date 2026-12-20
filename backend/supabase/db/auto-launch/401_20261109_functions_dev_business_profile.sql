@@ -53,9 +53,9 @@ DECLARE
 }
 $json$::jsonb;
     v_openquok_description text := $html$
-<p>OpenQuok is an open-source Content OS for social scheduling and directory launch. Plan, draft, schedule, and track posts from one workspace. Use the calendar and kanban board—you approve every post before it goes live.</p>
-<p>Post everywhere you publish: Meta (Facebook Page, Instagram, Threads), LinkedIn, X, YouTube, TikTok, Bluesky, Dev.to, Skool, and Reddit. Connect AI agents through MCP, the openquok CLI, or the Public API.</p>
-<p>Install the OpenQuok Chrome extension to autofill directory forms on PeerPush, Uneed, Open Launch, and more. Run on OpenQuok Cloud or self-host the full stack (AGPL on GitHub).</p>
+<p><a href="https://www.openquok.com/">OpenQuok</a> is an open-source Content OS for social scheduling and <a href="https://www.openquok.com/directory-submission-tool">directory launch</a>. Plan, draft, schedule, and track posts from one workspace. Use the <a href="https://www.openquok.com/docs/posts-management/calendar">calendar</a> and <a href="https://www.openquok.com/docs/posts-management/kanban">kanban board</a>—you approve every post before it goes live.</p>
+<p>Post everywhere you publish: Meta (Facebook Page, Instagram, Threads), LinkedIn, X, YouTube, TikTok, Bluesky, Dev.to, Skool, and Reddit. See <a href="https://www.openquok.com/channels">supported channels</a>. Connect AI agents through <a href="https://www.openquok.com/docs/getting-started-for-mcp">MCP</a>, the <a href="https://www.openquok.com/docs/getting-started-for-cli">openquok CLI</a>, or the <a href="https://www.openquok.com/docs/getting-started-for-public-api">Public API</a>.</p>
+<p>Install the <a href="https://www.openquok.com/browser-extension">OpenQuok Chrome extension</a> to autofill directory forms on PeerPush, Uneed, Open Launch, and more. Run on <a href="https://www.openquok.com/docs/cloud">OpenQuok Cloud</a> or <a href="https://www.openquok.com/self-hosting">self-host</a> the full stack (<a href="https://github.com/Ratimon/openquok-monorepo" target="_blank" rel="noopener noreferrer nofollow">AGPL on GitHub</a>).</p>
 $html$;
     v_description text;
 BEGIN
@@ -95,6 +95,7 @@ BEGIN
           AND (
               p.description LIKE '%$html$%'
               OR p.description LIKE '%$json$%'
+              OR p.description NOT LIKE '%<a %href=%'
           );
         RETURN v_profile_id;
     END IF;

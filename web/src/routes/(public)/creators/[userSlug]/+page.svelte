@@ -14,6 +14,7 @@
 	import SubSectionInnerContainer from '$lib/ui/layouts/SubSectionInnerContainer.svelte';
 	import SubSectionOuterContainer from '$lib/ui/layouts/SubSectionOuterContainer.svelte';
 	import PlaybookHubCard from '$lib/ui/templates/playbooks/PlaybookHubCard.svelte';
+	import CreatorHubSubnav from '$lib/ui/templates/creators/CreatorHubSubnav.svelte';
 	import * as Tabs from '$lib/ui/tabs';
 
 	type Props = { data: PageData };
@@ -27,6 +28,7 @@
 	let schemaData = $derived(data.schemaData);
 
 	const creatorsIndexHref = url(`/${getRootPathPublicCreators()}`);
+	const creatorUsername = $derived(creator.username ?? data.userSlug);
 
 	let activeTab = $state<'building-blocks' | 'playbooks'>('playbooks');
 
@@ -79,6 +81,10 @@
 					</div>
 				</div>
 				<Button variant="outline" href={creatorsIndexHref}>All creators</Button>
+			</div>
+
+			<div class="mb-8">
+				<CreatorHubSubnav username={creatorUsername} active="overview" />
 			</div>
 
 			<Tabs.Root bind:value={activeTab} class="w-full space-y-6">

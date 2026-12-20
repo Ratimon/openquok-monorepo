@@ -19,6 +19,7 @@
 	import UpdateUsernameModal from '$lib/ui/components/user/UpdateUsernameModal.svelte';
 	import UpdateWebsiteModal from '$lib/ui/components/user/UpdateWebsiteModal.svelte';
 	import SupabaseUserAvatar from '$lib/ui/supabase/SupabaseUserAvatar.svelte';
+	import LaunchShowcaseProfileSettings from '$lib/ui/components/settings/LaunchShowcaseProfileSettings.svelte';
 	import { untrack } from 'svelte';
 
 	type Props = {
@@ -407,6 +408,8 @@
 		</div>
 	</div>
 </section>
+
+<LaunchShowcaseProfileSettings displayUsername={displayUsername} />
 
 <!-- Update profile picture modal -->
 <Dialog.Root bind:open={pictureModalOpen}>

@@ -1,3 +1,10 @@
+import {
+	normalizeBusinessProfilePricingPage,
+	type BusinessProfilePricePeriod,
+	type BusinessProfilePricingPage,
+	type BusinessProfilePricingPlan,
+} from './businessProfilePricingPage.js';
+
 /** Max listing tags after derivation from discovery dimensions (directory forms; per-site limits vary). */
 export const BUSINESS_PROFILE_MAX_TAGS = 32;
 
@@ -44,6 +51,18 @@ export const BUSINESS_PROFILE_SELLING_REASON_MIN_LENGTH = 20;
 
 export const BUSINESS_PROFILE_PRICING_TYPES = ['free', 'freemium', 'paid'] as const;
 export type BusinessProfilePricingType = (typeof BUSINESS_PROFILE_PRICING_TYPES)[number];
+
+export type { BusinessProfilePricePeriod, BusinessProfilePricingPage, BusinessProfilePricingPlan };
+export {
+	BUSINESS_PROFILE_PRICE_PERIODS,
+	BUSINESS_PROFILE_PRICING_PAGE_SUMMARY_MAX,
+	BUSINESS_PROFILE_PRICING_PLAN_MAX_COUNT,
+	BUSINESS_PROFILE_PRICING_PLAN_MAX_FEATURES,
+	BUSINESS_PROFILE_PRICING_PLAN_NAME_MAX,
+	buildDefaultBusinessProfilePricingSummary,
+	formatBusinessProfilePlanPriceLabel,
+	normalizeBusinessProfilePricingPage,
+} from './businessProfilePricingPage.js';
 
 /** Slugs for `profile_data.included_assets` (acquisition listing checkboxes). */
 export const BUSINESS_PROFILE_INCLUDED_ASSET_SLUGS = [
@@ -97,6 +116,10 @@ export type BusinessProfileData = {
 	monthly_profit_usd?: number | null;
 	selling_reason?: string | null;
 	included_assets?: BusinessProfileIncludedAssetSlug[] | null;
+	/** Markdown-style updates shown on the public chart product page. */
+	chart_changelog?: string | null;
+	/** Public `/products/:slug` pricing tab (plans table). */
+	pricing_page?: BusinessProfilePricingPage | null;
 };
 
 const INCLUDED_ASSET_SET = new Set<string>(BUSINESS_PROFILE_INCLUDED_ASSET_SLUGS);
@@ -240,8 +263,15 @@ export function normalizeBusinessProfileData(
 	const sellingReason = trimToNull(value.selling_reason);
 	if (sellingReason !== undefined) out.selling_reason = sellingReason;
 
+	const chartChangelog = trimToNull(value.chart_changelog);
+	if (chartChangelog !== undefined) out.chart_changelog = chartChangelog;
+
 	if (value.included_assets !== undefined) {
 		out.included_assets = normalizeIncludedAssets(value.included_assets);
+	}
+
+	if (value.pricing_page !== undefined) {
+		out.pricing_page = normalizeBusinessProfilePricingPage(value.pricing_page) ?? null;
 	}
 
 	return out;

@@ -1,5 +1,5 @@
 import { getEnv, getEnvTrimmed, getEnvNumber, getEnvBoolean } from "./envHelper";
-import { loadStripePriceIds } from "./stripePriceConfig";
+import { loadLaunchShowcaseStripePriceIds, loadStripePriceIds } from "./stripePriceConfig";
 import { DEFAULT_API_PREFIX, normalizeApiPrefix } from "./apiPrefix";
 import { isRecognizedMaintenanceMode, parseMaintenanceMode } from "./maintenanceMode";
 import { logger } from "../utils/Logger";
@@ -530,6 +530,18 @@ export const config: ConfigObject = {
      * Directory SEO — global domain rating cache (main product site + workspace competitors).
      * Snapshots in `seo_domain_metric_snapshots` are rebuildable; TTL avoids repeat paid calls.
      */
+    /** Launch showcase ingest: X / YouTube owned-post reads and daily metric snapshots. */
+    launchShowcase: {
+        dailyMetricsRefreshEnabled: getEnvBoolean("LAUNCH_SHOWCASE_DAILY_METRICS_REFRESH_ENABLED", true),
+        /** Housekeeping worker interval (default 24h). */
+        dailyMetricsRefreshIntervalMs: getEnvNumber(
+            "LAUNCH_SHOWCASE_DAILY_METRICS_REFRESH_INTERVAL_MS",
+            24 * 60 * 60 * 1000
+        ),
+        dailyDofollowRefreshEnabled: getEnvBoolean("LAUNCH_SHOWCASE_DAILY_DOFOLLOW_REFRESH_ENABLED", true),
+        xOwnedPostsMaxResults: getEnvNumber("LAUNCH_SHOWCASE_X_OWNED_POSTS_MAX_RESULTS", 100),
+    },
+
     directorySeo: {
         enabled: getEnvBoolean("DIRECTORY_SEO_ENABLED", true),
         /** Default 168h (7 days) global cache per domain. */
@@ -566,8 +578,10 @@ export const config: ConfigObject = {
         webhookSecret: getEnvTrimmed("STRIPE_WEBHOOK_SECRET", ""),
         /** Stripe Coupon id applied via POST /billing/apply-discount when eligible. */
         discountCouponId: getEnvTrimmed("STRIPE_DISCOUNT_ID", ""),
-        /** Pre-created Stripe Price ids (`price_…`) per tier and cadence; see stripePriceEnvKey in config/stripePriceEnv. */
+        /** Recurring subscription Price ids; see stripePriceEnvKey in config/stripePriceEnv. */
         priceIds: loadStripePriceIds(),
+        /** One-time launch showcase Price ids (Standard, Premium, credit packs). */
+        launchShowcasePriceIds: loadLaunchShowcaseStripePriceIds(),
     },
 
     /** Social integration OAuth (per-provider secrets). */

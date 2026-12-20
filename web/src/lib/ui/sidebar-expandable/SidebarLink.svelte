@@ -3,6 +3,7 @@
 	import { fly } from 'svelte/transition';
 	import { vopen } from '$lib/ui/sidebar-expandable/svelteContent';
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
+	import { icons } from '$data/icons';
 
 	type Props = {
 		link: SidebarLinkItem;
@@ -12,26 +13,57 @@
 	let { link, active = false }: Props = $props();
 </script>
 
-<a
-	href={link.href}
-	class="flex items-center justify-start gap-2 group/sidebar py-2 rounded-lg transition-colors {active
-		? 'bg-primary/15 text-primary'
-		: 'text-base-content hover:bg-base-content/10'}"
->
-	<AbstractIcon
-		name={link.iconName}
-		width="20"
-		height="20"
-		class="flex-shrink-0 text-current"
-		focusable="false"
-	/>
-	{#if $vopen}
-		<div in:fly={{ x: -8, duration: 150 }} out:fly={{ x: -8, duration: 100 }}>
-			<span
-				class="text-sm font-medium whitespace-pre inline-block !p-0 !m-0"
+{#if link.locked}
+	<span
+		class="flex cursor-not-allowed items-center justify-start gap-2 rounded-lg py-2 text-base-content/45"
+		title="Upgrade to unlock"
+	>
+		<AbstractIcon
+			name={link.iconName}
+			width="20"
+			height="20"
+			class="flex-shrink-0 text-current"
+			focusable="false"
+		/>
+		{#if $vopen}
+			<div
+				class="flex min-w-0 flex-1 items-center gap-2"
+				in:fly={{ x: -8, duration: 150 }}
+				out:fly={{ x: -8, duration: 100 }}
 			>
-				{link.label}
-			</span>
-		</div>
-	{/if}
-</a>
+				<span class="inline-block truncate text-sm font-medium !m-0 !p-0 whitespace-pre">
+					{link.label}
+				</span>
+				<AbstractIcon
+					name={icons.Lock.name}
+					width="14"
+					height="14"
+					class="shrink-0 text-current"
+					focusable="false"
+				/>
+			</div>
+		{/if}
+	</span>
+{:else}
+	<a
+		href={link.href}
+		class="flex items-center justify-start gap-2 group/sidebar py-2 rounded-lg transition-colors {active
+			? 'bg-primary/15 text-primary'
+			: 'text-base-content hover:bg-base-content/10'}"
+	>
+		<AbstractIcon
+			name={link.iconName}
+			width="20"
+			height="20"
+			class="flex-shrink-0 text-current"
+			focusable="false"
+		/>
+		{#if $vopen}
+			<div in:fly={{ x: -8, duration: 150 }} out:fly={{ x: -8, duration: 100 }}>
+				<span class="inline-block text-sm font-medium !m-0 !p-0 whitespace-pre">
+					{link.label}
+				</span>
+			</div>
+		{/if}
+	</a>
+{/if}

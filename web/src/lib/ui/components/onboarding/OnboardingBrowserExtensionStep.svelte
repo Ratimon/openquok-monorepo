@@ -47,7 +47,6 @@
 			<p class="mt-2 text-sm text-base-content/70">
 				{stepDescription} This step is optional.
 			</p>
-
 			<ol class="mt-3 space-y-1.5 text-sm text-base-content/75 lg:mx-0 lg:max-w-none">
 				<li class="flex gap-2">
 					<span class="shrink-0 font-medium text-base-content/55">1.</span>

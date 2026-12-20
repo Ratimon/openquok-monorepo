@@ -5,14 +5,18 @@
 	import { absoluteUrl } from '$lib/utils/path';
 	import { cn } from '$lib/ui/helpers/common';
 	import PublicHeroTitle from '$lib/ui/templates/titles/PublicHeroTitle.svelte';
+	import type { AccountAreaBreadcrumbLink } from '$lib/area-protected/AccountAreaPageHeader.presenter.svelte';
+	import type { PublicHeroStyledSegment } from '$lib/ui/templates/titles/publicHeroTitle.types';
 	import PublicLandingHubBreadcrumb, {
 		type PublicLandingHubBreadcrumbItem
 	} from '$lib/ui/templates/landing-page/PublicLandingHubBreadcrumb.svelte';
 
 	type Props = {
 		title: string;
+		titleStyledSegments?: PublicHeroStyledSegment[];
 		/** Current breadcrumb segment (Title Case). Defaults to `title`. */
 		currentPageLabel?: string;
+		intermediateBreadcrumbs?: AccountAreaBreadcrumbLink[];
 		/** When true, breadcrumb is Home → current page. Use false on `/account` home. */
 		linkHome?: boolean;
 		headingId?: string;
@@ -26,7 +30,9 @@
 
 	let {
 		title,
+		titleStyledSegments,
 		currentPageLabel = title,
+		intermediateBreadcrumbs = [],
 		linkHome = true,
 		headingId,
 		variant = 'page',
@@ -46,6 +52,7 @@
 		}
 		return [
 			{ label: 'My Dashboard', href: accountHomeHref },
+			...intermediateBreadcrumbs.map((item) => ({ label: item.label, href: item.href })),
 			{ label: currentPageLabel }
 		];
 	});
@@ -60,6 +67,8 @@
 	<PublicLandingHubBreadcrumb items={breadcrumbItems} />
 	<PublicHeroTitle
 		{title}
+		styledSegments={titleStyledSegments}
+		plainStyledSegmentClass={isHeaderVariant ? 'text-base-content' : undefined}
 		{headingId}
 		class={isHeaderVariant ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl'}
 	/>

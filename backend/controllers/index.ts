@@ -31,6 +31,7 @@ import { SignatureController } from "./SignatureController";
 import { SetsController } from "./SetsController";
 import { AutoLaunchController } from "./AutoLaunchController";
 import { DirectorySeoController } from "./DirectorySeoController";
+import { LaunchShowcaseController } from "./LaunchShowcaseController";
 import { AnalyticsController } from "./AnalyticsController";
 import {
     authenticationService,
@@ -61,6 +62,12 @@ import {
     setsService,
     autoLaunchService,
     directorySeoWorkspaceService,
+    launchShowcaseService,
+    launchShowcaseEntriesService,
+    launchShowcaseCommunityService,
+    launchShowcaseBillingService,
+    launchShowcaseWorkspaceService,
+    launchShowcaseClaimsService,
     analyticsService,
     userSessionService,
     acquisitionSurveyService,
@@ -145,4 +152,13 @@ export const signatureController = new SignatureController(signatureService);
 export const setsController = new SetsController(setsService);
 export const autoLaunchController = new AutoLaunchController(autoLaunchService);
 export const directorySeoController = new DirectorySeoController(directorySeoWorkspaceService);
+export const launchShowcaseController = new LaunchShowcaseController(
+    launchShowcaseService,
+    launchShowcaseEntriesService,
+    launchShowcaseCommunityService,
+    integrationConnectionService,
+    launchShowcaseBillingService,
+    launchShowcaseWorkspaceService,
+    launchShowcaseClaimsService
+);
 export const analyticsController = new AnalyticsController(analyticsService, integrationConnectionService, postsService);

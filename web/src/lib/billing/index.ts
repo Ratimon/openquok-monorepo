@@ -98,3 +98,4 @@ export {
 	ensureCloudTrialBrowserSignal,
 	getCloudTrialBrowserSignalId
 } from '$lib/billing/utils/cloudTrialBrowserSignal';
+export { isSubscriptionSchedulerLocked } from '$lib/billing/utils/subscriptionFeatureLocks';

@@ -15,7 +15,12 @@ import {
     NOTIFICATION_SEND_PLAIN_BLUEPRINT_ID,
 } from "../blueprints/notificationEmailFlowTypes.js";
 import { acquireNotificationSendPlainSlot } from "../stores/notificationSendPlainRateRedis.js";
-import { directorySeoService, transactionalNotificationEmailService } from "backend/services/index.js";
+import {
+    directorySeoService,
+    launchShowcaseDofollowService,
+    launchShowcaseIngestService,
+    transactionalNotificationEmailService,
+} from "backend/services/index.js";
 import { EmailService } from "backend/services/EmailService.js";
 import { logger } from "backend/utils/Logger.js";
 import { startFlowcraftBullMqReconciliationTimer } from "./flowcraftBullMqReconciliationTimer.js";
@@ -30,6 +35,13 @@ const directorySeoCfg = config.directorySeo as {
     weeklyRefreshEnabled?: boolean;
     weeklyRefreshIntervalMs?: number;
 };
+const launchShowcaseCfg = (config as {
+    launchShowcase?: {
+        dailyMetricsRefreshEnabled?: boolean;
+        dailyMetricsRefreshIntervalMs?: number;
+        dailyDofollowRefreshEnabled?: boolean;
+    };
+}).launchShowcase;
 
 const queueName = bullmqConfig.notificationEmail?.queueName ?? "notification-email";
 const digestEveryMs = bullmqConfig.notificationEmail?.digestFlushIntervalMs ?? 300_000;
@@ -39,6 +51,12 @@ const directorySeoWeeklyEveryMs = Math.max(
     directorySeoCfg?.weeklyRefreshIntervalMs ?? 7 * 24 * 60 * 60 * 1000
 );
 const directorySeoWeeklyEnabled = directorySeoCfg?.weeklyRefreshEnabled ?? true;
+const launchShowcaseDailyEveryMs = Math.max(
+    60_000,
+    launchShowcaseCfg?.dailyMetricsRefreshIntervalMs ?? 24 * 60 * 60 * 1000
+);
+const launchShowcaseDailyEnabled = launchShowcaseCfg?.dailyMetricsRefreshEnabled ?? true;
+const launchShowcaseDofollowEnabled = launchShowcaseCfg?.dailyDofollowRefreshEnabled ?? true;
 
 const { flushSentry } = bootstrapOrchestratorWorker({
     label: WORKER_LABEL,
@@ -79,6 +97,8 @@ logger.info({
     sendPlainMinIntervalMs,
     directorySeoWeeklyRefreshEnabled: directorySeoWeeklyEnabled,
     directorySeoWeeklyRefreshIntervalMs: directorySeoWeeklyEveryMs,
+    launchShowcaseDailyRefreshEnabled: launchShowcaseDailyEnabled,
+    launchShowcaseDailyRefreshIntervalMs: launchShowcaseDailyEveryMs,
 });
 
 const digestInterval = setInterval(() => {
@@ -108,11 +128,44 @@ if (directorySeoWeeklyEnabled) {
     }, directorySeoWeeklyEveryMs);
 }
 
+async function runLaunchShowcaseDailyMetricRefresh(): Promise<void> {
+    try {
+        const result = await launchShowcaseIngestService.runDailyMetricRefresh();
+        logger.info({
+            msg: "[Worker] Launch showcase daily metric refresh finished",
+            attempted: result.attempted,
+            refreshed: result.refreshed,
+        });
+        if (launchShowcaseDofollowEnabled) {
+            const dofollow = await launchShowcaseDofollowService.runDailyDofollowRefresh();
+            logger.info({
+                msg: "[Worker] Launch showcase daily dofollow refresh finished",
+                updated: dofollow.updated,
+                topThree: dofollow.topThree,
+            });
+        }
+    } catch (err) {
+        logger.error({
+            msg: "[Worker] Launch showcase daily metric refresh failed",
+            error: err instanceof Error ? err.message : String(err),
+        });
+    }
+}
+
+let launchShowcaseDailyInterval: ReturnType<typeof setInterval> | undefined;
+if (launchShowcaseDailyEnabled) {
+    void runLaunchShowcaseDailyMetricRefresh();
+    launchShowcaseDailyInterval = setInterval(() => {
+        void runLaunchShowcaseDailyMetricRefresh();
+    }, launchShowcaseDailyEveryMs);
+}
+
 async function shutdown(signal: string): Promise<void> {
     logger.info({ msg: "[Worker] Shutting down housekeeping adapter", signal });
     flowcraftReconciler.stop();
     clearInterval(digestInterval);
     if (directorySeoWeeklyInterval) clearInterval(directorySeoWeeklyInterval);
+    if (launchShowcaseDailyInterval) clearInterval(launchShowcaseDailyInterval);
     try {
         await health.stop();
         await adapter.close();

@@ -6,7 +6,6 @@
 	import { page } from '$app/state';
 
 	import SetPostingScheduleTimezone from '$lib/ui/components/SetPostingScheduleTimezone.svelte';
-	import FirstBilling from '$lib/ui/components/billing/FirstBilling.svelte';
 	import PostsLimitProvider from '$lib/ui/components/posts/PostsLimitProvider.svelte';
 	import ChannelCapProvider from '$lib/ui/components/channels/ChannelCapProvider.svelte';
 	import AcquisitionSurveyModal from '$lib/ui/components/onboarding/AcquisitionSurveyModal.svelte';
@@ -24,7 +23,6 @@
 
 	let { children, data }: ProtectedLayoutProps = $props();
 
-	const companyName = $derived((data as App.LayoutData)?.companyNameVm ?? 'OpenQuok');
 	const currentUser = $derived(
 		(data as App.LayoutData)?.currentUser ?? authenticationRepository.currentUser ?? null
 	);
@@ -63,15 +61,8 @@
 			!firstBillingGatePresenter.hasResolvedGate(currentWorkspaceId)
 	);
 
-	const showFirstBilling = $derived(
-		!isPlatformAdmin &&
-			!isAccountPasswordSettings &&
-			firstBillingGatePresenter.restrictFreeUser &&
-			!checkoutBypass &&
-			!checkoutReturnInFlight
-	);
-
-	const showAppShell = $derived(!gatePending && !showFirstBilling);
+	/** Listing and chart submit routes stay in the app shell; scheduler is locked per-nav instead of a full-page gate. */
+	const showAppShell = $derived(!gatePending);
 
 	$effect(() => {
 		workspaceSettingsPresenter.currentWorkspaceId;
@@ -79,8 +70,7 @@
 	});
 
 	$effect(() => {
-		if (!browser || (!showFirstBilling && !gatePending)) return;
-		// Begin Stripe.js while the gate resolves / FirstBilling mounts.
+		if (!browser || !gatePending) return;
 		void preloadStripe();
 	});
 
@@ -119,8 +109,6 @@
 	<div class="flex min-h-screen items-center justify-center bg-base-200">
 		<span class="loading loading-spinner loading-lg text-primary"></span>
 	</div>
-{:else if showFirstBilling}
-	<FirstBilling {companyName} />
 {:else}
 	<PostsLimitProvider>
 		<ChannelCapProvider>

@@ -267,6 +267,42 @@ export class BillingController {
         }
     };
 
+    launchShowcaseCheckout = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authUser = (req as AuthenticatedRequest).user;
+            if (!authUser?.id) {
+                throw new UserValidationError("Authentication required");
+            }
+            const body = req.body as {
+                organizationId?: string;
+                product: "launch_standard" | "launch_premium" | "credit_1" | "credit_200";
+                stripePriceId: string;
+                entryId?: string;
+            };
+            const organizationId =
+                body.organizationId?.trim() || resolveActiveOrganizationId(req, { required: true });
+            if (!organizationId) {
+                throw new UserValidationError("organizationId is required");
+            }
+            const publicUserId = authUser.publicId;
+            if (!publicUserId) {
+                throw new UserValidationError("Authentication required");
+            }
+            const result = await this.stripeService.createLaunchShowcaseCheckout({
+                organizationId,
+                userId: publicUserId,
+                body: {
+                    product: body.product,
+                    stripePriceId: body.stripePriceId,
+                    entryId: body.entryId,
+                },
+            });
+            res.status(200).json({ success: true, data: result });
+        } catch (error) {
+            next(error);
+        }
+    };
+
     portal = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         try {
             const organizationId = resolveActiveOrganizationId(req, { required: true })!;

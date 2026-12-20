@@ -1,0 +1,822 @@
+import type { Request, Response, NextFunction } from "express";
+
+import {
+    launchShowcaseAdminCreateClaimBodySchema,
+    launchShowcaseAdminReviewBodySchema,
+    launchShowcaseChartQuerySchema,
+    launchShowcaseProductCatalogQuerySchema,
+    launchShowcaseProductTagsQuerySchema,
+    launchShowcaseClaimIdParamSchema,
+    launchShowcaseClaimPublicQuerySchema,
+    launchShowcaseCreateNoteBodySchema,
+    launchShowcaseEntryIdParamSchema,
+    launchShowcaseNoteIdParamSchema,
+    launchShowcasePostGroupIdParamSchema,
+    launchShowcaseQueueEntryBodySchema,
+    launchShowcaseRateNoteBodySchema,
+    launchShowcaseSlugAvailabilityQuerySchema,
+    launchShowcaseSlugParamSchema,
+    launchShowcasePreviewShareTokenParamSchema,
+    launchShowcaseUpsertEntryBodySchema,
+    launchShowcaseImportPostBodySchema,
+} from "../data/schemas/launchShowcaseSchemas";
+import type { AuthenticatedRequest } from "../guards";
+import type { LaunchShowcaseCommunityService } from "../services/LaunchShowcaseCommunityService";
+import type { LaunchShowcaseEntriesService } from "../services/LaunchShowcaseEntriesService";
+import type { LaunchShowcaseService } from "../services/LaunchShowcaseService";
+import type { LaunchShowcaseBillingService } from "../services/LaunchShowcaseBillingService";
+import type { LaunchShowcaseWorkspaceService } from "../services/LaunchShowcaseWorkspaceService";
+import type { LaunchShowcaseClaimsService } from "../services/LaunchShowcaseClaimsService";
+import type { IntegrationConnectionService } from "../services/IntegrationConnectionService";
+import { OrganizationForbiddenError } from "../errors/OrganizationError";
+import { UserAuthorizationError, UserValidationError } from "../errors/UserError";
+import { z } from "zod";
+
+const organizationIdQuerySchema = z.object({
+    organizationId: z.string().uuid(),
+});
+
+export class LaunchShowcaseController {
+    constructor(
+        private readonly launchShowcaseService: LaunchShowcaseService,
+        private readonly launchShowcaseEntriesService: LaunchShowcaseEntriesService,
+        private readonly launchShowcaseCommunityService: LaunchShowcaseCommunityService,
+        private readonly integrationConnectionService: IntegrationConnectionService,
+        private readonly launchShowcaseBillingService: LaunchShowcaseBillingService,
+        private readonly launchShowcaseWorkspaceService: LaunchShowcaseWorkspaceService,
+        private readonly launchShowcaseClaimsService: LaunchShowcaseClaimsService
+    ) {}
+
+    listProducts = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const parsed = launchShowcaseProductCatalogQuerySchema.safeParse(req.query);
+            if (!parsed.success) {
+                res.status(400).json({
+                    success: false,
+                    message: parsed.error.issues.map((i) => i.message).join(" "),
+                });
+                return;
+            }
+
+            const tagSlugsFromCsv = parsed.data.tags;
+            const catalog = await this.launchShowcaseService.listPublicProductCatalog({
+                search: parsed.data.q,
+                tagSlug: parsed.data.tag,
+                tagSlugs: tagSlugsFromCsv,
+                launchSku: parsed.data.launchSku,
+                sort: parsed.data.sort,
+                limit: parsed.data.limit,
+                offset: parsed.data.offset,
+            });
+
+            res.status(200).json({
+                success: true,
+                data: catalog,
+            });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    listProductTags = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const parsed = launchShowcaseProductTagsQuerySchema.safeParse(req.query);
+            if (!parsed.success) {
+                res.status(400).json({
+                    success: false,
+                    message: parsed.error.issues.map((i) => i.message).join(" "),
+                });
+                return;
+            }
+
+            const tags = await this.launchShowcaseService.listPublicProductTags(parsed.data.limit);
+
+            res.status(200).json({
+                success: true,
+                data: { tags },
+            });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    getChart = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const parsed = launchShowcaseChartQuerySchema.safeParse(req.query);
+            if (!parsed.success) {
+                res.status(400).json({
+                    success: false,
+                    message: parsed.error.issues.map((i) => i.message).join(" "),
+                });
+                return;
+            }
+
+            const authReq = req as AuthenticatedRequest;
+            const chart = await this.launchShowcaseService.listPublicChart({
+                windowDays: parsed.data.windowDays,
+                tab: parsed.data.tab,
+                platform: parsed.data.platform,
+                search: parsed.data.search,
+                limit: parsed.data.limit,
+                offset: parsed.data.offset,
+                viewerUserId: authReq.user?.id ?? null,
+            });
+
+            res.status(200).json({
+                success: true,
+                data: chart,
+            });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    getProductBySlug = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const params = launchShowcaseSlugParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid slug" });
+                return;
+            }
+
+            const authReq = req as AuthenticatedRequest;
+            const orgQuery = z
+                .object({ organizationId: z.string().uuid().optional() })
+                .safeParse(req.query);
+            let organizationIds: string[] = [];
+            const userId = authReq.user?.id;
+            if (userId) {
+                const queryOrgId =
+                    orgQuery.success && orgQuery.data.organizationId
+                        ? orgQuery.data.organizationId
+                        : undefined;
+                if (queryOrgId) {
+                    await this.integrationConnectionService.assertOrganizationMember(userId, queryOrgId);
+                    organizationIds = [queryOrgId];
+                } else {
+                    const entryOrgId =
+                        await this.launchShowcaseEntriesService.findEntryOrganizationIdBySlug(
+                            params.data.slug
+                        );
+                    if (entryOrgId) {
+                        try {
+                            await this.integrationConnectionService.assertOrganizationMember(
+                                userId,
+                                entryOrgId
+                            );
+                            organizationIds = [entryOrgId];
+                        } catch (error) {
+                            if (!(error instanceof OrganizationForbiddenError)) {
+                                throw error;
+                            }
+                        }
+                    }
+                }
+            }
+
+            const page = await this.launchShowcaseEntriesService.getPublicProductPage(params.data.slug, {
+                userId: authReq.user?.id ?? null,
+                organizationIds,
+                isPlatformAdmin: authReq.user?.isPlatformAdmin === true,
+            });
+
+            res.status(200).json({ success: true, data: page });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    getProductByPreviewShareToken = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const params = launchShowcasePreviewShareTokenParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid preview token" });
+                return;
+            }
+            const page = await this.launchShowcaseEntriesService.getPublicProductPageByShareToken(
+                params.data.token
+            );
+            res.status(200).json({ success: true, data: page });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    getEntryPreviewShare = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const params = launchShowcaseEntryIdParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid entry id" });
+                return;
+            }
+            const orgParsed = organizationIdQuerySchema.safeParse(req.query);
+            if (!orgParsed.success) {
+                return next(new UserValidationError("organizationId is required"));
+            }
+            await this.integrationConnectionService.assertOrganizationMember(
+                authReq.user.id,
+                orgParsed.data.organizationId
+            );
+            const status = await this.launchShowcaseEntriesService.getEntryPreviewShareStatus(
+                orgParsed.data.organizationId,
+                params.data.entryId
+            );
+            res.status(200).json({ success: true, data: status });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    createOrRotateEntryPreviewShare = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const params = launchShowcaseEntryIdParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid entry id" });
+                return;
+            }
+            const orgParsed = organizationIdQuerySchema.safeParse(req.query);
+            if (!orgParsed.success) {
+                return next(new UserValidationError("organizationId is required"));
+            }
+            await this.integrationConnectionService.assertOrganizationMember(
+                authReq.user.id,
+                orgParsed.data.organizationId
+            );
+            const result = await this.launchShowcaseEntriesService.createOrRotateEntryPreviewShare(
+                orgParsed.data.organizationId,
+                params.data.entryId
+            );
+            res.status(200).json({ success: true, data: result });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    disableEntryPreviewShare = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const params = launchShowcaseEntryIdParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid entry id" });
+                return;
+            }
+            const orgParsed = organizationIdQuerySchema.safeParse(req.query);
+            if (!orgParsed.success) {
+                return next(new UserValidationError("organizationId is required"));
+            }
+            await this.integrationConnectionService.assertOrganizationMember(
+                authReq.user.id,
+                orgParsed.data.organizationId
+            );
+            const status = await this.launchShowcaseEntriesService.disableEntryPreviewShare(
+                orgParsed.data.organizationId,
+                params.data.entryId
+            );
+            res.status(200).json({ success: true, data: status });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    getSlugAvailability = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const parsed = launchShowcaseSlugAvailabilityQuerySchema.safeParse(req.query);
+            if (!parsed.success) {
+                res.status(400).json({
+                    success: false,
+                    message: parsed.error.issues.map((i) => i.message).join(" "),
+                });
+                return;
+            }
+            const result = await this.launchShowcaseEntriesService.getSlugAvailability(
+                parsed.data.slug,
+                parsed.data.excludeEntryId
+            );
+            res.status(200).json({ success: true, data: result });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    getWorkspaceEntitlements = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const parsed = organizationIdQuerySchema.safeParse(req.query);
+            if (!parsed.success) {
+                return next(new UserValidationError("organizationId is required"));
+            }
+            await this.integrationConnectionService.assertOrganizationMember(
+                authReq.user.id,
+                parsed.data.organizationId
+            );
+            const entitlements = await this.launchShowcaseBillingService.getEntitlements(
+                parsed.data.organizationId
+            );
+            res.status(200).json({ success: true, data: entitlements });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    listWorkspaceEntries = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const parsed = organizationIdQuerySchema.safeParse(req.query);
+            if (!parsed.success) {
+                return next(new UserValidationError("organizationId is required"));
+            }
+            await this.integrationConnectionService.assertOrganizationMember(
+                authReq.user.id,
+                parsed.data.organizationId
+            );
+            const rows = await this.launchShowcaseEntriesService.listWorkspaceEntries(parsed.data.organizationId);
+            res.status(200).json({ success: true, data: rows });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    getSubmitGate = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const orgParsed = organizationIdQuerySchema.safeParse(req.query);
+            if (!orgParsed.success) {
+                return next(new UserValidationError("organizationId is required"));
+            }
+            await this.integrationConnectionService.assertOrganizationMember(
+                authReq.user.id,
+                orgParsed.data.organizationId
+            );
+            const entryId =
+                typeof req.query.entryId === "string" && req.query.entryId.trim()
+                    ? req.query.entryId.trim()
+                    : undefined;
+            const gate = await this.launchShowcaseEntriesService.getSubmitGate(
+                authReq.user.id,
+                orgParsed.data.organizationId,
+                entryId
+            );
+            res.status(200).json({ success: true, data: gate });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    upsertWorkspaceEntry = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const parsed = launchShowcaseUpsertEntryBodySchema.safeParse(req.body);
+            if (!parsed.success) {
+                res.status(400).json({
+                    success: false,
+                    message: parsed.error.issues.map((i) => i.message).join(" "),
+                });
+                return;
+            }
+            const orgParsed = organizationIdQuerySchema.safeParse(req.query);
+            if (!orgParsed.success) {
+                return next(new UserValidationError("organizationId is required"));
+            }
+            await this.integrationConnectionService.assertOrganizationMember(
+                authReq.user.id,
+                orgParsed.data.organizationId
+            );
+            const entry = await this.launchShowcaseEntriesService.upsertWorkspaceEntry({
+                organizationId: orgParsed.data.organizationId,
+                userId: authReq.user.id,
+                productProfileId: parsed.data.productProfileId,
+                slug: parsed.data.slug,
+                launchSku: parsed.data.launchSku,
+                integrationIds: parsed.data.integrationIds,
+                postUrls: parsed.data.postUrls,
+            });
+            res.status(200).json({ success: true, data: entry });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    queueWorkspaceEntry = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const params = launchShowcaseEntryIdParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid entry id" });
+                return;
+            }
+            const body = launchShowcaseQueueEntryBodySchema.safeParse(req.body ?? {});
+            if (!body.success) {
+                res.status(400).json({
+                    success: false,
+                    message: body.error.issues.map((i) => i.message).join(" "),
+                });
+                return;
+            }
+            const orgParsed = organizationIdQuerySchema.safeParse(req.query);
+            if (!orgParsed.success) {
+                return next(new UserValidationError("organizationId is required"));
+            }
+            await this.integrationConnectionService.assertOrganizationMember(
+                authReq.user.id,
+                orgParsed.data.organizationId
+            );
+            const entry = await this.launchShowcaseEntriesService.queueEntry({
+                organizationId: orgParsed.data.organizationId,
+                userId: authReq.user.id,
+                entryId: params.data.entryId,
+                launchSku: body.data.launchSku,
+            });
+            res.status(200).json({ success: true, data: entry });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    importPostToWorkspaceEntry = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const params = launchShowcaseEntryIdParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid entry id" });
+                return;
+            }
+            const body = launchShowcaseImportPostBodySchema.safeParse(req.body);
+            if (!body.success) {
+                res.status(400).json({
+                    success: false,
+                    message: body.error.issues.map((i) => i.message).join(" "),
+                });
+                return;
+            }
+            const orgParsed = organizationIdQuerySchema.safeParse(req.query);
+            if (!orgParsed.success) {
+                return next(new UserValidationError("organizationId is required"));
+            }
+            await this.integrationConnectionService.assertOrganizationMember(
+                authReq.user.id,
+                orgParsed.data.organizationId
+            );
+            const result = await this.launchShowcaseEntriesService.importPostToWorkspaceEntry({
+                organizationId: orgParsed.data.organizationId,
+                userId: authReq.user.id,
+                entryId: params.data.entryId,
+                integrationId: body.data.integrationId,
+                postUrl: body.data.postUrl,
+            });
+            res.status(200).json({ success: true, data: result });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    listAdminQueue = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const rows = await this.launchShowcaseEntriesService.listAdminQueue();
+            res.status(200).json({ success: true, data: rows });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    reviewAdminEntry = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const params = launchShowcaseEntryIdParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid entry id" });
+                return;
+            }
+            const body = launchShowcaseAdminReviewBodySchema.safeParse(req.body);
+            if (!body.success) {
+                res.status(400).json({
+                    success: false,
+                    message: body.error.issues.map((i) => i.message).join(" "),
+                });
+                return;
+            }
+            await this.launchShowcaseEntriesService.reviewEntry({
+                entryId: params.data.entryId,
+                status: body.data.status,
+                reviewerUserId: authReq.user.id,
+                rejectionReason: body.data.rejectionReason,
+                submitGateWaived: body.data.submitGateWaived,
+            });
+            res.status(200).json({ success: true });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    followEntry = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const params = launchShowcaseEntryIdParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid entry id" });
+                return;
+            }
+            await this.launchShowcaseCommunityService.followEntry({
+                userId: authReq.user.id,
+                entryId: params.data.entryId,
+            });
+            res.status(200).json({ success: true });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    unfollowEntry = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const params = launchShowcaseEntryIdParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid entry id" });
+                return;
+            }
+            await this.launchShowcaseCommunityService.unfollowEntry({
+                userId: authReq.user.id,
+                entryId: params.data.entryId,
+            });
+            res.status(200).json({ success: true });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    listPostGroupNotes = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            const params = launchShowcasePostGroupIdParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid post group id" });
+                return;
+            }
+            const notes = await this.launchShowcaseCommunityService.listNotesForPostGroup({
+                postGroupId: params.data.postGroupId,
+                viewerUserId: authReq.user?.id ?? null,
+            });
+            res.status(200).json({ success: true, data: notes });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    createPostGroupNote = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const params = launchShowcasePostGroupIdParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid post group id" });
+                return;
+            }
+            const body = launchShowcaseCreateNoteBodySchema.safeParse(req.body);
+            if (!body.success) {
+                res.status(400).json({
+                    success: false,
+                    message: body.error.issues.map((i) => i.message).join(" "),
+                });
+                return;
+            }
+            const orgParsed = organizationIdQuerySchema.safeParse(req.query);
+            if (!orgParsed.success) {
+                return next(new UserValidationError("organizationId is required"));
+            }
+            await this.integrationConnectionService.assertOrganizationMember(
+                authReq.user.id,
+                orgParsed.data.organizationId
+            );
+            void orgParsed.data.organizationId;
+            const note = await this.launchShowcaseCommunityService.createNote({
+                userId: authReq.user.id,
+                postGroupId: params.data.postGroupId,
+                promptKey: body.data.promptKey,
+                questionText: body.data.questionText,
+                body: body.data.body,
+                authorProductProfileId: body.data.authorProductProfileId,
+            });
+            res.status(201).json({ success: true, data: note });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    getWorkspaceSettings = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const parsed = organizationIdQuerySchema.safeParse(req.query);
+            if (!parsed.success) {
+                return next(new UserValidationError("organizationId is required"));
+            }
+            await this.integrationConnectionService.assertOrganizationMember(
+                authReq.user.id,
+                parsed.data.organizationId
+            );
+            const summary = await this.launchShowcaseWorkspaceService.getWorkspaceSettings(
+                parsed.data.organizationId
+            );
+            res.status(200).json({ success: true, data: summary });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    updateWorkspaceSettings = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const parsed = organizationIdQuerySchema.safeParse(req.query);
+            if (!parsed.success) {
+                return next(new UserValidationError("organizationId is required"));
+            }
+            await this.integrationConnectionService.assertOrganizationMember(
+                authReq.user.id,
+                parsed.data.organizationId
+            );
+            const body = z
+                .object({
+                    defaultImportProductProfileId: z.string().uuid().nullable(),
+                })
+                .safeParse(req.body);
+            if (!body.success) {
+                res.status(400).json({
+                    success: false,
+                    message: body.error.issues.map((i) => i.message).join(" "),
+                });
+                return;
+            }
+            const summary = await this.launchShowcaseWorkspaceService.setDefaultImportProductProfile({
+                organizationId: parsed.data.organizationId,
+                productProfileId: body.data.defaultImportProductProfileId,
+            });
+            res.status(200).json({ success: true, data: summary });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    getOwnerOverview = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const params = launchShowcaseSlugParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid slug" });
+                return;
+            }
+            const orgParsed = organizationIdQuerySchema.safeParse(req.query);
+            if (!orgParsed.success) {
+                return next(new UserValidationError("organizationId is required"));
+            }
+            await this.integrationConnectionService.assertOrganizationMember(
+                authReq.user.id,
+                orgParsed.data.organizationId
+            );
+            const overview = await this.launchShowcaseWorkspaceService.getOwnerOverview(
+                orgParsed.data.organizationId,
+                params.data.slug
+            );
+            res.status(200).json({ success: true, data: overview });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    getCreatorTopPosts = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const username = typeof req.params.username === "string" ? req.params.username.trim() : "";
+            if (!username) {
+                res.status(400).json({ success: false, message: "username is required" });
+                return;
+            }
+            const rows = await this.launchShowcaseWorkspaceService.listCreatorTopPosts(username);
+            res.status(200).json({ success: true, data: rows });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    getCreatorHelpfulNotes = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const username = typeof req.params.username === "string" ? req.params.username.trim() : "";
+            if (!username) {
+                res.status(400).json({ success: false, message: "username is required" });
+                return;
+            }
+            const rows = await this.launchShowcaseWorkspaceService.listCreatorHelpfulNotes(username);
+            res.status(200).json({ success: true, data: rows });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    getPublicClaim = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const params = launchShowcaseClaimIdParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid claim id" });
+                return;
+            }
+            const query = launchShowcaseClaimPublicQuerySchema.safeParse(req.query);
+            if (!query.success) {
+                res.status(400).json({
+                    success: false,
+                    message: query.error.issues.map((i) => i.message).join(" "),
+                });
+                return;
+            }
+            const page = await this.launchShowcaseClaimsService.getPublicClaimPage(
+                params.data.claimId,
+                query.data.token
+            );
+            res.status(200).json({ success: true, data: page });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    listAdminClaims = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const rows = await this.launchShowcaseClaimsService.listAdminClaims();
+            res.status(200).json({ success: true, data: rows });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    createAdminClaim = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const body = launchShowcaseAdminCreateClaimBodySchema.safeParse(req.body);
+            if (!body.success) {
+                res.status(400).json({
+                    success: false,
+                    message: body.error.issues.map((i) => i.message).join(" "),
+                });
+                return;
+            }
+            const created = await this.launchShowcaseClaimsService.createAdminClaim(body.data);
+            res.status(201).json({ success: true, data: created });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    markAdminClaimSent = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const params = launchShowcaseClaimIdParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid claim id" });
+                return;
+            }
+            const row = await this.launchShowcaseClaimsService.markAdminClaimSent(params.data.claimId);
+            res.status(200).json({ success: true, data: row });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    rateNote = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const params = launchShowcaseNoteIdParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid note id" });
+                return;
+            }
+            const body = launchShowcaseRateNoteBodySchema.safeParse(req.body);
+            if (!body.success) {
+                res.status(400).json({
+                    success: false,
+                    message: body.error.issues.map((i) => i.message).join(" "),
+                });
+                return;
+            }
+            await this.launchShowcaseCommunityService.rateNote({
+                userId: authReq.user.id,
+                noteId: params.data.noteId,
+                rating: body.data.rating,
+            });
+            res.status(200).json({ success: true });
+        } catch (error) {
+            next(error);
+        }
+    };
+}

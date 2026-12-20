@@ -10,7 +10,7 @@ export const PUBLIC_LANDING_MAIN_HERO_TITLE_CLASS =
  * Lines wrap on narrow viewports; `sm+` keeps each config line on one row when it fits.
  */
 export const PUBLIC_SOCIAL_AUTOPILOT_HERO_TITLE_CLASS =
-	'text-3xl font-black tracking-tight text-balance sm:text-5xl lg:text-6xl flex flex-col items-center gap-y-2 sm:gap-y-3';
+	'text-2xl font-black tracking-tight text-balance sm:text-4xl lg:text-5xl flex flex-col items-center gap-y-2 sm:gap-y-3';
 
 export const PUBLIC_SOCIAL_AUTOPILOT_HERO_TITLE_LINE_CLASS =
 	'flex w-full min-w-0 max-w-[min(100%,42rem)] flex-wrap items-baseline justify-center gap-x-1 gap-y-1.5 sm:flex-nowrap sm:gap-x-2 sm:gap-y-0';
@@ -133,6 +133,14 @@ const LANDING_HERO_TITLE_HIGHLIGHT_WORDS = [
 	'trending audio',
 	'inbox upload',
 	'viral formats',
+	'viral posts',
+	'this week',
+	'original content',
+	'full social chart',
+	'social chart',
+	'full chart',
+	'now',
+	'winning',
 	'social scheduling',
 	'photo editor',
 	'skill builder',

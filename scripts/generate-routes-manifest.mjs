@@ -99,7 +99,14 @@ const MANIFEST_NON_INDEXABLE_EXACT = new Set([
 	'/rss.xml'
 ]);
 
-const MANIFEST_NON_INDEXABLE_PREFIXES = ['/oauth', '/integration', '/join-org', '/cli'];
+const MANIFEST_NON_INDEXABLE_PREFIXES = [
+	'/oauth',
+	'/integration',
+	'/join-org',
+	'/cli',
+	'/claim',
+	'/products/preview'
+];
 
 /** Keep in sync with backend/middlewares/generateSitemap.ts. */
 const PUBLIC_TOOL_CHANNEL_PATHS = [

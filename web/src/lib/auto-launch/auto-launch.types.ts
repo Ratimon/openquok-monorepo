@@ -19,6 +19,11 @@ import {
 	BUSINESS_PROFILE_MAX_TAGS,
 	BUSINESS_PROFILE_MAX_TARGET_AUDIENCES,
 	BUSINESS_PROFILE_MAX_USE_CASES,
+	BUSINESS_PROFILE_PRICE_PERIODS,
+	BUSINESS_PROFILE_PRICING_PLAN_MAX_COUNT,
+	BUSINESS_PROFILE_PRICING_PLAN_MAX_FEATURES,
+	BUSINESS_PROFILE_PRICING_PLAN_NAME_MAX,
+	BUSINESS_PROFILE_PRICING_PAGE_SUMMARY_MAX,
 	BUSINESS_PROFILE_PRICING_TYPES,
 	BUSINESS_PROFILE_SELLING_REASON_MIN_LENGTH,
 	normalizeBusinessProfileSlug
@@ -175,7 +180,7 @@ const optionalHttpUrlField = optionalStringInput.pipe(
 );
 
 const optionalUsdFormField = z
-	.union([z.string(), z.number()])
+	.union([z.string(), z.number(), z.null()])
 	.optional()
 	.transform((value) => {
 		if (value === undefined) return undefined;
@@ -274,7 +279,41 @@ export const businessProfileDataFormSchema = z
 		included_assets: z
 			.array(z.enum(BUSINESS_PROFILE_INCLUDED_ASSET_SLUGS))
 			.optional()
-			.default([])
+			.default([]),
+		chart_changelog: nullableTrimmedString(20_000),
+		pricing_page: z
+			.object({
+				summary: nullableTrimmedString(BUSINESS_PROFILE_PRICING_PAGE_SUMMARY_MAX),
+				source_url: optionalHttpUrlField,
+				verified_at: nullableTrimmedString(40),
+				plans: z
+					.array(
+						z.object({
+							name: z.string().trim().min(1).max(BUSINESS_PROFILE_PRICING_PLAN_NAME_MAX),
+							price_amount: optionalUsdFormField,
+							price_currency: nullableTrimmedString(8),
+							price_period: z
+								.union([z.enum(BUSINESS_PROFILE_PRICE_PERIODS), z.null(), z.literal('')])
+								.optional()
+								.transform((value) =>
+									value === null || value === '' ? null : value
+								),
+							price_display: nullableTrimmedString(80),
+							description: nullableTrimmedString(500),
+							features: z
+								.array(z.string().trim().min(1).max(200))
+								.max(BUSINESS_PROFILE_PRICING_PLAN_MAX_FEATURES)
+								.optional()
+								.default([]),
+							highlighted: z.boolean().optional().default(false),
+							sort_order: z.number().int().optional()
+						})
+					)
+					.max(BUSINESS_PROFILE_PRICING_PLAN_MAX_COUNT)
+					.optional()
+					.default([])
+			})
+			.optional()
 	})
 	.superRefine((data, ctx) => {
 		const reason = data.selling_reason?.trim() ?? '';
@@ -299,6 +338,32 @@ export const businessProfileDataFormSchema = z
 				message: 'Repository URL is required when open source is enabled',
 				path: ['repository_url']
 			});
+		}
+
+		const pricingPlans = data.pricing_page?.plans ?? [];
+		for (let i = 0; i < pricingPlans.length; i++) {
+			const plan = pricingPlans[i];
+			const name = plan.name?.trim() ?? '';
+			const period = plan.price_period;
+			const displayOverride = plan.price_display?.trim() ?? '';
+			const amount = plan.price_amount;
+			const rowLooksFilled =
+				name.length > 0 ||
+				displayOverride.length > 0 ||
+				amount != null ||
+				(period != null && period !== 'custom');
+
+			if (!rowLooksFilled) continue;
+
+			const needsAmount =
+				period === 'month' || period === 'year' || period === 'one_time';
+			if (needsAmount && !displayOverride && amount == null) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message: 'Enter an amount or a display price override',
+					path: ['pricing_page', 'plans', i, 'price_amount']
+				});
+			}
 		}
 	});
 

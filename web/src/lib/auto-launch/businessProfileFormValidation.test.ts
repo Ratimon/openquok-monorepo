@@ -50,6 +50,45 @@ describe('parseBusinessProfileFormIssues', () => {
 		}
 	});
 
+	it('surfaces nested pricing plan field errors with readable labels', () => {
+		const result = autoLaunchProductProfileFormSchema.safeParse({
+			name: 'Acme',
+			profileData: {
+				pricing_page: {
+					plans: [{ name: '', price_amount: null, price_period: 'month' }]
+				}
+			}
+		});
+		expect(result.success).toBe(false);
+		if (!result.success) {
+			const parsed = parseBusinessProfileFormIssues(result.error.issues);
+			expect(parsed.toastMessage).toContain('Plan 1');
+			expect(parsed.toastMessage).toContain('Name');
+			expect(parsed.toastMessage).toContain('Required');
+			expect(parsed.fieldErrors['profileData.pricing_page.plans.0.name']).toBe('Required');
+			expect(parsed.firstTabWithError).toBe('pricing');
+		}
+	});
+
+	it('requires amount or display override for paid billing periods', () => {
+		const result = autoLaunchProductProfileFormSchema.safeParse({
+			name: 'Acme',
+			profileData: {
+				pricing_page: {
+					plans: [{ name: 'Pro', price_amount: null, price_period: 'month' }]
+				}
+			}
+		});
+		expect(result.success).toBe(false);
+		if (!result.success) {
+			const parsed = parseBusinessProfileFormIssues(result.error.issues);
+			expect(parsed.toastMessage).toContain('Plan 1');
+			expect(parsed.toastMessage).toContain('Amount');
+			expect(parsed.toastMessage).toContain('Enter an amount or a display price override');
+			expect(parsed.firstTabWithError).toBe('pricing');
+		}
+	});
+
 	it('routes tech stack errors to the discovery tab', () => {
 		const result = autoLaunchProductProfileFormSchema.safeParse({
 			name: 'Acme',

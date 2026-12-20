@@ -60,5 +60,9 @@
 		<AbstractIcon name={icons.Lock.name} class="size-4" width="16" height="16" />
 		{primaryLabel}
 	</Button>
-	<SignInToComposerActionModal bind:open={guestLockOpen} action={guestLockAction} {isLoggedIn} />
+	<SignInToComposerActionModal
+		bind:open={guestLockOpen}
+		action={guestLockAction}
+		{isLoggedIn}
+	/>
 </div>

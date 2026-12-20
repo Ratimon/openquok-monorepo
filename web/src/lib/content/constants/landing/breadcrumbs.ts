@@ -12,9 +12,11 @@ export const PUBLIC_LANDING_BREADCRUMB = {
 	playbooksHub: 'Playbooks',
 	buildingBlocksHub: 'Building Blocks',
 	buildBacklinksHub: 'Build backlinks',
+	productsHub: 'Products',
 	directorySubmissionTool: 'Directory submission tool',
 	browserExtension: 'Browser extension',
 	socialAutopilotLanding: 'Social media management',
+	socialChartFull: 'Full social chart',
 	categories: 'Categories',
 	tags: 'Tags'
 } as const;

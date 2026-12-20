@@ -25,6 +25,19 @@ const STRIPE_PRICE_ID_MAX_YEARLY = String(
 	import.meta.env.VITE_PUBLIC_STRIPE_PRICE_ID_MAX_YEARLY ?? ''
 ).trim();
 
+export type LaunchShowcaseCheckoutProduct =
+	| 'launch_standard'
+	| 'launch_premium'
+	| 'credit_1'
+	| 'credit_200';
+
+const LAUNCH_SHOWCASE_STRIPE_PRICE_IDS: Record<LaunchShowcaseCheckoutProduct, string> = {
+	launch_standard: String(import.meta.env.VITE_PUBLIC_STRIPE_PRICE_ID_LAUNCH_STANDARD ?? '').trim(),
+	launch_premium: String(import.meta.env.VITE_PUBLIC_STRIPE_PRICE_ID_LAUNCH_PREMIUM ?? '').trim(),
+	credit_1: String(import.meta.env.VITE_PUBLIC_STRIPE_PRICE_ID_CREDIT_1 ?? '').trim(),
+	credit_200: String(import.meta.env.VITE_PUBLIC_STRIPE_PRICE_ID_CREDIT_200 ?? '').trim()
+};
+
 const PRICE_IDS: Record<PaidSubscriptionTier, Record<SubscriptionPeriod, string>> = {
 	SOLO: { MONTHLY: STRIPE_PRICE_ID_SOLO_MONTHLY, YEARLY: STRIPE_PRICE_ID_SOLO_YEARLY },
 	TEAM: { MONTHLY: STRIPE_PRICE_ID_TEAM_MONTHLY, YEARLY: STRIPE_PRICE_ID_TEAM_YEARLY },
@@ -43,5 +56,11 @@ export function stripePriceIdForTier(
 	period: SubscriptionPeriod
 ): string | null {
 	const id = PRICE_IDS[tier]?.[period]?.trim();
+	return id ? id : null;
+}
+
+/** One-time launch showcase Stripe Price id (`price_…`). */
+export function launchShowcaseStripePriceId(product: LaunchShowcaseCheckoutProduct): string | null {
+	const id = LAUNCH_SHOWCASE_STRIPE_PRICE_IDS[product]?.trim();
 	return id ? id : null;
 }

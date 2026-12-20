@@ -27,6 +27,7 @@ import {
     trialBrowserRepository,
     autoLaunchRepository,
     directorySeoRepository,
+    launchShowcaseRepository,
 } from "../repositories/index";
 import { AuthenticationService } from "./AuthenticationService";
 import { UserService } from "./UserService";
@@ -67,6 +68,14 @@ import { AutoLaunchService } from "./AutoLaunchService";
 import { DirectorySeoService } from "./DirectorySeoService";
 import { LinkDirectoryCatalogMetricsService } from "./LinkDirectoryCatalogMetricsService";
 import { DirectorySeoWorkspaceService } from "./DirectorySeoWorkspaceService";
+import { LaunchShowcaseIngestService } from "./LaunchShowcaseIngestService";
+import { LaunchShowcaseService } from "./LaunchShowcaseService";
+import { LaunchShowcaseEntriesService } from "./LaunchShowcaseEntriesService";
+import { LaunchShowcaseCommunityService } from "./LaunchShowcaseCommunityService";
+import { LaunchShowcaseDofollowService } from "./LaunchShowcaseDofollowService";
+import { LaunchShowcaseBillingService } from "./LaunchShowcaseBillingService";
+import { LaunchShowcaseWorkspaceService } from "./LaunchShowcaseWorkspaceService";
+import { LaunchShowcaseClaimsService } from "./LaunchShowcaseClaimsService";
 import { config } from "../config/GlobalConfig";
 
 export const integrationManager = new IntegrationManager();
@@ -215,6 +224,47 @@ export const organizationService = new OrganizationService(
     trialBrowserService
 );
 export const oauthService = new OauthService(oauthAppRepository, organizationRepository, mediaRepository);
+
+export const launchShowcaseBillingService = new LaunchShowcaseBillingService(
+    launchShowcaseRepository,
+    subscriptionRepository
+);
+
+export const launchShowcaseIngestService = new LaunchShowcaseIngestService({
+    launchShowcaseRepository,
+    launchShowcaseBillingService,
+    postsRepository,
+    integrationRepository,
+    integrationManager,
+    refreshIntegrationService,
+});
+
+export const launchShowcaseCommunityService = new LaunchShowcaseCommunityService(launchShowcaseRepository);
+
+export const launchShowcaseService = new LaunchShowcaseService(
+    launchShowcaseRepository,
+    launchShowcaseCommunityService
+);
+
+export const launchShowcaseEntriesService = new LaunchShowcaseEntriesService(
+    launchShowcaseRepository,
+    autoLaunchRepository,
+    launchShowcaseIngestService,
+    launchShowcaseBillingService,
+    launchShowcaseCommunityService
+);
+
+export const launchShowcaseDofollowService = new LaunchShowcaseDofollowService(launchShowcaseRepository);
+
+export const launchShowcaseWorkspaceService = new LaunchShowcaseWorkspaceService(
+    launchShowcaseRepository,
+    autoLaunchRepository,
+    launchShowcaseBillingService,
+    listingRepository
+);
+
+export const launchShowcaseClaimsService = new LaunchShowcaseClaimsService(launchShowcaseRepository);
+
 export const postsService = new PostsService(
     postsRepository,
     integrationConnectionService,
@@ -224,14 +274,16 @@ export const postsService = new PostsService(
     refreshIntegrationService,
     cacheServiceConnection,
     cacheInvalidationServiceConnection,
-    subscriptionGuard
+    subscriptionGuard,
+    launchShowcaseIngestService
 );
 export const stripeService = new StripeService(
     subscriptionRepository,
     subscriptionService,
     organizationRepository,
     userRepository,
-    trialBrowserService
+    trialBrowserService,
+    launchShowcaseBillingService
 );
 export const trackService = new TrackService();
 export const acquisitionSurveyService = new AcquisitionSurveyService(
@@ -328,3 +380,10 @@ export { TrialBrowserService } from "./TrialBrowserService";
 export { TrackService } from "./TrackService";
 export { InternalOpsEmailService } from "./InternalOpsEmailService";
 export { AcquisitionSurveyService } from "./AcquisitionSurveyService";
+export { LaunchShowcaseIngestService } from "./LaunchShowcaseIngestService";
+export { LaunchShowcaseService } from "./LaunchShowcaseService";
+export { LaunchShowcaseEntriesService } from "./LaunchShowcaseEntriesService";
+export { LaunchShowcaseCommunityService } from "./LaunchShowcaseCommunityService";
+export { LaunchShowcaseDofollowService } from "./LaunchShowcaseDofollowService";
+export { LaunchShowcaseBillingService } from "./LaunchShowcaseBillingService";
+export { LaunchShowcaseWorkspaceService } from "./LaunchShowcaseWorkspaceService";

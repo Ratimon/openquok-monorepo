@@ -147,7 +147,7 @@ openquok integrations:schema <integration-uuid>`
 				'Cue can like and comment among its contacts on Cue OS — that is not your company TikTok or Instagram. openquok-core targets the channels you connected in OpenQuok, with drafts you approve before anything goes live.',
 			bentoId: 'agent-multi-platform-bulk-scheduling',
 			mediaOnRight: false,
-			cliCommandsTitle: 'Queue for review',
+			cliCommandsTitle: 'Schedule for review',
 			cliCommands: `openquok posts:create -c "…" -s "…" -t draft -i "<uuid>"
 openquok posts:status <post-id> -s schedule`
 		},

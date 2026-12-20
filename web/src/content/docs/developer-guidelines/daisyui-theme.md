@@ -11,7 +11,11 @@ import { Badge, Callout, CardGrid, DocsExternalLink, LinkCard, Steps } from '$li
 
 ## Overview
 
-Use **DaisyUI semantic color utilities** for backgrounds, text, and borders so the UI respects the active theme (for example `forest`, `light`). Avoid hardcoded Tailwind colors and avoid `dark:*` variants.
+Use **DaisyUI semantic color utilities** for backgrounds, text, and borders so the UI respects the active theme on `html[data-theme]`. Registered app themes: **`forest`**, **`light`**, **`lemonade`** (see `appThemes.ts` and the header theme switcher).
+
+Route defaults: **`lemonade`** on launch-directory routes — public `/` (social chart home), `/products`, `/charts`, `/submit`, `/claim` (and nested paths) and account `/account/products` (chart listing manager). **`forest`** everywhere else: `/agents`, `/channels`, `/blog`, `/browser-extension`, `/directory-submission-tool`, `/social-media-management`, API landings, pricing, docs, and the rest of the marketing site. Route sync does not use `localStorage`; each navigation reapplies the route default (so `/agents/...` stays **forest** after visiting `/products/...`). The header theme switcher only overrides the current page until the next navigation. SSR sets `html[data-theme]` via `hooks.server` on launch-directory URLs. `LaunchDirectoryThemeScope` is layout-only — it does not nest a separate theme.
+
+Avoid hardcoded Tailwind colors and avoid `dark:*` variants.
 
 ## Rules
 

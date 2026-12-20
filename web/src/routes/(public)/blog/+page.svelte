@@ -19,10 +19,10 @@
 	import LayoutOuterContainer from '$lib/ui/layouts/LayoutOuterContainer.svelte';
 	import OneColSection from '$lib/ui/layouts/OneColSection.svelte';
 	import {
+		BLOG_PUBLIC_HUB_DIAGONAL_BANNER_COMPARE_ROW_ICON_LIMIT,
+		BLOG_PUBLIC_HUB_DIAGONAL_BANNER_COMPARE_ROWS,
 		BLOG_PUBLIC_HUB_DIAGONAL_BANNER_CTA_LABEL,
-		BLOG_PUBLIC_HUB_DIAGONAL_BANNER_HEADLINE,
-		BLOG_PUBLIC_HUB_DIAGONAL_BANNER_IMAGE_ALT,
-		BLOG_PUBLIC_HUB_DIAGONAL_BANNER_IMAGE_SRC
+		BLOG_PUBLIC_HUB_DIAGONAL_BANNER_HEADLINE
 	} from '$lib/blogs/constants/blogPublicHubBanners';
 	import JsonLdHead from '$lib/ui/components/seo/JsonLdHead.svelte';
 	import DiagonalSplitImageCtaBanner from '$lib/ui/templates/banners/DiagonalSplitImageCtaBanner.svelte';
@@ -120,8 +120,8 @@
 								title={BLOG_PUBLIC_HUB_DIAGONAL_BANNER_HEADLINE}
 								ctaText={BLOG_PUBLIC_HUB_DIAGONAL_BANNER_CTA_LABEL}
 								ctaHref={pricingHref}
-								imageSrc={BLOG_PUBLIC_HUB_DIAGONAL_BANNER_IMAGE_SRC}
-								imageAlt={BLOG_PUBLIC_HUB_DIAGONAL_BANNER_IMAGE_ALT}
+								compareRows={BLOG_PUBLIC_HUB_DIAGONAL_BANNER_COMPARE_ROWS}
+								compareRowIconLimit={BLOG_PUBLIC_HUB_DIAGONAL_BANNER_COMPARE_ROW_ICON_LIMIT}
 								headingId="blog-hub-diagonal-cta-heading"
 							/>
 						{/if}

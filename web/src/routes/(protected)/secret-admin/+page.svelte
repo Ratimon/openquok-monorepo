@@ -8,8 +8,10 @@
 		getRootPathSecretAdminBlogManager,
 		getRootPathSecretAdminConfigManager,
 		getRootPathSecretAdminCatalogManager,
-		getRootPathSecretAdminLinkDirectoryManager
+		getRootPathSecretAdminLinkDirectoryManager,
+		getRootPathSecretAdminLaunchShowcaseManager
 	} from '$lib/area-admin/constants/getRootPathSecretAdminArea';
+	import SecretAdminBreadcrumb from '$lib/ui/components/area-admin/SecretAdminBreadcrumb.svelte';
 	import { absoluteUrl, route } from '$lib/utils/path';
 
 	// /secret-admin/feedback-manager
@@ -56,13 +58,19 @@
 	const rootPathSecretAdminConfigManager = getRootPathSecretAdminConfigManager();
 	const secretAdminConfigManagerPath = route(rootPathSecretAdminConfigManager);
 	const configManagerUrl = absoluteUrl(secretAdminConfigManagerPath);
+
+	const rootPathSecretAdminLaunchShowcaseManager = getRootPathSecretAdminLaunchShowcaseManager();
+	const secretAdminLaunchShowcaseManagerPath = route(rootPathSecretAdminLaunchShowcaseManager);
+	const launchShowcaseManagerUrl = absoluteUrl(secretAdminLaunchShowcaseManagerPath);
 </script>
 
 <div class="p-4 md:p-6">
+	<SecretAdminBreadcrumb items={[{ label: 'Platform admin' }]} class="mb-3" />
+
 	<h1 class="text-xl font-semibold text-base-content">
 		Platform admin</h1>
 	<p class="text-sm text-base-content/70 mt-1">
-		Manage feedback, roles, users, and blog from the sidebar.
+		Manage feedback, roles, users, blog, and chart listings from the sidebar or the links below.
 	</p>
 	<ul class="mt-4 list-disc list-inside space-y-1 text-sm">
 		<li><a href={feedbackManagerUrl} class="link link-primary">Feedback manager</a></li>
@@ -73,6 +81,7 @@
 		<li><a href={blogManagerUrl} class="link link-primary">Blog Manager</a></li>
 		<li><a href={catalogManagerUrl} class="link link-primary">Playbooks / building blocks manager</a></li>
 		<li><a href={linkDirectoryManagerUrl} class="link link-primary">Link directory manager</a></li>
+		<li><a href={launchShowcaseManagerUrl} class="link link-primary">Launch showcase</a></li>
 		<li><a href={configManagerUrl} class="link link-primary">Config manager</a></li>
 	</ul>
 </div>

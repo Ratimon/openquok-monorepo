@@ -29,6 +29,7 @@ import { AcquisitionSurveyRepository } from "./AcquisitionSurveyRepository";
 import { TrialBrowserRepository } from "./TrialBrowserRepository";
 import { AutoLaunchRepository } from "./AutoLaunchRepository";
 import { DirectorySeoRepository } from "./DirectorySeoRepository";
+import { LaunchShowcaseRepository } from "./LaunchShowcaseRepository";
 
 export const refreshTokenRepository = new RefreshTokenRepository(supabaseServiceClientConnection);
 export const userRepository = new UserRepository(supabaseServiceClientConnection);
@@ -79,6 +80,7 @@ export const acquisitionSurveyRepository = new AcquisitionSurveyRepository(supab
 export const trialBrowserRepository = new TrialBrowserRepository(supabaseServiceClientConnection);
 export const autoLaunchRepository = new AutoLaunchRepository(supabaseServiceClientConnection);
 export const directorySeoRepository = new DirectorySeoRepository(supabaseServiceClientConnection);
+export const launchShowcaseRepository = new LaunchShowcaseRepository(supabaseServiceClientConnection);
 
 export { RefreshTokenRepository } from "./RefreshTokenRepository";
 export { UserRepository } from "./UserRepository";
@@ -118,3 +120,4 @@ export {
 export { AcquisitionSurveyRepository, type AcquisitionSurveyRow } from "./AcquisitionSurveyRepository";
 export { TrialBrowserRepository } from "./TrialBrowserRepository";
 export { AutoLaunchRepository } from "./AutoLaunchRepository";
+export { LaunchShowcaseRepository } from "./LaunchShowcaseRepository";

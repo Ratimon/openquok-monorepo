@@ -4,6 +4,7 @@ import {
 	getRootPathAnalytics,
 	getRootPathCalendar,
 	getRootPathMedia,
+	getRootPathProducts,
 	getRootPathSavedHub,
 	getRootPathPlugs,
 	getRootPathTemplates
@@ -21,6 +22,7 @@ function buildTourPathRules(): TourPathRule[] {
 		{ id: 'plugs', path: `${account}/${getRootPathPlugs()}` },
 		{ id: 'analytics', path: `${account}/${getRootPathAnalytics()}` },
 		{ id: 'media', path: `${account}/${getRootPathMedia()}` },
+		{ id: 'products', path: `${account}/${getRootPathProducts()}` },
 		{ id: 'home', path: account }
 	];
 }
@@ -30,9 +32,18 @@ function matchesSection(pathname: string, sectionPath: string): boolean {
 	return pathname === sectionPath || pathname.startsWith(`${sectionPath}/`);
 }
 
-/** Maps an account-area pathname to a sidebar feature tour, or `null` for routes without a tour. */
-export function resolveAccountSidebarTourId(pathname: string): AccountSidebarTourId | null {
+/** Maps an account-area pathname (and optional query) to a sidebar feature tour, or `null`. */
+export function resolveAccountSidebarTourId(
+	pathname: string,
+	searchParams?: Pick<URLSearchParams, 'get'>
+): AccountSidebarTourId | null {
 	const p = route(pathname);
+	const account = route(getRootPathAccount());
+
+	if (searchParams?.get('tab') === 'products') {
+		if (p === account || p === `${account}/`) return 'products';
+	}
+
 	const rules = buildTourPathRules();
 
 	for (const rule of rules) {

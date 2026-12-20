@@ -3,6 +3,8 @@
 	import { cn } from '$lib/ui/helpers/common';
 	import {
 		landingHeroTheme,
+		PUBLIC_SOCIAL_AUTOPILOT_HERO_TITLE_CLASS,
+		PUBLIC_SOCIAL_AUTOPILOT_HERO_TITLE_LINE_CLASS,
 		type LandingHeroTheme
 	} from '$lib/ui/templates/landing-page/landingHeroTheme';
 
@@ -20,6 +22,10 @@
 		headingId?: string;
 		headingLevel?: PublicHeroTitleHeadingLevel;
 		heroTheme?: LandingHeroTheme;
+		/** Postiz-style stacked lines + per-line flex wrap (`/social-media-management`). */
+		marketingStackedLines?: boolean;
+		/** Plain `styledSegments` on account headers — avoids marketing gradients on light surfaces. */
+		plainStyledSegmentClass?: string;
 		class?: string;
 	};
 
@@ -29,6 +35,8 @@
 		headingId,
 		headingLevel = 'h1',
 		heroTheme = landingHeroTheme,
+		marketingStackedLines = false,
+		plainStyledSegmentClass,
 		class: className = ''
 	}: Props = $props();
 
@@ -49,13 +57,19 @@
 		}
 		return buildLandingHeroDictionaryTitleLines(title, heroTheme);
 	});
+
+	const useMarketingStack = $derived(
+		marketingStackedLines && dictionaryTitleRender.linePieces.length > 1
+	);
 </script>
 
 <svelte:element
 	this={headingLevel}
 	id={headingId}
 	class={cn(
-		'w-full max-w-full min-w-0 text-3xl font-black tracking-tight break-words text-balance sm:text-4xl lg:text-5xl',
+		useMarketingStack
+			? PUBLIC_SOCIAL_AUTOPILOT_HERO_TITLE_CLASS
+			: 'w-full max-w-full min-w-0 text-2xl font-black tracking-tight break-words text-balance sm:text-3xl lg:text-4xl',
 		className
 	)}
 >
@@ -71,10 +85,23 @@
 				</span>
 			{:else}
 				<span
-					class={heroTheme.titleSegmentClass(segmentIndex, highlightMappedStyledSegments)}
+					class={plainStyledSegmentClass ??
+						heroTheme.titleSegmentClass(segmentIndex, highlightMappedStyledSegments)}
 					>{seg.text}</span
 				>
 			{/if}
+		{/each}
+	{:else if useMarketingStack}
+		{#each dictionaryTitleRender.linePieces as pieces, lineIndex (lineIndex)}
+			<span class={PUBLIC_SOCIAL_AUTOPILOT_HERO_TITLE_LINE_CLASS}>
+				{#each pieces as piece, pieceIndex (pieceIndex)}
+					{#if piece.kind === 'highlight'}
+						<LandingHeroHighlightedText class="shrink-0">{piece.text}</LandingHeroHighlightedText>
+					{:else}
+						<span class={cn(piece.class, 'shrink-0')}>{piece.text}</span>
+					{/if}
+				{/each}
+			</span>
 		{/each}
 	{:else}
 		{#each dictionaryTitleRender.linePieces as pieces, lineIndex (lineIndex)}

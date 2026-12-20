@@ -7,6 +7,8 @@ export type PublicCmsServerFetchOptions = {
 	 * instead of the anonymous `publicRead` IP bucket (same public CMS paths).
 	 */
 	forwardSessionCredentials?: boolean;
+	/** HttpOnly `access_token` cookie on SSR — backend optional-auth reads `Authorization: Bearer`. */
+	accessToken?: string;
 };
 
 /** `fetch` only (legacy) or structured SSR options. */
@@ -32,11 +34,13 @@ function resolvePublicCmsFetchInput(
  */
 export function publicCmsServerRequestOptions(
 	input?: PublicCmsFetchInput
-): Pick<ApiRequestOptions, 'withCredentials' | 'cache' | 'fetch'> {
-	const { fetch, forwardSessionCredentials } = resolvePublicCmsFetchInput(input);
+): Pick<ApiRequestOptions, 'withCredentials' | 'cache' | 'fetch' | 'headers'> {
+	const { fetch, forwardSessionCredentials, accessToken } = resolvePublicCmsFetchInput(input);
+	const token = accessToken?.trim();
 	return {
 		withCredentials: forwardSessionCredentials === true,
 		cache: 'default',
+		...(token ? { headers: { Authorization: `Bearer ${token}` } } : {}),
 		...(fetch ? { fetch } : {})
 	};
 }
@@ -54,7 +58,12 @@ export function publicCmsEditorManagedDetailRequestOptions(
 /** Pass from `+page.server.ts` when `cookies.get('access_token')` is set. */
 export function publicCmsSsrFetch(
 	fetch: typeof globalThis.fetch,
-	isLoggedIn: boolean
+	isLoggedIn: boolean,
+	accessToken?: string | null
 ): PublicCmsServerFetchOptions {
-	return { fetch, forwardSessionCredentials: isLoggedIn };
+	return {
+		fetch,
+		forwardSessionCredentials: isLoggedIn,
+		...(accessToken?.trim() ? { accessToken: accessToken.trim() } : {})
+	};
 }

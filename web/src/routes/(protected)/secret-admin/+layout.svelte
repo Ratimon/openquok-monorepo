@@ -18,7 +18,8 @@
 		getRootPathSecretAdminConfigManager,
 		getRootPathSecretAdminEmailManager,
 		getRootPathSecretAdminCatalogManager,
-		getRootPathSecretAdminLinkDirectoryManager
+		getRootPathSecretAdminLinkDirectoryManager,
+		getRootPathSecretAdminLaunchShowcaseManager
 	} from '$lib/area-admin/constants/getRootPathSecretAdminArea';
 	import { getRootPathAccount } from '$lib/area-protected/getRootPathProtectedArea';
 	import { icons } from '$data/icons';
@@ -60,6 +61,9 @@
 	const rootPathSecretAdminLinkDirectoryManager = getRootPathSecretAdminLinkDirectoryManager();
 	const secretAdminLinkDirectoryManagerHref = url(rootPathSecretAdminLinkDirectoryManager);
 
+	const rootPathSecretAdminLaunchShowcaseManager = getRootPathSecretAdminLaunchShowcaseManager();
+	const secretAdminLaunchShowcaseManagerHref = url(rootPathSecretAdminLaunchShowcaseManager);
+
 	// /secret-admin/config-manager
 	const rootPathSecretAdminConfigManager = getRootPathSecretAdminConfigManager();
 	const secretAdminConfigManagerHref = url(rootPathSecretAdminConfigManager);
@@ -94,6 +98,11 @@
 			label: 'Link directory manager',
 			href: secretAdminLinkDirectoryManagerHref,
 			iconName: icons.Link.name
+		},
+		{
+			label: 'Launch showcase',
+			href: secretAdminLaunchShowcaseManagerHref,
+			iconName: icons.ChartBar.name
 		},
 		{ label: 'Config manager', href: secretAdminConfigManagerHref, iconName: icons.Cog.name },
 		{ label: 'Exit admin area', href: accountHref, iconName: icons.LogOut.name }

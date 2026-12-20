@@ -9,19 +9,36 @@ const viteBin = path.join(path.dirname(require.resolve('vite/package.json')), 'b
 
 fs.mkdirSync('.svelte-kit', { recursive: true });
 
+function isPidAlive(pid) {
+	if (!Number.isInteger(pid) || pid <= 0) return false;
+	try {
+		process.kill(pid, 0);
+		return true;
+	} catch {
+		return false;
+	}
+}
+
 let lockFd;
 try {
 	lockFd = fs.openSync(lockPath, 'wx');
 	fs.writeFileSync(lockFd, `${process.pid}\n`);
 } catch (error) {
 	if (error?.code === 'EEXIST') {
-		console.error(
-			'Another vite build is already running (lock: .svelte-kit/.build.lock). ' +
-				'Wait for it to finish or remove the lock after confirming no build is active.'
-		);
-		process.exit(1);
+		const lockedPid = Number.parseInt(fs.readFileSync(lockPath, 'utf8').trim(), 10);
+		if (isPidAlive(lockedPid)) {
+			console.error(
+				'Another vite build is already running (lock: .svelte-kit/.build.lock). ' +
+					'Wait for it to finish or remove the lock after confirming no build is active.'
+			);
+			process.exit(1);
+		}
+		fs.unlinkSync(lockPath);
+		lockFd = fs.openSync(lockPath, 'wx');
+		fs.writeFileSync(lockFd, `${process.pid}\n`);
+	} else {
+		throw error;
 	}
-	throw error;
 }
 
 function releaseLock() {

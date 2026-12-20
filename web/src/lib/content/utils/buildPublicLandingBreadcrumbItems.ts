@@ -15,6 +15,12 @@ import {
 	getRootPathPublicBuildBacklinksTags
 } from '$lib/area-public/constants/getRootPathPublicBuildBacklinks';
 import {
+	getRootPathPublicProducts,
+	getRootPathPublicProductsCategories,
+	getRootPathPublicProductsCategory,
+	getRootPathPublicProductsTags
+} from '$lib/area-public/constants/getRootPathPublicProducts';
+import {
 	getRootPathPublicBuildingBlocks,
 	getRootPathPublicBuildingBlocksCategories,
 	getRootPathPublicBuildingBlocksCategory,
@@ -207,7 +213,11 @@ export function buildChannelsLandingBreadcrumbItems(params: {
 	];
 }
 
-export type ListingsHubBreadcrumbKind = 'playbooks' | 'building-blocks' | 'build-backlinks';
+export type ListingsHubBreadcrumbKind =
+	| 'playbooks'
+	| 'building-blocks'
+	| 'build-backlinks'
+	| 'products';
 
 export type ListingsHubBreadcrumbVariant =
 	| 'hub'
@@ -221,30 +231,35 @@ export type ListingsHubBreadcrumbVariant =
 function listingsHubRootPath(kind: ListingsHubBreadcrumbKind): string {
 	if (kind === 'playbooks') return getRootPathPublicPlaybooks();
 	if (kind === 'build-backlinks') return getRootPathPublicBuildBacklinks();
+	if (kind === 'products') return getRootPathPublicProducts();
 	return getRootPathPublicBuildingBlocks();
 }
 
 function listingsHubCategoriesIndexPath(kind: ListingsHubBreadcrumbKind): string {
 	if (kind === 'playbooks') return getRootPathPublicPlaybooksCategories();
 	if (kind === 'build-backlinks') return getRootPathPublicBuildBacklinksCategories();
+	if (kind === 'products') return getRootPathPublicProductsCategories();
 	return getRootPathPublicBuildingBlocksCategories();
 }
 
 function listingsHubTagsIndexPath(kind: ListingsHubBreadcrumbKind): string {
 	if (kind === 'playbooks') return getRootPathPublicPlaybooksTags();
 	if (kind === 'build-backlinks') return getRootPathPublicBuildBacklinksTags();
+	if (kind === 'products') return getRootPathPublicProductsTags();
 	return getRootPathPublicBuildingBlocksTags();
 }
 
 function listingsHubLabel(kind: ListingsHubBreadcrumbKind): string {
 	if (kind === 'playbooks') return PUBLIC_LANDING_BREADCRUMB.playbooksHub;
 	if (kind === 'build-backlinks') return PUBLIC_LANDING_BREADCRUMB.buildBacklinksHub;
+	if (kind === 'products') return PUBLIC_LANDING_BREADCRUMB.productsHub;
 	return PUBLIC_LANDING_BREADCRUMB.buildingBlocksHub;
 }
 
 function listingsHubCategoryPath(kind: ListingsHubBreadcrumbKind, categorySlug: string): string {
 	if (kind === 'playbooks') return getRootPathPublicPlaybooksCategory(categorySlug);
 	if (kind === 'build-backlinks') return getRootPathPublicBuildBacklinksCategory(categorySlug);
+	if (kind === 'products') return getRootPathPublicProductsCategory(categorySlug);
 	return getRootPathPublicBuildingBlocksCategory(categorySlug);
 }
 

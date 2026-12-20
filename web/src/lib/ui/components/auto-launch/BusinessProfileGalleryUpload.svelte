@@ -104,6 +104,10 @@
 				slot.presenter.reset();
 				continue;
 			}
+			if (/^https?:\/\//i.test(storageKey)) {
+				slot.presenter.reset();
+				continue;
+			}
 			void slot.presenter.loadImage(databaseName, storageKey);
 		}
 	});
@@ -149,9 +153,6 @@
 	}
 
 	function nextEmptyStorageIndex(): number | null {
-		if (urls.length < BUSINESS_PROFILE_MAX_GALLERY_URLS) {
-			return urls.length;
-		}
 		for (let i = 0; i < BUSINESS_PROFILE_MAX_GALLERY_URLS; i++) {
 			if (!rowIsFilled(i)) return i;
 		}

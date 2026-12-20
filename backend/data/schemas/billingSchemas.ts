@@ -44,6 +44,16 @@ export const billingRefundChargesBodySchema = z.object({
     chargeIds: z.array(z.string().trim().min(1)).min(1, "chargeIds must include at least one id"),
 });
 
+export const billingLaunchShowcaseCheckoutBodySchema = z.object({
+    organizationId: optionalOrganizationId,
+    product: z.enum(["launch_standard", "launch_premium", "credit_1", "credit_200"]),
+    stripePriceId: z
+        .string()
+        .trim()
+        .regex(/^price_/, "stripePriceId must be a Stripe Price id (price_…)"),
+    entryId: z.string().uuid().optional(),
+});
+
 export function validateBillingSubscribeBody(
     req: { body?: unknown },
     res: { status: (code: number) => { json: (body: unknown) => void } },
@@ -118,3 +128,9 @@ export const validateBillingRefundChargesBody = (
     res: { status: (code: number) => { json: (body: unknown) => void } },
     next: (err?: unknown) => void
 ): void => validateBody(billingRefundChargesBodySchema, req, res, next);
+
+export const validateBillingLaunchShowcaseCheckoutBody = (
+    req: { body?: unknown },
+    res: { status: (code: number) => { json: (body: unknown) => void } },
+    next: (err?: unknown) => void
+): void => validateBody(billingLaunchShowcaseCheckoutBodySchema, req, res, next);

@@ -13,9 +13,11 @@
 	import { ACCOUNT_MAIN_SIDEBAR_LINKS } from '$lib/config';
 	import {
 		getRootPathAccount,
+		getRootPathCalendar,
 		protectedHomePagePresenter,
 		protectedLayoutPagePresenter
 	} from '$lib/area-protected';
+	import { firstBillingGatePresenter, isSubscriptionSchedulerLocked } from '$lib/billing';
 	import { route } from '$lib/utils/path';
 	import { scheduleDeferredWork } from '$lib/utils/scheduleDeferredWork';
 	import { SETTINGS_SIDEBAR_KEY } from '$lib/ui/templates/sidebar-secondary-context';
@@ -55,14 +57,21 @@
 	const rootPathAccount = getRootPathAccount();
 	const accountPath = route(rootPathAccount);
 
-	const mainLinks: SidebarLinkItem[] = ACCOUNT_MAIN_SIDEBAR_LINKS.map((link) => ({
-		label: link.title,
-		href:
-			link.segment === ''
-				? accountPath
-				: route(`${rootPathAccount}/${link.segment}`),
-		iconName: link.iconName
-	}));
+	const schedulerLocked = $derived(
+		isSubscriptionSchedulerLocked(firstBillingGatePresenter.restrictFreeUser)
+	);
+
+	const mainLinks: SidebarLinkItem[] = $derived(
+		ACCOUNT_MAIN_SIDEBAR_LINKS.map((link) => ({
+			label: link.title,
+			href:
+				link.segment === ''
+					? accountPath
+					: route(`${rootPathAccount}/${link.segment}`),
+			iconName: link.iconName,
+			locked: schedulerLocked && link.segment === getRootPathCalendar()
+		}))
+	);
 
 	const SETTINGS_NAV: SettingsNavItem<AppSettingsSectionId>[] = [
 		{ id: 'timezone', label: 'Timezone' },
@@ -114,7 +123,7 @@
 		const workspaceId = workspaceSettingsPresenter.currentWorkspaceId;
 		if (!workspaceId) return;
 
-		const tourId = resolveAccountSidebarTourId(page.url.pathname);
+		const tourId = resolveAccountSidebarTourId(page.url.pathname, page.url.searchParams);
 		if (!tourId) {
 			sidebarTourOpen = false;
 			activeSidebarTourId = null;
@@ -162,6 +171,7 @@
 	$effect(() => {
 		if (!browser) return;
 		void page.url.pathname;
+		void page.url.search;
 		void workspaceSettingsPresenter.currentWorkspaceId;
 		void productTourResetPresenter.revision;
 		void accountSidebarTourPresenter.firstRunBlocksTours;

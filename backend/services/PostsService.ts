@@ -5,6 +5,8 @@ import type { OrganizationRepository } from "../repositories/OrganizationReposit
 import type { PostThreadReplyInsert, PostsRepository, SocialPostInsert } from "../repositories/PostsRepository";
 import type CacheService from "../connections/cache/CacheService";
 import type CacheInvalidationService from "../connections/cache/CacheInvalidationService";
+import type { SubscriptionGuardService } from "../guards/subscription/SubscriptionGuardService";
+import type { LaunchShowcaseIngestService } from "./LaunchShowcaseIngestService";
 import type {
     PostMediaItemInput,
     PostStateDb,
@@ -49,7 +51,6 @@ import { AppError } from "../errors/AppError";
 import { ProviderAccessTokenExpiredError } from "../errors/ProviderIntegrationErrors";
 import { config } from "../config/GlobalConfig";
 import { logger } from "../utils/Logger";
-import type { SubscriptionGuardService } from "../guards/subscription/SubscriptionGuardService";
 import { SubscriptionSection } from "openquok-common";
 
 const DEFAULT_TAG_COLOR = "#6366f1";
@@ -259,7 +260,8 @@ export class PostsService {
         private readonly refreshIntegrationService: RefreshIntegrationService,
         private readonly cache?: CacheService,
         private readonly cacheInvalidator?: CacheInvalidationService,
-        private readonly subscriptionGuard?: SubscriptionGuardService
+        private readonly subscriptionGuard?: SubscriptionGuardService,
+        private readonly launchShowcaseIngest?: Pick<LaunchShowcaseIngestService, "afterOpenQuokPublish">
     ) {}
 
     async findFreeSlot(organizationId: string, authUserId: string): Promise<string> {
@@ -1842,6 +1844,28 @@ export class PostsService {
             releaseUrl: storedReleaseUrl,
             error: null,
         });
+
+        const publishedRow: SocialPostLike = {
+            ...post,
+            state: "PUBLISHED",
+            release_id: releaseId,
+            release_url: storedReleaseUrl,
+        };
+        void this.launchShowcaseIngest
+            ?.afterOpenQuokPublish({
+                organizationId,
+                post: publishedRow,
+                releaseId,
+                releaseUrl: storedReleaseUrl,
+            })
+            .catch((err) => {
+                logger.warn({
+                    msg: "[PostsService] launch showcase attach after handoff failed",
+                    postId,
+                    organizationId,
+                    error: err instanceof Error ? err.message : String(err),
+                });
+            });
 
         await this._invalidatePostAnalyticsCaches(organizationId, postId);
         await this._invalidatePostMutationCaches({

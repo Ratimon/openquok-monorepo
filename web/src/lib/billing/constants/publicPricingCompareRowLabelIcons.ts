@@ -2,6 +2,7 @@ import type { IconName } from '$data/icons';
 
 import { icons } from '$data/icons';
 import { listPublicAgentsForHub } from '$lib/content/constants/agents';
+import { listPublicChannelsForHub } from '$lib/content/constants/channels';
 import { listPublicMcpLandingPages } from '$lib/content/constants/mcps';
 import { PUBLIC_BROWSER_EXTENSION_STORE_LISTINGS } from '$lib/content/constants/landing/browser-extension-store-listings';
 
@@ -36,6 +37,19 @@ const PLUG_CHANNEL_ICONS: readonly IconName[] = [
 	icons.LinkedIn.name
 ];
 
+const SOCIAL_CHANNELS_COMPARE_ICON_LIMIT = 8;
+const DEFAULT_AGENT_INTEGRATIONS_COMPARE_ICON_LIMIT = 8;
+
+export type PublicPricingCompareRowLabelIconsOptions = {
+	limit?: number;
+};
+
+function iconsForSocialChannelsCompareRow(limit: number): IconName[] {
+	return listPublicChannelsForHub()
+		.map((channel) => channel.icon)
+		.slice(0, limit);
+}
+
 function iconByAgentSlug(slug: string): IconName | undefined {
 	return listPublicAgentsForHub().find((page) => page.slug === slug)?.icon;
 }
@@ -69,25 +83,49 @@ function interleaveAgentAndMcpIcons(
 	return merged.slice(0, maxCount);
 }
 
+function iconsForAgentIntegrationsCompareRow(limit: number): IconName[] {
+	const interleavedSlots = Math.max(0, limit - 1);
+	return [
+		...interleaveAgentAndMcpIcons(
+			AGENT_INTEGRATIONS_MCP_SLUGS,
+			AGENT_INTEGRATIONS_HOST_SLUGS,
+			interleavedSlots
+		),
+		icons.Terminal.name
+	].slice(0, limit);
+}
+
+function defaultIconLimitForRow(rowId: PublicPricingCompareRowId): number | undefined {
+	switch (rowId) {
+		case 'channels':
+			return SOCIAL_CHANNELS_COMPARE_ICON_LIMIT;
+		case 'agent_integrations':
+			return DEFAULT_AGENT_INTEGRATIONS_COMPARE_ICON_LIMIT;
+		default:
+			return undefined;
+	}
+}
+
 const ROW_LABEL_ICON_BUILDERS: Partial<
-	Record<PublicPricingCompareRowId, () => readonly IconName[]>
+	Record<PublicPricingCompareRowId, (limit?: number) => readonly IconName[]>
 > = {
 	mcp_server: () => iconsForMcpSlugs(MCP_SERVER_COMPARE_ICON_SLUGS),
 	browser_extension: () =>
 		PUBLIC_BROWSER_EXTENSION_STORE_LISTINGS.filter((listing) => listing.available).map(
 			(listing) => listing.iconName
 		),
-	agent_integrations: () => [
-		...interleaveAgentAndMcpIcons(AGENT_INTEGRATIONS_MCP_SLUGS, AGENT_INTEGRATIONS_HOST_SLUGS, 7),
-		icons.Terminal.name
-	],
+	agent_integrations: (limit = DEFAULT_AGENT_INTEGRATIONS_COMPARE_ICON_LIMIT) =>
+		iconsForAgentIntegrationsCompareRow(limit),
+	channels: (limit = SOCIAL_CHANNELS_COMPARE_ICON_LIMIT) => iconsForSocialChannelsCompareRow(limit),
 	internal_plugs: () => [...PLUG_CHANNEL_ICONS]
 };
 
 export function publicPricingCompareRowLabelIcons(
-	rowId: PublicPricingCompareRowId
+	rowId: PublicPricingCompareRowId,
+	options?: PublicPricingCompareRowLabelIconsOptions
 ): readonly IconName[] | undefined {
-	const iconsForRow = ROW_LABEL_ICON_BUILDERS[rowId]?.();
+	const limit = options?.limit ?? defaultIconLimitForRow(rowId);
+	const iconsForRow = ROW_LABEL_ICON_BUILDERS[rowId]?.(limit);
 	if (!iconsForRow?.length) return undefined;
 	return iconsForRow;
 }

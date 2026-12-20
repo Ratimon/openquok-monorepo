@@ -3,7 +3,6 @@
 	import type { SidebarLinkItem } from '$lib/ui/sidebar-expandable/types';
 	import type { DockItem, DockNotificationsPreview } from '$lib/ui/floating-dock/types';
 
-	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { toast } from '$lib/ui/sonner';
@@ -18,8 +17,6 @@
 	import { getRootPathAdminArea } from '$lib/area-admin/constants/getRootPathAdminArea';
 	import { absoluteUrl, url } from '$lib/utils/path';
 	import { getRootPathSignin } from '$lib/user-auth/constants/getRootpathUserAuth';
-	import { ensureDefaultTheme } from '$lib/ui/daisyui/ThemeSwitcher.svelte';
-
 	import SidebarProtected from '$lib/ui/templates/SidebarProtected.svelte';
 
 	// /editor
@@ -95,10 +92,6 @@
 	let feedbackSuccessMessage = $derived(feedbackPresenter.toastMessage);
 	let feedbackShowToastMessage = $derived(feedbackPresenter.showToastMessage);
 	let feedbackToastMessage = $derived(feedbackPresenter.toastMessage);
-
-	onMount(() => {
-		ensureDefaultTheme('forest');
-	});
 
 	$effect(() => {
 		if (!feedbackOpen) feedbackPresenter.reset();

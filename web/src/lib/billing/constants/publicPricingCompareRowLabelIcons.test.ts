@@ -20,6 +20,14 @@ describe('publicPricingCompareRowLabelIcons', () => {
 	});
 
 	it('returns channel marks for internal plugs', () => {
+		const channelIcons = publicPricingCompareRowLabelIcons('channels');
+		expect(channelIcons).toBeDefined();
+		expect(channelIcons!.length).toBeGreaterThan(0);
+		expect(channelIcons!.length).toBeLessThanOrEqual(8);
+
+		const allChannelIcons = publicPricingCompareRowLabelIcons('channels', { limit: 12 });
+		expect(allChannelIcons!.length).toBeGreaterThan(8);
+
 		expect(publicPricingCompareRowLabelIcons('internal_plugs')).toEqual([
 			icons.Threads.name,
 			icons.X.name,

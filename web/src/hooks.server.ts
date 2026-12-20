@@ -27,6 +27,7 @@ import {
 	PUBLIC_SOCIAL_AUTOPILOT_LANDING_LEGACY_PATH
 } from '$lib/area-public/constants/getRootPathPublicSocialAutopilotLanding';
 import { appendVisitorClientIpHeaders, isSsrBackendApiRequest } from '$lib/server/ssr';
+import { MARKETING_DEFAULT_THEME, resolveRouteDefaultTheme } from '$lib/ui/daisyui/appThemes';
 import { route } from '$lib/utils/path';
 
 const LEGACY_SECRET_ADMIN_LISTING_MANAGER_SEGMENT = 'listing-manager';
@@ -181,7 +182,13 @@ export const handle: Handle = async ({ event, resolve }) => {
 		redirect(302, `${catalogManagerPath}${event.url.search}`);
 	}
 
-	const response = await resolve(event);
+	const routeTheme = resolveRouteDefaultTheme(event.url.pathname);
+	const response = await resolve(event, {
+		transformPageChunk({ html, done }) {
+			if (!done || routeTheme === MARKETING_DEFAULT_THEME) return html;
+			return html.replace('data-theme="forest"', `data-theme="${routeTheme}"`);
+		}
+	});
 	return maybeEnsureUtf8Charset(response);
 };
 

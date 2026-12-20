@@ -18,6 +18,7 @@ import {
     userRepository,
 } from "backend/repositories/index.js";
 import { invalidatePostsCalendarListCachesForOrganization } from "backend/services/PostsService.js";
+import { launchShowcaseIngestService } from "backend/services/index.js";
 import { createPublishScheduledGroupHandler, type ScheduledPostsRepository } from "../activities/scheduledSocialPostActivities.js";
 import { IntegrationManager } from "backend/integrations/integrationManager.js";
 import { EmailService } from "backend/services/EmailService.js";
@@ -112,6 +113,13 @@ const publishScheduledGroup = createPublishScheduledGroupHandler({
             cacheServiceConnection
         );
     },
+    onPostPublished: (input) =>
+        launchShowcaseIngestService.afterOpenQuokPublish({
+            organizationId: input.organizationId,
+            post: input.post,
+            releaseId: input.releaseId,
+            releaseUrl: input.releaseUrl,
+        }),
 });
 
 // Debug: confirm blueprint `uses` keys match registry (no `fn_*`).

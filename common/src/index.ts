@@ -268,6 +268,17 @@ export {
 	type BusinessProfileData,
 	type BusinessProfileIncludedAssetSlug,
 	type BusinessProfilePricingType,
+	type BusinessProfilePricingPage,
+	type BusinessProfilePricingPlan,
+	type BusinessProfilePricePeriod,
+	BUSINESS_PROFILE_PRICE_PERIODS,
+	BUSINESS_PROFILE_PRICING_PAGE_SUMMARY_MAX,
+	BUSINESS_PROFILE_PRICING_PLAN_MAX_COUNT,
+	BUSINESS_PROFILE_PRICING_PLAN_MAX_FEATURES,
+	BUSINESS_PROFILE_PRICING_PLAN_NAME_MAX,
+	buildDefaultBusinessProfilePricingSummary,
+	formatBusinessProfilePlanPriceLabel,
+	normalizeBusinessProfilePricingPage,
 } from './auto-launch/businessProfileData.js';
 export {
 	isLegacyRandomAutoLaunchMediaBasename,
@@ -320,3 +331,18 @@ export {
 	mediaVirtualPathFromFileManagerTarget,
 	sanitizeMediaDisplayName,
 } from './media/virtualPaths.js';
+export {
+	CommunityNotePromptValidationError,
+	formatCommunityNoteExcerpt,
+	getPromptQuestionTextByKey,
+	isKnownPromptKey,
+	LAUNCH_SHOWCASE_COMMUNITY_NOTE_BODY_MAX_LENGTH,
+	LAUNCH_SHOWCASE_COMMUNITY_NOTE_BODY_MIN_LENGTH,
+	LAUNCH_SHOWCASE_COMMUNITY_NOTE_CUSTOM_QUESTION_MAX_LENGTH,
+	LAUNCH_SHOWCASE_COMMUNITY_NOTE_CUSTOM_QUESTION_MIN_LENGTH,
+	LAUNCH_SHOWCASE_COMMUNITY_NOTE_PRESETS,
+	LAUNCH_SHOWCASE_COMMUNITY_NOTE_PROMPT_KEYS,
+	resolveCommunityNotePrompt,
+	type LaunchShowcaseCommunityNotePromptKey,
+	type LaunchShowcaseCommunityNotePromptPreset,
+} from './launch-showcase/communityNotePrompts.js';

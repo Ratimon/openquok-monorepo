@@ -41,6 +41,7 @@
 	import { integrationOAuthCallbackPath } from '$lib/integrations/utils/oauthCallbackPath';
 	import {
 		firstBillingGatePresenter,
+		isSubscriptionSchedulerLocked,
 		ownedAccountBillingPresenter,
 		tierDisplayName
 	} from '$lib/billing';
@@ -166,6 +167,9 @@
 	);
 	const accountBillingHref = $derived(url(`${accountRoot}/billing`));
 	const workspaceId = $derived(workspaceSettingsPresenter.currentWorkspaceId);
+	const autoSubmitLocked = $derived(
+		isSubscriptionSchedulerLocked(firstBillingGatePresenter.restrictFreeUser)
+	);
 
 	$effect(() => {
 		const orgId = workspaceId;
@@ -1254,6 +1258,7 @@
 						onDirectoryListingRemoved={({ productProfileId, submissionId }) => {
 							autoLaunchProductsPresenter.removeSubmission(productProfileId, submissionId);
 						}}
+						{autoSubmitLocked}
 					/>
 				{/snippet}
 				{#snippet channels()}

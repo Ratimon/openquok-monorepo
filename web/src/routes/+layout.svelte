@@ -2,14 +2,15 @@
 	import type { Snippet } from 'svelte';
 	import type { PageData } from './$types';
 	import { browser } from '$app/environment';
-	import { afterNavigate } from '$app/navigation';
+	import { onMount } from 'svelte';
 	import { AuthStatus } from '$lib/user-auth/AuthStatus.model.svelte';
 	import { Toaster } from '$lib/ui/sonner';
 	import { MetaTags, deepMerge } from 'svelte-meta-tags';
 	import { identifyPostHogUser } from '$lib/product-analytics/posthog.client';
 	import '../app.postcss';
-	import { THEME_STORAGE_KEY } from '$lib/ui/daisyui/ThemeSwitcher.svelte';
-	
+	import { syncDocumentThemeToRouteDefault } from '$lib/ui/daisyui/appThemes';
+	import { registerAppThemeRouteSync } from '$lib/ui/daisyui/syncAppThemeOnNavigate';
+
 	import { page } from '$app/state';
 	import CookieConsentBanner from '$lib/ui/cookie/CookieConsentBanner.svelte';
 	import DiscordSupportFab from '$lib/ui/social/DiscordSupportFab.svelte';
@@ -26,15 +27,13 @@
 
 	let { data, children }: Props = $props();
 
-	/** Landing uses Aurora/forest; sync DOM + localStorage so returning from /docs does not stay on light. */
-	afterNavigate(({ to }) => {
-		if (!browser || !to || to.url.pathname !== '/') return;
-		document.documentElement.setAttribute('data-theme', 'forest');
-		try {
-			localStorage.setItem(THEME_STORAGE_KEY, 'forest');
-		} catch {
-			/* ignore */
-		}
+	onMount(() => {
+		registerAppThemeRouteSync();
+	});
+
+	$effect(() => {
+		if (!browser) return;
+		syncDocumentThemeToRouteDefault(page.url.pathname);
 	});
 
 	let MEASUREMENT_ID = import.meta.env.VITE_PUBLIC_GOOGLE_ANALYTICS_MEASUREMENT_ID;
@@ -55,10 +54,7 @@
 	);
 	let oauthCodeRedirectUrl = $derived((data as App.LayoutData)?.oauthCodeRedirectUrl ?? '');
 	let metaTags = $derived(
-		deepMerge(
-			data.baseMetaTags ,
-			page.data.pageMetaTags
-		)
+		deepMerge(data.baseMetaTags, page.data.pageMetaTags ?? {})
 	);
 
 	let oauthRedirectDone = $state(false);

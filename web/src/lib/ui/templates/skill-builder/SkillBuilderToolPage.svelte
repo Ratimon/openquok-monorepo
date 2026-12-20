@@ -54,13 +54,13 @@
 		CENTERED_DARK_CTA_BANNER_DESCRIPTION,
 		CENTERED_DARK_CTA_BANNER_TITLE,
 		PUBLIC_BANNER_CTA_TEXT
-	} from '$lib/ui/templates/banners/centeredDarkCtaBannerCopy';
+	} from '$lib/ui/templates/banners/copy/centeredDarkCta';
 	import {
 		SKILL_BUILDER_DOCS_BANNER,
 		accentSplitSkillBuilderCliCtaBannerDescription,
 		accentSplitSkillBuilderCliCtaBannerText,
 		accentSplitSkillBuilderCliCtaBannerTitle
-	} from '$lib/ui/templates/banners/skillBuilderBannerCopy';
+	} from '$lib/ui/templates/banners/copy/skillBuilder';
 	import PublicFaq from '$lib/ui/templates/faq/PublicFaq.svelte';
 	import PublicHeroTitle from '$lib/ui/templates/titles/PublicHeroTitle.svelte';
 	import { landingHeroTheme } from '$lib/ui/templates/landing-page/landingHeroTheme';

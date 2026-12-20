@@ -13,6 +13,7 @@ import {
     validateBillingCancelBody,
     validateBillingAdminAddSubscriptionBody,
     validateBillingRefundChargesBody,
+    validateBillingLaunchShowcaseCheckoutBody,
 } from "../data/schemas/billingSchemas";
 
 const authWithRoles = requireFullAuthWithRoles(
@@ -47,6 +48,12 @@ billingRouter.post(
     authWithRoles,
     validateBillingOrganizationQuery,
     billingController.embeddedPaymentMethod
+);
+billingRouter.post(
+    "/launch-showcase/checkout",
+    authWithRoles,
+    validateBillingLaunchShowcaseCheckoutBody,
+    billingController.launchShowcaseCheckout
 );
 billingRouter.get("/portal", authWithRoles, validateBillingOrganizationQuery, billingController.portal);
 billingRouter.get(

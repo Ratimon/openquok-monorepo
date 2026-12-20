@@ -7,7 +7,7 @@
 	import { getRootPathSignup } from '$lib/user-auth/constants/getRootpathUserAuth';
 	import { route } from '$lib/utils/path';
 
-	import { CENTERED_DARK_CTA_BANNER_PATH_TEXT } from '$lib/ui/templates/banners/centeredDarkCtaBannerCopy';
+	import { CENTERED_DARK_CTA_BANNER_PATH_TEXT } from '$lib/ui/templates/banners/copy/centeredDarkCta';
 	import BannerCtaLink from '$lib/ui/templates/banners/BannerCtaLink.svelte';
 	import AnimatedPathText from '$lib/ui/texts/AnimatedPathText.svelte';
 

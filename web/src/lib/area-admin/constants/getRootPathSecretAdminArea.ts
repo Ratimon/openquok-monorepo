@@ -454,3 +454,19 @@ export function getRootPathSecretAdminLinkDirectoryManagerSubmissions(): string 
 export function getRootPathSecretAdminLinkDirectoryManagerComments(): string {
 	return `${getRootPathSecretAdminLinkDirectoryManager()}/${getRootPathLinkDirectoryManagerCommentsSegment()}`;
 }
+
+export function getRootPathLaunchShowcaseManagerSegment(): string {
+	return 'launch-showcase';
+}
+
+export function getRootPathSecretAdminLaunchShowcaseManager(): string {
+	return `${getRootPathSecretAdminArea()}/${getRootPathLaunchShowcaseManagerSegment()}`;
+}
+
+export function getRootPathLaunchShowcaseClaimsSegment(): string {
+	return 'claims';
+}
+
+export function getRootPathSecretAdminLaunchShowcaseClaims(): string {
+	return `${getRootPathSecretAdminLaunchShowcaseManager()}/${getRootPathLaunchShowcaseClaimsSegment()}`;
+}

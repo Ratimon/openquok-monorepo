@@ -20,6 +20,7 @@
 	import BusinessProfileDirectoryPanel from '$lib/ui/components/auto-launch/BusinessProfileDirectoryPanel.svelte';
 	import ActionVerificationModal from '$lib/ui/modals/ActionVerificationModal.svelte';
 	import Button from '$lib/ui/buttons/Button.svelte';
+	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
 
 	type ComposerTabHint = 'discovery' | 'general';
 
@@ -33,6 +34,7 @@
 		organizationId: string;
 		suggestedAuthEmail: string | null;
 		directoryChannelsDefaultOpen?: boolean;
+		autoSubmitLocked?: boolean;
 		onDirectoryListingSaved?: (submission: AutoLaunchSubmissionDto) => void | Promise<void>;
 		onDirectoryListingRemoved?: (payload: {
 			productProfileId: string;
@@ -58,6 +60,7 @@
 		organizationId,
 		suggestedAuthEmail,
 		directoryChannelsDefaultOpen = true,
+		autoSubmitLocked = false,
 		onDirectoryListingSaved,
 		onDirectoryListingRemoved,
 		onCreateDirectoryVariant,
@@ -158,14 +161,21 @@
 			<Button type="button" variant="primary" size="sm" onclick={() => onEdit(vm.profileId)}>
 				Edit profile
 			</Button>
-			<AddDirectoryLaunch
-				buttonLabel="Add directory launch"
-				buttonVariant="secondary"
-				buttonClass="btn-sm"
-				sitePickerFirst={true}
-				productProfileId={vm.profileId}
-				onDirectoryListingSaved={onDirectoryListingSaved}
-			/>
+			{#if autoSubmitLocked}
+				<Button type="button" variant="secondary" size="sm" class="btn-sm gap-1.5" disabled title="Upgrade to unlock directory auto-submit">
+					<AbstractIcon name={icons.Lock.name} class="size-3.5" width="14" height="14" />
+					Add directory launch
+				</Button>
+			{:else}
+				<AddDirectoryLaunch
+					buttonLabel="Add directory launch"
+					buttonVariant="secondary"
+					buttonClass="btn-sm"
+					sitePickerFirst={true}
+					productProfileId={vm.profileId}
+					onDirectoryListingSaved={onDirectoryListingSaved}
+				/>
+			{/if}
 			<Button
 				type="button"
 				variant="ghost"

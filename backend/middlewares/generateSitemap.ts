@@ -6,13 +6,26 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { logger } from "../utils/Logger";
 import { mergeBuildBacklinksSitemapTagSlugs } from "../utils/linkDirectory/buildBacklinksVirtualTagSlugs";
 
-const bundledRoutesManifestPath = path.join(
-    path.dirname(fileURLToPath(import.meta.url)),
-    "../static/routes-manifest.json",
-);
+function readImportMetaUrl(): string | null {
+    if (process.env.__TSUP_BUNDLE__) {
+        return null;
+    }
+    try {
+        return eval("import.meta.url") as string;
+    } catch {
+        return null;
+    }
+}
+
+const sitemapModuleUrl = readImportMetaUrl();
+const sitemapModuleDir = sitemapModuleUrl
+    ? path.dirname(fileURLToPath(sitemapModuleUrl))
+    : path.join(process.cwd(), "middlewares");
+
+const bundledRoutesManifestPath = path.join(sitemapModuleDir, "../static/routes-manifest.json");
 
 const bundledSitemapProgrammaticPathsPath = path.join(
-    path.dirname(fileURLToPath(import.meta.url)),
+    sitemapModuleDir,
     "../static/sitemap-programmatic-paths.json",
 );
 
@@ -195,7 +208,14 @@ const MANIFEST_NON_INDEXABLE_EXACT = new Set([
     "/rss.xml",
 ]);
 
-const MANIFEST_NON_INDEXABLE_PREFIXES = ["/oauth", "/integration", "/join-org", "/cli"];
+const MANIFEST_NON_INDEXABLE_PREFIXES = [
+  "/oauth",
+  "/integration",
+  "/join-org",
+  "/cli",
+  "/claim",
+  "/products/preview",
+];
 
 /** Keep in sync with scripts/generate-routes-manifest.mjs. */
 const PUBLIC_TOOL_CHANNEL_PATHS = [

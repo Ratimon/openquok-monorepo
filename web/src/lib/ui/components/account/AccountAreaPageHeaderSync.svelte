@@ -1,9 +1,15 @@
 <script lang="ts">
-	import { accountAreaPageHeaderPresenter } from '$lib/area-protected/AccountAreaPageHeader.presenter.svelte';
+	import {
+		accountAreaPageHeaderPresenter,
+		type AccountAreaBreadcrumbLink
+	} from '$lib/area-protected/AccountAreaPageHeader.presenter.svelte';
+	import type { PublicHeroStyledSegment } from '$lib/ui/templates/titles/publicHeroTitle.types';
 
 	type Props = {
 		title: string;
+		titleStyledSegments?: PublicHeroStyledSegment[];
 		currentPageLabel?: string;
+		intermediateBreadcrumbs?: AccountAreaBreadcrumbLink[];
 		linkHome?: boolean;
 		headingId?: string;
 		description?: string | null;
@@ -13,7 +19,9 @@
 
 	let {
 		title,
+		titleStyledSegments,
 		currentPageLabel,
+		intermediateBreadcrumbs,
 		linkHome = true,
 		headingId,
 		description = null,
@@ -24,7 +32,9 @@
 	$effect(() => {
 		accountAreaPageHeaderPresenter.set({
 			title,
+			titleStyledSegments,
 			currentPageLabel,
+			intermediateBreadcrumbs,
 			linkHome,
 			headingId,
 			description,

@@ -20,3 +20,13 @@ export function getRootPathPublicCreatorBuildingBlock(
 export function getRootPathPublicCreatorPlaybook(username: string, listingSlug: string): string {
 	return `${getRootPathPublicCreator(username)}/playbooks/${encodeURIComponent(listingSlug)}`;
 }
+
+/** Public creator chart posts: `creators/{username}/top-posts`. */
+export function getRootPathPublicCreatorTopPosts(username: string): string {
+	return `${getRootPathPublicCreator(username)}/top-posts`;
+}
+
+/** Public creator community notes: `creators/{username}/helpful-notes`. */
+export function getRootPathPublicCreatorHelpfulNotes(username: string): string {
+	return `${getRootPathPublicCreator(username)}/helpful-notes`;
+}

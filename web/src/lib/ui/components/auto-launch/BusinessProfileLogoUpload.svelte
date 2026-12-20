@@ -77,6 +77,10 @@
 			uploadAreaPresenter.reset();
 			return;
 		}
+		if (/^https?:\/\//i.test(storageKey)) {
+			uploadAreaPresenter.reset();
+			return;
+		}
 		void uploadAreaPresenter.loadImage(databaseName, storageKey);
 	});
 

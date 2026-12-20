@@ -13,6 +13,7 @@ import { listingRouter } from "./ListingRoute.js";
 import { linkDirectoryRouter } from "./LinkDirectoryRoute.js";
 import { autoLaunchRouter } from "./AutoLaunchRoute.js";
 import { directorySeoRouter } from "./DirectorySeoRoute.js";
+import { launchShowcaseRouter } from "./LaunchShowcaseRoute.js";
 import { imageRouter } from "./ImageRoute.js";
 import { mediaRouter } from "./MediaRoute.js";
 import { integrationsRouter } from "./integrationApi/index.js";
@@ -75,6 +76,7 @@ export async function mountAllRoutes(app: Express, config: ConfigObject): Promis
     apiRouter.use("/link-directory", linkDirectoryRouter);
     apiRouter.use("/auto-launch", autoLaunchRouter);
     apiRouter.use("/directory-seo", directorySeoRouter);
+    apiRouter.use("/launch-showcase", launchShowcaseRouter);
     apiRouter.use("/image", imageRouter);
     apiRouter.use("/media", mediaRouter);
     apiRouter.use("/integrations", integrationsRouter);

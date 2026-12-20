@@ -164,7 +164,9 @@
 			<AccountAreaPageHero
 				variant="header"
 				title={accountAreaPageHeaderPresenter.title}
+				titleStyledSegments={accountAreaPageHeaderPresenter.titleStyledSegments}
 				currentPageLabel={accountAreaPageHeaderPresenter.currentPageLabel}
+				intermediateBreadcrumbs={accountAreaPageHeaderPresenter.intermediateBreadcrumbs}
 				linkHome={accountAreaPageHeaderPresenter.linkHome}
 				headingId={accountAreaPageHeaderPresenter.headingId}
 				descriptionText={accountAreaPageHeaderPresenter.description}

@@ -21,13 +21,19 @@ import { publicCmsSsrFetch } from '$lib/public-cms';
 import { parseMaintenanceMode } from '$lib/maintenance/maintenanceMode';
 import { buildCanonicalUrl } from '$lib/seo/buildCanonicalUrl';
 import { createMetaData } from '$lib/seo/createMetaData';
+import { applyPublicCmsPageCacheHeaders } from '$lib/seo/publicCmsPageCache';
 
 export const ssr = true;
 
-export async function load({ url, cookies, fetch }) {
+export async function load({ url, cookies, fetch, setHeaders }) {
 	// Security: use cookies only for auth in SSR — never import authenticationRepository in server load
 	const accessToken = cookies.get('access_token');
 	const isLoggedIn = !!accessToken;
+
+	// Chart home lives outside `(public)`; `(public)/+layout.server` sets cache for `/charts` and siblings.
+	if (!isLoggedIn && url.pathname === '/') {
+		applyPublicCmsPageCacheHeaders(setHeaders);
+	}
 
 	const useStaticLayoutConfig =
 		building ||

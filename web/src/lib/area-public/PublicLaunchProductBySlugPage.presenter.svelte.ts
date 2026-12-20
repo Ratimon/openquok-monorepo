@@ -1,0 +1,278 @@
+import type { MetaTagsProps } from 'svelte-meta-tags';
+
+import type { LaunchShowcaseCommunityPresenter } from '$lib/launch-showcase/LaunchShowcaseCommunity.presenter.svelte';
+import {
+	LaunchShowcasePostGroupCommunityPresenter,
+	type LaunchShowcasePostGroupCommunityHandlers,
+	type LaunchShowcasePostGroupCommunityPanelViewModel
+} from '$lib/launch-showcase/LaunchShowcasePostGroupCommunity.presenter.svelte';
+import type { LaunchShowcaseRepository } from '$lib/launch-showcase/LaunchShowcase.repository';
+import type { LaunchShowcaseProductPageVm } from '$lib/launch-showcase/launch-showcase.types';
+import {
+	createLaunchProductDetailSchema,
+	resolveLaunchProductSeoDescription
+} from '$lib/launch-showcase/utils/seo/createLaunchProductsSeoSchema';
+import { CONFIG_SCHEMA_COMPANY } from '$lib/config/constants/config';
+import { createMetaData } from '$lib/seo/createMetaData';
+import { buildCanonicalUrl, withCanonicalMetaTags } from '$lib/seo/buildCanonicalUrl';
+import { createJsonLdGraph } from '$lib/seo/jsonLdSchema';
+import { authenticationRepository } from '$lib/user-auth/index';
+import { workspaceSettingsPresenter } from '$lib/settings';
+import { getRootPathPublicSubmit } from '$lib/area-public/constants/getRootPathPublicSubmit';
+import { absoluteUrl } from '$lib/utils/path';
+
+export type PublicLaunchProductBySlugOwnerPreviewLoadResult = {
+	productVm: LaunchShowcaseProductPageVm;
+	pageMetaTags: MetaTagsProps;
+	schemaData: Record<string, unknown>;
+};
+
+export type PublicLaunchProductPostGroupCommunityBindingViewModel = {
+	panelVm: LaunchShowcasePostGroupCommunityPanelViewModel;
+	handlers: LaunchShowcasePostGroupCommunityHandlers;
+};
+
+export class PublicLaunchProductBySlugPagePresenter {
+	clientProductVm = $state<LaunchShowcaseProductPageVm | null>(null);
+	clientPreviewLoading = $state(false);
+	clientPreviewFailed = $state(false);
+	postGroupCommunitySyncEpoch = $state(0);
+
+	private postGroupPresenters = new Map<string, LaunchShowcasePostGroupCommunityPresenter>();
+
+	/** Reactive map for routes/templates; reads child presenter `panelVm` after `syncPostGroupPanels`. */
+	postGroupCommunityBindingsByPostGroupId = $derived.by((): Record<
+		string,
+		PublicLaunchProductPostGroupCommunityBindingViewModel
+	> => {
+		void this.postGroupCommunitySyncEpoch;
+		const bindings: Record<string, PublicLaunchProductPostGroupCommunityBindingViewModel> = {};
+		for (const [postGroupId, presenter] of this.postGroupPresenters) {
+			const panelVm = presenter.panelVm;
+			if (!panelVm) continue;
+			bindings[postGroupId] = { panelVm, handlers: presenter.toHandlers() };
+		}
+		return bindings;
+	});
+
+	constructor(
+		private readonly launchShowcaseRepository: LaunchShowcaseRepository,
+		private readonly launchShowcaseCommunityPresenter: LaunchShowcaseCommunityPresenter
+	) {}
+
+	readonly submitHref = absoluteUrl(getRootPathPublicSubmit());
+
+	resolveIsLoggedIn(serverIsLoggedIn: boolean): boolean {
+		return authenticationRepository.isAuthenticated() || serverIsLoggedIn === true;
+	}
+
+	workspaceOrganizationId = $derived.by(() => {
+		if (!this.isLoggedInActive) return null;
+		return workspaceSettingsPresenter.currentWorkspaceId ?? null;
+	});
+
+	private isLoggedInActive = $state(false);
+
+	setLoggedInContext(isLoggedIn: boolean): void {
+		if (this.isLoggedInActive === isLoggedIn) return;
+		this.isLoggedInActive = isLoggedIn;
+		if (isLoggedIn) {
+			void workspaceSettingsPresenter.load({ includeTeam: false });
+		}
+	}
+
+	viewerOwnsListingFor(productVm: LaunchShowcaseProductPageVm): boolean {
+		const workspaceOrganizationId = this.workspaceOrganizationId;
+		return Boolean(
+			workspaceOrganizationId &&
+				productVm.listingOrganizationId &&
+				workspaceOrganizationId === productVm.listingOrganizationId
+		);
+	}
+
+	showInternalBadgesFor(productVm: LaunchShowcaseProductPageVm): boolean {
+		return (
+			productVm.isOwnerPreview || productVm.isSharePreview || productVm.status !== 'approved'
+		);
+	}
+
+	resetOwnerPreviewClientState(): void {
+		this.clientPreviewLoading = false;
+		this.clientPreviewFailed = false;
+		this.clientProductVm = null;
+	}
+
+	shouldLoadOwnerPreviewOnClient(params: {
+		browser: boolean;
+		deferOwnerPreviewLoad: boolean;
+		serverProductVm: LaunchShowcaseProductPageVm | null;
+	}): boolean {
+		return params.browser && params.deferOwnerPreviewLoad && params.serverProductVm == null;
+	}
+
+	async loadOwnerPreviewOnClient(params: {
+		listingSlug: string;
+		organizationId?: string;
+	}): Promise<void> {
+		this.clientPreviewLoading = true;
+		this.clientPreviewFailed = false;
+		this.clientProductVm = null;
+		try {
+			await authenticationRepository.checkAuth();
+			if (!authenticationRepository.isAuthenticated()) {
+				this.clientPreviewFailed = true;
+				return;
+			}
+			const productVm = await this.launchShowcaseRepository.getProductBySlug(params.listingSlug, {
+				organizationId: params.organizationId
+			});
+			if (!productVm) {
+				this.clientPreviewFailed = true;
+				return;
+			}
+			this.clientProductVm = productVm;
+		} catch {
+			this.clientPreviewFailed = true;
+		} finally {
+			this.clientPreviewLoading = false;
+		}
+	}
+
+	async loadOwnerPreviewForPageStateless(params: {
+		listingSlug: string;
+		organizationId?: string;
+		companyInformationPm: { config?: { NAME?: string } } | null;
+		marketingInformationPm: unknown;
+		requestUrl: URL;
+	}): Promise<PublicLaunchProductBySlugOwnerPreviewLoadResult | null> {
+		const productVm = await this.launchShowcaseRepository.getProductBySlug(params.listingSlug, {
+			organizationId: params.organizationId
+		});
+		if (!productVm) return null;
+
+		const companyName =
+			params.companyInformationPm?.config?.NAME ?? CONFIG_SCHEMA_COMPANY.NAME.default;
+		const customTitle = productVm.profile.name;
+		const customDescription = resolveLaunchProductSeoDescription(productVm.profile);
+
+		const metaTags = await createMetaData({
+			companyInformation: params.companyInformationPm,
+			marketingInformation: params.marketingInformationPm,
+			customTitle: `${customTitle} | ${companyName}`,
+			customDescription,
+			customSlug: `products/${params.listingSlug}`,
+			requestUrl: params.requestUrl
+		});
+
+		const canonical = buildCanonicalUrl(params.requestUrl);
+		const pageMetaTags = withCanonicalMetaTags(
+			{ ...metaTags, robots: 'noindex, nofollow' },
+			canonical,
+			{
+				openGraph: { title: customTitle, description: customDescription },
+				twitter: { title: customTitle, description: customDescription }
+			}
+		) satisfies MetaTagsProps;
+
+		const schemaData = createJsonLdGraph(
+			createLaunchProductDetailSchema({
+				canonical,
+				origin: params.requestUrl.origin,
+				companyName,
+				pageTitle: customTitle,
+				pageDescription: customDescription,
+				productVm
+			})
+		);
+
+		return { productVm, pageMetaTags, schemaData };
+	}
+
+	syncPostGroupPanels(params: {
+		productVm: LaunchShowcaseProductPageVm;
+		isLoggedIn: boolean;
+		signInReturnPath: string;
+		showComposer: boolean;
+	}): void {
+		const viewerUserId = authenticationRepository.currentUser?.id ?? null;
+		const workspaceOrganizationId = this.workspaceOrganizationId;
+		const viewerOwnsListing = this.viewerOwnsListingFor(params.productVm);
+
+		const activeIds = new Set<string>();
+		let panelsChanged = false;
+		for (const group of params.productVm.postGroups) {
+			activeIds.add(group.id);
+			let presenter = this.postGroupPresenters.get(group.id);
+			if (!presenter) {
+				presenter = new LaunchShowcasePostGroupCommunityPresenter(
+					this.launchShowcaseRepository,
+					this.launchShowcaseCommunityPresenter
+				);
+				this.postGroupPresenters.set(group.id, presenter);
+				panelsChanged = true;
+			}
+			if (
+				presenter.syncContext({
+					postGroupId: group.id,
+					listingOrganizationId: params.productVm.listingOrganizationId,
+					initialNotes: group.communityNotes ?? [],
+					isLoggedIn: params.isLoggedIn,
+					workspaceOrganizationId,
+					viewerOwnsListing,
+					signInReturnPath: params.signInReturnPath,
+					showComposer: params.showComposer,
+					viewerUserId
+				})
+			) {
+				panelsChanged = true;
+			}
+		}
+
+		for (const id of [...this.postGroupPresenters.keys()]) {
+			if (!activeIds.has(id)) {
+				this.postGroupPresenters.delete(id);
+				panelsChanged = true;
+			}
+		}
+
+		if (panelsChanged) {
+			this.postGroupCommunitySyncEpoch += 1;
+		}
+	}
+
+	postGroupPresenter(postGroupId: string): LaunchShowcasePostGroupCommunityPresenter | undefined {
+		return this.postGroupPresenters.get(postGroupId);
+	}
+
+	postGroupCommunityPanel(postGroupId: string): LaunchShowcasePostGroupCommunityPanelViewModel | null {
+		return this.postGroupPresenters.get(postGroupId)?.panelVm ?? null;
+	}
+
+	postGroupCommunityHandlers(postGroupId: string): LaunchShowcasePostGroupCommunityHandlers | null {
+		const presenter = this.postGroupPresenters.get(postGroupId);
+		return presenter ? presenter.toHandlers() : null;
+	}
+
+	loadingPreviewState(params: {
+		deferOwnerPreviewLoad: boolean;
+		productVm: LaunchShowcaseProductPageVm | null;
+	}): boolean {
+		return Boolean(
+			params.deferOwnerPreviewLoad &&
+				!params.productVm &&
+				(this.clientPreviewLoading || !this.clientPreviewFailed)
+		);
+	}
+
+	previewUnavailableState(params: {
+		deferOwnerPreviewLoad: boolean;
+		productVm: LaunchShowcaseProductPageVm | null;
+	}): boolean {
+		return Boolean(
+			params.deferOwnerPreviewLoad &&
+				!params.productVm &&
+				!this.clientPreviewLoading &&
+				this.clientPreviewFailed
+		);
+	}
+}

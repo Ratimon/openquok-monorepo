@@ -6,7 +6,7 @@ lastUpdated: 2026-11-21
 ---
 
 <script>
-import { Badge, Callout, CardGrid, DocsExternalLink, LinkCard, Steps } from '$lib/ui/components/docs/mdx/index.js';
+import { Badge, Callout, CardGrid, DocsExternalLink, LinkCard, Steps, Tabs, TabItem } from '$lib/ui/components/docs/mdx/index.js';
 </script>
 
 ## When to do this
@@ -60,19 +60,41 @@ Replace `admin@example.com` in the statement with your signup email. Run the que
 <p>From the repo root, use the CLI instead of SQL Editor after each local reset. Commands read <Badge text="SUPABASE_SECRET_KEY" variant="envBackend" /> from <Badge text="backend/.env.development.local" variant="path" /> (same as the API).</p>
 </Callout>
 
-```bash
-# Promote an existing signup (replace email)
-pnpm backend:db:promote-platform-admin -- your@email.com
+<Tabs items={["Repository root", "In backend"]}>
+<TabItem label="Repository root">
 
+```bash
 # After supabase db reset: user, verified email, workspace, super admin
 pnpm backend:db:bootstrap-local-dev-user
+
+# Promote an existing signup (replace email)
+pnpm backend:db:promote-platform-admin -- your@email.com
 
 # Older bootstrap user still on verify-email
 pnpm backend:db:verify-local-dev-user-email -- your@email.com
 ```
 
+</TabItem>
+<TabItem label="In backend">
+
+```bash
+cd backend
+
+# After supabase db reset: user, verified email, workspace, super admin
+pnpm db:local:bootstrap-dev-user
+
+# Promote an existing signup (replace email)
+pnpm db:local:promote-platform-admin -- your@email.com
+
+# Older bootstrap user still on verify-email
+pnpm db:local:verify-dev-user-email -- your@email.com
+```
+
+</TabItem>
+</Tabs>
+
 <Callout type="tip">
-<p><Badge text="bootstrap-local-dev-user" variant="default" /> uses the service role only — app auth code is unchanged. It also idempotently creates the exemplar <strong>OpenQuok</strong> main business profile on My Products when the workspace has none (same RPC as the post-reset local seed). Optional flags: <Badge text="--email" variant="param" />, <Badge text="--password" variant="param" />, <Badge text="--no-super-admin" variant="param" />.</p>
+<p><Badge text="bootstrap-local-dev-user" variant="default" /> uses the service role only — app auth code is unchanged. The script prints labeled sections (<strong>Primary dev</strong>, <strong>Local seed flags</strong>, <strong>Chart demo (submit gate)</strong>, <strong>OpenQuok main business profile</strong>) and a footer with sign-in credentials plus how to test the launch submit wizard. It idempotently creates the exemplar <strong>OpenQuok</strong> main business profile on My Products when the workspace has none, and seeds a separate <strong>chart demo</strong> workspace with an approved <code>/products/openquok-chart-demo</code> listing so you can complete the launch submit gate (community note on another workspace) while signed in as your dev user. After a fresh bootstrap you usually do <strong>not</strong> need <Badge text="db:local:promote-platform-admin" variant="default" /> or <Badge text="db:local:verify-dev-user-email" variant="default" /> for the same email. Optional flags: <Badge text="--email" variant="param" />, <Badge text="--password" variant="param" />, <Badge text="--no-super-admin" variant="param" />, <Badge text="--quiet" variant="param" />.</p>
 </Callout>
 
 <Callout type="warning">

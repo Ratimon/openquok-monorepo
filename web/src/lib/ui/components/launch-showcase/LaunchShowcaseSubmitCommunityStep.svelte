@@ -1,0 +1,216 @@
+<script lang="ts">
+	import type {
+		LaunchShowcaseChartRowVm,
+		LaunchShowcaseSubmitGateVm
+	} from '$lib/launch-showcase/launch-showcase.types';
+	import type { SubmitCommunityChartSort } from '$lib/launch-showcase/utils/rankSubmitCommunityChartRows';
+
+	import { icons } from '$data/icons';
+	import { getRootPathPublicCharts } from '$lib/area-public/constants/getRootPathPublicCharts';
+	import { cn } from '$lib/ui/helpers/common';
+	import { route } from '$lib/utils/path';
+
+	import * as Accordion from '$lib/ui/accordion';
+	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
+	import Button from '$lib/ui/buttons/Button.svelte';
+	import InternalLink from '$lib/ui/links/InternalLink.svelte';
+	import {
+		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_BROWSE_ALL_LAUNCHES_LABEL,
+		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_STEP_INTRO,
+		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_STEP_TITLE,
+		LAUNCH_SHOWCASE_SUBMIT_GATE_CHECKLIST_NOTE,
+		LAUNCH_SHOWCASE_SUBMIT_GATE_CHECKLIST_RATING
+	} from '$lib/launch-showcase/constants/launchShowcaseSubmitCommunityGateCopy';
+	import { buildLaunchShowcaseLeadPostPreview } from '$lib/launch-showcase/utils/launchShowcaseLeadPostPreview';
+
+	import LaunchShowcaseSubmitCommunityRow from '$lib/ui/components/launch-showcase/LaunchShowcaseSubmitCommunityRow.svelte';
+
+	type Props = {
+		workspaceId: string | null;
+		loading: boolean;
+		chartRows: LaunchShowcaseChartRowVm[];
+		sort: SubmitCommunityChartSort;
+		onSortChange: (sort: SubmitCommunityChartSort) => void;
+		onOpenBrowse: () => void;
+		submitGate: LaunchShowcaseSubmitGateVm | null;
+		onRefreshGate: () => Promise<void>;
+	};
+
+	let {
+		workspaceId,
+		loading,
+		chartRows,
+		sort,
+		onSortChange,
+		onOpenBrowse,
+		submitGate,
+		onRefreshGate
+	}: Props = $props();
+
+	let openPostGroupId = $state<string | undefined>(undefined);
+
+	const gateComplete = $derived(Boolean(submitGate?.waived || submitGate?.canQueue));
+	const chartsHomeHref = $derived(route(getRootPathPublicCharts()));
+
+	function setSort(next: SubmitCommunityChartSort): void {
+		if (next === sort) return;
+		onSortChange(next);
+	}
+
+	function onAccordionOpenChange(postGroupId: string, nextOpen: boolean): void {
+		if (nextOpen) {
+			openPostGroupId = postGroupId;
+			return;
+		}
+		if (openPostGroupId === postGroupId) {
+			openPostGroupId = undefined;
+		}
+	}
+
+	$effect(() => {
+		if (chartRows.length === 0) {
+			openPostGroupId = undefined;
+			return;
+		}
+		if (!openPostGroupId || !chartRows.some((row) => row.postGroupId === openPostGroupId)) {
+			openPostGroupId = chartRows[0]?.postGroupId;
+		}
+	});
+</script>
+
+<section class="rounded-xl border border-base-300 bg-base-100 p-4 sm:p-6">
+	<h2 class="text-lg font-semibold text-base-content">{LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_STEP_TITLE}</h2>
+	<p class="mt-1 text-sm text-base-content/70">
+		{LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_STEP_INTRO}
+	</p>
+
+	{#if submitGate}
+		<ul class="mt-4 space-y-1 text-sm text-base-content/80">
+			<li class="flex items-center gap-2">
+				<AbstractIcon
+					name={submitGate.noteSatisfied ? icons.CircleCheck.name : icons.CircleAlert.name}
+					class={submitGate.noteSatisfied ? 'size-4 text-success' : 'size-4 text-base-content/40'}
+					width="16"
+					height="16"
+					aria-hidden="true"
+				/>
+				<span class={submitGate.noteSatisfied ? 'line-through opacity-60' : ''}>
+					{LAUNCH_SHOWCASE_SUBMIT_GATE_CHECKLIST_NOTE}
+				</span>
+			</li>
+			<li class="flex items-center gap-2">
+				<AbstractIcon
+					name={submitGate.ratingSatisfied ? icons.CircleCheck.name : icons.CircleAlert.name}
+					class={submitGate.ratingSatisfied ? 'size-4 text-success' : 'size-4 text-base-content/40'}
+					width="16"
+					height="16"
+					aria-hidden="true"
+				/>
+				<span class={submitGate.ratingSatisfied ? 'line-through opacity-60' : ''}>
+					{LAUNCH_SHOWCASE_SUBMIT_GATE_CHECKLIST_RATING}
+				</span>
+			</li>
+		</ul>
+	{/if}
+
+	<div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+		<div class="flex gap-1.5" role="group" aria-label="Sort suggestions">
+			<button
+				type="button"
+				class={cn('btn btn-sm', sort === 'top' ? 'btn-primary' : 'btn-ghost')}
+				aria-pressed={sort === 'top'}
+				onclick={() => setSort('top')}
+			>
+				Top
+			</button>
+			<button
+				type="button"
+				class={cn('btn btn-sm', sort === 'new' ? 'btn-primary' : 'btn-ghost')}
+				aria-pressed={sort === 'new'}
+				onclick={() => setSort('new')}
+			>
+				Latest
+			</button>
+		</div>
+		<Button type="button" variant="outline" size="sm" class="gap-2" onclick={onOpenBrowse}>
+			<AbstractIcon name={icons.Search.name} width="14" height="14" aria-hidden="true" />
+			{LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_BROWSE_ALL_LAUNCHES_LABEL}
+		</Button>
+	</div>
+
+	{#if loading}
+		<p class="mt-6 flex items-center gap-2 text-sm text-base-content/70">
+			<AbstractIcon name={icons.LoaderCircle.name} class="size-4 animate-spin" width="16" height="16" />
+			Loading chart posts…
+		</p>
+	{:else if chartRows.length === 0}
+		<div class="mt-6 rounded-lg border border-dashed border-base-300 bg-base-200/30 px-4 py-6 text-sm text-base-content/75">
+			<p class="font-medium text-base-content">No listed products on the chart yet</p>
+			<p class="mt-2">
+				For local development, run
+				<code class="text-xs">pnpm backend:db:bootstrap-local-dev-user</code>
+				to seed a demo listing you can leave a note on. Then reload this page.
+			</p>
+			<p class="mt-2">
+				On production, browse the
+				<InternalLink href={chartsHomeHref} class="text-primary">chart</InternalLink>
+				home first.
+			</p>
+		</div>
+	{:else}
+		<Accordion.Root class="mt-6 space-y-2">
+			{#each chartRows as row (row.postGroupId)}
+				<Accordion.Item
+					class="rounded-xl border border-base-300/80 bg-base-200/25"
+					open={openPostGroupId === row.postGroupId}
+					onOpenChange={(next) => onAccordionOpenChange(row.postGroupId, next)}
+				>
+					<Accordion.Trigger class="flex items-center gap-2 px-4 py-3 text-left">
+						{@const preview = buildLaunchShowcaseLeadPostPreview({
+							leadPost: row.leadPost,
+							businessName: row.businessName,
+							listingSlug: row.listingSlug
+						})}
+						<span class="min-w-0 flex-1">
+							<span class="block truncate text-sm font-semibold text-base-content">{row.businessName}</span>
+							<span class="mt-0.5 block truncate text-sm font-medium text-base-content">
+								{preview.titleText}
+							</span>
+							{#if preview.captionText}
+								<span class="mt-0.5 line-clamp-1 block text-xs text-base-content/65">
+									{preview.captionText}
+								</span>
+							{/if}
+							{#if preview.platformLabel}
+								<span class="mt-0.5 block text-xs text-base-content/55">{preview.platformLabel}</span>
+							{/if}
+						</span>
+						{#if row.weekCommunityNoteCount === 0}
+							<span class="badge badge-warning badge-sm shrink-0">No notes this week</span>
+						{/if}
+						<AbstractIcon
+							name={openPostGroupId === row.postGroupId ? icons.Minus.name : icons.Plus.name}
+							class="size-4 shrink-0 text-base-content/50"
+							width="16"
+							height="16"
+							aria-hidden="true"
+						/>
+					</Accordion.Trigger>
+					<Accordion.Content class="border-t border-base-300/60 px-4 pb-4">
+						<LaunchShowcaseSubmitCommunityRow
+							{row}
+							{workspaceId}
+							{submitGate}
+							{onRefreshGate}
+							compact
+						/>
+					</Accordion.Content>
+				</Accordion.Item>
+			{/each}
+		</Accordion.Root>
+	{/if}
+
+	{#if gateComplete}
+		<p class="mt-4 text-sm text-success">You can continue to your business profile and listing details.</p>
+	{/if}
+</section>

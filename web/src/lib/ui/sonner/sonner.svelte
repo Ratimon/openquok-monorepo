@@ -2,6 +2,7 @@
 	import { browser } from '$app/environment';
 	import IconPlaceholder from '$lib/ui/icons/icon-placeholder.svelte';
 	import { cn } from '$lib/ui/helpers/common';
+	import { isLightDaisyuiTheme } from '$lib/ui/daisyui/appThemes';
 	import { Toaster as Sonner, type ToasterProps as SonnerProps } from 'svelte-sonner';
 
 	let {
@@ -20,7 +21,7 @@
 	const surfaceVarStyle =
 		'--normal-bg: var(--color-base-200); --normal-text: var(--color-base-content); --normal-border: color-mix(in oklab, var(--color-base-content) 18%, transparent); --normal-bg-hover: color-mix(in oklch, var(--color-base-200) 92%, var(--color-base-content)); --normal-border-hover: color-mix(in oklab, var(--color-base-content) 28%, transparent);';
 
-	/** DaisyUI themes: `forest` is dark; `light` is light. */
+	/** DaisyUI themes: `forest` is dark; `light` / `lemonade` are light. */
 	let theme = $state<'light' | 'dark'>('dark');
 
 	$effect(() => {
@@ -28,7 +29,7 @@
 		const root = document.documentElement;
 		const sync = () => {
 			const dataTheme = root.getAttribute('data-theme') ?? 'forest';
-			theme = dataTheme === 'light' ? 'light' : 'dark';
+			theme = isLightDaisyuiTheme(dataTheme) ? 'light' : 'dark';
 		};
 		sync();
 		const mo = new MutationObserver(sync);

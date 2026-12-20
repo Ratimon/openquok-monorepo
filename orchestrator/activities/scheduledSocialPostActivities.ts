@@ -76,6 +76,12 @@ type PublishDeps = {
     refreshService: Pick<RefreshIntegrationService, "refresh">;
     notificationService?: Pick<NotificationService, "inAppNotification">;
     plugPipeline?: ScheduledSocialPostPlugPipelineDeps;
+    onPostPublished?: (input: {
+        organizationId: string;
+        post: SocialPostLike;
+        releaseId: string | null;
+        releaseUrl: string | null;
+    }) => Promise<void>;
 };
 
 function isNonRefreshablePublishError(message: string): boolean {
@@ -744,6 +750,13 @@ export function createPublishScheduledGroupHandler(deps: {
      * bypassing PostsService cache invalidation).
      */
     invalidatePostsCalendarListForOrganization?: (organizationId: string) => Promise<void>;
+    /** Optional launch showcase row upsert after a successful network publish. */
+    onPostPublished?: (input: {
+        organizationId: string;
+        post: SocialPostLike;
+        releaseId: string | null;
+        releaseUrl: string | null;
+    }) => Promise<void>;
 }): (input: { organizationId: string; postGroup: string }) => Promise<void | { todos?: { type: "repeat-post"; postGroup: string; delayMs?: number }[] }> {
     return async (input) => {
         const { organizationId, postGroup } = input;
@@ -988,6 +1001,29 @@ async function publishRootForRow(
                 releaseUrl: releaseUrl || null,
                 error: null,
             });
+            if (deps.onPostPublished) {
+                const publishedRow: SocialPostLike = {
+                    ...post,
+                    state: "PUBLISHED",
+                    release_id: releaseId || null,
+                    release_url: releaseUrl || null,
+                };
+                void deps
+                    .onPostPublished({
+                        organizationId,
+                        post: publishedRow,
+                        releaseId: releaseId || null,
+                        releaseUrl: releaseUrl || null,
+                    })
+                    .catch((err: unknown) => {
+                        logger.warn({
+                            msg: "[Orchestrator] launch showcase attach after publish failed",
+                            postId,
+                            organizationId,
+                            error: err instanceof Error ? err.message : String(err),
+                        });
+                    });
+            }
             {
                 const { subject, message } = buildPublishSuccessNotification({
                     providerIdentifier: intRow.provider_identifier,

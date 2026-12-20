@@ -13,7 +13,9 @@ export const ROBOTS_DISALLOWED_PATHS = [
 	'/secret-admin',
 	'/oauth',
 	'/integration/oauth',
-	'/maintenance'
+	'/maintenance',
+	'/claim',
+	'/products/preview'
 ] as const;
 
 /**

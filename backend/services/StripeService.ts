@@ -10,9 +10,13 @@ import {
 import { getStripeClient } from "../connections/stripe";
 import { config } from "../config/GlobalConfig";
 import {
+    configuredLaunchShowcaseStripePriceId,
     configuredStripePriceId,
+    type LaunchShowcaseStripePriceIdMap,
+    type LaunchShowcaseStripeProduct,
     type StripePriceIdMap,
 } from "../config/stripePriceConfig";
+import type { LaunchShowcaseBillingService } from "./LaunchShowcaseBillingService";
 import { UserValidationError } from "../errors/UserError";
 import { makeId } from "../utils/ids/makeId";
 import { logger } from "../utils/Logger";
@@ -33,6 +37,15 @@ import {
 
 const STRIPE_SERVICE_METADATA = "openquok";
 const STRIPE_METADATA_CLOUD_TRIAL_BROWSER_SIGNAL = "cloudTrialBrowserSignalId";
+const STRIPE_METADATA_LAUNCH_SHOWCASE_PRODUCT = "launchShowcaseProduct";
+const STRIPE_METADATA_LAUNCH_SHOWCASE_ENTRY_ID = "launchShowcaseEntryId";
+
+const LAUNCH_SHOWCASE_PRODUCTS = new Set<LaunchShowcaseStripeProduct>([
+    "launch_standard",
+    "launch_premium",
+    "credit_1",
+    "credit_200",
+]);
 
 export type CheckoutPollStatus = {
     status: 0 | 1 | 2;
@@ -62,6 +75,12 @@ export interface BillingSubscribeBody {
     stripePriceId: string;
 }
 
+export interface LaunchShowcaseCheckoutBody {
+    product: LaunchShowcaseStripeProduct;
+    stripePriceId: string;
+    entryId?: string;
+}
+
 /** Live or catalog price row grouped by Stripe recurring interval (`month` / `year`). */
 export interface SubscriptionTierPriceRow {
     name: string;
@@ -82,7 +101,8 @@ export class StripeService {
         private readonly subscriptionService: SubscriptionService,
         private readonly organizationRepository: OrganizationRepository,
         private readonly userRepository: UserRepository,
-        private readonly trialBrowserService?: TrialBrowserService
+        private readonly trialBrowserService?: TrialBrowserService,
+        private readonly launchShowcaseBillingService?: LaunchShowcaseBillingService
     ) {}
 
     private frontendUrl(): string {
@@ -229,6 +249,13 @@ export class StripeService {
 
     private stripePriceIds(): StripePriceIdMap {
         return (config.stripe as { priceIds?: StripePriceIdMap }).priceIds ?? ({} as StripePriceIdMap);
+    }
+
+    private launchShowcaseStripePriceIds(): LaunchShowcaseStripePriceIdMap {
+        return (
+            (config.stripe as { launchShowcasePriceIds?: LaunchShowcaseStripePriceIdMap })
+                .launchShowcasePriceIds ?? ({} as LaunchShowcaseStripePriceIdMap)
+        );
     }
 
     private billingEnabled(): boolean {
@@ -1348,6 +1375,128 @@ export class StripeService {
         }));
     }
 
+    async createLaunchShowcaseCheckout(params: {
+        organizationId: string;
+        userId: string;
+        body: LaunchShowcaseCheckoutBody;
+    }): Promise<{ url?: string; clientSecret?: string }> {
+        if (!this.launchShowcaseBillingService) {
+            throw new UserValidationError("Launch showcase billing is not configured");
+        }
+        const product = params.body.product;
+        if (!LAUNCH_SHOWCASE_PRODUCTS.has(product)) {
+            throw new UserValidationError("Unknown launch showcase product");
+        }
+        const priceId = configuredLaunchShowcaseStripePriceId(
+            this.launchShowcaseStripePriceIds(),
+            product,
+            params.body.stripePriceId
+        );
+        if (!priceId) {
+            throw new UserValidationError(
+                `Stripe price is not configured for ${product}. Set STRIPE_PRICE_ID_${product.toUpperCase()} on the backend.`
+            );
+        }
+
+        const customer = await this.createOrGetCustomer(params.organizationId);
+        const uniqueId = makeId(12);
+        const frontend = this.frontendUrl();
+        if (!frontend) {
+            throw new UserValidationError(
+                "FRONTEND_DOMAIN_URL is not configured. Set it in the backend env for checkout redirect URLs."
+            );
+        }
+
+        const entryId = params.body.entryId?.trim();
+        const metadata: Stripe.Metadata = {
+            service: STRIPE_SERVICE_METADATA,
+            uniqueId,
+            organizationId: params.organizationId,
+            userId: params.userId,
+            [STRIPE_METADATA_LAUNCH_SHOWCASE_PRODUCT]: product,
+            ...(entryId ? { [STRIPE_METADATA_LAUNCH_SHOWCASE_ENTRY_ID]: entryId } : {}),
+        };
+
+        try {
+            const stripe = getStripeClient();
+            const session = await stripe.checkout.sessions.create({
+                mode: "payment",
+                customer,
+                line_items: [{ price: priceId, quantity: 1 }],
+                allow_promotion_codes: true,
+                adaptive_pricing: { enabled: true },
+                success_url: `${frontend}/account/products?checkout=${uniqueId}`,
+                cancel_url: `${frontend}/submit/new`,
+                metadata,
+            });
+            const url = session.url?.trim();
+            if (!url) {
+                throw new UserValidationError("Stripe did not return a checkout URL");
+            }
+            return { url };
+        } catch (error) {
+            if (error instanceof UserValidationError) {
+                throw error;
+            }
+            this.rethrowStripeAsValidation(error);
+        }
+    }
+
+    private async handleLaunchShowcaseCheckoutSessionCompleted(session: Stripe.Checkout.Session): Promise<void> {
+        if (!this.launchShowcaseBillingService) return;
+        if (session.mode !== "payment") return;
+
+        const metadata = session.metadata ?? {};
+        if (metadata.service !== STRIPE_SERVICE_METADATA) return;
+
+        const product = metadata[STRIPE_METADATA_LAUNCH_SHOWCASE_PRODUCT];
+        if (typeof product !== "string" || !LAUNCH_SHOWCASE_PRODUCTS.has(product as LaunchShowcaseStripeProduct)) {
+            return;
+        }
+
+        const organizationId =
+            typeof metadata.organizationId === "string" ? metadata.organizationId.trim() : "";
+        if (!organizationId) return;
+
+        const entryIdRaw = metadata[STRIPE_METADATA_LAUNCH_SHOWCASE_ENTRY_ID];
+        await this.launchShowcaseBillingService.applyLaunchShowcaseCheckoutProduct({
+            organizationId,
+            product: product as LaunchShowcaseStripeProduct,
+            entryId: typeof entryIdRaw === "string" ? entryIdRaw : undefined,
+        });
+    }
+
+    private async handlePaidSubscriptionInvoice(invoice: Stripe.Invoice): Promise<void> {
+        if (!this.launchShowcaseBillingService) return;
+        if ((invoice.amount_paid ?? 0) <= 0) return;
+
+        const subscriptionRef = invoice.parent?.subscription_details?.subscription;
+        const subscriptionId =
+            typeof subscriptionRef === "string" ? subscriptionRef : subscriptionRef?.id;
+        if (!subscriptionId) return;
+
+        const stripe = getStripeClient();
+        const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+        if (subscription.metadata?.service !== STRIPE_SERVICE_METADATA) return;
+        if (subscription.status === "trialing") return;
+
+        const tier = this.tierFromMetadata(subscription.metadata);
+        if (!tier) return;
+
+        const organizationId =
+            typeof subscription.metadata.organizationId === "string"
+                ? subscription.metadata.organizationId.trim()
+                : (await this.subscriptionRepository.getOrganizationByStripeCustomerId(
+                      String(subscription.customer)
+                  ))?.id;
+        if (!organizationId) return;
+
+        await this.launchShowcaseBillingService.tryGrantBundledLaunchFromPaidSubscription({
+            organizationId,
+            subscriptionTier: tier,
+        });
+    }
+
     async refundCharges(
         organizationId: string,
         chargeIds: string[]
@@ -1556,7 +1705,8 @@ export class StripeService {
 
         if (
             objectMeta?.service !== STRIPE_SERVICE_METADATA &&
-            event.type !== "invoice.payment_succeeded"
+            event.type !== "invoice.payment_succeeded" &&
+            event.type !== "checkout.session.completed"
         ) {
             return;
         }
@@ -1566,6 +1716,16 @@ export class StripeService {
             case "customer.subscription.updated": {
                 const sub = event.data.object as Stripe.Subscription;
                 await this.syncSubscriptionFromStripe(sub);
+                break;
+            }
+            case "invoice.payment_succeeded": {
+                const invoice = event.data.object as Stripe.Invoice;
+                await this.handlePaidSubscriptionInvoice(invoice);
+                break;
+            }
+            case "checkout.session.completed": {
+                const session = event.data.object as Stripe.Checkout.Session;
+                await this.handleLaunchShowcaseCheckoutSessionCompleted(session);
                 break;
             }
             default:

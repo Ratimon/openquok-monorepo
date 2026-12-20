@@ -20,6 +20,7 @@
 	} from 'openquok-common';
 	import { BUSINESS_PROFILE_INCLUDED_ASSET_OPTIONS } from '$lib/auto-launch/utils/businessProfileIncludedAssetLabels';
 	import { resolveAutoLaunchProfileMediaStorageKey } from '$lib/auto-launch/utils/autoLaunchProfileMediaImages';
+	import { formatLaunchProductPublicUrlPreview } from '$lib/launch-showcase/utils/formatLaunchProductPublicUrlPreview';
 	import { suggestBusinessProfileSlug } from '$lib/auto-launch/utils/suggestBusinessProfileSlug';
 	import { icons } from '$data/icons';
 	import { toast } from '$lib/ui/sonner';
@@ -32,7 +33,13 @@
 	import RichHtmlField from '$lib/ui/components/rich-text/RichHtmlField.svelte';
 	import BusinessProfileGalleryUpload from '$lib/ui/components/auto-launch/BusinessProfileGalleryUpload.svelte';
 	import BusinessProfileLogoUpload from '$lib/ui/components/auto-launch/BusinessProfileLogoUpload.svelte';
+	import BusinessProfilePricingPageEditor from '$lib/ui/components/auto-launch/BusinessProfilePricingPageEditor.svelte';
 	import BusinessProfileSocialUrlField from '$lib/ui/components/auto-launch/BusinessProfileSocialUrlField.svelte';
+	import {
+		editorStateFromPricingPage,
+		pricingPageFromEditorState,
+		type PricingPlanEditorRow,
+	} from '$lib/auto-launch/utils/businessProfilePricingPageForm';
 	import { Switch } from '$lib/ui/switch';
 	import { Checkbox } from '$lib/ui/checkbox';
 	import ProviderHttpUrlInput from '$lib/ui/components/posts/providers/ProviderHttpUrlInput.svelte';
@@ -45,16 +52,20 @@
 	import ActionVerificationModal from '$lib/ui/modals/ActionVerificationModal.svelte';
 	import { tick } from 'svelte';
 
-	type ComposerTab = 'general' | 'discovery' | 'media' | 'socials' | 'sell';
+	type ComposerTab = 'general' | 'pricing' | 'discovery' | 'media' | 'socials' | 'sell';
 
 	type SubmitValues = AutoLaunchProductProfileFormValues;
 
 	type Props = {
 		open?: boolean;
+		/** `inline` renders on the page; `dialog` is the default modal. */
+		variant?: 'dialog' | 'inline';
 		organizationId?: string | null;
 		initial?: Partial<AutoLaunchProductProfileDto> | null;
 		/** Opens the composer on this tab when the dialog opens (e.g. Discovery readiness CTA). */
 		initialTab?: ComposerTab | null;
+		/** Chart listing slug for `openquok.com/products/…` preview (account core-details). */
+		publicListingSlug?: string | null;
 		submitting?: boolean;
 		title?: string;
 		onSubmit: (values: SubmitValues) => void | Promise<void>;
@@ -62,19 +73,25 @@
 		deleteBusinessProfileForModal?: (
 			data: DeleteBusinessProfileModalData
 		) => Promise<DeleteBusinessProfileModalResult>;
+		class?: string;
 	};
 
 	let {
 		open = $bindable(false),
+		variant = 'dialog',
 		organizationId = null,
 		initial = null,
 		initialTab = null,
+		publicListingSlug = null,
 		submitting = false,
 		title = 'Product profile',
 		onSubmit,
 		onCancel,
-		deleteBusinessProfileForModal
+		deleteBusinessProfileForModal,
+		class: className = ''
 	}: Props = $props();
+
+	const isInline = $derived(variant === 'inline');
 
 	const tabTriggerClass =
 		'h-auto min-h-0 flex-1 rounded-lg border-0 !border-b-0 bg-transparent px-3 py-2 text-sm font-semibold text-base-content/75 transition-colors hover:bg-base-content/10 hover:text-base-content sm:flex-none [&.tab-active]:bg-primary [&.tab-active]:text-primary-content [&.tab-active]:shadow-md';
@@ -123,6 +140,9 @@
 	let platformsInput = $state('');
 	let techStackInput = $state('');
 	let pricingType = $state<(typeof BUSINESS_PROFILE_PRICING_TYPES)[number] | ''>('');
+	let pricingPageSummary = $state('');
+	let pricingPageSourceUrl = $state('');
+	let pricingPagePlans = $state<PricingPlanEditorRow[]>([]);
 	let isOpenSource = $state(false);
 	let repositoryUrl = $state('');
 	let launchVideoUrl = $state('');
@@ -154,6 +174,9 @@
 	const profileId = $derived(initial?.id ?? null);
 	const isDirectoryVariant = $derived(initial?.profileKind === 'directory_variant');
 	const directorySlug = $derived(suggestBusinessProfileSlug(name));
+	const publicProductUrlPreview = $derived(
+		formatLaunchProductPublicUrlPreview(publicListingSlug ?? directorySlug)
+	);
 
 	let deleteVariantModalOpen = $state(false);
 	let deleteVariantModalData = $state<DeleteBusinessProfileModalData | null>(null);
@@ -209,7 +232,12 @@
 			ttm_profit_usd: ttmProfitUsd,
 			monthly_profit_usd: monthlyProfitUsd,
 			selling_reason: emptyToUndefined(sellingReason),
-			included_assets: includedAssets as BusinessProfileDataFormValues['included_assets']
+			included_assets: includedAssets as BusinessProfileDataFormValues['included_assets'],
+			pricing_page: pricingPageFromEditorState({
+				summary: pricingPageSummary,
+				sourceUrl: pricingPageSourceUrl,
+				plans: pricingPagePlans,
+			}),
 		};
 	}
 
@@ -242,6 +270,10 @@
 		platformsInput = '';
 		techStackInput = '';
 		pricingType = pd.pricing_type ?? '';
+		const pricingEditorState = editorStateFromPricingPage(pd.pricing_page ?? undefined);
+		pricingPageSummary = pricingEditorState.summary;
+		pricingPageSourceUrl = pricingEditorState.sourceUrl;
+		pricingPagePlans = pricingEditorState.plans;
 		isOpenSource = Boolean(pd.is_open_source);
 		repositoryUrl = pd.repository_url ?? pd.social_github ?? '';
 		launchVideoUrl = pd.launch_video_url ?? '';
@@ -282,7 +314,7 @@
 	let hydratedComposerSessionKey = $state<string | null>(null);
 
 	$effect(() => {
-		if (!open) {
+		if (!isInline && !open) {
 			hydratedComposerSessionKey = null;
 			return;
 		}
@@ -450,6 +482,13 @@
 		return names;
 	}
 
+	export function requestComposerSubmit(): void {
+		const form = document.getElementById('business-profile-composer-form');
+		if (form instanceof HTMLFormElement) {
+			form.requestSubmit();
+		}
+	}
+
 	export async function uploadMediaForProfile(targetProfileId: string): Promise<{
 		logoUrl?: string | null;
 		galleryUrls?: string[];
@@ -592,30 +631,27 @@
 	}
 </script>
 
-<Dialog.Root
-	bind:open
-	onOpenChange={(next) => {
-		if (!next && submitting) {
-			open = true;
-			return;
-		}
-		if (!next) onCancel?.();
-	}}
->
-	<Dialog.Content
-		class="max-h-[min(90vh,840px)] max-w-[calc(100%-2rem)] gap-4 overflow-y-auto sm:max-w-4xl"
-		showCloseButton={false}
-	>
+{#snippet composerPanel()}
 		<div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-			<Dialog.Header class="flex-1 gap-1.5 pe-0 text-start">
-				<Dialog.Title>{title}</Dialog.Title>
-				<Dialog.Description class="text-sm text-base-content/70">
-					Match directory listing forms (general copy, media, socials, and acquisition fields). The extension
-					uses this profile when filling submissions.
-				</Dialog.Description>
-			</Dialog.Header>
+			{#if isInline}
+				<div class="flex-1 gap-1.5 text-start">
+					<h2 class="text-lg font-semibold text-base-content">{title}</h2>
+					<p class="text-sm text-base-content/70">
+						Match directory listing forms (general copy, media, socials, and acquisition fields). The extension
+						uses this profile when filling submissions.
+					</p>
+				</div>
+			{:else}
+				<Dialog.Header class="flex-1 gap-1.5 pe-0 text-start">
+					<Dialog.Title>{title}</Dialog.Title>
+					<Dialog.Description class="text-sm text-base-content/70">
+						Match directory listing forms (general copy, media, socials, and acquisition fields). The extension
+						uses this profile when filling submissions.
+					</Dialog.Description>
+				</Dialog.Header>
+			{/if}
 			<div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
-				{#if isDirectoryVariant && profileId && deleteBusinessProfileForModal}
+				{#if !isInline && isDirectoryVariant && profileId && deleteBusinessProfileForModal}
 					<Button
 						type="button"
 						variant="ghost"
@@ -627,10 +663,17 @@
 						Delete variant
 					</Button>
 				{/if}
-				<Button type="button" variant="ghost" size="sm" disabled={submitting} onclick={handleCancel}>
-					Cancel
-				</Button>
-				<Button type="submit" form="business-profile-composer-form" size="sm" disabled={submitting}>
+				{#if !isInline}
+					<Button type="button" variant="ghost" size="sm" disabled={submitting} onclick={handleCancel}>
+						Cancel
+					</Button>
+				{/if}
+				<Button
+					type="submit"
+					form="business-profile-composer-form"
+					size="sm"
+					disabled={submitting}
+				>
 					{#if submitting}
 						<AbstractIcon
 							name={icons.LoaderCircle.name}
@@ -640,7 +683,7 @@
 						/>
 						Saving…
 					{:else}
-						Save profile
+						{isInline ? 'Save core details' : 'Save profile'}
 					{/if}
 				</Button>
 			</div>
@@ -656,13 +699,19 @@
 					class="inline-flex w-full flex-wrap gap-1 rounded-xl border-2 border-base-content/15 bg-base-200/60 p-1 shadow-sm !border-solid"
 				>
 					<Tabs.Trigger value="general" class={tabTriggerClass}>General</Tabs.Trigger>
+					<Tabs.Trigger value="pricing" class={tabTriggerClass}>Pricing</Tabs.Trigger>
 					<Tabs.Trigger value="discovery" class={tabTriggerClass}>Discovery</Tabs.Trigger>
 					<Tabs.Trigger value="media" class={tabTriggerClass}>Media</Tabs.Trigger>
 					<Tabs.Trigger value="socials" class={tabTriggerClass}>Socials</Tabs.Trigger>
 					<Tabs.Trigger value="sell" class={tabTriggerClass}>Sell</Tabs.Trigger>
 				</Tabs.List>
 
-				<div class="mt-4 max-h-[min(60vh,28rem)] overflow-y-auto pr-1">
+				<div
+					class={cn(
+						'mt-4 pr-1',
+						isInline ? '' : 'max-h-[min(60vh,28rem)] overflow-y-auto'
+					)}
+				>
 					<div hidden={activeTab !== 'general'}>
 						<div class="grid gap-3 sm:grid-cols-2">
 							<label class="form-control w-full gap-1">
@@ -684,7 +733,17 @@
 								{/if}
 							</label>
 							<label class="form-control w-full gap-1">
-								<span class="text-sm font-medium text-base-content">Directory slug</span>
+								<div class="flex items-baseline justify-between gap-2">
+									<span class="text-sm font-medium text-base-content">Directory slug</span>
+									{#if publicProductUrlPreview}
+										<span
+											class="truncate font-mono text-xs text-base-content/55"
+											title={publicProductUrlPreview}
+										>
+											{publicProductUrlPreview}
+										</span>
+									{/if}
+								</div>
 								<p class="text-xs text-base-content/60">
 									From the product name for directory forms Updates when the name changes.
 								</p>
@@ -734,7 +793,11 @@
 								{/if}
 							</label>
 							<label class="form-control w-full gap-1">
-								<span class="text-sm font-medium text-base-content">Pricing</span>
+								<span class="text-sm font-medium text-base-content">Pricing type (directories)</span>
+								<p class="text-xs text-base-content/60">
+									Used when OpenQuok autofills launch directory forms. Your public pricing table is on
+									the Pricing tab.
+								</p>
 								<select
 									class={cn('select select-bordered w-full', fieldInvalid('profileData.pricing_type') && 'select-error')}
 									bind:value={pricingType}
@@ -796,6 +859,24 @@
 								{/if}
 							</div>
 						</div>
+					</div>
+					<div hidden={activeTab !== 'pricing'}>
+						<BusinessProfilePricingPageEditor
+							summary={pricingPageSummary}
+							sourceUrl={pricingPageSourceUrl}
+							plans={pricingPagePlans}
+							{submitting}
+							fieldError={fieldErr}
+							onSummaryChange={(value) => {
+								pricingPageSummary = value;
+							}}
+							onSourceUrlChange={(value) => {
+								pricingPageSourceUrl = value;
+							}}
+							onPlansChange={(value) => {
+								pricingPagePlans = value;
+							}}
+						/>
 					</div>
 					<div hidden={activeTab !== 'discovery'}>
 						<div class="grid gap-4 sm:grid-cols-2">
@@ -1162,8 +1243,37 @@
 				</div>
 			</Tabs.Root>
 		</form>
-	</Dialog.Content>
-</Dialog.Root>
+{/snippet}
+
+{#if isInline}
+	<section
+		class={cn(
+			'flex flex-col gap-4 rounded-xl border border-base-300 bg-base-100 p-4 sm:p-6',
+			className
+		)}
+		data-testid="business-profile-composer-inline"
+	>
+		{@render composerPanel()}
+	</section>
+{:else}
+	<Dialog.Root
+		bind:open
+		onOpenChange={(next) => {
+			if (!next && submitting) {
+				open = true;
+				return;
+			}
+			if (!next) onCancel?.();
+		}}
+	>
+		<Dialog.Content
+			class="max-h-[min(90vh,840px)] max-w-[calc(100%-2rem)] gap-4 overflow-y-auto sm:max-w-4xl"
+			showCloseButton={false}
+		>
+			{@render composerPanel()}
+		</Dialog.Content>
+	</Dialog.Root>
+{/if}
 
 {#if deleteVariantModalData}
 	<ActionVerificationModal
