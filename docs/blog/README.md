@@ -19,10 +19,11 @@ Secret-admin **copy & paste** sources for [openquok.com/blog](https://www.openqu
 | `browser-extension-social-scheduler-directory-launch-openquok-chrome-edge-firefox-…-copy-paste.md` | `browser-extension-social-scheduler-directory-launch-openquok-chrome-edge-firefox` | Feature walkthrough |
 | `how-to-use-claude-for-an-automated-youtube-channel-…-copy-paste.md` | `claude-faceless-youtube-mini-documentary-explainers-animation` | |
 | `how-to-make-motion-videos-with-claude-opus-55-…-copy-paste.md` | `how-to-make-motion-videos-with-claude-opus-55-and-schedule-social-posts-with-openquok` | **CMS:** paste content — live still says Cowork in prose/alt |
-| `linkedin-b2b-strategy-…-copy-paste.md` | `how-to-use-linkedin-the-right-way-for-b2b-marketing-fix-your-profile-before-the-feed` | 11 inline images; FAQ 1–12 fan-out; cross-link startups playbook + Reddit + X repurpose |
+| `linkedin-b2b-strategy-…-copy-paste.md` | `how-to-use-linkedin-the-right-way-for-b2b-marketing-fix-your-profile-before-the-feed` | **Live OK** 2026-12-21; FAQ 1–9 + backlog A–C; cross-link startups playbook |
 | `reddit-marketing-for-saas-…-copy-paste.md` | `reddit-marketing-for-saas-startups-a-practical-playbook` | 3 inline images; cross-link LinkedIn B2B + viral X Articles repurpose |
 | `linkedin-for-startups-…-copy-paste.md` | `linkedin-for-startups-a-practical-growth-playbook` | **Live** 2026-12-20; FAQ 1–12 fan-out; points to B2B profile guide for field depth |
 | `why-facebook-banned-my-reel-page-or-channel-…-copy-paste.md` | `why-facebook-banned-my-reel-page-or-channel-and-what-to-change` | **Live OK** 2026-12-12; cover `0.27631302882652764.jpg`; 4 inline images; Educational Guides |
+| `how-to-warm-up-a-tiktok-account-to-reach-a-us-audience-…-copy-paste.md` | `how-to-warm-up-a-tiktok-account-to-reach-a-us-audience` | **Live OK** 2026-12-21; 6 inline images; FAQ 1–11 fan-out; HowTo 8 steps |
 | `why-my-tiktok-videos-have-low-views-…-copy-paste.md` | `why-my-tiktok-videos-have-low-views-and-what-to-fix-first` | **Pack** 2026-12-12; 4 inline images; warm-up + Facebook Reels cross-links; FAQ #5 |
 | `how-to-pass-meta-business-verification-…-copy-paste.md` | `how-to-pass-meta-business-verification-for-a-facebook-app-or-skip-it-with-openquok` | **Live OK** 2026-12-12; 5 inline images; cross-link Reels ban guide; FAQ #6 |
 | `schedule-social-posts-from-meta-muse-…-copy-paste.md` | `schedule-social-posts-from-meta-muse-with-openquok` | **Pack** 2026-12-12; 1 inline image; section + FAQ #7 cross-link Meta verification + Reels ban |

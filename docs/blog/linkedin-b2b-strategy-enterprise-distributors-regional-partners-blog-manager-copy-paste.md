@@ -1,7 +1,8 @@
 # LinkedIn B2B strategy — enterprise, distributors, regional partners (secret-admin copy & paste)
 
-**Workflow:** secret-admin → **blog-manager** → **posts/new**. Paste each fenced block into the matching field. Paste **content** into **Content → HTML source**.  
-**Published:** [How to Use LinkedIn the Right Way for B2B Marketing: Fix Your Profile Before the Feed](https://www.openquok.com/blog/how-to-use-linkedin-the-right-way-for-b2b-marketing-fix-your-profile-before-the-feed) (2026-12-01).  
+**Workflow:** secret-admin → **blog-manager** → **edit existing post**. Paste each fenced block into the matching field. Paste **content** into **Content → HTML source**.  
+**Published:** [How to Use LinkedIn the Right Way for B2B Marketing: Fix Your Profile Before the Feed](https://www.openquok.com/blog/how-to-use-linkedin-the-right-way-for-b2b-marketing-fix-your-profile-before-the-feed) (2026-12-01, **updated 2026-12-21**).  
+**Live audit (2026-12-21):** `content` includes startup cross-link paragraphs; FAQ **1–9** on site (fan-out items 6–8 below are **backlog**—not in CMS yet).  
 **Topic:** [Educational Guides](https://www.openquok.com/blog/topic/educationalguides) (`educationalguides`, id `d5f7a000-0000-4000-a000-000000000201`).  
 **Rule:** FAQ, HowTo, Product, and **Audience card** live in **form fields only**. Do not paste them again into `content` HTML ([web-seo-blog](../../.cursor/rules/web-seo-blog.mdc)).  
 **Voice:** ASD-STE100. Short sentences. Active voice. One name for one thing. No contractions in public copy.  
@@ -12,7 +13,8 @@
 **Related blog:** [Reddit marketing for SaaS startups](/blog/reddit-marketing-for-saas-startups-a-practical-playbook) — cross-link from `content` and FAQ for Reddit + LinkedIn SEO rhythm on one calendar.  
 **Related blog:** [Viral X Articles + Grok Bot repurpose](/blog/how-to-write-viral-x-articles-repurpose-automation-with-grok-bot) — cross-link when readers write on X first, then unlock LinkedIn variants from one OpenQuok row.  
 **Related catalog:** After publish, operators can run Build Backlinks hub sync if `backend/scripts/catalog/directory/linkedin.json` changed (`personal-profile-services`, `personal-profile-featured`, `personal-profile-projects`, `company-page-product`, `company-page-services`, `company-page-custom-button` opportunities).  
-**Cover (local):** `linkedin-b2b-strategy-blog-cover-1.jpg` — 16:9; upload in blog-manager (OpenQuok quokka + LinkedIn mark; headline Profile First, then Post that actually converts.).  
+**Cover (live):** `aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.9809772079871124.jpg` (hero only—not duplicated in `content`).  
+**Cover (local reference):** `linkedin-b2b-strategy-blog-cover-1.jpg` — 16:9; OpenQuok quokka + LinkedIn mark.  
 **Inline images (11 in published body):** Sales Navigator; schedule-with-ChatGPT workflow; top-5 countries; LinkedIn search for social scheduler; founder profile; request service; About section; personal Services + media; Company Page service media; add Company Page services/products; Build Backlinks hub screenshot. Pack `content` uses live Supabase `src` + `data-storage-path` from the published post.
 
 ---
@@ -214,11 +216,11 @@ Generative search runs **query fan-out**, then quotes one **passage** per sub-qu
 | 11 | Comparison | Reddit + LinkedIn SEO |
 | 12 | Follow-up | Startups vs this guide |
 
-Paste **FAQ 1–12** in form fields only—not in `content` HTML.
+Paste **FAQ 1–9** in form fields to match live. Paste **FAQ backlog A–C** when you extend the accordion. Do not copy FAQs into `content` HTML.
 
 ---
 
-## FAQ (form fields)
+## FAQ (form fields — live 2026-12-21)
 
 ### FAQ 1 question
 
@@ -283,85 +285,91 @@ Can I add links inside LinkedIn Services and Featured?
 ### FAQ 6 question
 
 ```
-How do you reach enterprise buyers and distributors on LinkedIn?
+How does OpenQuok fit a LinkedIn B2B strategy?
 ```
 
 ### FAQ 6 answer
 
 ```html
-<p>Make the profile answer search queries a procurement lead or distributor types. Use plain keywords in headline, About, Services, and Skills. Pair organic posts with Sales Navigator lists when you know your ideal titles. Distributors often find you in search before they accept cold outreach.</p>
+<p>OpenQuok is the operations layer for a LinkedIn B2B plan—not a generic blast tool. Agents draft through MCP or CLI into <strong>drafts</strong>; you approve on the calendar and kanban before anything reaches your profile or Company Page—see <a href="/docs/posts-management/approvals">post approvals</a>.</p>
+<p>LinkedIn needs a different voice than TikTok or Instagram. In the composer, start in <strong>global</strong> mode for one core message, then unlock <strong>per-channel</strong> copy and media so LinkedIn stays professional and insight-led while other networks keep native hooks—see <a href="/docs/creating-posts/global-vs-per-channel">global vs per-channel</a> and <a href="/docs/platforms/per-channel-settings">per-channel settings</a>.</p>
+<p>Agencies and marketing teams use <strong>team workspaces</strong> and seats so each client keeps its own LinkedIn connection, variants, and review queue—see <a href="/docs/settings/team">team settings</a>. Wire profile and Page work through <a href="/build-backlinks/linkedin">Build Backlinks for LinkedIn</a> and the wider catalog playbook in <a href="/blog/how-to-build-free-backlinks-for-seo-with-openquok">how to build free backlinks for SEO with OpenQuok</a>. Connect the channel on <a href="/channels/linkedin">LinkedIn in OpenQuok</a>, and run the wider stack from <a href="/social-media-management">social media management</a>. You get multi-channel reach without letting consumer-network tone leak onto B2B accounts.</p>
 ```
 
 ### FAQ 7 question
 
 ```
-Is LinkedIn Sales Navigator worth it for B2B prospecting?
+Can you use LinkedIn for B2C and SaaS, not only enterprise B2B?
 ```
 
 ### FAQ 7 answer
 
 ```html
-<p>It is worth it when you already know the titles, industries, and company sizes to filter. Sales Navigator is search, lists, and alerts—it does not create demand. Free Search works while you still refine the ideal customer. Fix headline, About, and Services first.</p>
+<p>Yes for SaaS, prosumer tools, and education when the buyer is a professional who searches before they buy. LinkedIn is not a mass impulse channel like TikTok. Profile strength, Services media, and founder posts still drive trials. Use the same approval-first workflow on <a href="/social-media-management">social media management</a>.</p>
 ```
 
 ### FAQ 8 question
 
 ```
-How long does LinkedIn B2B marketing take to pay back?
+How do LinkedIn and Reddit work together for SaaS SEO?
 ```
 
 ### FAQ 8 answer
 
 ```html
-<p>Plan for three to twelve months of compound trust. Enterprise buyers and regional distributors often watch posts long before they accept a meeting. Profile work pays off when search traffic rises. Posts prove expertise after the profile converts interest.</p>
+<p>Use LinkedIn for profile, Services, Featured, and articles buyers can cite. Use Reddit for helpful problem-keyword threads. Most links are <strong>nofollow</strong>—prioritize visibility. Run both on one calendar. Hub: <a href="/blog/how-to-build-free-backlinks-for-seo-with-openquok">free backlinks for SEO</a> and <a href="/blog/reddit-marketing-for-saas-startups-a-practical-playbook">Reddit for SaaS</a>.</p>
 ```
 
 ### FAQ 9 question
 
 ```
-How does OpenQuok fit a LinkedIn B2B strategy?
+Where should startups start on LinkedIn versus this profile guide?
 ```
 
 ### FAQ 9 answer
 
 ```html
-<p>OpenQuok is draft, review, and publish—not a blast tool. Agents write into <strong>drafts</strong>. You approve on the calendar or kanban. Use Global mode, then <strong>Edit content</strong> for LinkedIn tone. Connect on <a href="/channels/linkedin">LinkedIn in OpenQuok</a>. Walk profile tasks via <a href="/build-backlinks/linkedin">Build Backlinks for LinkedIn</a>.</p>
-```
-
-### FAQ 10 question
-
-```
-Can you use LinkedIn for B2C and SaaS, not only enterprise B2B?
-```
-
-### FAQ 10 answer
-
-```html
-<p>Yes for SaaS, prosumer tools, and education when the buyer is a professional who searches before they buy. LinkedIn is not a mass impulse channel like TikTok. Profile strength, Services media, and founder posts still drive trials. Use the same approval-first workflow on <a href="/social-media-management">social media management</a>.</p>
-```
-
-### FAQ 11 question
-
-```
-How do LinkedIn and Reddit work together for SaaS SEO?
-```
-
-### FAQ 11 answer
-
-```html
-<p>Use LinkedIn for profile, Services, Featured, and articles buyers can cite. Use Reddit for helpful problem-keyword threads. Most links are <strong>nofollow</strong>—prioritize visibility. Run both on one calendar. Hub: <a href="/blog/how-to-build-free-backlinks-for-seo-with-openquok">free backlinks for SEO</a> and <a href="/blog/reddit-marketing-for-saas-startups-a-practical-playbook">Reddit for SaaS</a>.</p>
-```
-
-### FAQ 12 question
-
-```
-Where should startups start on LinkedIn versus this profile guide?
-```
-
-### FAQ 12 answer
-
-```html
 <p>Start with <a href="/blog/linkedin-for-startups-a-practical-growth-playbook">LinkedIn for startups: a practical growth playbook</a> for investor search tests, executive presence, and a 90-day rhythm. Return here for headline, About, Services, Featured, Company Page fields, and enterprise distributor search.</p>
+```
+
+---
+
+## FAQ backlog (fan-out — paste after FAQ 5 when extending live accordion)
+
+### FAQ backlog A question
+
+```
+How do you reach enterprise buyers and distributors on LinkedIn?
+```
+
+### FAQ backlog A answer
+
+```html
+<p>Make the profile answer search queries a procurement lead or distributor types. Use plain keywords in headline, About, Services, and Skills. Pair organic posts with Sales Navigator lists when you know your ideal titles. Distributors often find you in search before they accept cold outreach.</p>
+```
+
+### FAQ backlog B question
+
+```
+Is LinkedIn Sales Navigator worth it for B2B prospecting?
+```
+
+### FAQ backlog B answer
+
+```html
+<p>It is worth it when you already know the titles, industries, and company sizes to filter. Sales Navigator is search, lists, and alerts—it does not create demand. Free Search works while you still refine the ideal customer. Fix headline, About, and Services first.</p>
+```
+
+### FAQ backlog C question
+
+```
+How long does LinkedIn B2B marketing take to pay back?
+```
+
+### FAQ backlog C answer
+
+```html
+<p>Plan for three to twelve months of compound trust. Enterprise buyers and regional distributors often watch posts long before they accept a meeting. Profile work pays off when search traffic rises. Posts prove expertise after the profile converts interest.</p>
 ```
 
 ---
@@ -604,7 +612,6 @@ Where should startups start on LinkedIn versus this profile guide?
 <p>Easy</p></td><td colspan="1" rowspan="1">
 <p>One helpful URL in a niche comment—or plugs on your own Page posts</p></td></tr></tbody>
 </table>
-<p><strong>Suggested order:</strong> personal profile link → Services and Featured with URLs → Company Page website → Company Page Services or Product Page → custom button → schedule link posts in OpenQuok. Walk the sequence on <a href="https://www.linkedin.com/in/rati-montreewat/" rel="noopener noreferrer nofollow" target="_blank">the founder profile</a> and <a href="https://www.linkedin.com/company/openquok" rel="noopener noreferrer nofollow" target="_blank">the OpenQuok Page</a> before you edit your own checklist. Connect LinkedIn on <a href="/channels/linkedin">channels</a>, queue four weeks of drafts on the <a href="/social-media-management">calendar</a>, and approve each post before publish.</p>
 <p>That sequence matches how buyers already behave: they find you on purpose, they read who you are, then they judge what you publish. Build for that order and your LinkedIn B2B strategy compounds.</p>
 <p>Small teams can pair this checklist with <a href="/blog/linkedin-for-startups-a-practical-growth-playbook">LinkedIn for startups: a practical growth playbook</a> so founders fix discoverability first, then delegate field updates from this post.</p>
 ```
@@ -613,8 +620,11 @@ Where should startups start on LinkedIn versus this profile guide?
 
 ## Post-publish checklist
 
-- [ ] Topic **Educational Guides** selected; reading time **13** matches body length.
+- [x] Topic **Educational Guides**; slug `how-to-use-linkedin-the-right-way-for-b2b-marketing-fix-your-profile-before-the-feed` (live 2026-12-21).
+- [x] Cover live: `0.9809772079871124.jpg`.
+- [x] `content`: startup cross-link paragraphs after Reddit block and before closing; **no** “Suggested order” paragraph after hub table (matches live).
+- [x] FAQ **1–9** on live; fan-out backlog **A–C** not in CMS yet.
+- [ ] Optional: insert backlog FAQs after FAQ 5; shorten OpenQuok FAQ #6 to one paragraph if you want parity with startups post.
 - [ ] External URLs limited to LinkedIn examples (`https://www.linkedin.com/in/rati-montreewat/`, `https://www.linkedin.com/company/openquok`) with `rel="noopener noreferrer nofollow"` and `target="_blank"`; internal paths resolve (`/blog/linkedin-for-startups-a-practical-growth-playbook`, `/blog/how-to-build-free-backlinks-for-seo-with-openquok`, `/blog/reddit-marketing-for-saas-startups-a-practical-playbook`, `/blog/how-to-write-viral-x-articles-repurpose-automation-with-grok-bot`, `/build-backlinks`, `/build-backlinks/linkedin`, `/channels/linkedin`, `/agents`, `/agents/tucano/linkedin`, `/social-media-management`, `/directory-submission-tool`, `/tools/photo-editor/linkedin`, `/docs/settings/team`, `/docs/posts-management/approvals`, `/docs/creating-posts/global-vs-per-channel`, `/docs/platforms/per-channel-settings`).
-- [ ] FAQ 1–12 (query fan-out) pasted in form fields; startup sibling cross-link in FAQ #12 and two `content` paragraphs.
 - [ ] Run catalog sync if `linkedin.json` was updated: backfill or migration per ops runbook.
-- [ ] Cover `aa1a6c25-...-0.9809772079871124.jpg`; eleven inline images in `content` match published Supabase paths (see pack `content` block).
+- [ ] Eleven inline images in `content` match published Supabase paths (see pack `content` block).
