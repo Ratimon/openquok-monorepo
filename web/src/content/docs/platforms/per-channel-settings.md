@@ -131,6 +131,7 @@ Channel key: <Badge text="facebook" variant="param" />
 | --- | --- |
 | **Embedded URL** | Optional link preview on **text-only** posts (ignored when photos or video are attached) |
 | **Post type** | Feed post or **Story** |
+| **AI disclosure** | Self-disclose AI-generated or AI-edited content on feed posts and Reels (not Stories) |
 
 <Callout type="note">
 Follow-up comments support <strong>one image</strong> each (no video). OpenQuok does <strong>not</strong>  ship coloured background text posts.

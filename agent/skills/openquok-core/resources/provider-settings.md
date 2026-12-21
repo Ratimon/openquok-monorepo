@@ -28,7 +28,7 @@ Full JSON body: `openquok posts:create --json ./examples/<file>.json` with `prov
 
 | Channel | Flat CLI keys | Nested composer bucket |
 | --- | --- | --- |
-| Facebook Page | `url` | `facebook.url` |
+| Facebook Page | `url`, `is_ai_generated` | `facebook.url`, `facebook.isAiGenerated` |
 | Instagram | `post_type`, `is_trial_reel`, `graduation_strategy`, `collaborators` | `instagram.*` (camelCase in web UI) |
 | Threads follow-ups / finisher / plug | — | `threads.replies`, `threads.enabled`, `threads.message`, `threads.internalEngagementPlug`, `threads.crossAccountPlugs` |
 | Instagram follow-up comments | — | `instagram.replies` (text only) |
@@ -201,7 +201,7 @@ Returns `output.rules`, `output.maxLength`, `output.tools` (allow-listed `integr
 | Channel | Examples | Primary settings |
 | --- | --- | --- |
 | Threads | [threads-examples.md](./threads-examples.md) | `threads.replies`, finisher, `internalEngagementPlug`, `crossAccountPlugs` |
-| Facebook Page | [facebook-examples.md](./facebook-examples.md) | `url` (link preview), `facebook.replies` (optional one image per reply) |
+| Facebook Page | [facebook-examples.md](./facebook-examples.md) | `url` (link preview), `is_ai_generated` (AI disclosure), `facebook.replies` (optional one image per reply) |
 | Instagram Login | [instagram-standalone-examples.md](./instagram-standalone-examples.md) | `post_type`, trial reel, collaborators, `instagram.replies` |
 | Instagram Page | [instagram-business-examples.md](./instagram-business-examples.md) | Same as standalone + `instagram.replies` |
 | YouTube | [youtube-examples.md](./youtube-examples.md) | `title`, `type`, tags, thumbnail, made-for-kids |

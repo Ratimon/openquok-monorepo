@@ -59,6 +59,7 @@
 		facebook: {
 			postType: 'post' | 'story';
 			url?: string;
+			isAiGenerated?: boolean;
 		};
 		youtube: {
 			title: string;
@@ -197,6 +198,7 @@
 
 	let fbPostType = $state<'post' | 'story'>('post');
 	let fbUrl = $state('');
+	let fbIsAiGenerated = $state(false);
 
 	let ytTitle = $state('');
 	let ytType = $state<'public' | 'private' | 'unlisted'>('public');
@@ -320,9 +322,16 @@
 			igGraduationStrategy = gs === 'SS_PERFORMANCE' ? 'SS_PERFORMANCE' : 'MANUAL';
 		}
 		if (s.facebook && typeof s.facebook === 'object') {
-			const pt = (s.facebook as { postType?: unknown }).postType;
+			const fb = s.facebook as {
+				postType?: unknown;
+				url?: unknown;
+				isAiGenerated?: unknown;
+				is_ai_generated?: unknown;
+			};
+			const pt = fb.postType;
 			fbPostType = pt === 'story' ? 'story' : 'post';
-			fbUrl = typeof s.facebook.url === 'string' ? s.facebook.url : '';
+			fbUrl = typeof fb.url === 'string' ? fb.url : '';
+			fbIsAiGenerated = fb.isAiGenerated === true || fb.is_ai_generated === true;
 		} else if (typeof (s as { url?: unknown }).url === 'string') {
 			fbUrl = (s as { url: string }).url;
 		} else {
@@ -333,6 +342,10 @@
 		if (!(s.facebook && typeof s.facebook === 'object')) {
 			fbPostType = flatPostType === 'story' ? 'story' : 'post';
 		}
+		const flatAi =
+			(s as { isAiGenerated?: unknown; is_ai_generated?: unknown }).isAiGenerated === true ||
+			(s as { is_ai_generated?: unknown }).is_ai_generated === true;
+		if (flatAi) fbIsAiGenerated = true;
 		if (s.youtube && typeof s.youtube === 'object') {
 			ytTitle = typeof s.youtube.title === 'string' ? s.youtube.title : '';
 			const pt = s.youtube.type;
@@ -591,6 +604,7 @@
 				facebook: {
 					postType: fbPostType,
 					...(fbPostType !== 'story' ? { url: fbUrl.trim() } : {}),
+					...(fbPostType !== 'story' && fbIsAiGenerated ? { isAiGenerated: true } : {}),
 					...(fbPostType === 'story' ? { replies: [] } : {})
 				}
 			};
@@ -762,7 +776,12 @@
 			bind:graduationStrategy={igGraduationStrategy}
 		/>
 	{:else if identifier === 'facebook'}
-		<FacebookSettings bind:postType={fbPostType} bind:url={fbUrl} />
+		<FacebookSettings
+			bind:postType={fbPostType}
+			bind:url={fbUrl}
+			bind:isAiGenerated={fbIsAiGenerated}
+			{disabled}
+		/>
 	{:else if identifier === 'youtube'}
 		<YoutubeSettings
 			bind:title={ytTitle}

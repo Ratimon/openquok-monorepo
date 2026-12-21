@@ -16,6 +16,7 @@ export type InstagramLaunchProviderSettings = {
 export type FacebookLaunchProviderSettings = {
 	postType: 'post' | 'story';
 	url?: string;
+	isAiGenerated?: boolean;
 };
 
 export type YoutubePrivacyStatus = 'public' | 'private' | 'unlisted';

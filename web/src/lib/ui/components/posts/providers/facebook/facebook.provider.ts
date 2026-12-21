@@ -56,11 +56,20 @@ export function readFacebookLaunchSettings(
 	const bucket = (settings as { facebook?: Partial<FacebookLaunchProviderSettings> }).facebook;
 	const postType = readFacebookPostType(settings);
 
+	const readAiFlag = (source: Record<string, unknown>): boolean =>
+		source.isAiGenerated === true ||
+		source.is_ai_generated === true ||
+		source.is_ai_generated === 'true';
+
+	const isAiGenerated =
+		readAiFlag(settings) || (bucket ? readAiFlag(bucket as Record<string, unknown>) : false);
+
 	const nestedUrl = typeof bucket?.url === 'string' ? bucket.url.trim() : '';
-	if (nestedUrl) return { postType, url: normalizeHttpUrlInputIfLikely(nestedUrl) };
+	const base = { postType, ...(isAiGenerated ? { isAiGenerated: true as const } : {}) };
+	if (nestedUrl) return { ...base, url: normalizeHttpUrlInputIfLikely(nestedUrl) };
 
 	const flatUrl = typeof settings.url === 'string' ? settings.url.trim() : '';
-	return flatUrl ? { postType, url: normalizeHttpUrlInputIfLikely(flatUrl) } : { postType };
+	return flatUrl ? { ...base, url: normalizeHttpUrlInputIfLikely(flatUrl) } : base;
 }
 
 export function checkFacebookLinkSettingsValidity(

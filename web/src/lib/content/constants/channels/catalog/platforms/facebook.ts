@@ -63,10 +63,10 @@ export const facebookChannel = {
 			mediaOnRight: false
 		},
 		{
-			subtitle: 'Stories and post types',
-			title: 'Pick feed, Reel, or Story, publish from one post editor, set options per post',
+			subtitle: 'Page settings',
+			title: 'Pick feed, Reel, or Story, add link previews, and AI disclosure labeling',
 			description:
-				'Choose feed, Reel, or Story before you schedule. Attach images or MP4 for Stories. Adjust Page options from channel settings. Use the dashboard or the public API.',
+				'Choose feed, Reel, or Story before you schedule. Add an embedded URL on text-only posts. Flag AI-generated or AI-edited content so Meta can apply the Page “AI info” self-disclosure after publish.',
 			bentoId: 'facebook-settings',
 			mediaOnRight: true
 		},
@@ -146,6 +146,16 @@ export const facebookChannel = {
 			title: 'Does OpenQuok support link previews on Facebook?',
 			description:
 				`Yes. When you include a URL in a text-only Facebook Page post, OpenQuok passes link-preview settings supported by the integration so shared links render with the right metadata. Link URLs are ignored when photos or video are attached. See ${faqLink(faqHrefDocs('public-api-providers/facebook'), 'Facebook API settings')} and ${faqLink(publicFaqHref.cliFacebook, 'Facebook CLI examples')}.`
+		},
+		{
+			title: 'Can I add an AI disclosure label to Facebook Page posts?',
+			description:
+				`Yes. Turn on AI disclosure in Facebook settings in the composer, or pass is_ai_generated or facebook.isAiGenerated via the API or CLI. OpenQuok applies Meta’s self-disclosure on feed posts and Reels after publish (Graph API v27+). Meta may still require disclosure for photorealistic AI video or realistic AI audio before you share — the toggle is not available for Stories. See ${faqLink(faqHrefDocs('platforms/per-channel-settings'), 'Facebook per-channel settings')} and ${faqLink(faqHrefDocs('public-api-providers/facebook'), 'Facebook API settings')}.`
+		},
+		{
+			title: 'Does Meta require an AI label on Facebook Reels and Page posts?',
+			description:
+				`Meta requires you to label photorealistic AI video and realistic-sounding AI audio before you share. Optional self-disclosure covers other AI-generated or AI-edited Page content. OpenQuok sets the API flag when you enable AI disclosure in settings; Meta may also add “AI info” from file signals on images. See ${faqLink(faqHrefDocs('public-api-providers/facebook'), 'Facebook API settings')} and ${faqLink('/channels/tiktok', 'TikTok scheduling')} for AI disclosure on another short-form channel.`
 		},
 		{
 			title: 'Can I schedule follow-up comments on Facebook?',

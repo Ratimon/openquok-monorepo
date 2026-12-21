@@ -4,6 +4,11 @@ import { publicUrlForObjectKey } from "../../../repositories/MediaRepository";
 import { stripComposerBodyForEditor } from "../../../utils/content/stripComposerBodyForEditor.js";
 import { throwIfMetaGraphInvalidAccessToken } from "../../../errors/metaGraphTokenError";
 import { metaFacebookGraphRoot } from "../meta/metaGraphApi.js";
+import {
+    applyFacebookPagePostAiDisclosure,
+    normalizeFacebookPagePostId,
+} from "./facebookGraphAiDisclosure.js";
+import { resolveFacebookPublishSettings } from "./resolveFacebookSettings.js";
 
 type MediaItem = { path: string; bucket?: string };
 
@@ -99,6 +104,20 @@ function readLinkFromSettings(settings: unknown): string | undefined {
     return resolveFacebookLinkFromSettings(settings);
 }
 
+async function maybeApplyFacebookAiDisclosure(
+    pageId: string,
+    pagePostId: string,
+    accessToken: string,
+    settings: unknown
+): Promise<void> {
+    const { isAiGenerated, postType } = resolveFacebookPublishSettings(settings);
+    if (!isAiGenerated || postType === "story") return;
+    const trimmed = pagePostId.trim();
+    if (!trimmed) return;
+    const normalized = normalizeFacebookPagePostId(pageId, trimmed, trimmed);
+    await applyFacebookPagePostAiDisclosure(normalized, accessToken, true);
+}
+
 /** Publish a Facebook Page feed post, photo carousel, or video. */
 export async function publishFacebookPagePost(
     pageId: string,
@@ -115,7 +134,7 @@ export async function publishFacebookPagePost(
 
     if (media.length > 0 && isMp4Path(media[0]!.path)) {
         const videoJson = await graphPostJson(
-            `${metaFacebookGraphRoot()}/${pageId}/videos?access_token=${enc}&fields=id,permalink_url`,
+            `${metaFacebookGraphRoot()}/${pageId}/videos?access_token=${enc}&fields=id,permalink_url,post_id`,
             {
                 file_url: media[0]!.path,
                 description: message,
@@ -125,6 +144,8 @@ export async function publishFacebookPagePost(
         );
         const videoId = String(videoJson.id ?? "");
         const permalink = String(videoJson.permalink_url ?? `https://www.facebook.com/reel/${videoId}`);
+        const postIdForDisclosure = String(videoJson.post_id ?? videoId);
+        await maybeApplyFacebookAiDisclosure(pageId, postIdForDisclosure, accessToken, postDetails.settings);
         return {
             id: postDetails.id,
             postId: videoId,
@@ -160,9 +181,12 @@ export async function publishFacebookPagePost(
         "Facebook feed publish"
     );
 
+    const feedPostId = String(feedJson.id ?? "");
+    await maybeApplyFacebookAiDisclosure(pageId, feedPostId, accessToken, postDetails.settings);
+
     return {
         id: postDetails.id,
-        postId: String(feedJson.id ?? ""),
+        postId: feedPostId,
         status: "success",
         releaseURL: String(feedJson.permalink_url ?? ""),
     };

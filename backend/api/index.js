@@ -30619,7 +30619,7 @@ var init_metaGraphTokenError = __esm({
 var META_GRAPH_API_VERSION;
 var init_metaGraphApiVersion = __esm({
   "integrations/providers/facebook/metaGraphApiVersion.ts"() {
-    META_GRAPH_API_VERSION = "v26.0";
+    META_GRAPH_API_VERSION = "v27.0";
   }
 });
 
@@ -30644,6 +30644,85 @@ function metaFacebookOAuthDialogUrl() {
 var init_metaGraphApi = __esm({
   "integrations/providers/meta/metaGraphApi.ts"() {
     init_metaGraphApiVersion();
+  }
+});
+
+// integrations/providers/facebook/facebookGraphAiDisclosure.ts
+async function applyFacebookPagePostAiDisclosure(pagePostId, accessToken2, isAiGenerated) {
+  const id = pagePostId.trim();
+  if (!id) throw new Error("Facebook Page post id is empty");
+  const enc = encodeURIComponent(accessToken2);
+  const res = await fetch(`${metaFacebookGraphRoot()}/${id}?access_token=${enc}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ is_ai_generated: isAiGenerated })
+  });
+  const json = await res.json();
+  throwIfMetaGraphInvalidAccessToken(json);
+  if (json.error?.message) {
+    throw new Error(`Facebook AI disclosure: ${json.error.message}`);
+  }
+  if (json.success !== true && !json.error) {
+    throw new Error("Facebook AI disclosure: update did not succeed");
+  }
+}
+function normalizeFacebookPagePostId(pageId, postIdFromVideo, fallbackId) {
+  const raw = (postIdFromVideo ?? fallbackId).trim();
+  if (!raw) return fallbackId;
+  if (raw.includes("_")) return raw;
+  const page = pageId.trim();
+  if (page && /^\d+$/.test(raw)) return `${page}_${raw}`;
+  return raw;
+}
+var init_facebookGraphAiDisclosure = __esm({
+  "integrations/providers/facebook/facebookGraphAiDisclosure.ts"() {
+    init_metaGraphTokenError();
+    init_metaGraphApi();
+  }
+});
+
+// integrations/providers/facebook/resolveFacebookSettings.ts
+function isPlainObject2(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function readBool(source, ...keys) {
+  for (const key of keys) {
+    const value = source[key];
+    if (value === true || value === "true") return true;
+  }
+  return false;
+}
+function readPostType(source) {
+  const pt = source.postType ?? source.post_type;
+  return pt === "story" ? "story" : "post";
+}
+function readUrl(source) {
+  const url = source.url;
+  return typeof url === "string" && url.trim() ? url.trim() : void 0;
+}
+function resolveFacebookPublishSettings(settings) {
+  let source = {};
+  if (isPlainObject2(settings)) {
+    source = { ...settings };
+    const providerSettings = settings.providerSettings;
+    if (isPlainObject2(providerSettings)) {
+      const { facebook: facebookBucket, ...flatProviderSettings } = providerSettings;
+      source = { ...source, ...flatProviderSettings };
+      if (isPlainObject2(facebookBucket)) {
+        source = { ...source, ...facebookBucket };
+      }
+    } else if (isPlainObject2(settings.facebook)) {
+      source = { ...source, ...settings.facebook };
+    }
+  }
+  return {
+    postType: readPostType(source),
+    url: readUrl(source),
+    isAiGenerated: readBool(source, "is_ai_generated", "isAiGenerated")
+  };
+}
+var init_resolveFacebookSettings = __esm({
+  "integrations/providers/facebook/resolveFacebookSettings.ts"() {
   }
 });
 
@@ -30688,33 +30767,41 @@ async function graphPostJson(url, body, label) {
   }
   return json;
 }
-function isPlainObject2(value) {
+function isPlainObject3(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function resolveFacebookLinkFromSettings(settings) {
-  if (!isPlainObject2(settings)) return void 0;
-  const readUrl = (source) => {
+  if (!isPlainObject3(settings)) return void 0;
+  const readUrl2 = (source) => {
     const url = source.url;
     if (typeof url === "string" && url.trim()) return url.trim();
     return void 0;
   };
   const providerSettings = settings.providerSettings;
-  if (isPlainObject2(providerSettings)) {
-    const flat = readUrl(providerSettings);
+  if (isPlainObject3(providerSettings)) {
+    const flat = readUrl2(providerSettings);
     if (flat) return flat;
     const facebook = providerSettings.facebook;
-    if (isPlainObject2(facebook)) {
-      const nested = readUrl(facebook);
+    if (isPlainObject3(facebook)) {
+      const nested = readUrl2(facebook);
       if (nested) return nested;
     }
   }
-  if (isPlainObject2(settings.facebook)) {
-    return readUrl(settings.facebook);
+  if (isPlainObject3(settings.facebook)) {
+    return readUrl2(settings.facebook);
   }
-  return readUrl(settings);
+  return readUrl2(settings);
 }
 function readLinkFromSettings(settings) {
   return resolveFacebookLinkFromSettings(settings);
+}
+async function maybeApplyFacebookAiDisclosure(pageId, pagePostId, accessToken2, settings) {
+  const { isAiGenerated, postType } = resolveFacebookPublishSettings(settings);
+  if (!isAiGenerated || postType === "story") return;
+  const trimmed = pagePostId.trim();
+  if (!trimmed) return;
+  const normalized = normalizeFacebookPagePostId(pageId, trimmed, trimmed);
+  await applyFacebookPagePostAiDisclosure(normalized, accessToken2, true);
 }
 async function publishFacebookPagePost(pageId, accessToken2, postDetails) {
   const message = stripComposerBodyForEditor("normal", postDetails.message ?? "");
@@ -30726,7 +30813,7 @@ async function publishFacebookPagePost(pageId, accessToken2, postDetails) {
   const enc = encodeURIComponent(accessToken2);
   if (media.length > 0 && isMp4Path(media[0].path)) {
     const videoJson = await graphPostJson(
-      `${metaFacebookGraphRoot()}/${pageId}/videos?access_token=${enc}&fields=id,permalink_url`,
+      `${metaFacebookGraphRoot()}/${pageId}/videos?access_token=${enc}&fields=id,permalink_url,post_id`,
       {
         file_url: media[0].path,
         description: message,
@@ -30736,6 +30823,8 @@ async function publishFacebookPagePost(pageId, accessToken2, postDetails) {
     );
     const videoId = String(videoJson.id ?? "");
     const permalink = String(videoJson.permalink_url ?? `https://www.facebook.com/reel/${videoId}`);
+    const postIdForDisclosure = String(videoJson.post_id ?? videoId);
+    await maybeApplyFacebookAiDisclosure(pageId, postIdForDisclosure, accessToken2, postDetails.settings);
     return {
       id: postDetails.id,
       postId: videoId,
@@ -30764,9 +30853,11 @@ async function publishFacebookPagePost(pageId, accessToken2, postDetails) {
     feedBody,
     "Facebook feed publish"
   );
+  const feedPostId = String(feedJson.id ?? "");
+  await maybeApplyFacebookAiDisclosure(pageId, feedPostId, accessToken2, postDetails.settings);
   return {
     id: postDetails.id,
-    postId: String(feedJson.id ?? ""),
+    postId: feedPostId,
     status: "success",
     releaseURL: String(feedJson.permalink_url ?? "")
   };
@@ -30797,11 +30888,13 @@ var init_facebookGraphPublish = __esm({
     init_stripComposerBodyForEditor();
     init_metaGraphTokenError();
     init_metaGraphApi();
+    init_facebookGraphAiDisclosure();
+    init_resolveFacebookSettings();
   }
 });
 
 // integrations/providers/facebook/facebookGraphStoryPublish.ts
-function isPlainObject3(value) {
+function isPlainObject4(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function extractMedia2(settings) {
@@ -30860,16 +30953,16 @@ function storyReleaseUrl(storyId) {
   return `https://www.facebook.com/stories/${storyId}`;
 }
 function readFacebookPostType(settings) {
-  if (!isPlainObject3(settings)) return "post";
+  if (!isPlainObject4(settings)) return "post";
   let source = { ...settings };
   const providerSettings = settings.providerSettings;
-  if (isPlainObject3(providerSettings)) {
+  if (isPlainObject4(providerSettings)) {
     const { facebook: facebookBucket, ...flatProviderSettings } = providerSettings;
     source = { ...source, ...flatProviderSettings };
-    if (isPlainObject3(facebookBucket)) {
+    if (isPlainObject4(facebookBucket)) {
       source = { ...source, ...facebookBucket };
     }
-  } else if (isPlainObject3(settings.facebook)) {
+  } else if (isPlainObject4(settings.facebook)) {
     source = { ...source, ...settings.facebook };
   }
   if (source.postType === "story" || source.post_type === "story") return "story";
@@ -31699,7 +31792,7 @@ var init_instagramGraphComment = __esm({
 });
 
 // integrations/providers/instagram/instagramGraphContentPublish.ts
-function isPlainObject4(value) {
+function isPlainObject5(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function normalizeInstagramCollaborators(raw) {
@@ -31714,14 +31807,14 @@ function normalizeInstagramCollaborators(raw) {
       if (label) out.push({ label });
       continue;
     }
-    if (isPlainObject4(item) && typeof item.label === "string") {
+    if (isPlainObject5(item) && typeof item.label === "string") {
       const label = item.label.replace(/^@/, "").trim();
       if (label) out.push({ label });
     }
   }
   return out.slice(0, 3);
 }
-function readPostType(source) {
+function readPostType2(source) {
   if (source.postType === "story" || source.post_type === "story") return "story";
   return "post";
 }
@@ -31734,22 +31827,22 @@ function readGraduationStrategy(source) {
   return g === "SS_PERFORMANCE" ? "SS_PERFORMANCE" : "MANUAL";
 }
 function resolveInstagramPublishSettings(postDetailsSettings) {
-  if (!isPlainObject4(postDetailsSettings)) {
+  if (!isPlainObject5(postDetailsSettings)) {
     return { ...DEFAULT_PUBLISH_SETTINGS };
   }
   let source = { ...postDetailsSettings };
   const providerSettings = postDetailsSettings.providerSettings;
-  if (isPlainObject4(providerSettings)) {
+  if (isPlainObject5(providerSettings)) {
     const { instagram: instagramBucket, ...flatProviderSettings } = providerSettings;
     source = { ...source, ...flatProviderSettings };
-    if (isPlainObject4(instagramBucket)) {
+    if (isPlainObject5(instagramBucket)) {
       source = { ...source, ...instagramBucket };
     }
-  } else if (isPlainObject4(postDetailsSettings.instagram)) {
+  } else if (isPlainObject5(postDetailsSettings.instagram)) {
     source = { ...source, ...postDetailsSettings.instagram };
   }
   return {
-    post_type: readPostType(source),
+    post_type: readPostType2(source),
     is_trial_reel: readTrialReel(source),
     graduation_strategy: readGraduationStrategy(source),
     collaborators: normalizeInstagramCollaborators(source.collaborators)
@@ -33367,7 +33460,7 @@ var init_upload_factory = __esm({
 });
 
 // integrations/providers/tiktok/tiktokPublishValidation.ts
-function isPlainObject5(value) {
+function isPlainObject6(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function mediaExtFromUrlOrKey3(path7) {
@@ -33381,7 +33474,7 @@ function mediaExtFromUrlOrKey3(path7) {
   }
 }
 function extractTiktokMediaFromSettings(settings) {
-  if (!isPlainObject5(settings)) return [];
+  if (!isPlainObject6(settings)) return [];
   const media = settings.media;
   if (Array.isArray(media)) {
     return media.filter((m) => !!m && typeof m.path === "string" && m.path.length > 0);
@@ -33464,7 +33557,7 @@ var init_tiktokPublishValidation = __esm({
 });
 
 // integrations/providers/linkedin/linkedinSettings.ts
-function isPlainObject6(value) {
+function isPlainObject7(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function readBoolean(source, key) {
@@ -33479,7 +33572,7 @@ function readString(source, key) {
   return void 0;
 }
 function resolveLinkedInSettings(settings) {
-  if (!isPlainObject6(settings)) return {};
+  if (!isPlainObject7(settings)) return {};
   const out = {};
   const readFrom = (source) => {
     const carousel = readBoolean(source, "post_as_images_carousel") ?? readBoolean(source, "postAsImagesCarousel");
@@ -33489,15 +33582,15 @@ function resolveLinkedInSettings(settings) {
   };
   readFrom(settings);
   const providerSettings = settings.providerSettings;
-  if (isPlainObject6(providerSettings)) {
+  if (isPlainObject7(providerSettings)) {
     readFrom(providerSettings);
     const linkedin = providerSettings.linkedin;
-    if (isPlainObject6(linkedin)) {
+    if (isPlainObject7(linkedin)) {
       readFrom(linkedin);
     }
   }
   const linkedinRoot = settings.linkedin;
-  if (isPlainObject6(linkedinRoot)) {
+  if (isPlainObject7(linkedinRoot)) {
     readFrom(linkedinRoot);
   }
   return out;
@@ -34477,7 +34570,7 @@ var init_tiktokApiClient = __esm({
 });
 
 // integrations/providers/tiktok/resolveTiktokSettings.ts
-function isPlainObject7(value) {
+function isPlainObject8(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function readPrivacyLevel(source) {
@@ -34493,7 +34586,7 @@ function readPostingMethod(source) {
   if (raw === "DIRECT_POST") return "DIRECT_POST";
   return DEFAULT_POSTING_METHOD;
 }
-function readBool(source, ...keys) {
+function readBool2(source, ...keys) {
   for (const key of keys) {
     const raw = source[key];
     if (raw === true || raw === "true" || raw === "yes" || raw === 1 || raw === "1") return true;
@@ -34502,8 +34595,8 @@ function readBool(source, ...keys) {
   return false;
 }
 function readAllowToggle(source, allowKey, disableKey, defaultAllow) {
-  if (allowKey in source) return readBool(source, allowKey);
-  if (disableKey in source) return !readBool(source, disableKey);
+  if (allowKey in source) return readBool2(source, allowKey);
+  if (disableKey in source) return !readBool2(source, disableKey);
   return defaultAllow;
 }
 function readTitle(source) {
@@ -34512,7 +34605,7 @@ function readTitle(source) {
 }
 function resolveTiktokSettings(postDetailsSettings, message = "") {
   const caption = typeof message === "string" ? message.trim() : "";
-  if (!isPlainObject7(postDetailsSettings)) {
+  if (!isPlainObject8(postDetailsSettings)) {
     return {
       privacy_level: DEFAULT_PRIVACY,
       content_posting_method: DEFAULT_POSTING_METHOD,
@@ -34528,13 +34621,13 @@ function resolveTiktokSettings(postDetailsSettings, message = "") {
   }
   let source = { ...postDetailsSettings };
   const providerSettings = postDetailsSettings.providerSettings;
-  if (isPlainObject7(providerSettings)) {
+  if (isPlainObject8(providerSettings)) {
     const { tiktok: tiktokBucket, ...flatProviderSettings } = providerSettings;
     source = { ...source, ...flatProviderSettings };
-    if (isPlainObject7(tiktokBucket)) {
+    if (isPlainObject8(tiktokBucket)) {
       source = { ...source, ...tiktokBucket };
     }
-  } else if (isPlainObject7(postDetailsSettings.tiktok)) {
+  } else if (isPlainObject8(postDetailsSettings.tiktok)) {
     source = { ...source, ...postDetailsSettings.tiktok };
   }
   const explicitTitle = readTitle(source);
@@ -34545,10 +34638,10 @@ function resolveTiktokSettings(postDetailsSettings, message = "") {
     duet: readAllowToggle(source, "duet", "disable_duet", true),
     stitch: readAllowToggle(source, "stitch", "disable_stitch", true),
     comment: readAllowToggle(source, "comment", "disable_comment", true),
-    autoAddMusic: readBool(source, "autoAddMusic", "auto_add_music"),
-    brand_content_toggle: readBool(source, "brand_content_toggle", "brandContentToggle"),
-    brand_organic_toggle: readBool(source, "brand_organic_toggle", "brandOrganicToggle"),
-    video_made_with_ai: readBool(source, "video_made_with_ai", "videoMadeWithAi")
+    autoAddMusic: readBool2(source, "autoAddMusic", "auto_add_music"),
+    brand_content_toggle: readBool2(source, "brand_content_toggle", "brandContentToggle"),
+    brand_organic_toggle: readBool2(source, "brand_organic_toggle", "brandOrganicToggle"),
+    video_made_with_ai: readBool2(source, "video_made_with_ai", "videoMadeWithAi")
   };
 }
 var DEFAULT_PRIVACY, DEFAULT_POSTING_METHOD;
@@ -35090,7 +35183,7 @@ var init_tiktokProvider = __esm({
 });
 
 // integrations/providers/youtube/resolveYoutubeSettings.ts
-function isPlainObject8(value) {
+function isPlainObject9(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function readPrivacyStatus(source) {
@@ -35116,7 +35209,7 @@ function normalizeTags(raw) {
       if (label) out.push(label);
       continue;
     }
-    if (isPlainObject8(item)) {
+    if (isPlainObject9(item)) {
       const label = (typeof item.label === "string" ? item.label : typeof item.value === "string" ? item.value : "").trim();
       if (label) out.push(label);
     }
@@ -35125,7 +35218,7 @@ function normalizeTags(raw) {
 }
 function readThumbnailPath(source) {
   const thumb = source.thumbnail;
-  if (isPlainObject8(thumb) && typeof thumb.path === "string" && thumb.path.trim()) {
+  if (isPlainObject9(thumb) && typeof thumb.path === "string" && thumb.path.trim()) {
     return thumb.path.trim();
   }
   if (typeof source.thumbnailPath === "string" && source.thumbnailPath.trim()) {
@@ -35135,7 +35228,7 @@ function readThumbnailPath(source) {
 }
 function resolveYoutubeSettings(postDetailsSettings, message = "") {
   const description = typeof message === "string" ? message : "";
-  if (!isPlainObject8(postDetailsSettings)) {
+  if (!isPlainObject9(postDetailsSettings)) {
     return {
       title: "",
       description,
@@ -35146,13 +35239,13 @@ function resolveYoutubeSettings(postDetailsSettings, message = "") {
   }
   let source = { ...postDetailsSettings };
   const providerSettings = postDetailsSettings.providerSettings;
-  if (isPlainObject8(providerSettings)) {
+  if (isPlainObject9(providerSettings)) {
     const { youtube: youtubeBucket, ...flatProviderSettings } = providerSettings;
     source = { ...source, ...flatProviderSettings };
-    if (isPlainObject8(youtubeBucket)) {
+    if (isPlainObject9(youtubeBucket)) {
       source = { ...source, ...youtubeBucket };
     }
-  } else if (isPlainObject8(postDetailsSettings.youtube)) {
+  } else if (isPlainObject9(postDetailsSettings.youtube)) {
     source = { ...source, ...postDetailsSettings.youtube };
   }
   return {
@@ -35176,7 +35269,7 @@ function shouldSkipYoutubeThumbnail(byteLength) {
   if (byteLength == null || !Number.isFinite(byteLength)) return false;
   return byteLength > YOUTUBE_THUMBNAIL_MAX_BYTES;
 }
-function isPlainObject9(value) {
+function isPlainObject10(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function mediaExtFromUrlOrKey4(path7) {
@@ -35190,7 +35283,7 @@ function mediaExtFromUrlOrKey4(path7) {
   }
 }
 function extractYoutubeMediaFromSettings(settings) {
-  if (!isPlainObject9(settings)) return [];
+  if (!isPlainObject10(settings)) return [];
   const media = settings.media;
   if (Array.isArray(media)) {
     return media.filter((m) => !!m && typeof m.path === "string" && m.path.length > 0);
@@ -35946,7 +36039,7 @@ var init_workspaceMediaBuffer = __esm({
 });
 
 // integrations/providers/x/xMediaUpload.ts
-function isPlainObject10(value) {
+function isPlainObject11(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function mediaExtFromPath(path7) {
@@ -35984,12 +36077,12 @@ async function prepareImageBuffer(raw, path7) {
   return { buffer: jpeg, mimeType: "image/jpeg" };
 }
 function extractXMedia(settings) {
-  if (!isPlainObject10(settings)) return [];
+  if (!isPlainObject11(settings)) return [];
   const media = settings.media;
   if (Array.isArray(media)) {
     return media.filter((m) => !!m && typeof m.path === "string" && m.path.length > 0);
   }
-  if (isPlainObject10(media) && Array.isArray(media.items)) {
+  if (isPlainObject11(media) && Array.isArray(media.items)) {
     return media.items.filter(
       (m) => !!m && typeof m.path === "string" && m.path.length > 0
     );
@@ -36129,7 +36222,7 @@ var init_xMediaUpload = __esm({
     X_UPLOAD_CHUNK_SIZE = 1024 * 1024;
   }
 });
-function isPlainObject11(value) {
+function isPlainObject12(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function readString2(source, key) {
@@ -36161,7 +36254,7 @@ function readReplySetting(source) {
     readString2(source, "who_can_reply_post") ?? readString2(source, "whoCanReplyPost")
   );
 }
-function readPostType2(source) {
+function readPostType3(source) {
   const raw = readString2(source, "post_type") ?? readString2(source, "postType");
   if (raw === "article" || raw === "post") return raw;
   return void 0;
@@ -36176,7 +36269,7 @@ function readArticleCover(source) {
   if (typeof raw === "string" && raw.trim()) {
     return { path: raw.trim() };
   }
-  if (isPlainObject11(raw)) {
+  if (isPlainObject12(raw)) {
     const path7 = readString2(raw, "path");
     const id = readString2(raw, "id");
     if (path7 || id) return { ...path7 ? { path: path7 } : {}, ...id ? { id } : {} };
@@ -36199,7 +36292,7 @@ function mergeResolvedSettings(target, source) {
   if (typeof madeWithAi === "boolean") target.made_with_ai = madeWithAi;
   const paidPartnership = readBoolean2(source, "paid_partnership") ?? readBoolean2(source, "paidPartnership");
   if (typeof paidPartnership === "boolean") target.paid_partnership = paidPartnership;
-  const postType = readPostType2(source);
+  const postType = readPostType3(source);
   if (postType) target.post_type = postType;
   const articleTitle = readString2(source, "article_title") ?? readString2(source, "articleTitle");
   if (articleTitle) target.article_title = articleTitle;
@@ -36210,19 +36303,19 @@ function mergeResolvedSettings(target, source) {
   return target;
 }
 function resolveXSettings(settings) {
-  if (!isPlainObject11(settings)) return {};
+  if (!isPlainObject12(settings)) return {};
   const out = {};
   mergeResolvedSettings(out, settings);
   const providerSettings = settings.providerSettings;
-  if (isPlainObject11(providerSettings)) {
+  if (isPlainObject12(providerSettings)) {
     mergeResolvedSettings(out, providerSettings);
     const xBucket = providerSettings.x;
-    if (isPlainObject11(xBucket)) {
+    if (isPlainObject12(xBucket)) {
       mergeResolvedSettings(out, xBucket);
     }
   }
   const xRoot = settings.x;
-  if (isPlainObject11(xRoot)) {
+  if (isPlainObject12(xRoot)) {
     mergeResolvedSettings(out, xRoot);
   }
   if (out.post_type === "article" && !out.article_status) {
@@ -37106,7 +37199,7 @@ var init_xProvider = __esm({
 });
 
 // integrations/providers/devto/resolveDevtoSettings.ts
-function isPlainObject12(value) {
+function isPlainObject13(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function readTitle3(source) {
@@ -37137,14 +37230,14 @@ function readOrganizationId(source) {
   const raw = source.organization ?? source.organization_id ?? source.organizationId;
   const direct = parsePositiveInt(raw);
   if (direct !== void 0) return direct;
-  if (isPlainObject12(raw)) {
+  if (isPlainObject13(raw)) {
     return parsePositiveInt(raw.id ?? raw.value);
   }
   return void 0;
 }
 function tagNameFromItem(item) {
   if (typeof item === "string") return item.trim();
-  if (!isPlainObject12(item)) return "";
+  if (!isPlainObject13(item)) return "";
   const label = typeof item.label === "string" ? item.label.trim() : "";
   if (label) return label;
   if (typeof item.value === "string") return item.value.trim();
@@ -37168,7 +37261,7 @@ function normalizeTags2(raw) {
 function readMainImagePath(source) {
   const main = source.main_image ?? source.mainImage;
   if (typeof main === "string" && main.trim()) return main.trim();
-  if (isPlainObject12(main) && typeof main.path === "string" && main.path.trim()) {
+  if (isPlainObject13(main) && typeof main.path === "string" && main.path.trim()) {
     return main.path.trim();
   }
   return void 0;
@@ -37192,18 +37285,18 @@ function readDevtoPublished(source) {
   return true;
 }
 function resolveDevtoSettings(postDetailsSettings) {
-  if (!isPlainObject12(postDetailsSettings)) {
+  if (!isPlainObject13(postDetailsSettings)) {
     return { title: "", tags: [], published: true };
   }
   let source = { ...postDetailsSettings };
   const providerSettings = postDetailsSettings.providerSettings;
-  if (isPlainObject12(providerSettings)) {
+  if (isPlainObject13(providerSettings)) {
     const { devto: devtoBucket, ...flatProviderSettings } = providerSettings;
     source = { ...source, ...flatProviderSettings };
-    if (isPlainObject12(devtoBucket)) {
+    if (isPlainObject13(devtoBucket)) {
       source = { ...source, ...devtoBucket };
     }
-  } else if (isPlainObject12(postDetailsSettings.devto)) {
+  } else if (isPlainObject13(postDetailsSettings.devto)) {
     source = { ...source, ...postDetailsSettings.devto };
   }
   const aiDisclosureLevel = readAiDisclosureLevel(source);
@@ -37275,7 +37368,7 @@ var init_resolveDevtoSettings = __esm({
 });
 
 // integrations/providers/devto/devtoPublish.ts
-function isPlainObject13(value) {
+function isPlainObject14(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function devtoHeaders(apiKey) {
@@ -37293,15 +37386,15 @@ async function readJson(res) {
   }
 }
 function firstErrorString(json) {
-  if (!isPlainObject13(json)) return void 0;
+  if (!isPlainObject14(json)) return void 0;
   const body = json;
   if (typeof body.error === "string" && body.error.trim()) return body.error.trim();
-  if (isPlainObject13(body.error) && typeof body.error.message === "string" && body.error.message.trim()) {
+  if (isPlainObject14(body.error) && typeof body.error.message === "string" && body.error.message.trim()) {
     return body.error.message.trim();
   }
   const first = body.errors?.[0];
   if (typeof first === "string" && first.trim()) return first.trim();
-  if (isPlainObject13(first) && typeof first.message === "string" && first.message.trim()) {
+  if (isPlainObject14(first) && typeof first.message === "string" && first.message.trim()) {
     return first.message.trim();
   }
   if (typeof body.message === "string" && body.message.trim()) return body.message.trim();
@@ -37365,7 +37458,7 @@ async function fetchDevtoCurrentUser(apiKey) {
   if (res.status === 401 || res.status === 403 || !res.ok) {
     throw new Error(res.status === 401 || res.status === 403 ? "Invalid API key" : mapDevtoApiError(json, res.status));
   }
-  if (!isPlainObject13(json) || json.id == null || json.id === "") {
+  if (!isPlainObject14(json) || json.id == null || json.id === "") {
     throw new Error("Invalid API key");
   }
   return {
@@ -37379,7 +37472,7 @@ function mapDevtoTagOptions(rows) {
   if (!Array.isArray(rows)) return [];
   const out = [];
   for (const row of rows) {
-    if (!isPlainObject13(row)) continue;
+    if (!isPlainObject14(row)) continue;
     const name = typeof row.name === "string" ? row.name.trim() : "";
     const id = typeof row.id === "number" && Number.isFinite(row.id) ? row.id : Number.parseInt(String(row.id ?? ""), 10);
     if (!name || !Number.isFinite(id)) continue;
@@ -37401,9 +37494,9 @@ function uniqueOrganizationUsernamesFromArticles(articles) {
   const seen = /* @__PURE__ */ new Set();
   const out = [];
   for (const article of articles) {
-    if (!isPlainObject13(article)) continue;
+    if (!isPlainObject14(article)) continue;
     const org = article.organization;
-    if (!isPlainObject13(org)) continue;
+    if (!isPlainObject14(org)) continue;
     const username = typeof org.username === "string" && org.username.trim() || typeof org.slug === "string" && org.slug.trim() || "";
     if (!username) continue;
     const key = username.toLowerCase();
@@ -37414,7 +37507,7 @@ function uniqueOrganizationUsernamesFromArticles(articles) {
   return out;
 }
 function mapDevtoOrganization(json) {
-  if (!isPlainObject13(json)) return void 0;
+  if (!isPlainObject14(json)) return void 0;
   const id = typeof json.id === "number" && Number.isFinite(json.id) ? json.id : Number.parseInt(String(json.id ?? ""), 10);
   const name = typeof json.name === "string" ? json.name.trim() : "";
   const username = typeof json.username === "string" ? json.username.trim() : "";
@@ -37475,7 +37568,7 @@ async function publishDevtoArticle(accessToken2, postDetails) {
   if (!res.ok) {
     throw new Error(mapDevtoApiError(json, res.status));
   }
-  if (!isPlainObject13(json)) {
+  if (!isPlainObject14(json)) {
     throw new Error("Dev.to publish succeeded but no article was returned");
   }
   const postId = json.id == null ? "" : String(json.id).trim();
@@ -37500,7 +37593,7 @@ var init_devtoPublish = __esm({
     DEVTO_API_BASE = "https://dev.to/api";
   }
 });
-function isPlainObject14(value) {
+function isPlainObject15(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 async function readJson2(res) {
@@ -37516,14 +37609,14 @@ function throwIfUnauthorized2(status, json) {
   }
 }
 function metricTotal(bucket) {
-  if (!isPlainObject14(bucket)) return 0;
+  if (!isPlainObject15(bucket)) return 0;
   const raw = bucket.total;
   if (typeof raw === "number" && Number.isFinite(raw)) return raw;
   const parsed = Number.parseInt(String(raw ?? ""), 10);
   return Number.isFinite(parsed) ? parsed : 0;
 }
 function dayMetricTotal(day, key) {
-  if (!isPlainObject14(day)) return 0;
+  if (!isPlainObject15(day)) return 0;
   return metricTotal(day[key]);
 }
 function startDateForWindow(dateWindowDays) {
@@ -37531,7 +37624,7 @@ function startDateForWindow(dateWindowDays) {
   return dayjs6__default.default().subtract(days, "day").format("YYYY-MM-DD");
 }
 function mapDevtoHistoricalToAnalytics(json) {
-  if (!isPlainObject14(json)) return [];
+  if (!isPlainObject15(json)) return [];
   const dates = Object.keys(json).filter((key) => /^\d{4}-\d{1,2}-\d{1,2}$/.test(key)).sort((a, b) => dayjs6__default.default(a).valueOf() - dayjs6__default.default(b).valueOf());
   if (dates.length === 0) return [];
   const series = {
@@ -37556,7 +37649,7 @@ function mapDevtoHistoricalToAnalytics(json) {
   }));
 }
 function mapDevtoTotalsToAnalytics(json, date = dayjs6__default.default().format("YYYY-MM-DD")) {
-  if (!isPlainObject14(json)) return [];
+  if (!isPlainObject15(json)) return [];
   const hasAnyMetric = Object.keys(METRIC_LABELS2).some((key) => key in json);
   if (!hasAnyMetric) return [];
   return Object.keys(METRIC_LABELS2).map((key) => ({
@@ -38312,7 +38405,7 @@ var init_blueskyAnalytics = __esm({
 });
 
 // integrations/providers/bluesky/resolveBlueskySettings.ts
-function isPlainObject15(value) {
+function isPlainObject16(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function readTrimmedString(source, key) {
@@ -38332,18 +38425,18 @@ function readThreadGate(source) {
   return "everyone";
 }
 function resolveBlueskySettings(postDetailsSettings) {
-  if (!isPlainObject15(postDetailsSettings)) {
+  if (!isPlainObject16(postDetailsSettings)) {
     return { threadGate: "everyone" };
   }
   let source = { ...postDetailsSettings };
   const providerSettings = postDetailsSettings.providerSettings;
-  if (isPlainObject15(providerSettings)) {
+  if (isPlainObject16(providerSettings)) {
     const { bluesky: blueskyBucket, ...flatProviderSettings } = providerSettings;
     source = { ...source, ...flatProviderSettings };
-    if (isPlainObject15(blueskyBucket)) {
+    if (isPlainObject16(blueskyBucket)) {
       source = { ...source, ...blueskyBucket };
     }
-  } else if (isPlainObject15(postDetailsSettings.bluesky)) {
+  } else if (isPlainObject16(postDetailsSettings.bluesky)) {
     source = { ...source, ...postDetailsSettings.bluesky };
   }
   const linkUrl = readTrimmedString(source, "linkUrl") ?? readTrimmedString(source, "link_url");
@@ -39050,7 +39143,7 @@ var init_blueskyProvider = __esm({
 });
 
 // integrations/providers/skool/resolveSkoolSettings.ts
-function isPlainObject16(value) {
+function isPlainObject17(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function readString3(source, ...keys) {
@@ -39066,7 +39159,7 @@ function readGroupId(source) {
   const direct = readString3(source, "group", "group_id", "groupId");
   if (direct) return direct;
   const group = source.group;
-  if (isPlainObject16(group)) {
+  if (isPlainObject17(group)) {
     const nested = group.id ?? group.value;
     if (typeof nested === "string" && nested.trim()) return nested.trim();
     if (typeof nested === "number" && Number.isFinite(nested)) {
@@ -39079,7 +39172,7 @@ function readLabelId(source) {
   const direct = readString3(source, "label", "label_id", "labelId");
   if (direct) return direct === "none" ? void 0 : direct;
   const label = source.label;
-  if (isPlainObject16(label)) {
+  if (isPlainObject17(label)) {
     const nested = label.id ?? label.value;
     if (typeof nested === "string" && nested.trim()) {
       const id = nested.trim();
@@ -39089,18 +39182,18 @@ function readLabelId(source) {
   return void 0;
 }
 function resolveSkoolSettings(postDetailsSettings) {
-  if (!isPlainObject16(postDetailsSettings)) {
+  if (!isPlainObject17(postDetailsSettings)) {
     return { title: "", groupId: "" };
   }
   let source = { ...postDetailsSettings };
   const providerSettings = postDetailsSettings.providerSettings;
-  if (isPlainObject16(providerSettings)) {
+  if (isPlainObject17(providerSettings)) {
     const { skool: skoolBucket, ...flatProviderSettings } = providerSettings;
     source = { ...source, ...flatProviderSettings };
-    if (isPlainObject16(skoolBucket)) {
+    if (isPlainObject17(skoolBucket)) {
       source = { ...source, ...skoolBucket };
     }
-  } else if (isPlainObject16(postDetailsSettings.skool)) {
+  } else if (isPlainObject17(postDetailsSettings.skool)) {
     source = { ...source, ...postDetailsSettings.skool };
   }
   const title = readString3(source, "title");
@@ -39672,7 +39765,7 @@ var init_redditOAuth = __esm({
 });
 
 // integrations/providers/reddit/resolveRedditSettings.ts
-function isPlainObject17(value) {
+function isPlainObject18(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function readString4(source, ...keys) {
@@ -39700,18 +39793,18 @@ function redditPerChannelSettingsActive(resolved) {
   return false;
 }
 function resolveRedditSettings(postDetailsSettings) {
-  if (!isPlainObject17(postDetailsSettings)) {
+  if (!isPlainObject18(postDetailsSettings)) {
     return { subreddit: "", title: "" };
   }
   let source = { ...postDetailsSettings };
   const providerSettings = postDetailsSettings.providerSettings;
-  if (isPlainObject17(providerSettings)) {
+  if (isPlainObject18(providerSettings)) {
     const { reddit: redditBucket, ...flatProviderSettings } = providerSettings;
     source = { ...source, ...flatProviderSettings };
-    if (isPlainObject17(redditBucket)) {
+    if (isPlainObject18(redditBucket)) {
       source = { ...source, ...redditBucket };
     }
-  } else if (isPlainObject17(postDetailsSettings.reddit)) {
+  } else if (isPlainObject18(postDetailsSettings.reddit)) {
     source = { ...source, ...postDetailsSettings.reddit };
   }
   const subreddit = normalizeCommunity(readString4(source, "subreddit", "community", "sub"));
@@ -42154,7 +42247,7 @@ var init_TransactionalNotificationEmailService = __esm({
     };
   }
 });
-function isPlainObject18(value) {
+function isPlainObject19(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function providerCaptionDisplayName(providerIdentifier) {
@@ -42249,12 +42342,12 @@ function collectCaptionTextsFromProviderSettings(providerIdentifier, providerSet
   }
   const id = providerIdentifier.trim().toLowerCase();
   if (id === "threads") {
-    const threads = isPlainObject18(providerSettings.threads) ? providerSettings.threads : null;
+    const threads = isPlainObject19(providerSettings.threads) ? providerSettings.threads : null;
     if (threads) {
       if (threads.enabled === true) {
         pushCaptionText(out, threads.message, `${displayName} thread finisher`);
       }
-      const engagement = isPlainObject18(threads.internalEngagementPlug) ? threads.internalEngagementPlug : null;
+      const engagement = isPlainObject19(threads.internalEngagementPlug) ? threads.internalEngagementPlug : null;
       if (engagement?.enabled === true) {
         pushCaptionText(out, engagement.message, `${displayName} delayed engagement`);
       }
@@ -42262,12 +42355,12 @@ function collectCaptionTextsFromProviderSettings(providerIdentifier, providerSet
   }
   for (const bucket of CROSS_ACCOUNT_PLUG_BUCKETS) {
     const bucketSettings = providerSettings[bucket];
-    if (!isPlainObject18(bucketSettings)) continue;
+    if (!isPlainObject19(bucketSettings)) continue;
     const plugs = bucketSettings.crossAccountPlugs;
     if (!Array.isArray(plugs)) continue;
     for (const plug of plugs) {
-      if (!isPlainObject18(plug)) continue;
-      const fields = isPlainObject18(plug.fields) ? plug.fields : null;
+      if (!isPlainObject19(plug)) continue;
+      const fields = isPlainObject19(plug.fields) ? plug.fields : null;
       pushCaptionText(out, fields?.comment, `${displayName} cross-account plug comment`);
     }
   }
