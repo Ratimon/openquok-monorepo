@@ -2,7 +2,7 @@
 	import { icons } from '$data/icons';
 	import { getRootPathAccount, getRootPathProducts, protectedAccountProductsPagePresenter } from '$lib/area-protected';
 	import { getRootPathPublicSubmit } from '$lib/area-public/constants/getRootPathPublicSubmit';
-	import type { LaunchShowcaseWorkspaceEntryVm } from '$lib/launch-showcase/launch-showcase.types';
+	import type { LaunchShowcaseWorkspaceEntryViewModel } from '$lib/launch-showcase/launch-showcase.types';
 	import {
 		buildLiveProductHref,
 		buildOwnerProductPreviewHref,
@@ -46,7 +46,7 @@
 		pagePresenter.syncWorkspaceEntries();
 	});
 
-	function statusBadgeClass(status: LaunchShowcaseWorkspaceEntryVm['status']): string {
+	function statusBadgeClass(status: LaunchShowcaseWorkspaceEntryViewModel['status']): string {
 		switch (status) {
 			case 'approved':
 				return 'badge-success';
@@ -61,7 +61,7 @@
 		}
 	}
 
-	function entryPublicPageHref(entry: LaunchShowcaseWorkspaceEntryVm): string | null {
+	function entryPublicPageHref(entry: LaunchShowcaseWorkspaceEntryViewModel): string | null {
 		if (!workspaceId) return null;
 		const path = isLaunchShowcaseListingPublic(entry.status)
 			? buildLiveProductHref(entry.slug)
@@ -69,7 +69,7 @@
 		return absoluteUrl(url(path));
 	}
 
-	function entryPublicPageLabel(status: LaunchShowcaseWorkspaceEntryVm['status']): string {
+	function entryPublicPageLabel(status: LaunchShowcaseWorkspaceEntryViewModel['status']): string {
 		return isLaunchShowcaseListingPublic(status) ? 'View page' : 'Preview your product';
 	}
 </script>

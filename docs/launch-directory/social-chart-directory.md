@@ -405,7 +405,7 @@ Notes are unlimited on every plan. They are the free path to dofollow and the re
 
 New tables under `backend/supabase/db/launch-showcase/`, following migration naming.
 
-**No paid chart boost.** Rank is never for sale. `launch_showcase_boost_events` was a legacy stub and is **dropped** in module `105_20261213_tables.sql` (never used for placement or spend). See [Launch showcase](../auto-launch/launch-showcase.md).
+**No paid chart boost.** Rank is never for sale; do not add paid placement tables. See [Launch showcase](../auto-launch/launch-showcase.md).
 
 | Table | Role |
 | --- | --- |
@@ -418,6 +418,9 @@ New tables under `backend/supabase/db/launch-showcase/`, following migration nam
 | `launch_showcase_note_ratings` | One row per rater. |
 | `launch_showcase_follows` | User follows a profile. Optional chart feature; does not satisfy the submit gate. |
 | `launch_showcase_claims` | Outreach prefill, token hash, claimed_by, claimed_at. |
+| `launch_showcase_product_reviews` | Star rating and optional body per signed-in reviewer per listing. |
+| `launch_showcase_product_review_replies` | One maker reply per review. |
+| `launch_showcase_product_review_reports` | Abuse reports; backend may hide after threshold. |
 | Entitlements | Organization flags and Stripe price ids, next to existing billing. Not a showcase table. |
 
 Calendar reads `launch_showcase_posts` where the workspace owns the profile. Scheduler success upserts into that table inside the same transaction as today’s publish record, then attaches the post to a group when the publish batch id matches.

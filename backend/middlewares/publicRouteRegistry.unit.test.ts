@@ -40,6 +40,21 @@ describe("publicRouteRegistry", () => {
             ).toBe(true);
         });
 
+        it("exempts launch showcase product reviews GET by slug", () => {
+            expect(
+                isAuthExemptRoute(
+                    asReq({ method: "GET" }),
+                    "/launch-showcase/products/openquok-chart-demo/reviews"
+                )
+            ).toBe(true);
+            expect(
+                isAuthExemptRoute(
+                    asReq({ method: "PUT" }),
+                    "/launch-showcase/products/openquok-chart-demo/reviews"
+                )
+            ).toBe(false);
+        });
+
         it("exempts launch showcase product share preview GET by token", () => {
             expect(
                 isAuthExemptRoute(

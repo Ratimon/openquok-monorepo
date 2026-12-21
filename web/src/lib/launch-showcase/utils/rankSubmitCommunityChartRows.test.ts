@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { LaunchShowcaseChartRowVm } from '$lib/launch-showcase/launch-showcase.types';
+import type { LaunchShowcaseChartRowViewModel } from '$lib/launch-showcase/launch-showcase.types';
 
 import {
 	rankSubmitCommunityChartRows,
@@ -8,8 +8,8 @@ import {
 } from '$lib/launch-showcase/utils/rankSubmitCommunityChartRows';
 
 function row(
-	overrides: Partial<LaunchShowcaseChartRowVm> & Pick<LaunchShowcaseChartRowVm, 'entryId' | 'postGroupId'>
-): LaunchShowcaseChartRowVm {
+	overrides: Partial<LaunchShowcaseChartRowViewModel> & Pick<LaunchShowcaseChartRowViewModel, 'entryId' | 'postGroupId'>
+): LaunchShowcaseChartRowViewModel {
 	return {
 		listingSlug: 'acme',
 		listingOrganizationId: 'org-1',

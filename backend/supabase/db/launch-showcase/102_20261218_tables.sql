@@ -213,6 +213,54 @@ COMMENT ON TABLE public.launch_showcase_claims IS
     'Outreach claim links with hashed token; public route uses id, verification uses token_hash server-side.';
 
 -- ---------------------------
+-- Product reviews (public product page)
+-- ---------------------------
+
+CREATE TABLE IF NOT EXISTS public.launch_showcase_product_reviews (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    entry_id UUID NOT NULL REFERENCES public.launch_showcase_entries(id) ON DELETE CASCADE,
+    author_user_id UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+    rating SMALLINT NOT NULL CHECK (rating >= 1 AND rating <= 5),
+    body TEXT,
+    is_hidden BOOLEAN NOT NULL DEFAULT FALSE,
+    report_count INTEGER NOT NULL DEFAULT 0 CHECK (report_count >= 0),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT uq_launch_showcase_product_reviews_author_entry UNIQUE (entry_id, author_user_id)
+);
+
+COMMENT ON TABLE public.launch_showcase_product_reviews IS
+    'Star ratings and optional written reviews on a public chart product page (one row per reviewer per listing).';
+COMMENT ON COLUMN public.launch_showcase_product_reviews.body IS
+    'Optional review text; empty means a star-only rating.';
+
+CREATE TABLE IF NOT EXISTS public.launch_showcase_product_review_replies (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    review_id UUID NOT NULL REFERENCES public.launch_showcase_product_reviews(id) ON DELETE CASCADE,
+    author_user_id UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+    body TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT uq_launch_showcase_product_review_replies_review UNIQUE (review_id),
+    CONSTRAINT launch_showcase_product_review_replies_body_len CHECK (char_length(trim(body)) >= 1)
+);
+
+COMMENT ON TABLE public.launch_showcase_product_review_replies IS
+    'Single public reply from the listing workspace (maker) on a product review.';
+
+CREATE TABLE IF NOT EXISTS public.launch_showcase_product_review_reports (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    review_id UUID NOT NULL REFERENCES public.launch_showcase_product_reviews(id) ON DELETE CASCADE,
+    reporter_user_id UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+    reason TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT uq_launch_showcase_product_review_reports UNIQUE (review_id, reporter_user_id)
+);
+
+COMMENT ON TABLE public.launch_showcase_product_review_reports IS
+    'Abuse reports from signed-in users; duplicate reports per user per review are blocked.';
+
+-- ---------------------------
 -- END OF FILE
 -- ---------------------------
 

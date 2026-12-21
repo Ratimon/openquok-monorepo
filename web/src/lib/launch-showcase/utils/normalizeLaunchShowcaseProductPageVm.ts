@@ -1,4 +1,4 @@
-import type { LaunchShowcaseProductPageVm } from '$lib/launch-showcase/launch-showcase.types';
+import type { LaunchShowcaseProductPageViewModel } from '$lib/launch-showcase/launch-showcase.types';
 import { emptyLaunchProductPricingPageVm } from '$lib/launch-showcase/utils/launchProductPricingPage';
 
 const emptyProfileFields = {
@@ -11,19 +11,19 @@ const emptyProfileFields = {
 	alternatives: [] as string[],
 	isOpenSource: false,
 	repositoryUrl: null,
-	socialLinks: [] as LaunchShowcaseProductPageVm['profile']['socialLinks'],
+	socialLinks: [] as LaunchShowcaseProductPageViewModel['profile']['socialLinks'],
 	acquisitionListed: false,
 	askingPriceUsd: null,
 	sellingReason: null,
-	pricingType: null as LaunchShowcaseProductPageVm['profile']['pricingType'],
+	pricingType: null as LaunchShowcaseProductPageViewModel['profile']['pricingType'],
 	pricingPage: emptyLaunchProductPricingPageVm()
 };
 
 /** Guard public product page rendering when API fields are partial. */
-export function normalizeLaunchShowcaseProductPageVm(
-	raw: LaunchShowcaseProductPageVm
-): LaunchShowcaseProductPageVm {
-	const profile = raw.profile ?? ({} as LaunchShowcaseProductPageVm['profile']);
+export function normalizeLaunchShowcaseProductPageViewModel(
+	raw: LaunchShowcaseProductPageViewModel
+): LaunchShowcaseProductPageViewModel {
+	const profile = raw.profile ?? ({} as LaunchShowcaseProductPageViewModel['profile']);
 	return {
 		...raw,
 		entryId: raw.entryId ?? '',

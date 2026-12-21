@@ -2,7 +2,7 @@
 	import { icons } from '$data/icons';
 
 	import { launchShowcaseCommunityPresenter, launchShowcaseRepository } from '$lib/launch-showcase/index';
-	import type { LaunchShowcaseChartRowVm, LaunchShowcaseNoteVm } from '$lib/launch-showcase/launch-showcase.types';
+	import type { LaunchShowcaseChartRowViewModel, LaunchShowcaseNoteViewModel } from '$lib/launch-showcase/launch-showcase.types';
 	import { launchShowcaseViewerCanRateNote } from '$lib/launch-showcase/LaunchShowcaseCommunityNotes.logic';
 	import { authenticationRepository } from '$lib/user-auth/index';
 	import { withAuthRedirectQuery } from '$lib/posts/utils/buildGuestComposerAuthHrefs';
@@ -18,7 +18,7 @@
 	import LaunchShowcaseCommunityNoteComposer from '$lib/ui/components/launch-showcase/LaunchShowcaseCommunityNoteComposer.svelte';
 
 	type Props = {
-		row: LaunchShowcaseChartRowVm;
+		row: LaunchShowcaseChartRowViewModel;
 		isLoggedIn: boolean;
 		workspaceOrganizationId: string | null;
 	};
@@ -49,19 +49,19 @@
 		viewerWorkspaceOwnsListing
 	});
 
-	function canRateNote(note: LaunchShowcaseNoteVm): boolean {
+	function canRateNote(note: LaunchShowcaseNoteViewModel): boolean {
 		if (ratingBusyNoteId === note.id) return false;
 		return launchShowcaseViewerCanRateNote(note, rateNoteContext);
 	}
 
-	const topSpotlightNoteVm = $derived.by((): LaunchShowcaseNoteVm | null => {
+	const topSpotlightNoteVm = $derived.by((): LaunchShowcaseNoteViewModel | null => {
 		const topId = row.topNote?.id;
 		if (!topId) return latestSpotlightNote;
 		return communityNotes.find((note) => note.id === topId) ?? null;
 	});
 
 	let followed = $state(false);
-	let communityNotes = $state<LaunchShowcaseNoteVm[]>([]);
+	let communityNotes = $state<LaunchShowcaseNoteViewModel[]>([]);
 	let ratingBusyNoteId = $state<string | null>(null);
 	let showSignInDialog = $state(false);
 	let signInDialogTitle = $state('Sign in to continue');
@@ -124,7 +124,7 @@
 	}
 
 	async function onRateNote(
-		note: LaunchShowcaseNoteVm,
+		note: LaunchShowcaseNoteViewModel,
 		rating: 'helpful' | 'somewhat_helpful' | 'not_helpful'
 	) {
 		if (!canRateNote(note)) return;

@@ -1,5 +1,79 @@
 import type { LaunchShowcaseRepository } from '$lib/launch-showcase/LaunchShowcase.repository';
-import type { LaunchShowcaseNoteRatingVm } from '$lib/launch-showcase/launch-showcase.types';
+import type {
+	LaunchShowcaseChartTab,
+	LaunchShowcasePlatformFilter
+} from '$lib/launch-showcase/launch-showcase.types';
+
+export type LaunchShowcaseNoteRating = 'not_helpful' | 'somewhat_helpful' | 'helpful';
+
+export type LaunchShowcaseNoteViewModel = {
+	id: string;
+	promptKey?: string;
+	questionText?: string;
+	body: string;
+	authorUserId: string;
+	authorProductProfileId: string | null;
+	createdAt: string;
+	score: number;
+	ratingCount: number;
+	viewerRating: LaunchShowcaseNoteRating | null;
+};
+
+export type LaunchShowcaseChartPostViewModel = {
+	platform: LaunchShowcasePlatformFilter;
+	title: string | null;
+	caption: string | null;
+	postUrl: string;
+	mediaKind: 'video' | 'text' | 'image';
+};
+
+export type LaunchShowcaseChartTopNoteViewModel = {
+	id: string;
+	promptKey?: string;
+	questionText?: string;
+	excerpt: string;
+	score: number;
+	ratingCount: number;
+};
+
+export type LaunchShowcaseChartRowViewModel = {
+	postGroupId: string;
+	entryId: string;
+	listingSlug: string;
+	listingOrganizationId: string;
+	businessName: string;
+	businessLogoUrl: string | null;
+	rank: number;
+	rankDelta: number | null;
+	viewGain: number;
+	commentGain: number;
+	shareGain: number;
+	likeGain: number;
+	gainIsLifetime: boolean;
+	groupPublishedAt: string;
+	showShareMetric: boolean;
+	leadPost: LaunchShowcaseChartPostViewModel | null;
+	topNote: LaunchShowcaseChartTopNoteViewModel | null;
+	communityNotes: LaunchShowcaseNoteViewModel[];
+	viewerIsOwner: boolean;
+	viewerIsFollowing: boolean;
+	weekCommunityNoteCount: number;
+};
+
+export type LaunchShowcaseChartViewModel = {
+	windowDays: number;
+	tab: LaunchShowcaseChartTab;
+	platform: LaunchShowcasePlatformFilter | null;
+	rows: LaunchShowcaseChartRowViewModel[];
+	totalCount: number;
+};
+
+export type SocialChartHubFilters = {
+	windowDays: 7 | 30 | 90;
+	tab: LaunchShowcaseChartTab;
+	platform: LaunchShowcasePlatformFilter | 'all';
+	search: string;
+};
 import {
 	LAUNCH_SHOWCASE_COMMUNITY_NOTE_ANSWER_MAX_TOAST,
 	LAUNCH_SHOWCASE_COMMUNITY_NOTE_ANSWER_MIN_TOAST,
@@ -109,7 +183,7 @@ export class LaunchShowcaseCommunityPresenter {
 		}
 	}
 
-	async rateTopNote(noteId: string, rating: LaunchShowcaseNoteRatingVm): Promise<LaunchShowcaseCommunityActionResult> {
+	async rateTopNote(noteId: string, rating: LaunchShowcaseNoteRating): Promise<LaunchShowcaseCommunityActionResult> {
 		const ratingFailedToast = 'Could not save your rating.';
 		try {
 			const ok = await this.launchShowcaseRepository.rateNote(noteId, rating);

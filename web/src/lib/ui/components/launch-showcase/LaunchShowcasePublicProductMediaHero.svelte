@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { LaunchShowcaseProductPostVm } from '$lib/launch-showcase/launch-showcase.types';
+	import type { LaunchShowcaseProductPostViewModel } from '$lib/launch-showcase/launch-showcase.types';
 	import { launchShowcaseYoutubeVideoId } from '$lib/launch-showcase/utils/launchShowcaseYoutubeVideoId';
 
 	import { icons } from '$data/icons';
@@ -8,7 +8,7 @@
 
 	type Props = {
 		galleryUrls: string[];
-		leadPost: LaunchShowcaseProductPostVm | null;
+		leadPost: LaunchShowcaseProductPostViewModel | null;
 		launchVideoUrl: string | null;
 		productName: string;
 		openGalleryAtIndex: (index: number) => void;

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { icons } from '$data/icons';
 
-	import type { LaunchShowcaseChartRowVm } from '$lib/launch-showcase/launch-showcase.types';
+	import type { LaunchShowcaseChartRowViewModel } from '$lib/launch-showcase/launch-showcase.types';
 	import {
 		formatSocialChartCount,
 		formatSocialChartRankDelta
@@ -15,7 +15,7 @@
 	import PublicSocialChartCommunityPanel from '$lib/ui/templates/launch-showcase/PublicSocialChartCommunityPanel.svelte';
 
 	type Props = {
-		row: LaunchShowcaseChartRowVm;
+		row: LaunchShowcaseChartRowViewModel;
 		variant?: 'podium' | 'table';
 		isLoggedIn?: boolean;
 		workspaceOrganizationId?: string | null;

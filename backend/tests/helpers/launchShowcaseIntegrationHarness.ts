@@ -162,6 +162,67 @@ export class LaunchShowcaseIntegrationHarness {
             .send({ status });
     }
 
+    productReviewsPath(slug: string): string {
+        return `${launchShowcaseIntegrationPaths.launchShowcase}/products/${slug}/reviews`;
+    }
+
+    listProductReviews(slug: string, accessToken?: string): Promise<supertest.Response> {
+        const req = supertest(app).get(this.productReviewsPath(slug));
+        if (accessToken) {
+            req.set("Authorization", `Bearer ${accessToken}`);
+        }
+        return req;
+    }
+
+    upsertProductReview(
+        accessToken: string,
+        slug: string,
+        body: { rating: number; body?: string | null }
+    ): Promise<supertest.Response> {
+        return supertest(app)
+            .put(this.productReviewsPath(slug))
+            .set("Authorization", `Bearer ${accessToken}`)
+            .send(body);
+    }
+
+    replyToProductReview(
+        accessToken: string,
+        reviewId: string,
+        body: string
+    ): Promise<supertest.Response> {
+        return supertest(app)
+            .post(
+                `${launchShowcaseIntegrationPaths.launchShowcase}/product-reviews/${reviewId}/reply`
+            )
+            .set("Authorization", `Bearer ${accessToken}`)
+            .send({ body });
+    }
+
+    reportProductReview(
+        accessToken: string,
+        reviewId: string,
+        reason?: string | null
+    ): Promise<supertest.Response> {
+        return supertest(app)
+            .post(
+                `${launchShowcaseIntegrationPaths.launchShowcase}/product-reviews/${reviewId}/report`
+            )
+            .set("Authorization", `Bearer ${accessToken}`)
+            .send(reason != null ? { reason } : {});
+    }
+
+    async countProductReviewsForAuthor(entryId: string, authorUserId: string): Promise<number> {
+        const { count, error } = await this.adminSupabase
+            .from("launch_showcase_product_reviews")
+            .select("id", { count: "exact", head: true })
+            .eq("entry_id", entryId)
+            .eq("author_user_id", authorUserId);
+        if (error) {
+            throw new Error(`countProductReviewsForAuthor failed: ${error.message}`);
+        }
+        return count ?? 0;
+    }
+
     async cleanup(): Promise<void> {
         await this.showcaseHelper.cleanup();
         await cleanupIntegrationTestUsers(this.userHelper);

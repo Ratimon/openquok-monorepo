@@ -7,7 +7,12 @@ import {
 	type LaunchShowcasePostGroupCommunityPanelViewModel
 } from '$lib/launch-showcase/LaunchShowcasePostGroupCommunity.presenter.svelte';
 import type { LaunchShowcaseRepository } from '$lib/launch-showcase/LaunchShowcase.repository';
-import type { LaunchShowcaseProductPageVm } from '$lib/launch-showcase/launch-showcase.types';
+import type { LaunchShowcaseNoteViewModel } from '$lib/launch-showcase/LaunchShowcaseCommunity.presenter.svelte';
+import type {
+	LaunchShowcaseEntryStatus,
+	LaunchShowcasePlatformFilter,
+	LaunchShowcaseSku
+} from '$lib/launch-showcase/launch-showcase.types';
 import {
 	createLaunchProductDetailSchema,
 	resolveLaunchProductSeoDescription
@@ -21,8 +26,90 @@ import { workspaceSettingsPresenter } from '$lib/settings';
 import { getRootPathPublicSubmit } from '$lib/area-public/constants/getRootPathPublicSubmit';
 import { absoluteUrl } from '$lib/utils/path';
 
+export type LaunchShowcaseProductSocialLinkViewModel = {
+	key: string;
+	label: string;
+	url: string;
+};
+
+export type LaunchShowcaseProductPricingPlanViewModel = {
+	name: string;
+	priceAmount: number | null;
+	priceCurrency: string | null;
+	pricePeriod: 'month' | 'year' | 'one_time' | 'free' | 'custom' | null;
+	priceDisplay: string | null;
+	description: string | null;
+	features: string[];
+	highlighted: boolean;
+	sortOrder: number;
+};
+
+export type LaunchShowcaseProductPricingPageViewModel = {
+	summary: string | null;
+	sourceUrl: string | null;
+	verifiedAt: string | null;
+	plans: LaunchShowcaseProductPricingPlanViewModel[];
+};
+
+export type LaunchShowcaseProductPublicProfileViewModel = {
+	name: string;
+	tagline: string | null;
+	description: string | null;
+	websiteUrl: string | null;
+	logoUrl: string | null;
+	galleryUrls: string[];
+	pricingLabel: string | null;
+	pricingType: 'free' | 'freemium' | 'paid' | null;
+	pricingPage: LaunchShowcaseProductPricingPageViewModel;
+	tags: string[];
+	launchVideoUrl: string | null;
+	categories: string[];
+	useCases: string[];
+	targetAudiences: string[];
+	platforms: string[];
+	techStack: string[];
+	alternatives: string[];
+	isOpenSource: boolean;
+	repositoryUrl: string | null;
+	socialLinks: LaunchShowcaseProductSocialLinkViewModel[];
+	acquisitionListed: boolean;
+	askingPriceUsd: number | null;
+	sellingReason: string | null;
+};
+
+export type LaunchShowcaseProductPostViewModel = {
+	id: string;
+	platform: LaunchShowcasePlatformFilter;
+	title: string | null;
+	caption: string | null;
+	postUrl: string;
+	mediaKind: 'video' | 'text' | 'image';
+};
+
+export type LaunchShowcaseProductPageViewModel = {
+	slug: string;
+	status: LaunchShowcaseEntryStatus;
+	launchSku: LaunchShowcaseSku;
+	approvedAt: string | null;
+	websiteFollow: boolean;
+	isOwnerPreview: boolean;
+	isSharePreview: boolean;
+	entryId: string;
+	listingOrganizationId: string;
+	viewerIsOwner: boolean;
+	viewerIsFollowing: boolean;
+	profile: LaunchShowcaseProductPublicProfileViewModel;
+	postGroups: Array<{
+		id: string;
+		onChart: boolean;
+		publishedAt: string;
+		posts: LaunchShowcaseProductPostViewModel[];
+		communityNotes: LaunchShowcaseNoteViewModel[];
+	}>;
+};
+
 export type PublicLaunchProductBySlugOwnerPreviewLoadResult = {
-	productVm: LaunchShowcaseProductPageVm;
+	productVm: LaunchShowcaseProductPageViewModel;
 	pageMetaTags: MetaTagsProps;
 	schemaData: Record<string, unknown>;
 };
@@ -33,7 +120,7 @@ export type PublicLaunchProductPostGroupCommunityBindingViewModel = {
 };
 
 export class PublicLaunchProductBySlugPagePresenter {
-	clientProductVm = $state<LaunchShowcaseProductPageVm | null>(null);
+	clientProductVm = $state<LaunchShowcaseProductPageViewModel | null>(null);
 	clientPreviewLoading = $state(false);
 	clientPreviewFailed = $state(false);
 	postGroupCommunitySyncEpoch = $state(0);
@@ -81,7 +168,7 @@ export class PublicLaunchProductBySlugPagePresenter {
 		}
 	}
 
-	viewerOwnsListingFor(productVm: LaunchShowcaseProductPageVm): boolean {
+	viewerOwnsListingFor(productVm: LaunchShowcaseProductPageViewModel): boolean {
 		const workspaceOrganizationId = this.workspaceOrganizationId;
 		return Boolean(
 			workspaceOrganizationId &&
@@ -90,7 +177,7 @@ export class PublicLaunchProductBySlugPagePresenter {
 		);
 	}
 
-	showInternalBadgesFor(productVm: LaunchShowcaseProductPageVm): boolean {
+	showInternalBadgesFor(productVm: LaunchShowcaseProductPageViewModel): boolean {
 		return (
 			productVm.isOwnerPreview || productVm.isSharePreview || productVm.status !== 'approved'
 		);
@@ -105,7 +192,7 @@ export class PublicLaunchProductBySlugPagePresenter {
 	shouldLoadOwnerPreviewOnClient(params: {
 		browser: boolean;
 		deferOwnerPreviewLoad: boolean;
-		serverProductVm: LaunchShowcaseProductPageVm | null;
+		serverProductVm: LaunchShowcaseProductPageViewModel | null;
 	}): boolean {
 		return params.browser && params.deferOwnerPreviewLoad && params.serverProductVm == null;
 	}
@@ -189,7 +276,7 @@ export class PublicLaunchProductBySlugPagePresenter {
 	}
 
 	syncPostGroupPanels(params: {
-		productVm: LaunchShowcaseProductPageVm;
+		productVm: LaunchShowcaseProductPageViewModel;
 		isLoggedIn: boolean;
 		signInReturnPath: string;
 		showComposer: boolean;
@@ -255,7 +342,7 @@ export class PublicLaunchProductBySlugPagePresenter {
 
 	loadingPreviewState(params: {
 		deferOwnerPreviewLoad: boolean;
-		productVm: LaunchShowcaseProductPageVm | null;
+		productVm: LaunchShowcaseProductPageViewModel | null;
 	}): boolean {
 		return Boolean(
 			params.deferOwnerPreviewLoad &&
@@ -266,7 +353,7 @@ export class PublicLaunchProductBySlugPagePresenter {
 
 	previewUnavailableState(params: {
 		deferOwnerPreviewLoad: boolean;
-		productVm: LaunchShowcaseProductPageVm | null;
+		productVm: LaunchShowcaseProductPageViewModel | null;
 	}): boolean {
 		return Boolean(
 			params.deferOwnerPreviewLoad &&

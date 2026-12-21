@@ -49,8 +49,12 @@
 		get options() {
 			return opts;
 		},
-		plugins,
-		orientation,
+		get plugins() {
+			return plugins;
+		},
+		get orientation() {
+			return orientation;
+		},
 		onInit,
 		scrollPrev: () => api?.scrollPrev(),
 		scrollNext: () => api?.scrollNext(),

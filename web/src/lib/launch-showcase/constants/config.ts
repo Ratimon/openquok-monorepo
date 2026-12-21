@@ -23,6 +23,10 @@ export type LaunchShowcaseConfig = {
 		adminClaims: string;
 		adminMarkClaimSent: (claimId: string) => string;
 		entryPreviewShare: (entryId: string) => string;
+		listProductReviews: (slug: string) => string;
+		upsertProductReview: (slug: string) => string;
+		replyProductReview: (reviewId: string) => string;
+		reportProductReview: (reviewId: string) => string;
 	};
 };
 
@@ -61,6 +65,14 @@ export const launchShowcaseConfig: LaunchShowcaseConfig = {
 		adminMarkClaimSent: (claimId) =>
 			`/api/v1/launch-showcase/admin/claims/${encodeURIComponent(claimId)}/sent`,
 		entryPreviewShare: (entryId) =>
-			`/api/v1/launch-showcase/entries/${encodeURIComponent(entryId)}/preview-share`
+			`/api/v1/launch-showcase/entries/${encodeURIComponent(entryId)}/preview-share`,
+		listProductReviews: (slug) =>
+			`/api/v1/launch-showcase/products/${encodeURIComponent(slug)}/reviews`,
+		upsertProductReview: (slug) =>
+			`/api/v1/launch-showcase/products/${encodeURIComponent(slug)}/reviews`,
+		replyProductReview: (reviewId) =>
+			`/api/v1/launch-showcase/product-reviews/${encodeURIComponent(reviewId)}/reply`,
+		reportProductReview: (reviewId) =>
+			`/api/v1/launch-showcase/product-reviews/${encodeURIComponent(reviewId)}/report`
 	}
 };

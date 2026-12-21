@@ -41,6 +41,7 @@ export async function load({ params, url, fetch, parent }) {
 			listingSlug,
 			organizationId: organizationId ?? null,
 			productVm: null,
+			productReviewsVm: null,
 			deferOwnerPreviewLoad: true as const,
 			pageMetaTags: previewPageMeta,
 			schemaData: null,
@@ -56,6 +57,13 @@ export async function load({ params, url, fetch, parent }) {
 	if (!productVm) {
 		throw error(404, 'Product not found');
 	}
+
+	const productReviewsVm =
+		productVm.status === 'approved' && !productVm.isSharePreview
+			? await launchShowcaseRepository.getProductReviews(listingSlug, {
+					fetch: publicCmsSsrFetch(fetch, false)
+				})
+			: null;
 
 	const { companyInformationPm, marketingInformationPm } = await parent();
 	const companyName = companyInformationPm?.config?.NAME ?? CONFIG_SCHEMA_COMPANY.NAME.default;
@@ -102,6 +110,7 @@ export async function load({ params, url, fetch, parent }) {
 		listingSlug,
 		organizationId: organizationId ?? null,
 		productVm,
+		productReviewsVm,
 		deferOwnerPreviewLoad: false as const,
 		pageMetaTags,
 		schemaData,

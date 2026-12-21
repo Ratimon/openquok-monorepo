@@ -3,7 +3,7 @@
  * Local-only: create or refresh a dev login (Supabase Auth + public.users + default workspace).
  * Optional platform super admin — same RPC as promote_platform_admin.mjs.
  * Ensures the exemplar OpenQuok **main** business profile (My Products) on each workspace,
- * a separate chart-demo workspace with an approved /products/openquok-chart-demo listing (community-note submit gate),
+ * chart-demo workspace (org e2e04100-…) with /products/openquok-chart-demo owned by the primary dev user; peer community note by member@openquok.local,
  * matching backend/supabase/seeds/local_dev_openquok_business_profile.sql after db reset.
  *
  * Does not change app auth routes; uses service_role admin APIs only.
@@ -13,7 +13,8 @@
  *   pnpm backend:db:bootstrap-local-dev-user -- dev@example.com Dev123456!
  *   pnpm backend:db:bootstrap-local-dev-user -- --email you@example.com --password 'YourPass123!' --name 'Local Dev'
  *
- * Defaults: email dev@openquok.local, password Dev123456! (override with LOCAL_DEV_BOOTSTRAP_PASSWORD).
+ * Defaults: see scripts/lib/local_dev_bootstrap_constants.mjs (override with LOCAL_DEV_BOOTSTRAP_* / LOCAL_DEV_TEST_MEMBER_*).
+ * Also ensures non-admin test member (or pnpm backend:db:bootstrap-local-test-member-user alone).
  *
  * Requires PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY in backend/.env.development.local
  */
@@ -22,18 +23,25 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 
+import {
+    CHART_DEMO_LISTING_SLUG,
+    DEFAULT_DEV_EMAIL,
+    DEFAULT_DEV_FULL_NAME,
+    DEFAULT_DEV_PASSWORD,
+    DEFAULT_TEST_MEMBER_EMAIL,
+    resolveTestMemberCredentials,
+} from "./lib/local_dev_bootstrap_constants.mjs";
+import {
+    ensureLocalTestMemberUser,
+    findAuthUserIdByEmail as findAuthUserIdByEmailShared,
+} from "./lib/local_dev_bootstrap_members.mjs";
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const backendRoot = path.resolve(__dirname, "..");
 
-const DEFAULT_EMAIL = "dev@openquok.local";
-const DEFAULT_PASSWORD = "Dev123456!";
-const DEFAULT_FULL_NAME = "Local Dev";
-const CHART_DEMO_EMAIL = "chart-demo@openquok.local";
-const CHART_DEMO_FULL_NAME = "Chart demo publisher";
 const CHART_DEMO_ORG_NAME = "OpenQuok chart demo workspace";
 /** Must match backend/supabase/seeds/local_dev_openquok_business_profile.sql */
 const LOCAL_CHART_DEMO_ORG_ID = "e2e04100-0000-4000-8000-000000000001";
-const CHART_DEMO_LISTING_SLUG = "openquok-chart-demo";
 
 let bootstrapQuiet = false;
 
@@ -73,9 +81,9 @@ function loadEnvFile(relativePath) {
 
 function parseArgs(argv) {
     const out = {
-        email: process.env.LOCAL_DEV_BOOTSTRAP_EMAIL?.trim() || DEFAULT_EMAIL,
-        password: process.env.LOCAL_DEV_BOOTSTRAP_PASSWORD?.trim() || DEFAULT_PASSWORD,
-        fullName: DEFAULT_FULL_NAME,
+        email: process.env.LOCAL_DEV_BOOTSTRAP_EMAIL?.trim() || DEFAULT_DEV_EMAIL,
+        password: process.env.LOCAL_DEV_BOOTSTRAP_PASSWORD?.trim() || DEFAULT_DEV_PASSWORD,
+        fullName: DEFAULT_DEV_FULL_NAME,
         superAdmin: true,
         allowRemote: false,
         quiet: false,
@@ -152,26 +160,17 @@ async function enableLocalOpenQuokProfileSeedFlag(admin) {
     );
 }
 
-async function resolvePublicUserIdByEmail(admin, email) {
-    const normalized = email.trim().toLowerCase();
-    const { data, error } = await admin.from("users").select("id").eq("email", normalized).maybeSingle();
-    if (error) {
-        throw new Error(`Failed to resolve public.users for ${normalized}: ${error.message}`);
-    }
-    return data?.id ?? null;
-}
-
-async function ensureChartDemoRateableCommunityNote(admin, chartDemoUserId) {
+async function ensureChartDemoRateableCommunityNote(admin, peerNoteAuthorUserId, peerNoteAuthorEmail) {
     const { data: noteId, error: rpcErr } = await admin.rpc(
         "launch_showcase_ensure_dev_chart_demo_peer_note",
-        { p_author_user_id: chartDemoUserId }
+        { p_author_user_id: peerNoteAuthorUserId }
     );
     if (rpcErr) {
         throw new Error(`Failed to seed chart demo peer community note: ${rpcErr.message}`);
     }
     if (noteId) {
         logLine(
-            `Chart demo peer community note ready on OpenQuok launch video (note ${noteId}). ${CHART_DEMO_EMAIL} is the author — rate it while signed in as the primary dev.`
+            `Chart demo peer community note ready on OpenQuok launch video (note ${noteId}). ${peerNoteAuthorEmail} is the author — rate it while signed in as the primary dev (listing owner).`
         );
     } else {
         logLine(
@@ -193,104 +192,49 @@ async function findChartDemoListingEntryId(admin, organizationId) {
     return data?.id ?? null;
 }
 
-async function ensureChartDemoAuthUser(admin) {
-    let chartDemoUserId = await findAuthUserIdByEmail(admin, CHART_DEMO_EMAIL);
-    if (!chartDemoUserId) {
-        const { data: created, error: createErr } = await admin.auth.admin.createUser({
-            email: CHART_DEMO_EMAIL,
-            password: DEFAULT_PASSWORD,
-            email_confirm: true,
-            user_metadata: { full_name: CHART_DEMO_FULL_NAME },
-        });
-        if (createErr) {
-            throw new Error(`Failed to create chart demo auth user: ${createErr.message}`);
-        }
-        chartDemoUserId = created?.user?.id ?? null;
-        if (!chartDemoUserId) {
-            throw new Error("Chart demo auth user created but no id returned.");
-        }
-        logLine(`Created chart demo auth user ${CHART_DEMO_EMAIL}.`);
-    } else {
-        logLine(`Chart demo auth user ${CHART_DEMO_EMAIL} already exists.`);
+async function ensureChartDemoOrganization(admin) {
+    const { data: seededOrg, error: seededOrgErr } = await admin
+        .from("organizations")
+        .select("id")
+        .eq("id", LOCAL_CHART_DEMO_ORG_ID)
+        .maybeSingle();
+    if (seededOrgErr) {
+        throw new Error(`Failed to resolve chart demo workspace: ${seededOrgErr.message}`);
     }
-
-    const { error: upsertErr } = await admin.rpc("internal_upsert_user_from_auth", {
-        p_id: chartDemoUserId,
-        p_auth_id: chartDemoUserId,
-        p_email: CHART_DEMO_EMAIL,
-        p_full_name: CHART_DEMO_FULL_NAME,
+    if (seededOrg?.id) {
+        return seededOrg.id;
+    }
+    const { error: insertErr } = await admin.from("organizations").insert({
+        id: LOCAL_CHART_DEMO_ORG_ID,
+        name: CHART_DEMO_ORG_NAME,
+        description: "Local dev chart demo listing (community-note submit gate)",
     });
-    if (upsertErr) {
-        throw new Error(`Failed to ensure chart demo public.users row: ${upsertErr.message}`);
+    if (insertErr) {
+        throw new Error(`Failed to create chart demo workspace: ${insertErr.message}`);
     }
+    logLine(`Created chart demo workspace ${CHART_DEMO_ORG_NAME} (${LOCAL_CHART_DEMO_ORG_ID}).`);
+    return LOCAL_CHART_DEMO_ORG_ID;
+}
 
-    const { error: verifyErr } = await admin.rpc("internal_update_email_verification", {
-        p_user_id: chartDemoUserId,
-        p_is_verified: true,
-    });
-    if (verifyErr) {
-        throw new Error(`Failed to verify chart demo email: ${verifyErr.message}`);
-    }
+async function ensureChartDemoListingWorkspace(admin, listingOwnerUserId, listingOwnerEmail) {
+    const chartDemoOrgId = await ensureChartDemoOrganization(admin);
 
-    const { data: memberships, error: membErr } = await admin
-        .from("user_organizations")
-        .select("organization_id")
-        .eq("user_id", chartDemoUserId)
-        .limit(1);
-    if (membErr) {
-        throw new Error(`Failed to check chart demo workspace: ${membErr.message}`);
+    const { error: joinErr } = await admin.from("user_organizations").upsert(
+        {
+            user_id: listingOwnerUserId,
+            organization_id: chartDemoOrgId,
+            role: "owner",
+            disabled: false,
+            updated_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id,organization_id" }
+    );
+    if (joinErr) {
+        throw new Error(`Failed to join chart demo workspace as listing owner: ${joinErr.message}`);
     }
-
-    let chartDemoOrgId = memberships?.[0]?.organization_id ?? null;
-    if (chartDemoOrgId) {
-        logLine(`Chart demo user already in workspace (${chartDemoOrgId}).`);
-    }
-    if (!chartDemoOrgId) {
-        const { data: seededOrg, error: seededOrgErr } = await admin
-            .from("organizations")
-            .select("id")
-            .eq("id", LOCAL_CHART_DEMO_ORG_ID)
-            .maybeSingle();
-        if (seededOrgErr) {
-            throw new Error(`Failed to resolve chart demo workspace: ${seededOrgErr.message}`);
-        }
-        if (seededOrg?.id) {
-            chartDemoOrgId = seededOrg.id;
-            const { error: joinErr } = await admin.from("user_organizations").upsert(
-                {
-                    user_id: chartDemoUserId,
-                    organization_id: chartDemoOrgId,
-                    role: "owner",
-                    disabled: false,
-                    updated_at: new Date().toISOString(),
-                },
-                { onConflict: "user_id,organization_id" }
-            );
-            if (joinErr) {
-                throw new Error(`Failed to join chart demo workspace: ${joinErr.message}`);
-            }
-            logLine(`Joined seeded chart demo workspace (${chartDemoOrgId}).`);
-        } else {
-            const { data: orgRows, error: orgErr } = await admin.rpc(
-                "internal_create_organization_with_owner",
-                {
-                    p_user_id: chartDemoUserId,
-                    p_name: CHART_DEMO_ORG_NAME,
-                    p_description: "Local dev chart demo listing (community-note submit gate)",
-                }
-            );
-            if (orgErr) {
-                throw new Error(`Failed to create chart demo workspace: ${orgErr.message}`);
-            }
-            const org = Array.isArray(orgRows) ? orgRows[0] : orgRows;
-            chartDemoOrgId = org?.id ?? null;
-            logLine(`Created chart demo workspace: ${CHART_DEMO_ORG_NAME} (${chartDemoOrgId ?? ""}).`);
-        }
-    }
-
-    if (!chartDemoOrgId) {
-        throw new Error("Chart demo workspace id missing after bootstrap.");
-    }
+    logLine(
+        `Chart demo listing owner: ${listingOwnerEmail} (owner on workspace ${chartDemoOrgId}).`
+    );
 
     const { data: entryId, error: seedErr } = await admin.rpc(
         "launch_showcase_ensure_dev_chart_demo_listing",
@@ -310,12 +254,11 @@ async function ensureChartDemoAuthUser(admin) {
         logLine(
             `Chart demo listing ${verb} at /products/${CHART_DEMO_LISTING_SLUG} (entry ${listingEntryId}).`
         );
-        await ensureChartDemoRateableCommunityNote(admin, chartDemoUserId);
     } else {
         logLine("Chart demo listing seed skipped (SEED_CHART_DEMO_LISTING_ON_LOCAL off or org unavailable).");
     }
 
-    return { listingEntryId, chartDemoOrgId, chartDemoUserId };
+    return { listingEntryId, chartDemoOrgId };
 }
 
 async function ensureOpenQuokMainBusinessProfilesForUser(admin, authUserId) {
@@ -356,7 +299,7 @@ async function ensureOpenQuokMainBusinessProfilesForUser(admin, authUserId) {
     }
 }
 
-function printBootstrapSummary(args, chartDemo) {
+function printBootstrapSummary(args, chartDemo, testMember) {
     if (bootstrapQuiet) {
         console.log(`Bootstrap complete for ${args.email}.`);
         return;
@@ -375,37 +318,37 @@ function printBootstrapSummary(args, chartDemo) {
         console.log("  Super admin was skipped (--no-super-admin). Use db:local:promote-platform-admin if needed.");
     }
     console.log("");
-    console.log("--- Chart demo (launch submit gate: community note) ---");
+    console.log("--- Chart demo (listing owner + submit gate) ---");
     if (chartDemo.listingEntryId) {
-        console.log(`  Listing:  /products/${CHART_DEMO_LISTING_SLUG}`);
-        console.log(`  Org id:   ${chartDemo.chartDemoOrgId}`);
+        console.log(`  Listing:   /products/${CHART_DEMO_LISTING_SLUG}`);
+        console.log(`  Org id:    ${chartDemo.chartDemoOrgId}`);
+        console.log(`  Owner:     ${args.email} (product reviews maker reply, submit gate as listing workspace)`);
+        if (chartDemo.peerNoteAuthorEmail) {
+            console.log(
+                `  Peer note: ${chartDemo.peerNoteAuthorEmail} authored the rateable note — post your own note as ${args.email}, then rate the peer note.`
+            );
+        }
         console.log(
-            `  Flow:     Signed in as ${args.email}: post your own note on this listing (submit gate step 3, 20+ chars), then rate the peer note authored by ${CHART_DEMO_EMAIL} on the OpenQuok launch video post (same page).`
-        );
-        console.log(
-            `  Peer note: Bootstrap seeds that second note via ${CHART_DEMO_EMAIL} so you are not rating your own note.`
-        );
-        console.log(
-            `  Publisher: ${CHART_DEMO_EMAIL} (password ${DEFAULT_PASSWORD}) owns the demo workspace — sign in only when debugging as the listing owner.`
+            `  Reviews:   ${DEFAULT_TEST_MEMBER_EMAIL} can star/review; ${args.email} can post maker replies.`
         );
     } else {
         console.log("  Chart demo listing was not seeded. Re-run bootstrap after db reset or check module_configs.auto_launch flags.");
     }
+    console.log("");
+    console.log("--- Test member (non-admin) ---");
+    if (testMember?.email) {
+        console.log(`  email:    ${testMember.email}`);
+        console.log(`  password: ${testMember.password}`);
+        console.log(
+            `  Use for product reviews on /products/${CHART_DEMO_LISTING_SLUG} and other member-only flows.`
+        );
+    } else {
+        console.log(`  Not seeded — run pnpm backend:db:bootstrap-local-test-member-user`);
+    }
 }
 
 async function findAuthUserIdByEmail(admin, email) {
-    let page = 1;
-    const perPage = 200;
-    for (let guard = 0; guard < 50; guard++) {
-        const { data, error } = await admin.auth.admin.listUsers({ page, perPage });
-        if (error) throw new Error(`listUsers failed: ${error.message}`);
-        const users = data?.users ?? [];
-        const hit = users.find((u) => (u.email ?? "").toLowerCase() === email);
-        if (hit?.id) return hit.id;
-        if (users.length < perPage) break;
-        page += 1;
-    }
-    return null;
+    return findAuthUserIdByEmailShared(admin, email);
 }
 
 function printHelp() {
@@ -415,9 +358,10 @@ function printHelp() {
   pnpm backend:db:bootstrap-local-dev-user -- --email you@example.com --password 'Pass123456!' --name 'You'
 
 Options:
-  --email <email>       Default: ${DEFAULT_EMAIL} or LOCAL_DEV_BOOTSTRAP_EMAIL
-  --password <password> Default: ${DEFAULT_PASSWORD} or LOCAL_DEV_BOOTSTRAP_PASSWORD
-  --name <full name>    Default: ${DEFAULT_FULL_NAME}
+  --email <email>       Default: ${DEFAULT_DEV_EMAIL} or LOCAL_DEV_BOOTSTRAP_EMAIL
+  --password <password> Default: ${DEFAULT_DEV_PASSWORD} or LOCAL_DEV_BOOTSTRAP_PASSWORD
+  --name <full name>    Default: ${DEFAULT_DEV_FULL_NAME}
+  Test member defaults: ${DEFAULT_TEST_MEMBER_EMAIL} / LOCAL_DEV_TEST_MEMBER_* (see local_dev_bootstrap_constants.mjs)
   --super-admin         Set is_super_admin (default)
   --no-super-admin      Skip platform admin promotion
   --allow-remote        Allow non-localhost PUBLIC_SUPABASE_URL (dangerous)
@@ -567,19 +511,45 @@ if (args.superAdmin) {
 }
 
 let chartDemoResult = { listingEntryId: null, chartDemoOrgId: LOCAL_CHART_DEMO_ORG_ID };
+let testMemberResult = null;
 
 try {
     logSection("Local seed flags");
     await enableLocalOpenQuokProfileSeedFlag(admin);
 
-    logSection("Chart demo (submit gate)");
-    chartDemoResult = await ensureChartDemoAuthUser(admin);
+    logSection("Chart demo (listing + workspace)");
+    const chartDemoBase = await ensureChartDemoListingWorkspace(admin, authUserId, args.email);
+    chartDemoResult = { ...chartDemoBase, peerNoteAuthorEmail: null };
 
     logSection("OpenQuok main business profile");
     await ensureOpenQuokMainBusinessProfilesForUser(admin, authUserId);
+
+    logSection("Test member (non-admin)");
+    const testMemberDefaults = resolveTestMemberCredentials(process.env);
+    const memberPassword =
+        process.env.LOCAL_DEV_TEST_MEMBER_PASSWORD?.trim() || args.password;
+    testMemberResult = await ensureLocalTestMemberUser(
+        admin,
+        {
+            email: testMemberDefaults.email,
+            password: memberPassword,
+            fullName: testMemberDefaults.fullName,
+        },
+        logLine
+    );
+
+    if (chartDemoResult.listingEntryId && testMemberResult?.authUserId) {
+        logSection("Chart demo peer note (submit gate)");
+        await ensureChartDemoRateableCommunityNote(
+            admin,
+            testMemberResult.authUserId,
+            testMemberResult.email
+        );
+        chartDemoResult.peerNoteAuthorEmail = testMemberResult.email;
+    }
 } catch (err) {
     console.error(err instanceof Error ? err.message : String(err));
     process.exit(1);
 }
 
-printBootstrapSummary(args, chartDemoResult);
+printBootstrapSummary(args, chartDemoResult, testMemberResult);

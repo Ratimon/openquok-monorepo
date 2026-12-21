@@ -1,11 +1,11 @@
 <script lang="ts">
 	import type { PublicLaunchProductPostGroupCommunityBindingViewModel } from '$lib/area-public/PublicLaunchProductBySlugPage.presenter.svelte';
-	import type { LaunchShowcaseProductPageVm } from '$lib/launch-showcase/launch-showcase.types';
+	import type { LaunchShowcaseProductPageViewModel } from '$lib/launch-showcase/launch-showcase.types';
 
 	import LaunchShowcasePublicProductPostGroupCard from '$lib/ui/components/launch-showcase/LaunchShowcasePublicProductPostGroupCard.svelte';
 
 	type Props = {
-		postGroups: LaunchShowcaseProductPageVm['postGroups'];
+		postGroups: LaunchShowcaseProductPageViewModel['postGroups'];
 		postGroupCommunityById: Record<string, PublicLaunchProductPostGroupCommunityBindingViewModel>;
 		showPostGroupCommunity: boolean;
 	};

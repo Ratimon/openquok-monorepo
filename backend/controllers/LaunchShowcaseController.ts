@@ -19,6 +19,10 @@ import {
     launchShowcasePreviewShareTokenParamSchema,
     launchShowcaseUpsertEntryBodySchema,
     launchShowcaseImportPostBodySchema,
+    launchShowcaseProductReviewIdParamSchema,
+    launchShowcaseProductReviewReplyBodySchema,
+    launchShowcaseProductReviewReportBodySchema,
+    launchShowcaseUpsertProductReviewBodySchema,
 } from "../data/schemas/launchShowcaseSchemas";
 import type { AuthenticatedRequest } from "../guards";
 import type { LaunchShowcaseCommunityService } from "../services/LaunchShowcaseCommunityService";
@@ -27,6 +31,7 @@ import type { LaunchShowcaseService } from "../services/LaunchShowcaseService";
 import type { LaunchShowcaseBillingService } from "../services/LaunchShowcaseBillingService";
 import type { LaunchShowcaseWorkspaceService } from "../services/LaunchShowcaseWorkspaceService";
 import type { LaunchShowcaseClaimsService } from "../services/LaunchShowcaseClaimsService";
+import type { LaunchShowcaseProductReviewsService } from "../services/LaunchShowcaseProductReviewsService";
 import type { IntegrationConnectionService } from "../services/IntegrationConnectionService";
 import { OrganizationForbiddenError } from "../errors/OrganizationError";
 import { UserAuthorizationError, UserValidationError } from "../errors/UserError";
@@ -44,7 +49,8 @@ export class LaunchShowcaseController {
         private readonly integrationConnectionService: IntegrationConnectionService,
         private readonly launchShowcaseBillingService: LaunchShowcaseBillingService,
         private readonly launchShowcaseWorkspaceService: LaunchShowcaseWorkspaceService,
-        private readonly launchShowcaseClaimsService: LaunchShowcaseClaimsService
+        private readonly launchShowcaseClaimsService: LaunchShowcaseClaimsService,
+        private readonly launchShowcaseProductReviewsService: LaunchShowcaseProductReviewsService
     ) {}
 
     listProducts = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
@@ -813,6 +819,111 @@ export class LaunchShowcaseController {
                 userId: authReq.user.id,
                 noteId: params.data.noteId,
                 rating: body.data.rating,
+            });
+            res.status(200).json({ success: true });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    listProductReviews = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            const params = launchShowcaseSlugParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid slug" });
+                return;
+            }
+            const data = await this.launchShowcaseProductReviewsService.listForProductSlug({
+                slug: params.data.slug,
+                viewerUserId: authReq.user?.id ?? null,
+            });
+            res.status(200).json({ success: true, data });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    upsertProductReview = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const params = launchShowcaseSlugParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid slug" });
+                return;
+            }
+            const body = launchShowcaseUpsertProductReviewBodySchema.safeParse(req.body);
+            if (!body.success) {
+                res.status(400).json({
+                    success: false,
+                    message: body.error.issues.map((i) => i.message).join(" "),
+                });
+                return;
+            }
+            const reviewText = body.data.body?.trim();
+            const review = await this.launchShowcaseProductReviewsService.upsertReview({
+                slug: params.data.slug,
+                userId: authReq.user.id,
+                rating: body.data.rating,
+                body: reviewText && reviewText.length > 0 ? reviewText : null,
+            });
+            res.status(200).json({ success: true, data: review });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    replyToProductReview = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const params = launchShowcaseProductReviewIdParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid review id" });
+                return;
+            }
+            const body = launchShowcaseProductReviewReplyBodySchema.safeParse(req.body);
+            if (!body.success) {
+                res.status(400).json({
+                    success: false,
+                    message: body.error.issues.map((i) => i.message).join(" "),
+                });
+                return;
+            }
+            const reply = await this.launchShowcaseProductReviewsService.upsertMakerReply({
+                reviewId: params.data.reviewId,
+                userId: authReq.user.id,
+                body: body.data.body,
+            });
+            res.status(200).json({ success: true, data: reply });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    reportProductReview = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const params = launchShowcaseProductReviewIdParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid review id" });
+                return;
+            }
+            const body = launchShowcaseProductReviewReportBodySchema.safeParse(req.body ?? {});
+            if (!body.success) {
+                res.status(400).json({
+                    success: false,
+                    message: body.error.issues.map((i) => i.message).join(" "),
+                });
+                return;
+            }
+            const reasonText = body.data.reason?.trim();
+            await this.launchShowcaseProductReviewsService.reportReview({
+                reviewId: params.data.reviewId,
+                userId: authReq.user.id,
+                reason: reasonText && reasonText.length > 0 ? reasonText : null,
             });
             res.status(200).json({ success: true });
         } catch (error) {

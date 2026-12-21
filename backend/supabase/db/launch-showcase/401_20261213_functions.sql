@@ -3,7 +3,7 @@
 -- MODULE DATE: 20261213
 -- MODULE SCOPE: Functions
 -- ---------------------------
--- updated_at trigger helper and table triggers (chart RPC lives in 402_functions_chart).
+-- updated_at trigger helper and table triggers (chart RPC in 402; catalog in 403; dev in 404–405).
 
 BEGIN;
 
@@ -51,6 +51,21 @@ CREATE TRIGGER update_launch_showcase_posts_updated_at
 DROP TRIGGER IF EXISTS update_launch_showcase_notes_updated_at ON public.launch_showcase_notes;
 CREATE TRIGGER update_launch_showcase_notes_updated_at
     BEFORE UPDATE ON public.launch_showcase_notes
+    FOR EACH ROW
+    EXECUTE FUNCTION public.update_launch_showcase_updated_at_column();
+
+-- Product reviews (tables in 102_tables)
+DROP TRIGGER IF EXISTS update_launch_showcase_product_reviews_updated_at
+    ON public.launch_showcase_product_reviews;
+CREATE TRIGGER update_launch_showcase_product_reviews_updated_at
+    BEFORE UPDATE ON public.launch_showcase_product_reviews
+    FOR EACH ROW
+    EXECUTE FUNCTION public.update_launch_showcase_updated_at_column();
+
+DROP TRIGGER IF EXISTS update_launch_showcase_product_review_replies_updated_at
+    ON public.launch_showcase_product_review_replies;
+CREATE TRIGGER update_launch_showcase_product_review_replies_updated_at
+    BEFORE UPDATE ON public.launch_showcase_product_review_replies
     FOR EACH ROW
     EXECUTE FUNCTION public.update_launch_showcase_updated_at_column();
 

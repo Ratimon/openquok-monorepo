@@ -1,5 +1,5 @@
 import type { LaunchShowcaseOwnerPresenter } from '$lib/launch-showcase/LaunchShowcaseOwner.presenter.svelte';
-import type { LaunchShowcaseWorkspaceEntryVm } from '$lib/launch-showcase/launch-showcase.types';
+import type { LaunchShowcaseWorkspaceEntryViewModel } from '$lib/launch-showcase/launch-showcase.types';
 import type { WorkspaceSettingsPresenter } from '$lib/settings/WorkspaceSettings.presenter.svelte';
 
 /**
@@ -16,7 +16,7 @@ export class ProtectedAccountProductsPagePresenter {
 		return this.workspaceSettingsPresenter.currentWorkspaceId;
 	}
 
-	get entriesVm(): LaunchShowcaseWorkspaceEntryVm[] {
+	get entriesVm(): LaunchShowcaseWorkspaceEntryViewModel[] {
 		return this.launchShowcaseOwnerPresenter.entries;
 	}
 

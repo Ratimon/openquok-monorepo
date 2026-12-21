@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { LaunchShowcaseProductCatalogItemVm } from '$lib/launch-showcase/launch-showcase.types';
+	import type { LaunchShowcaseProductCatalogItemViewModel } from '$lib/launch-showcase/launch-showcase.types';
 	import { buildLiveProductHref } from '$lib/launch-showcase/utils/buildLaunchShowcaseProductHref';
 	import { slugifyLaunchProductTag } from '$lib/launch-showcase/utils/slugifyLaunchProductTag';
 	import { getRootPathPublicProductsTag } from '$lib/area-public/constants/getRootPathPublicProducts';
@@ -10,7 +10,7 @@
 	import InternalLink from '$lib/ui/links/InternalLink.svelte';
 
 	type Props = {
-		product: LaunchShowcaseProductCatalogItemVm;
+		product: LaunchShowcaseProductCatalogItemViewModel;
 		class?: string;
 	};
 

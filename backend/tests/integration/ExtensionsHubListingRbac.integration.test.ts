@@ -38,9 +38,10 @@ function tagCreateBody() {
 }
 
 /**
- * Listing RBAC integration tests. Requires user_roles, listings, listing_categories, listing_tags.
+ * Extensions Hub catalog listing RBAC (/api/v1/listings — not launch showcase products).
+ * Requires user_roles, listings, listing_categories, listing_tags.
  */
-describe("Listing RBAC", () => {
+describe("Extensions Hub listing RBAC", () => {
     const supabaseConfig = config.supabase as {
         supabaseUrl: string;
         supabaseSecretKey?: string;

@@ -8,8 +8,8 @@
 	import type { IntegrationCatalogItemProgrammerModel } from '$lib/integrations/Integrations.repository.svelte';
 	import type { ConnectedIntegrationProgrammerModel } from '$lib/integrations/Integrations.repository.svelte';
 	import type {
-		LaunchShowcaseChartRowVm,
-		LaunchShowcaseWorkspaceEntryVm
+		LaunchShowcaseChartRowViewModel,
+		LaunchShowcaseWorkspaceEntryViewModel
 	} from '$lib/launch-showcase/launch-showcase.types';
 	import type { ShowcasePostPlatform } from '$lib/launch-showcase/utils/parseSocialPostUrl';
 
@@ -90,10 +90,10 @@
 	let selectedIntegrationId = $state('');
 
 	let profilesLoading = $state(true);
-	let workspaceEntries = $state<LaunchShowcaseWorkspaceEntryVm[]>([]);
+	let workspaceEntries = $state<LaunchShowcaseWorkspaceEntryViewModel[]>([]);
 	let profileSourceMode = $state<ProfileSourceMode>(null);
 	let selectedProfileId = $state('');
-	let listingBlocked = $state<{ slug: string; status: LaunchShowcaseWorkspaceEntryVm['status'] } | null>(
+	let listingBlocked = $state<{ slug: string; status: LaunchShowcaseWorkspaceEntryViewModel['status'] } | null>(
 		null
 	);
 	let bootstrapOrgId = $state<string | null>(null);
@@ -112,10 +112,10 @@
 	let submitProgressTimer: ReturnType<typeof setInterval> | null = null;
 	let communityChartLoading = $state(false);
 	let communitySort = $state<SubmitCommunityChartSort>('top');
-	let communityTopRows = $state<LaunchShowcaseChartRowVm[]>([]);
+	let communityTopRows = $state<LaunchShowcaseChartRowViewModel[]>([]);
 	let communityBrowseOpen = $state(false);
 	let communityBrowseLoading = $state(false);
-	let communityBrowseRows = $state<LaunchShowcaseChartRowVm[]>([]);
+	let communityBrowseRows = $state<LaunchShowcaseChartRowViewModel[]>([]);
 	let communityBrowseTotal = $state(0);
 	let communityBrowseSort = $state<SubmitCommunityChartSort>('top');
 
@@ -222,7 +222,7 @@
 
 	const submitNewReturnTo = $derived(route('submit/new'));
 
-	function entryForProfile(profileId: string): LaunchShowcaseWorkspaceEntryVm | undefined {
+	function entryForProfile(profileId: string): LaunchShowcaseWorkspaceEntryViewModel | undefined {
 		return workspaceEntries.find((entry) => entry.productProfileId === profileId);
 	}
 
@@ -238,7 +238,7 @@
 			.filter(
 				(row): row is {
 					profile: (typeof mainProfiles)[number];
-					entry: LaunchShowcaseWorkspaceEntryVm;
+					entry: LaunchShowcaseWorkspaceEntryViewModel;
 				} => Boolean(row.entry) && !isMainProfileEligibleForNewLaunch(row.entry)
 			)
 	);

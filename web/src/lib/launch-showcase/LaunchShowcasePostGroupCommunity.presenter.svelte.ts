@@ -1,6 +1,9 @@
 import type { LaunchShowcaseCommunityPresenter } from '$lib/launch-showcase/LaunchShowcaseCommunity.presenter.svelte';
 import type { LaunchShowcaseRepository } from '$lib/launch-showcase/LaunchShowcase.repository';
-import type { LaunchShowcaseNoteVm, LaunchShowcaseNoteRatingVm } from '$lib/launch-showcase/launch-showcase.types';
+import type {
+	LaunchShowcaseNoteRating,
+	LaunchShowcaseNoteViewModel
+} from '$lib/launch-showcase/LaunchShowcaseCommunity.presenter.svelte';
 import {
 	launchShowcaseViewerCanRateNote,
 	splitCommunityNotesHeroAndFeed,
@@ -25,9 +28,9 @@ function communityContextKey(ctx: LaunchShowcasePostGroupCommunityContext): stri
 }
 
 export type LaunchShowcasePostGroupCommunityHandlers = {
-	canRateNote: (note: LaunchShowcaseNoteVm) => boolean;
-	isNoteOwnerForCard: (note: LaunchShowcaseNoteVm) => boolean;
-	onRate: (note: LaunchShowcaseNoteVm, rating: LaunchShowcaseNoteRatingVm) => void;
+	canRateNote: (note: LaunchShowcaseNoteViewModel) => boolean;
+	isNoteOwnerForCard: (note: LaunchShowcaseNoteViewModel) => boolean;
+	onRate: (note: LaunchShowcaseNoteViewModel, rating: LaunchShowcaseNoteRating) => void;
 	onRefreshNotes: () => void;
 	onComposerAuthRequired: () => void;
 	onComposerSignInPrompt: () => void;
@@ -44,9 +47,9 @@ export type LaunchShowcasePostGroupCommunityPanelViewModel = {
 	showComposer: boolean;
 	signInHref: string;
 	notesEmpty: boolean;
-	hero: LaunchShowcaseNoteVm | null;
+	hero: LaunchShowcaseNoteViewModel | null;
 	heroKind: LaunchShowcaseCommunityNoteHeroKind;
-	feed: LaunchShowcaseNoteVm[];
+	feed: LaunchShowcaseNoteViewModel[];
 	showOwnNoteRatingHint: boolean;
 	showSignInDialog: boolean;
 	signInDialogTitle: string;
@@ -60,7 +63,7 @@ export type LaunchShowcasePostGroupCommunityPanelViewModel = {
 export type LaunchShowcasePostGroupCommunityContext = {
 	postGroupId: string;
 	listingOrganizationId: string;
-	initialNotes: LaunchShowcaseNoteVm[];
+	initialNotes: LaunchShowcaseNoteViewModel[];
 	isLoggedIn: boolean;
 	workspaceOrganizationId: string | null;
 	viewerOwnsListing: boolean;
@@ -70,7 +73,7 @@ export type LaunchShowcasePostGroupCommunityContext = {
 };
 
 export class LaunchShowcasePostGroupCommunityPresenter {
-	notes = $state<LaunchShowcaseNoteVm[]>([]);
+	notes = $state<LaunchShowcaseNoteViewModel[]>([]);
 	ratingBusyNoteId = $state<string | null>(null);
 	showSignInDialog = $state(false);
 	signInDialogTitle = $state('Sign in to continue');
@@ -134,7 +137,7 @@ export class LaunchShowcasePostGroupCommunityPresenter {
 		};
 	}
 
-	canRateNote(note: LaunchShowcaseNoteVm): boolean {
+	canRateNote(note: LaunchShowcaseNoteViewModel): boolean {
 		if (this.ratingBusyNoteId === note.id) return false;
 		return launchShowcaseViewerCanRateNote(note, this.rateNoteContext);
 	}
@@ -205,7 +208,7 @@ export class LaunchShowcasePostGroupCommunityPresenter {
 		this.showSignInDialog = open;
 	}
 
-	isNoteOwnerForCard(note: LaunchShowcaseNoteVm): boolean {
+	isNoteOwnerForCard(note: LaunchShowcaseNoteViewModel): boolean {
 		return !this.canRateNote(note) && note.authorUserId === this.context?.viewerUserId;
 	}
 
@@ -216,8 +219,8 @@ export class LaunchShowcasePostGroupCommunityPresenter {
 	}
 
 	async rateNote(
-		note: LaunchShowcaseNoteVm,
-		rating: LaunchShowcaseNoteRatingVm
+		note: LaunchShowcaseNoteViewModel,
+		rating: LaunchShowcaseNoteRating
 	): Promise<void> {
 		const ctx = this.context;
 		if (!ctx || !this.canRateNote(note)) return;

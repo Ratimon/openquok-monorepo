@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import type { LaunchShowcaseWorkspaceEntryVm } from '$lib/launch-showcase/launch-showcase.types';
+import type { LaunchShowcaseWorkspaceEntryViewModel } from '$lib/launch-showcase/launch-showcase.types';
 
 import { isMainProfileEligibleForNewLaunch } from '$lib/launch-showcase/utils/isMainProfileEligibleForNewLaunch';
 
-function entry(status: LaunchShowcaseWorkspaceEntryVm['status']): LaunchShowcaseWorkspaceEntryVm {
+function entry(status: LaunchShowcaseWorkspaceEntryViewModel['status']): LaunchShowcaseWorkspaceEntryViewModel {
 	return {
 		id: 'entry-1',
 		slug: 'acme',

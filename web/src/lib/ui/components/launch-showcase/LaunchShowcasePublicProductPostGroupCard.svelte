@@ -1,6 +1,8 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
+
 	import type { PublicLaunchProductPostGroupCommunityBindingViewModel } from '$lib/area-public/PublicLaunchProductBySlugPage.presenter.svelte';
-	import type { LaunchShowcaseProductPageVm } from '$lib/launch-showcase/launch-showcase.types';
+	import type { LaunchShowcaseProductPageViewModel } from '$lib/launch-showcase/launch-showcase.types';
 
 	import { icons } from '$data/icons';
 
@@ -11,7 +13,7 @@
 	import * as Collapsible from '$lib/ui/collapsible/index.js';
 	import { cn } from '$lib/ui/helpers/common';
 
-	type PostGroup = LaunchShowcaseProductPageVm['postGroups'][number];
+	type PostGroup = LaunchShowcaseProductPageViewModel['postGroups'][number];
 
 	type Props = {
 		group: PostGroup;
@@ -27,7 +29,7 @@
 		showPostGroupCommunity
 	}: Props = $props();
 
-	let postsOpen = $state(defaultOpen);
+	let postsOpen = $state(untrack(() => defaultOpen));
 
 	const publishedLabel = $derived(
 		group.publishedAt

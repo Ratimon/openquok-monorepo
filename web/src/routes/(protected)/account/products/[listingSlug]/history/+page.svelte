@@ -3,7 +3,7 @@
 
 	import { launchShowcaseRepository } from '$lib/launch-showcase/index';
 	import { launchShowcaseOwnerPresenter } from '$lib/launch-showcase/index';
-	import type { LaunchShowcaseProductPageVm } from '$lib/launch-showcase/launch-showcase.types';
+	import type { LaunchShowcaseProductPageViewModel } from '$lib/launch-showcase/launch-showcase.types';
 	import ExternalLink from '$lib/ui/links/ExternalLink.svelte';
 	import { workspaceSettingsPresenter } from '$lib/settings';
 
@@ -11,7 +11,7 @@
 	const overview = $derived(launchShowcaseOwnerPresenter.overview);
 	const listingSlug = $derived(overview?.entry.slug ?? '');
 
-	let productVm = $state<LaunchShowcaseProductPageVm | null>(null);
+	let productVm = $state<LaunchShowcaseProductPageViewModel | null>(null);
 	let loading = $state(false);
 
 	async function loadHistory() {

@@ -8,9 +8,9 @@
 		getRootPathPublicProductsTag
 	} from '$lib/area-public/constants/getRootPathPublicProducts';
 	import type {
-		LaunchProductsHubCategorySidebarVm,
+		LaunchProductsHubCategorySidebarViewModel,
 		LaunchProductsHubFilters,
-		LaunchShowcaseProductTagVm
+		LaunchShowcaseProductTagViewModel
 	} from '$lib/launch-showcase/launch-showcase.types';
 	import { LAUNCH_PRODUCTS_HUB_SORT_OPTIONS } from '$lib/launch-showcase/constants/launchProductsHubSortOptions';
 	import { buildLaunchProductsHubNavigationUrl } from '$lib/launch-showcase/utils/hub/buildLaunchProductsHubNavigationUrl';
@@ -23,8 +23,8 @@
 
 	type Props = {
 		filtersVm: LaunchProductsHubFilters;
-		categoriesVm: LaunchProductsHubCategorySidebarVm[];
-		tagsVm: LaunchShowcaseProductTagVm[];
+		categoriesVm: LaunchProductsHubCategorySidebarViewModel[];
+		tagsVm: LaunchShowcaseProductTagViewModel[];
 		totalApprovedCount: number;
 		class?: string;
 	};
@@ -122,7 +122,7 @@
 						class={navRowClass(allProductsActive)}
 						aria-current={allProductsActive ? 'page' : undefined}
 					>
-						<span>All products</span>
+						<span>{PUBLIC_LAUNCH_PRODUCTS_HUB.subtitle}</span>
 						<span class="tabular-nums opacity-90">{totalApprovedCount.toLocaleString()}</span>
 					</a>
 				</li>

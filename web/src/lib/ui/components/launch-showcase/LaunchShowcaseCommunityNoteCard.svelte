@@ -1,12 +1,12 @@
 <script lang="ts">
-	import type { LaunchShowcaseNoteVm } from '$lib/launch-showcase/launch-showcase.types';
+	import type { LaunchShowcaseNoteViewModel } from '$lib/launch-showcase/launch-showcase.types';
 
 	import Button from '$lib/ui/buttons/Button.svelte';
 
 	type SpotlightKind = 'top' | 'latest' | 'default';
 
 	type Props = {
-		note: LaunchShowcaseNoteVm;
+		note: LaunchShowcaseNoteViewModel;
 		spotlightKind?: SpotlightKind;
 		showRatingActions?: boolean;
 		isOwner?: boolean;

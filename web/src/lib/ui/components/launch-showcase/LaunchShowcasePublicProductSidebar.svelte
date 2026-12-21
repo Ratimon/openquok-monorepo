@@ -3,7 +3,7 @@
 
 	import type { PublicLaunchProductPostGroupCommunityBindingViewModel } from '$lib/area-public/PublicLaunchProductBySlugPage.presenter.svelte';
 	import { launchShowcaseCommunityPresenter } from '$lib/launch-showcase/index';
-	import type { LaunchShowcaseProductPageVm } from '$lib/launch-showcase/launch-showcase.types';
+	import type { LaunchShowcaseProductPageViewModel } from '$lib/launch-showcase/launch-showcase.types';
 	import { withAuthRedirectQuery } from '$lib/posts/utils/buildGuestComposerAuthHrefs';
 	import { getRootPathSignin } from '$lib/user-auth/constants/getRootpathUserAuth';
 	import { absoluteUrl, route } from '$lib/utils/path';
@@ -18,7 +18,7 @@
 	import { cn } from '$lib/ui/helpers/common';
 
 	type Props = {
-		productVm: LaunchShowcaseProductPageVm;
+		productVm: LaunchShowcaseProductPageViewModel;
 		isLoggedIn: boolean;
 		showPostGroupCommunity: boolean;
 		sidebarCommunityBinding: PublicLaunchProductPostGroupCommunityBindingViewModel | null;

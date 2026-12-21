@@ -84,11 +84,13 @@
 {#if productVm}
 	<LaunchShowcasePublicProductPage
 		{productVm}
+		productReviewsVm={data.productReviewsVm ?? null}
 		submitHref={pagePresenter.submitHref}
 		showInternalBadges={pagePresenter.showInternalBadgesFor(productVm)}
 		showPostGroupCommunity={productVm.status === 'approved'}
 		{isLoggedIn}
 		{postGroupCommunityById}
+		signInReturnPath={page.url.pathname + page.url.search}
 	/>
 {:else if loadingPreview}
 	<div class="flex min-h-[50vh] items-center justify-center bg-base-100">

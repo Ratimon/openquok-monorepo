@@ -16,7 +16,7 @@ DECLARE
     v_group_id uuid;
     v_note_id uuid;
     v_body text :=
-        'Local dev seed note from the chart-demo publisher account. Primary dev users can rate this on /products/openquok-chart-demo after posting their own note for the submit gate.';
+        'Local dev seed note from the test member account. The primary dev (listing owner) can rate this on /products/openquok-chart-demo after posting their own note for the submit gate.';
 BEGIN
     IF NOT public.launch_showcase_dev_chart_demo_seed_enabled() THEN
         RETURN NULL;
@@ -77,7 +77,7 @@ END;
 $fn$;
 
 COMMENT ON FUNCTION public.launch_showcase_ensure_dev_chart_demo_peer_note(uuid) IS
-    'Idempotently seeds a community note on /products/openquok-chart-demo OpenQuok launch video post from chart-demo@openquok.local so dev@openquok.local can rate it for the submit gate.';
+    'Idempotently seeds a community note on /products/openquok-chart-demo for local submit-gate smoke tests (author is p_author_user_id; bootstrap uses member@openquok.local so the listing owner dev can rate a peer note).';
 
 REVOKE ALL ON FUNCTION public.launch_showcase_ensure_dev_chart_demo_peer_note(uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.launch_showcase_ensure_dev_chart_demo_peer_note(uuid) TO service_role;

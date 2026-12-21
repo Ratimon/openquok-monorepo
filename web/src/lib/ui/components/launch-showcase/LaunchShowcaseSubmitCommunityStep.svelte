@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type {
-		LaunchShowcaseChartRowVm,
-		LaunchShowcaseSubmitGateVm
+		LaunchShowcaseChartRowViewModel,
+		LaunchShowcaseSubmitGateViewModel
 	} from '$lib/launch-showcase/launch-showcase.types';
 	import type { SubmitCommunityChartSort } from '$lib/launch-showcase/utils/rankSubmitCommunityChartRows';
 
@@ -28,11 +28,11 @@
 	type Props = {
 		workspaceId: string | null;
 		loading: boolean;
-		chartRows: LaunchShowcaseChartRowVm[];
+		chartRows: LaunchShowcaseChartRowViewModel[];
 		sort: SubmitCommunityChartSort;
 		onSortChange: (sort: SubmitCommunityChartSort) => void;
 		onOpenBrowse: () => void;
-		submitGate: LaunchShowcaseSubmitGateVm | null;
+		submitGate: LaunchShowcaseSubmitGateViewModel | null;
 		onRefreshGate: () => Promise<void>;
 	};
 

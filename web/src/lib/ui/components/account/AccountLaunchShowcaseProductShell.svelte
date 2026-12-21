@@ -8,7 +8,7 @@
 	import { getRootPathAccount, getRootPathProducts } from '$lib/area-protected';
 	import type {
 		LaunchShowcaseEntryStatus,
-		LaunchShowcaseWorkspaceEntryVm
+		LaunchShowcaseWorkspaceEntryViewModel
 	} from '$lib/launch-showcase/launch-showcase.types';
 	import {
 		buildLiveProductHref,
@@ -31,7 +31,7 @@
 	type Props = {
 		listingSlug: string;
 		productName: string;
-		entries: LaunchShowcaseWorkspaceEntryVm[];
+		entries: LaunchShowcaseWorkspaceEntryViewModel[];
 		organizationId: string;
 		entryId: string | undefined;
 		entryStatus: LaunchShowcaseEntryStatus | undefined;
@@ -81,7 +81,7 @@
 		return url(segment ? `${base}/${segment}` : base);
 	}
 
-	function switchToEntry(entry: LaunchShowcaseWorkspaceEntryVm) {
+	function switchToEntry(entry: LaunchShowcaseWorkspaceEntryViewModel) {
 		const segment = nav.find((item) => item.id === activeSection)?.segment ?? '';
 		switchOpen = false;
 		void goto(sectionHref(entry.slug, segment));

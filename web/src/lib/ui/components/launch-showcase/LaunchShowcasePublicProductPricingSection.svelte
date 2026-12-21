@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { LaunchShowcaseProductPublicProfileVm } from '$lib/launch-showcase/launch-showcase.types';
+	import type { LaunchShowcaseProductPublicProfileViewModel } from '$lib/launch-showcase/launch-showcase.types';
 	import {
 		formatLaunchProductPlanPrice,
 		resolveLaunchProductPricingSummary
@@ -9,7 +9,7 @@
 
 	type Props = {
 		productName: string;
-		profile: LaunchShowcaseProductPublicProfileVm;
+		profile: LaunchShowcaseProductPublicProfileViewModel;
 	};
 
 	let { productName, profile }: Props = $props();

@@ -58,6 +58,12 @@ CREATE INDEX IF NOT EXISTS idx_launch_showcase_claims_unclaimed
     ON public.launch_showcase_claims (created_at DESC)
     WHERE claimed_at IS NULL;
 
+CREATE INDEX IF NOT EXISTS idx_launch_showcase_product_reviews_entry_created
+    ON public.launch_showcase_product_reviews (entry_id, created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_launch_showcase_product_review_reports_review
+    ON public.launch_showcase_product_review_reports (review_id);
+
 -- ---------------------------
 -- END OF FILE
 -- ---------------------------

@@ -1,10 +1,90 @@
 import type { LaunchShowcaseRepository } from '$lib/launch-showcase/LaunchShowcase.repository';
 import type {
-	LaunchShowcaseImportPostResultVm,
-	LaunchShowcaseOwnerOverviewVm,
-	LaunchShowcaseWorkspaceEntryVm,
-	LaunchShowcaseWorkspaceSettingsVm
+	LaunchShowcaseEntryStatus,
+	LaunchShowcasePlatformFilter,
+	LaunchShowcaseSku
 } from '$lib/launch-showcase/launch-showcase.types';
+
+export type LaunchShowcaseWorkspaceEntryViewModel = {
+	id: string;
+	slug: string;
+	status: LaunchShowcaseEntryStatus;
+	launchSku: LaunchShowcaseSku;
+	productProfileId: string;
+	productName: string | null;
+	approvedAt: string | null;
+};
+
+export type LaunchShowcaseImportPostResultViewModel = {
+	showcasePostId: string;
+	postGroupId: string;
+};
+
+export type LaunchShowcaseWorkspaceSettingsViewModel = {
+	defaultImportProductProfileId: string | null;
+	creditBalance: number;
+	bundledLaunchSku: 'standard' | 'premium' | null;
+	bundledLaunchGrantConsumed: boolean;
+	primaryListingSlug: string | null;
+	primaryLaunchSku: LaunchShowcaseSku | null;
+	chartSlotsUsed: number;
+	chartSlotsCap: number;
+	websiteDofollow: boolean;
+	nextQualifyingNoteBy: string | null;
+};
+
+export type LaunchShowcaseEntryPreviewShareStatusViewModel = {
+	enabled: boolean;
+	previewPath: string | null;
+};
+
+export type LaunchShowcaseEntryPreviewShareRotateResultViewModel =
+	LaunchShowcaseEntryPreviewShareStatusViewModel & {
+		token: string;
+		rotatedAt: string;
+	};
+
+export type LaunchShowcaseOwnerOverviewViewModel = {
+	entry: {
+		id: string;
+		slug: string;
+		status: LaunchShowcaseEntryStatus;
+		launchSku: LaunchShowcaseSku;
+		productProfileId: string;
+		productName: string | null;
+		approvedAt: string | null;
+		websiteFollow: boolean;
+	};
+	chartSlotsUsed: number;
+	chartSlotsCap: number;
+	totalPostGroups: number;
+	changelog: string | null;
+};
+
+export type LaunchShowcaseCreatorTopPostViewModel = {
+	id: string;
+	listingSlug: string;
+	productName: string;
+	platform: LaunchShowcasePlatformFilter;
+	title: string | null;
+	caption: string | null;
+	postUrl: string;
+	viewCount: number;
+	publishedAt: string;
+	onChart: boolean;
+	websiteFollow: boolean;
+};
+
+export type LaunchShowcaseCreatorHelpfulNoteViewModel = {
+	id: string;
+	body: string;
+	createdAt: string;
+	score: number;
+	ratingCount: number;
+	listingSlug: string;
+	productName: string;
+	postTitle: string | null;
+};
 import { messageFromApiError } from '$lib/core/HttpGateway';
 import { toast } from '$lib/ui/sonner';
 
@@ -44,9 +124,9 @@ function clearPreviewUrlSession(entryId: string): void {
 
 export class LaunchShowcaseOwnerPresenter {
 	loading = $state(false);
-	entries = $state<LaunchShowcaseWorkspaceEntryVm[]>([]);
-	overview = $state<LaunchShowcaseOwnerOverviewVm | null>(null);
-	workspaceSettings = $state<LaunchShowcaseWorkspaceSettingsVm | null>(null);
+	entries = $state<LaunchShowcaseWorkspaceEntryViewModel[]>([]);
+	overview = $state<LaunchShowcaseOwnerOverviewViewModel | null>(null);
+	workspaceSettings = $state<LaunchShowcaseWorkspaceSettingsViewModel | null>(null);
 
 	previewShareLoading = $state(false);
 	previewShareBusy = $state(false);
@@ -175,7 +255,7 @@ export class LaunchShowcaseOwnerPresenter {
 		postUrl: string;
 		integrationId: string;
 	}): Promise<
-		| { ok: true; result: LaunchShowcaseImportPostResultVm }
+		| { ok: true; result: LaunchShowcaseImportPostResultViewModel }
 		| { ok: false; message: string }
 	> {
 		this.importingPost = true;

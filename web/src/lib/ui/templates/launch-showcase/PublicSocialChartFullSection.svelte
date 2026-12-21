@@ -2,7 +2,7 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 
-	import type { LaunchShowcaseChartRowVm, SocialChartHubFilters } from '$lib/launch-showcase/launch-showcase.types';
+	import type { LaunchShowcaseChartRowViewModel, SocialChartHubFilters } from '$lib/launch-showcase/launch-showcase.types';
 	import { buildSocialChartFiltersUrl } from '$lib/launch-showcase/utils/buildSocialChartHubUrl';
 	import { getRootPathPublicCharts } from '$lib/area-public/constants/getRootPathPublicCharts';
 	import {
@@ -25,7 +25,7 @@
 	import { workspaceSettingsPresenter } from '$lib/settings';
 
 	type Props = {
-		rows: LaunchShowcaseChartRowVm[];
+		rows: LaunchShowcaseChartRowViewModel[];
 		filters: SocialChartHubFilters;
 		isLoggedIn?: boolean;
 	};

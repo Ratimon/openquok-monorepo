@@ -1,16 +1,16 @@
 import { SOCIAL_CHART_PLATFORM_OPTIONS } from '$lib/launch-showcase/constants/socialChartPlatforms';
 import type {
-	LaunchShowcaseChartPostVm,
+	LaunchShowcaseChartPostViewModel,
 	LaunchShowcasePlatformFilter
 } from '$lib/launch-showcase/launch-showcase.types';
 
 export type LaunchShowcaseLeadPostPreviewSource = {
-	leadPost: LaunchShowcaseChartPostVm | null;
+	leadPost: LaunchShowcaseChartPostViewModel | null;
 	businessName: string;
 	listingSlug: string;
 };
 
-export type LaunchShowcaseLeadPostPreviewVm = {
+export type LaunchShowcaseLeadPostPreviewViewModel = {
 	titleText: string;
 	captionText: string;
 	platformLabel: string | null;
@@ -25,7 +25,7 @@ export function resolveLaunchShowcaseLeadPostPlatformLabel(
 
 export function buildLaunchShowcaseLeadPostPreview(
 	source: LaunchShowcaseLeadPostPreviewSource
-): LaunchShowcaseLeadPostPreviewVm {
+): LaunchShowcaseLeadPostPreviewViewModel {
 	const titleText =
 		source.leadPost?.title?.trim() || source.businessName || source.listingSlug;
 	const captionText = source.leadPost?.caption?.trim() ?? '';

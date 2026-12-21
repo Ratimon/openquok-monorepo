@@ -21,6 +21,10 @@ import {
     launchShowcasePreviewShareTokenParamSchema,
     launchShowcaseUpsertEntryBodySchema,
     launchShowcaseImportPostBodySchema,
+    launchShowcaseProductReviewIdParamSchema,
+    launchShowcaseProductReviewReplyBodySchema,
+    launchShowcaseProductReviewReportBodySchema,
+    launchShowcaseUpsertProductReviewBodySchema,
 } from "../data/schemas/launchShowcaseSchemas";
 import { z } from "zod";
 
@@ -62,6 +66,23 @@ launchShowcaseRouter.get(
     optionalAuth,
     validateRequest({ params: launchShowcaseSlugParamSchema }),
     launchShowcaseController.getProductBySlug
+);
+
+launchShowcaseRouter.get(
+    "/products/:slug/reviews",
+    optionalAuth,
+    validateRequest({ params: launchShowcaseSlugParamSchema }),
+    launchShowcaseController.listProductReviews
+);
+
+launchShowcaseRouter.put(
+    "/products/:slug/reviews",
+    auth,
+    validateRequest({
+        params: launchShowcaseSlugParamSchema,
+        body: launchShowcaseUpsertProductReviewBodySchema,
+    }),
+    launchShowcaseController.upsertProductReview
 );
 
 launchShowcaseRouter.get(
@@ -260,6 +281,26 @@ launchShowcaseRouter.post(
         body: launchShowcaseRateNoteBodySchema,
     }),
     launchShowcaseController.rateNote
+);
+
+launchShowcaseRouter.post(
+    "/product-reviews/:reviewId/reply",
+    auth,
+    validateRequest({
+        params: launchShowcaseProductReviewIdParamSchema,
+        body: launchShowcaseProductReviewReplyBodySchema,
+    }),
+    launchShowcaseController.replyToProductReview
+);
+
+launchShowcaseRouter.post(
+    "/product-reviews/:reviewId/report",
+    auth,
+    validateRequest({
+        params: launchShowcaseProductReviewIdParamSchema,
+        body: launchShowcaseProductReviewReportBodySchema,
+    }),
+    launchShowcaseController.reportProductReview
 );
 
 export { launchShowcaseRouter };

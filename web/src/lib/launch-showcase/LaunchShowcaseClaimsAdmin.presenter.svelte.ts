@@ -1,13 +1,40 @@
 import type { LaunchShowcaseRepository } from '$lib/launch-showcase/LaunchShowcase.repository';
-import type {
-	LaunchShowcaseAdminClaimRowVm,
-	LaunchShowcaseAdminCreateClaimFormValues
-} from '$lib/launch-showcase/launch-showcase.types';
+import type { LaunchShowcaseAdminCreateClaimFormValues } from '$lib/launch-showcase/launch-showcase.types';
 import { toast } from '$lib/ui/sonner';
+
+export type LaunchShowcaseAdminClaimRowViewModel = {
+	id: string;
+	recipientEmail: string;
+	businessName: string;
+	tagline: string | null;
+	logoUrl: string | null;
+	sourceUrl: string | null;
+	outreachSentAt: string | null;
+	claimedAt: string | null;
+	claimedByUserId: string | null;
+	createdAt: string;
+	expiresAt: string | null;
+	isExpired: boolean;
+};
+
+export type LaunchShowcaseAdminCreateClaimResultViewModel = {
+	claim: LaunchShowcaseAdminClaimRowViewModel;
+	outreachToken: string;
+};
+
+export type LaunchShowcasePublicClaimPageViewModel = {
+	claimId: string;
+	businessName: string;
+	tagline: string | null;
+	logoUrl: string | null;
+	sourceUrl: string | null;
+	alreadyClaimed: boolean;
+	isExpired: boolean;
+};
 
 export class LaunchShowcaseClaimsAdminPresenter {
 	loading = $state(false);
-	rows = $state<LaunchShowcaseAdminClaimRowVm[]>([]);
+	rows = $state<LaunchShowcaseAdminClaimRowViewModel[]>([]);
 	lastOutreachUrl = $state<string | null>(null);
 
 	constructor(private readonly launchShowcaseRepository: LaunchShowcaseRepository) {}

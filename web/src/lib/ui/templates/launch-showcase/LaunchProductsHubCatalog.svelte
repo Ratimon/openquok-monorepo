@@ -3,10 +3,10 @@
 	import { page } from '$app/state';
 
 	import type {
-		LaunchProductsHubCategorySidebarVm,
+		LaunchProductsHubCategorySidebarViewModel,
 		LaunchProductsHubFilters,
-		LaunchShowcaseProductCatalogItemVm,
-		LaunchShowcaseProductTagVm
+		LaunchShowcaseProductCatalogItemViewModel,
+		LaunchShowcaseProductTagViewModel
 	} from '$lib/launch-showcase/launch-showcase.types';
 	import { buildLaunchProductsHubNavigationUrl } from '$lib/launch-showcase/utils/hub/buildLaunchProductsHubNavigationUrl';
 	import { buildHubListUrl, HUB_LIST_PAGE_SIZE_OPTIONS } from '$lib/listings/utils/hubListPagination';
@@ -17,9 +17,9 @@
 	import Pagination from '$lib/ui/templates/Pagination.svelte';
 
 	type Props = {
-		productsVm: LaunchShowcaseProductCatalogItemVm[];
-		categoriesVm: LaunchProductsHubCategorySidebarVm[];
-		tagsVm: LaunchShowcaseProductTagVm[];
+		productsVm: LaunchShowcaseProductCatalogItemViewModel[];
+		categoriesVm: LaunchProductsHubCategorySidebarViewModel[];
+		tagsVm: LaunchShowcaseProductTagViewModel[];
 		totalApprovedCount: number;
 		filtersVm: LaunchProductsHubFilters;
 		listPage: number;

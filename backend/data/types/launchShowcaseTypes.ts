@@ -194,3 +194,31 @@ export type LaunchShowcasePublicProductTagRowRpc = {
     tag_slug: string;
     product_count: number;
 };
+
+export type LaunchShowcaseProductReviewRow = {
+    id: string;
+    entry_id: string;
+    author_user_id: string;
+    rating: number;
+    body: string | null;
+    is_hidden: boolean;
+    report_count: number;
+    created_at: string;
+    updated_at: string;
+};
+
+export type LaunchShowcaseProductReviewReplyRow = {
+    id: string;
+    review_id: string;
+    author_user_id: string;
+    body: string;
+    created_at: string;
+    updated_at: string;
+};
+
+export type LaunchShowcasePublicUserBriefRow = {
+    id: string;
+    username: string | null;
+    full_name: string | null;
+    avatar_url: string | null;
+};

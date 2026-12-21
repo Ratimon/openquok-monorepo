@@ -2,7 +2,7 @@ import { browser } from '$app/environment';
 import type { MetaTagsProps } from 'svelte-meta-tags';
 
 import type { ListingCreatorViewModel } from '$lib/listings/index';
-import type { LaunchShowcaseCreatorHelpfulNoteVm } from '$lib/launch-showcase/launch-showcase.types';
+import type { LaunchShowcaseCreatorHelpfulNoteViewModel } from '$lib/launch-showcase/launch-showcase.types';
 
 import type { PageLoad } from './$types';
 
@@ -22,7 +22,7 @@ export const load: PageLoad = async ({ parent, data }) => {
 			userSlug: string;
 			creator: ListingCreatorViewModel;
 			displayName: string;
-			helpfulNotes: LaunchShowcaseCreatorHelpfulNoteVm[];
+			helpfulNotes: LaunchShowcaseCreatorHelpfulNoteViewModel[];
 			schemaData: unknown;
 		};
 

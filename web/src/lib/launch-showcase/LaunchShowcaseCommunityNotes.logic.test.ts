@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { LaunchShowcaseNoteVm } from '$lib/launch-showcase/launch-showcase.types';
+import type { LaunchShowcaseNoteViewModel } from '$lib/launch-showcase/launch-showcase.types';
 import {
 	launchShowcaseViewerCanRateNote,
 	pickChartTopCommunityNote,
@@ -11,8 +11,8 @@ import {
 
 function note(
 	id: string,
-	overrides: Partial<LaunchShowcaseNoteVm> = {}
-): LaunchShowcaseNoteVm {
+	overrides: Partial<LaunchShowcaseNoteViewModel> = {}
+): LaunchShowcaseNoteViewModel {
 	return {
 		id,
 		promptKey: 'why_working',

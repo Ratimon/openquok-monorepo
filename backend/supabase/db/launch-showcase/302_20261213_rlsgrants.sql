@@ -41,6 +41,15 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.launch_showcase_follows TO servic
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.launch_showcase_claims TO service_role;
 
+GRANT SELECT ON public.launch_showcase_product_reviews TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE ON public.launch_showcase_product_reviews TO service_role;
+
+GRANT SELECT ON public.launch_showcase_product_review_replies TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE ON public.launch_showcase_product_review_replies TO service_role;
+
+GRANT SELECT, INSERT ON public.launch_showcase_product_review_reports TO authenticated;
+GRANT SELECT, INSERT, DELETE ON public.launch_showcase_product_review_reports TO service_role;
+
 ALTER TABLE public.launch_showcase_organization_entitlements ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.launch_showcase_entries ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.launch_showcase_profile_integrations ENABLE ROW LEVEL SECURITY;
@@ -51,6 +60,9 @@ ALTER TABLE public.launch_showcase_notes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.launch_showcase_note_ratings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.launch_showcase_follows ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.launch_showcase_claims ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.launch_showcase_product_reviews ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.launch_showcase_product_review_replies ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.launch_showcase_product_review_reports ENABLE ROW LEVEL SECURITY;
 
 -- ---------------------------
 -- Organization entitlements (workspace members read; writes via backend)
@@ -439,7 +451,70 @@ WITH CHECK (
 );
 
 -- ---------------------------
--- Claims + boost stub (backend only)
+-- Product reviews (public read; writes via backend)
+-- ---------------------------
+
+DROP POLICY IF EXISTS "Everyone can view visible launch showcase product reviews"
+    ON public.launch_showcase_product_reviews;
+CREATE POLICY "Everyone can view visible launch showcase product reviews"
+ON public.launch_showcase_product_reviews
+AS PERMISSIVE FOR SELECT TO anon, authenticated
+USING (
+    is_hidden = FALSE
+    AND EXISTS (
+        SELECT 1 FROM public.launch_showcase_entries e
+        WHERE e.id = launch_showcase_product_reviews.entry_id
+          AND e.status = 'approved'
+    )
+);
+
+DROP POLICY IF EXISTS "Service role manages launch showcase product reviews"
+    ON public.launch_showcase_product_reviews;
+CREATE POLICY "Service role manages launch showcase product reviews"
+ON public.launch_showcase_product_reviews
+AS PERMISSIVE FOR ALL TO service_role
+USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Everyone can view launch showcase product review replies"
+    ON public.launch_showcase_product_review_replies;
+CREATE POLICY "Everyone can view launch showcase product review replies"
+ON public.launch_showcase_product_review_replies
+AS PERMISSIVE FOR SELECT TO anon, authenticated
+USING (
+    EXISTS (
+        SELECT 1 FROM public.launch_showcase_product_reviews r
+        JOIN public.launch_showcase_entries e ON e.id = r.entry_id
+        WHERE r.id = launch_showcase_product_review_replies.review_id
+          AND r.is_hidden = FALSE
+          AND e.status = 'approved'
+    )
+);
+
+DROP POLICY IF EXISTS "Service role manages launch showcase product review replies"
+    ON public.launch_showcase_product_review_replies;
+CREATE POLICY "Service role manages launch showcase product review replies"
+ON public.launch_showcase_product_review_replies
+AS PERMISSIVE FOR ALL TO service_role
+USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Users can report launch showcase product reviews"
+    ON public.launch_showcase_product_review_reports;
+CREATE POLICY "Users can report launch showcase product reviews"
+ON public.launch_showcase_product_review_reports
+AS PERMISSIVE FOR INSERT TO authenticated
+WITH CHECK (
+    reporter_user_id = (SELECT id FROM public.users WHERE auth_id = auth.uid())
+);
+
+DROP POLICY IF EXISTS "Service role manages launch showcase product review reports"
+    ON public.launch_showcase_product_review_reports;
+CREATE POLICY "Service role manages launch showcase product review reports"
+ON public.launch_showcase_product_review_reports
+AS PERMISSIVE FOR ALL TO service_role
+USING (true) WITH CHECK (true);
+
+-- ---------------------------
+-- Claims (backend only)
 -- ---------------------------
 
 DROP POLICY IF EXISTS "Service role manages launch showcase claims"

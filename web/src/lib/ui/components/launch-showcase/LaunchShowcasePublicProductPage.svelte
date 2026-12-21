@@ -7,7 +7,10 @@
 		PUBLIC_LAUNCH_PRODUCT_PAGE_TABS,
 		type PublicLaunchProductPageTabId
 	} from '$lib/launch-showcase/constants/publicLaunchProductPageTabs';
-	import type { LaunchShowcaseProductPageVm } from '$lib/launch-showcase/launch-showcase.types';
+	import type {
+		LaunchShowcaseProductPageViewModel,
+		LaunchShowcaseProductReviewsPageViewModel
+	} from '$lib/launch-showcase/launch-showcase.types';
 	import {
 		measureScrollSpyActivationLinePx,
 		resolveActiveTabFromHeadingTops
@@ -18,6 +21,7 @@
 	import LaunchShowcasePublicProductMediaHero from '$lib/ui/components/launch-showcase/LaunchShowcasePublicProductMediaHero.svelte';
 	import LaunchShowcasePublicProductPostGroupsSection from '$lib/ui/components/launch-showcase/LaunchShowcasePublicProductPostGroupsSection.svelte';
 	import LaunchShowcasePublicProductPricingSection from '$lib/ui/components/launch-showcase/LaunchShowcasePublicProductPricingSection.svelte';
+	import LaunchShowcasePublicProductReviewsSection from '$lib/ui/components/launch-showcase/LaunchShowcasePublicProductReviewsSection.svelte';
 	import LaunchShowcasePublicProductScrollDock from '$lib/ui/components/launch-showcase/LaunchShowcasePublicProductScrollDock.svelte';
 	import LaunchShowcasePublicProductSidebar from '$lib/ui/components/launch-showcase/LaunchShowcasePublicProductSidebar.svelte';
 	import LaunchShowcasePublicProductVisitCta from '$lib/ui/components/launch-showcase/LaunchShowcasePublicProductVisitCta.svelte';
@@ -25,21 +29,25 @@
 	import { cn } from '$lib/ui/helpers/common';
 
 	type Props = {
-		productVm: LaunchShowcaseProductPageVm;
+		productVm: LaunchShowcaseProductPageViewModel;
+		productReviewsVm?: LaunchShowcaseProductReviewsPageViewModel | null;
 		submitHref: string;
 		showInternalBadges: boolean;
 		showPostGroupCommunity: boolean;
 		isLoggedIn: boolean;
 		postGroupCommunityById: Record<string, PublicLaunchProductPostGroupCommunityBindingViewModel>;
+		signInReturnPath?: string;
 	};
 
 	let {
 		productVm,
+		productReviewsVm = null,
 		submitHref,
 		showInternalBadges,
 		showPostGroupCommunity,
 		isLoggedIn,
-		postGroupCommunityById
+		postGroupCommunityById,
+		signInReturnPath = ''
 	}: Props = $props();
 
 	let profile = $derived(productVm.profile);
@@ -47,16 +55,29 @@
 
 	let overviewSectionEl = $state<HTMLElement | null>(null);
 	let pricingSectionEl = $state<HTMLElement | null>(null);
+	let reviewsSectionEl = $state<HTMLElement | null>(null);
 	let sellSectionEl = $state<HTMLElement | null>(null);
 	let postsSectionEl = $state<HTMLElement | null>(null);
 	let overviewHeadingEl = $state<HTMLElement | null>(null);
 	let pricingHeadingEl = $state<HTMLElement | null>(null);
+	let reviewsHeadingEl = $state<HTMLElement | null>(null);
 	let sellHeadingEl = $state<HTMLElement | null>(null);
 	let postsHeadingEl = $state<HTMLElement | null>(null);
+
+	const showReviewsSection = $derived(
+		productVm.status === 'approved' && !productVm.isSharePreview
+	);
+
+	const visiblePageTabs = $derived(
+		PUBLIC_LAUNCH_PRODUCT_PAGE_TABS.filter(
+			(tab) => tab.id !== 'reviews' || showReviewsSection
+		)
+	);
 
 	const sectionElByTab: Record<PublicLaunchProductPageTabId, () => HTMLElement | null> = {
 		overview: () => overviewSectionEl,
 		pricing: () => pricingSectionEl,
+		reviews: () => reviewsSectionEl,
 		sell: () => sellSectionEl,
 		posts: () => postsSectionEl
 	};
@@ -64,6 +85,7 @@
 	const sectionHeadingElByTab: Record<PublicLaunchProductPageTabId, () => HTMLElement | null> = {
 		overview: () => overviewHeadingEl,
 		pricing: () => pricingHeadingEl,
+		reviews: () => reviewsHeadingEl,
 		sell: () => sellHeadingEl,
 		posts: () => postsHeadingEl
 	};
@@ -106,7 +128,7 @@
 	const SITE_HEADER_CLEARANCE_PX = 96;
 
 	const tabOrder = $derived(
-		PUBLIC_LAUNCH_PRODUCT_PAGE_TABS.map((tab) => tab.id) as PublicLaunchProductPageTabId[]
+		visiblePageTabs.map((tab) => tab.id) as PublicLaunchProductPageTabId[]
 	);
 
 	function readHeadingMetrics(): {
@@ -163,10 +185,12 @@
 
 		void overviewSectionEl;
 		void pricingSectionEl;
+		void reviewsSectionEl;
 		void sellSectionEl;
 		void postsSectionEl;
 		void overviewHeadingEl;
 		void pricingHeadingEl;
+		void reviewsHeadingEl;
 		void sellHeadingEl;
 		void postsHeadingEl;
 		void stickyTabNavVisible;
@@ -176,10 +200,12 @@
 		const sectionEls = [
 			overviewSectionEl,
 			pricingSectionEl,
+			reviewsSectionEl,
 			sellSectionEl,
 			postsSectionEl,
 			overviewHeadingEl,
 			pricingHeadingEl,
+			reviewsHeadingEl,
 			sellHeadingEl,
 			postsHeadingEl
 		].filter((el): el is HTMLElement => el != null);
@@ -346,7 +372,7 @@
 			>
 				<LaunchShowcasePublicProductScrollDock
 					variant="inline"
-					tabs={PUBLIC_LAUNCH_PRODUCT_PAGE_TABS}
+					tabs={visiblePageTabs}
 					{activeTab}
 					onSelect={scrollToTab}
 				/>
@@ -390,6 +416,31 @@
 				</h2>
 				<LaunchShowcasePublicProductPricingSection productName={profile.name} {profile} />
 			</section>
+
+			{#if showReviewsSection}
+				<section
+					id="product-reviews"
+					bind:this={reviewsSectionEl}
+					class="scroll-mt-40 mt-12"
+					aria-labelledby="product-reviews-heading"
+				>
+					<h2
+						id="product-reviews-heading"
+						bind:this={reviewsHeadingEl}
+						class="text-xl font-semibold text-base-content"
+					>
+						What users say
+					</h2>
+					<LaunchShowcasePublicProductReviewsSection
+						productName={profile.name}
+						productLogoUrl={profile.logoUrl}
+						listingSlug={productVm.slug}
+						initialReviewsPageVm={productReviewsVm}
+						{isLoggedIn}
+						signInReturnPath={signInReturnPath}
+					/>
+				</section>
+			{/if}
 
 			<section
 				id="product-posts"
@@ -487,7 +538,7 @@
 				>
 					<LaunchShowcasePublicProductScrollDock
 						variant="sticky"
-						tabs={PUBLIC_LAUNCH_PRODUCT_PAGE_TABS}
+						tabs={visiblePageTabs}
 						{activeTab}
 						productName={profile.name}
 						logoUrl={profile.logoUrl}

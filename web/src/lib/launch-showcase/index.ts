@@ -23,27 +23,27 @@ export const launchShowcaseCommunityPresenter = new LaunchShowcaseCommunityPrese
 export const launchShowcaseOwnerPresenter = new LaunchShowcaseOwnerPresenter(launchShowcaseRepository);
 
 export type {
-	LaunchShowcaseAdminQueueRowVm,
-	LaunchShowcaseAdminClaimRowVm,
-	LaunchShowcasePublicClaimPageVm,
-	LaunchShowcaseChartRowVm,
+	LaunchShowcaseAdminQueueRowViewModel,
+	LaunchShowcaseAdminClaimRowViewModel,
+	LaunchShowcasePublicClaimPageViewModel,
+	LaunchShowcaseChartRowViewModel,
 	LaunchShowcaseChartTab,
-	LaunchShowcaseChartVm,
+	LaunchShowcaseChartViewModel,
 	LaunchShowcasePlatformFilter,
-	LaunchShowcaseProductPageVm,
+	LaunchShowcaseProductPageViewModel,
 	LaunchShowcaseSku,
-	LaunchShowcaseSubmitGateVm,
-	LaunchShowcaseWorkspaceEntryVm,
-	LaunchShowcaseWorkspaceSettingsVm,
-	LaunchShowcaseOwnerOverviewVm,
-	LaunchShowcaseEntryPreviewShareStatusVm,
-	LaunchShowcaseEntryPreviewShareRotateResultVm,
-	LaunchShowcaseCreatorTopPostVm,
-	LaunchShowcaseCreatorHelpfulNoteVm,
+	LaunchShowcaseSubmitGateViewModel,
+	LaunchShowcaseWorkspaceEntryViewModel,
+	LaunchShowcaseWorkspaceSettingsViewModel,
+	LaunchShowcaseOwnerOverviewViewModel,
+	LaunchShowcaseEntryPreviewShareStatusViewModel,
+	LaunchShowcaseEntryPreviewShareRotateResultViewModel,
+	LaunchShowcaseCreatorTopPostViewModel,
+	LaunchShowcaseCreatorHelpfulNoteViewModel,
 	SocialChartHubFilters,
 	LaunchProductsHubFilters,
-	LaunchShowcaseProductCatalogItemVm,
-	LaunchShowcaseProductTagVm
+	LaunchShowcaseProductCatalogItemViewModel,
+	LaunchShowcaseProductTagViewModel
 } from '$lib/launch-showcase/launch-showcase.types';
 
 export { LaunchShowcaseAdminPresenter } from '$lib/launch-showcase/LaunchShowcaseAdmin.presenter.svelte';

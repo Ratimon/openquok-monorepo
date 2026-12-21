@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { LaunchShowcaseProductPageVm } from '$lib/launch-showcase/launch-showcase.types';
+import type { LaunchShowcaseProductPageViewModel } from '$lib/launch-showcase/launch-showcase.types';
 
 import {
 	createLaunchProductDetailProductSchema,
@@ -12,8 +12,8 @@ import {
 } from './createLaunchProductsSeoSchema';
 
 function makeProductVm(
-	overrides: Partial<LaunchShowcaseProductPageVm> = {}
-): LaunchShowcaseProductPageVm {
+	overrides: Partial<LaunchShowcaseProductPageViewModel> = {}
+): LaunchShowcaseProductPageViewModel {
 	return {
 		slug: 'demo-app',
 		status: 'approved',

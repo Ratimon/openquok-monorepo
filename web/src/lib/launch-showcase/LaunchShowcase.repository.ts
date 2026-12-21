@@ -1,5 +1,10 @@
 import type { HttpGateway } from '$lib/core/HttpGateway';
-import { HttpMethod, withNotFoundFallback, withOptionalCmsFallback } from '$lib/core/HttpGateway';
+import {
+	HttpMethod,
+	messageFromApiError,
+	withNotFoundFallback,
+	withOptionalCmsFallback
+} from '$lib/core/HttpGateway';
 import {
 	publicCmsServerRequestOptions,
 	type PublicCmsFetchInput,
@@ -7,34 +12,47 @@ import {
 } from '$lib/public-cms';
 
 import type { LaunchShowcaseConfig } from '$lib/launch-showcase/constants/config';
-import { normalizeLaunchShowcaseChartVm } from '$lib/launch-showcase/utils/normalizeLaunchShowcaseChartVm';
-import { normalizeLaunchShowcaseProductPageVm } from '$lib/launch-showcase/utils/normalizeLaunchShowcaseProductPageVm';
 import type {
-	LaunchShowcaseAdminQueueRowVm,
+	LaunchShowcaseAdminClaimRowViewModel,
+	LaunchShowcaseAdminCreateClaimResultViewModel,
+	LaunchShowcasePublicClaimPageViewModel
+} from '$lib/launch-showcase/LaunchShowcaseClaimsAdmin.presenter.svelte';
+import type { LaunchShowcaseAdminCreateClaimFormValues } from '$lib/launch-showcase/launch-showcase.types';
+import type {
+	LaunchShowcaseChartViewModel,
+	LaunchShowcaseNoteRating,
+	LaunchShowcaseNoteViewModel
+} from '$lib/launch-showcase/LaunchShowcaseCommunity.presenter.svelte';
+import type {
 	LaunchShowcaseChartTab,
-	LaunchShowcaseChartVm,
 	LaunchShowcasePlatformFilter,
-	LaunchShowcaseProductCatalogVm,
-	LaunchShowcaseProductPageVm,
-	LaunchShowcaseProductTagVm,
 	LaunchProductsHubSort,
-	LaunchShowcaseSku,
-	LaunchShowcaseNoteRatingVm,
-	LaunchShowcaseNoteVm,
-	LaunchShowcaseSubmitGateVm,
-	LaunchShowcaseWorkspaceEntryVm,
-	LaunchShowcaseImportPostResultVm,
-	LaunchShowcaseWorkspaceSettingsVm,
-	LaunchShowcaseOwnerOverviewVm,
-	LaunchShowcaseEntryPreviewShareStatusVm,
-	LaunchShowcaseEntryPreviewShareRotateResultVm,
-	LaunchShowcaseCreatorTopPostVm,
-	LaunchShowcaseCreatorHelpfulNoteVm,
-	LaunchShowcaseAdminClaimRowVm,
-	LaunchShowcaseAdminCreateClaimResultVm,
-	LaunchShowcasePublicClaimPageVm,
-	LaunchShowcaseAdminCreateClaimFormValues
+	LaunchShowcaseSku
 } from '$lib/launch-showcase/launch-showcase.types';
+import type { LaunchShowcaseAdminQueueRowViewModel } from '$lib/launch-showcase/LaunchShowcaseAdmin.presenter.svelte';
+import type {
+	LaunchShowcaseCreatorHelpfulNoteViewModel,
+	LaunchShowcaseCreatorTopPostViewModel,
+	LaunchShowcaseEntryPreviewShareRotateResultViewModel,
+	LaunchShowcaseEntryPreviewShareStatusViewModel,
+	LaunchShowcaseImportPostResultViewModel,
+	LaunchShowcaseOwnerOverviewViewModel,
+	LaunchShowcaseWorkspaceEntryViewModel,
+	LaunchShowcaseWorkspaceSettingsViewModel
+} from '$lib/launch-showcase/LaunchShowcaseOwner.presenter.svelte';
+import type {
+	LaunchShowcaseProductReviewReplyViewModel,
+	LaunchShowcaseProductReviewsPageViewModel,
+	LaunchShowcaseProductReviewViewModel
+} from '$lib/launch-showcase/LaunchShowcaseProductReviews.presenter.svelte';
+import type { LaunchShowcaseSubmitGateViewModel } from '$lib/launch-showcase/LaunchShowcaseSubmit.presenter.svelte';
+import type {
+	LaunchShowcaseProductCatalogViewModel,
+	LaunchShowcaseProductTagViewModel
+} from '$lib/area-public/PublicLaunchProductsHubPage.presenter.svelte';
+import type { LaunchShowcaseProductPageViewModel } from '$lib/area-public/PublicLaunchProductBySlugPage.presenter.svelte';
+import { normalizeLaunchShowcaseChartViewModel } from '$lib/launch-showcase/utils/normalizeLaunchShowcaseChartVm';
+import { normalizeLaunchShowcaseProductPageViewModel } from '$lib/launch-showcase/utils/normalizeLaunchShowcaseProductPageVm';
 
 type ApiResponseDto<T> = {
 	success: boolean;
@@ -42,7 +60,7 @@ type ApiResponseDto<T> = {
 	message?: string;
 };
 
-type ChartResponseDto = ApiResponseDto<LaunchShowcaseChartVm>;
+type ChartResponseDto = ApiResponseDto<LaunchShowcaseChartViewModel>;
 
 export type GetLaunchShowcaseChartParams = {
 	fetch?: typeof fetch | PublicCmsServerFetchOptions;
@@ -60,7 +78,7 @@ export class LaunchShowcaseRepository {
 		private readonly config: LaunchShowcaseConfig
 	) {}
 
-	async getChart(params: GetLaunchShowcaseChartParams): Promise<LaunchShowcaseChartVm> {
+	async getChart(params: GetLaunchShowcaseChartParams): Promise<LaunchShowcaseChartViewModel> {
 		const query = new URLSearchParams();
 		query.set('windowDays', String(params.windowDays));
 		if (params.tab) query.set('tab', params.tab);
@@ -71,7 +89,7 @@ export class LaunchShowcaseRepository {
 
 		const url = `${this.config.endpoints.getChart}?${query.toString()}`;
 
-		const empty: LaunchShowcaseChartVm = {
+		const empty: LaunchShowcaseChartViewModel = {
 			windowDays: params.windowDays,
 			tab: params.tab ?? 'top',
 			platform: params.platform ?? null,
@@ -87,7 +105,7 @@ export class LaunchShowcaseRepository {
 			);
 
 			if (ok && chartDto?.success && chartDto.data) {
-				return normalizeLaunchShowcaseChartVm(chartDto.data);
+				return normalizeLaunchShowcaseChartViewModel(chartDto.data);
 			}
 			return empty;
 		}, empty);
@@ -96,7 +114,7 @@ export class LaunchShowcaseRepository {
 	async getProductBySlug(
 		slug: string,
 		options?: { fetch?: PublicCmsFetchInput; organizationId?: string | null }
-	): Promise<LaunchShowcaseProductPageVm | null> {
+	): Promise<LaunchShowcaseProductPageViewModel | null> {
 		const query =
 			options?.organizationId != null && options.organizationId !== ''
 				? `?organizationId=${encodeURIComponent(options.organizationId)}`
@@ -107,10 +125,10 @@ export class LaunchShowcaseRepository {
 			: { withCredentials: true };
 		return withNotFoundFallback(async () => {
 			const { data: productDto, ok } = await this.httpGateway.get<
-				ApiResponseDto<LaunchShowcaseProductPageVm>
+				ApiResponseDto<LaunchShowcaseProductPageViewModel>
 			>(url, undefined, reqOpts);
 			if (ok && productDto?.success && productDto.data) {
-				return normalizeLaunchShowcaseProductPageVm(productDto.data);
+				return normalizeLaunchShowcaseProductPageViewModel(productDto.data);
 			}
 			return null;
 		}, null);
@@ -126,7 +144,7 @@ export class LaunchShowcaseRepository {
 			limit: number;
 			offset: number;
 		}
-	): Promise<LaunchShowcaseProductCatalogVm> {
+	): Promise<LaunchShowcaseProductCatalogViewModel> {
 		const query = new URLSearchParams();
 		if (params.search?.trim()) query.set('q', params.search.trim());
 		if (params.tagSlug?.trim()) query.set('tag', params.tagSlug.trim());
@@ -136,7 +154,7 @@ export class LaunchShowcaseRepository {
 		query.set('offset', String(params.offset));
 
 		const url = `${this.config.endpoints.listProducts}?${query.toString()}`;
-		const empty: LaunchShowcaseProductCatalogVm = {
+		const empty: LaunchShowcaseProductCatalogViewModel = {
 			items: [],
 			total: 0,
 			limit: params.limit,
@@ -146,7 +164,7 @@ export class LaunchShowcaseRepository {
 
 		return withOptionalCmsFallback(async () => {
 			const { data: catalogDto, ok } = await this.httpGateway.get<
-				ApiResponseDto<LaunchShowcaseProductCatalogVm>
+				ApiResponseDto<LaunchShowcaseProductCatalogViewModel>
 			>(
 				url,
 				undefined,
@@ -161,7 +179,7 @@ export class LaunchShowcaseRepository {
 
 	async listPublicProductTags(
 		params?: { fetch?: PublicCmsFetchInput; limit?: number }
-	): Promise<LaunchShowcaseProductTagVm[]> {
+	): Promise<LaunchShowcaseProductTagViewModel[]> {
 		const query = new URLSearchParams();
 		if (params?.limit != null) query.set('limit', String(params.limit));
 		const qs = query.toString();
@@ -171,7 +189,7 @@ export class LaunchShowcaseRepository {
 
 		return withOptionalCmsFallback(async () => {
 			const { data: tagsDto, ok } = await this.httpGateway.get<
-				ApiResponseDto<{ tags: LaunchShowcaseProductTagVm[] }>
+				ApiResponseDto<{ tags: LaunchShowcaseProductTagViewModel[] }>
 			>(
 				url,
 				undefined,
@@ -187,7 +205,7 @@ export class LaunchShowcaseRepository {
 	async getProductByPreviewToken(
 		token: string,
 		options?: { fetch?: PublicCmsFetchInput }
-	): Promise<LaunchShowcaseProductPageVm | null> {
+	): Promise<LaunchShowcaseProductPageViewModel | null> {
 		const trimmed = token.trim();
 		if (!trimmed) {
 			return null;
@@ -197,10 +215,10 @@ export class LaunchShowcaseRepository {
 			? publicCmsServerRequestOptions(options.fetch)
 			: { withCredentials: false };
 		const { data: productDto, ok } = await this.httpGateway.get<
-			ApiResponseDto<LaunchShowcaseProductPageVm>
+			ApiResponseDto<LaunchShowcaseProductPageViewModel>
 		>(url, undefined, reqOpts);
 		if (ok && productDto?.success && productDto.data) {
-			return normalizeLaunchShowcaseProductPageVm(productDto.data);
+			return normalizeLaunchShowcaseProductPageViewModel(productDto.data);
 		}
 		return null;
 	}
@@ -225,9 +243,9 @@ export class LaunchShowcaseRepository {
 		return false;
 	}
 
-	async listWorkspaceEntries(organizationId: string): Promise<LaunchShowcaseWorkspaceEntryVm[]> {
+	async listWorkspaceEntries(organizationId: string): Promise<LaunchShowcaseWorkspaceEntryViewModel[]> {
 		const { data: listDto, ok } = await this.httpGateway.get<
-			ApiResponseDto<LaunchShowcaseWorkspaceEntryVm[]>
+			ApiResponseDto<LaunchShowcaseWorkspaceEntryViewModel[]>
 		>(this.config.endpoints.entries, { organizationId }, { withCredentials: true });
 		if (ok && listDto?.data) {
 			return listDto.data;
@@ -235,8 +253,8 @@ export class LaunchShowcaseRepository {
 		return [];
 	}
 
-	async getSubmitGate(organizationId: string, entryId?: string): Promise<LaunchShowcaseSubmitGateVm | null> {
-		const { data: gateDto, ok } = await this.httpGateway.get<ApiResponseDto<LaunchShowcaseSubmitGateVm>>(
+	async getSubmitGate(organizationId: string, entryId?: string): Promise<LaunchShowcaseSubmitGateViewModel | null> {
+		const { data: gateDto, ok } = await this.httpGateway.get<ApiResponseDto<LaunchShowcaseSubmitGateViewModel>>(
 			this.config.endpoints.submitGate,
 			{
 				organizationId,
@@ -257,9 +275,9 @@ export class LaunchShowcaseRepository {
 		launchSku: LaunchShowcaseSku;
 		integrationIds: string[];
 		postUrls: string[];
-	}): Promise<LaunchShowcaseWorkspaceEntryVm | null> {
+	}): Promise<LaunchShowcaseWorkspaceEntryViewModel | null> {
 		const { data: upsertDto, ok } = await this.httpGateway.request<
-			ApiResponseDto<LaunchShowcaseWorkspaceEntryVm>
+			ApiResponseDto<LaunchShowcaseWorkspaceEntryViewModel>
 		>({
 			method: HttpMethod.PUT,
 			url: `${this.config.endpoints.entries}?organizationId=${encodeURIComponent(params.organizationId)}`,
@@ -283,9 +301,9 @@ export class LaunchShowcaseRepository {
 		entryId: string;
 		postUrl: string;
 		integrationId: string;
-	}): Promise<LaunchShowcaseImportPostResultVm | null> {
+	}): Promise<LaunchShowcaseImportPostResultViewModel | null> {
 		const { data: importDto, ok } = await this.httpGateway.request<
-			ApiResponseDto<LaunchShowcaseImportPostResultVm>
+			ApiResponseDto<LaunchShowcaseImportPostResultViewModel>
 		>({
 			method: HttpMethod.POST,
 			url: `${this.config.endpoints.importPostToEntry(params.entryId)}?organizationId=${encodeURIComponent(params.organizationId)}`,
@@ -305,9 +323,9 @@ export class LaunchShowcaseRepository {
 		organizationId: string,
 		entryId: string,
 		launchSku?: LaunchShowcaseSku
-	): Promise<LaunchShowcaseWorkspaceEntryVm | null> {
+	): Promise<LaunchShowcaseWorkspaceEntryViewModel | null> {
 		const { data: queueDto, ok } = await this.httpGateway.request<
-			ApiResponseDto<LaunchShowcaseWorkspaceEntryVm>
+			ApiResponseDto<LaunchShowcaseWorkspaceEntryViewModel>
 		>({
 			method: HttpMethod.POST,
 			url: `${this.config.endpoints.queueEntry(entryId)}?organizationId=${encodeURIComponent(organizationId)}`,
@@ -320,9 +338,9 @@ export class LaunchShowcaseRepository {
 		return null;
 	}
 
-	async listAdminQueue(): Promise<LaunchShowcaseAdminQueueRowVm[]> {
+	async listAdminQueue(): Promise<LaunchShowcaseAdminQueueRowViewModel[]> {
 		const { data: listDto, ok } = await this.httpGateway.get<
-			ApiResponseDto<LaunchShowcaseAdminQueueRowVm[]>
+			ApiResponseDto<LaunchShowcaseAdminQueueRowViewModel[]>
 		>(this.config.endpoints.adminEntries, undefined, { withCredentials: true });
 		if (ok && listDto?.data) {
 			return listDto.data;
@@ -366,7 +384,7 @@ export class LaunchShowcaseRepository {
 		return ok && unfollowDto?.success === true;
 	}
 
-	async rateNote(noteId: string, rating: LaunchShowcaseNoteRatingVm): Promise<boolean> {
+	async rateNote(noteId: string, rating: LaunchShowcaseNoteRating): Promise<boolean> {
 		const { data: rateDto, ok } = await this.httpGateway.request<ApiResponseDto<unknown>>({
 			method: HttpMethod.POST,
 			url: this.config.endpoints.rateNote(noteId),
@@ -376,8 +394,8 @@ export class LaunchShowcaseRepository {
 		return ok && rateDto?.success === true;
 	}
 
-	async listPostGroupNotes(postGroupId: string): Promise<LaunchShowcaseNoteVm[]> {
-		const { data: listDto, ok } = await this.httpGateway.get<ApiResponseDto<LaunchShowcaseNoteVm[]>>(
+	async listPostGroupNotes(postGroupId: string): Promise<LaunchShowcaseNoteViewModel[]> {
+		const { data: listDto, ok } = await this.httpGateway.get<ApiResponseDto<LaunchShowcaseNoteViewModel[]>>(
 			this.config.endpoints.postGroupNotes(postGroupId),
 			undefined,
 			{ withCredentials: true }
@@ -396,8 +414,8 @@ export class LaunchShowcaseRepository {
 			questionText?: string;
 			body: string;
 		}
-	): Promise<LaunchShowcaseNoteVm | null> {
-		const { data: createDto, ok } = await this.httpGateway.request<ApiResponseDto<LaunchShowcaseNoteVm>>(
+	): Promise<LaunchShowcaseNoteViewModel | null> {
+		const { data: createDto, ok } = await this.httpGateway.request<ApiResponseDto<LaunchShowcaseNoteViewModel>>(
 			{
 				method: HttpMethod.POST,
 				url: `${this.config.endpoints.postGroupNotes(postGroupId)}?organizationId=${encodeURIComponent(organizationId)}`,
@@ -411,9 +429,9 @@ export class LaunchShowcaseRepository {
 		return null;
 	}
 
-	async getWorkspaceSettings(organizationId: string): Promise<LaunchShowcaseWorkspaceSettingsVm | null> {
+	async getWorkspaceSettings(organizationId: string): Promise<LaunchShowcaseWorkspaceSettingsViewModel | null> {
 		const { data: settingsDto, ok } = await this.httpGateway.get<
-			ApiResponseDto<LaunchShowcaseWorkspaceSettingsVm>
+			ApiResponseDto<LaunchShowcaseWorkspaceSettingsViewModel>
 		>(this.config.endpoints.workspaceSettings, { organizationId }, { withCredentials: true });
 		if (ok && settingsDto?.data) {
 			return settingsDto.data;
@@ -424,9 +442,9 @@ export class LaunchShowcaseRepository {
 	async updateWorkspaceSettings(
 		organizationId: string,
 		patch: { defaultImportProductProfileId: string | null }
-	): Promise<LaunchShowcaseWorkspaceSettingsVm | null> {
+	): Promise<LaunchShowcaseWorkspaceSettingsViewModel | null> {
 		const { data: settingsDto, ok } = await this.httpGateway.request<
-			ApiResponseDto<LaunchShowcaseWorkspaceSettingsVm>
+			ApiResponseDto<LaunchShowcaseWorkspaceSettingsViewModel>
 		>({
 			method: HttpMethod.PATCH,
 			url: `${this.config.endpoints.workspaceSettings}?organizationId=${encodeURIComponent(organizationId)}`,
@@ -442,9 +460,9 @@ export class LaunchShowcaseRepository {
 	async getEntryPreviewShareStatus(
 		organizationId: string,
 		entryId: string
-	): Promise<LaunchShowcaseEntryPreviewShareStatusVm | null> {
+	): Promise<LaunchShowcaseEntryPreviewShareStatusViewModel | null> {
 		const { data: statusDto, ok } = await this.httpGateway.get<
-			ApiResponseDto<LaunchShowcaseEntryPreviewShareStatusVm>
+			ApiResponseDto<LaunchShowcaseEntryPreviewShareStatusViewModel>
 		>(
 			`${this.config.endpoints.entryPreviewShare(entryId)}?organizationId=${encodeURIComponent(organizationId)}`,
 			undefined,
@@ -459,9 +477,9 @@ export class LaunchShowcaseRepository {
 	async createOrRotateEntryPreviewShare(
 		organizationId: string,
 		entryId: string
-	): Promise<LaunchShowcaseEntryPreviewShareRotateResultVm | null> {
+	): Promise<LaunchShowcaseEntryPreviewShareRotateResultViewModel | null> {
 		const { data: rotateDto, ok } = await this.httpGateway.request<
-			ApiResponseDto<LaunchShowcaseEntryPreviewShareRotateResultVm>
+			ApiResponseDto<LaunchShowcaseEntryPreviewShareRotateResultViewModel>
 		>({
 			method: HttpMethod.POST,
 			url: `${this.config.endpoints.entryPreviewShare(entryId)}?organizationId=${encodeURIComponent(organizationId)}`,
@@ -477,9 +495,9 @@ export class LaunchShowcaseRepository {
 	async disableEntryPreviewShare(
 		organizationId: string,
 		entryId: string
-	): Promise<LaunchShowcaseEntryPreviewShareStatusVm | null> {
+	): Promise<LaunchShowcaseEntryPreviewShareStatusViewModel | null> {
 		const { data: disableDto, ok } = await this.httpGateway.request<
-			ApiResponseDto<LaunchShowcaseEntryPreviewShareStatusVm>
+			ApiResponseDto<LaunchShowcaseEntryPreviewShareStatusViewModel>
 		>({
 			method: HttpMethod.DELETE,
 			url: `${this.config.endpoints.entryPreviewShare(entryId)}?organizationId=${encodeURIComponent(organizationId)}`,
@@ -494,10 +512,10 @@ export class LaunchShowcaseRepository {
 	async getOwnerOverview(
 		organizationId: string,
 		slug: string
-	): Promise<LaunchShowcaseOwnerOverviewVm | null> {
+	): Promise<LaunchShowcaseOwnerOverviewViewModel | null> {
 		return withNotFoundFallback(async () => {
 			const { data: overviewDto, ok } = await this.httpGateway.get<
-				ApiResponseDto<LaunchShowcaseOwnerOverviewVm>
+				ApiResponseDto<LaunchShowcaseOwnerOverviewViewModel>
 			>(this.config.endpoints.ownerOverview(slug), { organizationId }, { withCredentials: true });
 			if (ok && overviewDto?.data) {
 				return overviewDto.data;
@@ -509,12 +527,12 @@ export class LaunchShowcaseRepository {
 	async getCreatorTopPosts(
 		username: string,
 		options?: { fetch?: typeof fetch }
-	): Promise<LaunchShowcaseCreatorTopPostVm[]> {
+	): Promise<LaunchShowcaseCreatorTopPostViewModel[]> {
 		const reqOpts = options?.fetch
 			? publicCmsServerRequestOptions(options.fetch)
 			: { withCredentials: true };
 		const { data: listDto, ok } = await this.httpGateway.get<
-			ApiResponseDto<LaunchShowcaseCreatorTopPostVm[]>
+			ApiResponseDto<LaunchShowcaseCreatorTopPostViewModel[]>
 		>(this.config.endpoints.creatorTopPosts(username), undefined, reqOpts);
 		if (ok && listDto?.data) {
 			return listDto.data;
@@ -525,12 +543,12 @@ export class LaunchShowcaseRepository {
 	async getCreatorHelpfulNotes(
 		username: string,
 		options?: { fetch?: typeof fetch }
-	): Promise<LaunchShowcaseCreatorHelpfulNoteVm[]> {
+	): Promise<LaunchShowcaseCreatorHelpfulNoteViewModel[]> {
 		const reqOpts = options?.fetch
 			? publicCmsServerRequestOptions(options.fetch)
 			: { withCredentials: true };
 		const { data: listDto, ok } = await this.httpGateway.get<
-			ApiResponseDto<LaunchShowcaseCreatorHelpfulNoteVm[]>
+			ApiResponseDto<LaunchShowcaseCreatorHelpfulNoteViewModel[]>
 		>(this.config.endpoints.creatorHelpfulNotes(username), undefined, reqOpts);
 		if (ok && listDto?.data) {
 			return listDto.data;
@@ -542,13 +560,13 @@ export class LaunchShowcaseRepository {
 		claimId: string,
 		token: string,
 		options?: { fetch?: typeof fetch }
-	): Promise<LaunchShowcasePublicClaimPageVm | null> {
+	): Promise<LaunchShowcasePublicClaimPageViewModel | null> {
 		const query = new URLSearchParams({ token });
 		const url = `${this.config.endpoints.getPublicClaim(claimId)}?${query.toString()}`;
 		const reqOpts = options?.fetch
 			? publicCmsServerRequestOptions(options.fetch)
 			: { withCredentials: true };
-		const { data: claimDto, ok } = await this.httpGateway.get<ApiResponseDto<LaunchShowcasePublicClaimPageVm>>(
+		const { data: claimDto, ok } = await this.httpGateway.get<ApiResponseDto<LaunchShowcasePublicClaimPageViewModel>>(
 			url,
 			undefined,
 			reqOpts
@@ -559,9 +577,9 @@ export class LaunchShowcaseRepository {
 		return null;
 	}
 
-	async listAdminClaims(): Promise<LaunchShowcaseAdminClaimRowVm[]> {
+	async listAdminClaims(): Promise<LaunchShowcaseAdminClaimRowViewModel[]> {
 		const { data: listDto, ok } = await this.httpGateway.get<
-			ApiResponseDto<LaunchShowcaseAdminClaimRowVm[]>
+			ApiResponseDto<LaunchShowcaseAdminClaimRowViewModel[]>
 		>(this.config.endpoints.adminClaims, undefined, { withCredentials: true });
 		if (ok && listDto?.data) {
 			return listDto.data;
@@ -571,7 +589,7 @@ export class LaunchShowcaseRepository {
 
 	async createAdminClaim(
 		body: LaunchShowcaseAdminCreateClaimFormValues
-	): Promise<LaunchShowcaseAdminCreateClaimResultVm | null> {
+	): Promise<LaunchShowcaseAdminCreateClaimResultViewModel | null> {
 		const payload = {
 			recipientEmail: body.recipientEmail,
 			businessName: body.businessName,
@@ -580,7 +598,7 @@ export class LaunchShowcaseRepository {
 			...(body.sourceUrl?.trim() ? { sourceUrl: body.sourceUrl.trim() } : {})
 		};
 		const { data: createDto, ok } = await this.httpGateway.request<
-			ApiResponseDto<LaunchShowcaseAdminCreateClaimResultVm>
+			ApiResponseDto<LaunchShowcaseAdminCreateClaimResultViewModel>
 		>({
 			method: HttpMethod.POST,
 			url: this.config.endpoints.adminClaims,
@@ -593,9 +611,9 @@ export class LaunchShowcaseRepository {
 		return null;
 	}
 
-	async markAdminClaimSent(claimId: string): Promise<LaunchShowcaseAdminClaimRowVm | null> {
+	async markAdminClaimSent(claimId: string): Promise<LaunchShowcaseAdminClaimRowViewModel | null> {
 		const { data: markDto, ok } = await this.httpGateway.request<
-			ApiResponseDto<LaunchShowcaseAdminClaimRowVm>
+			ApiResponseDto<LaunchShowcaseAdminClaimRowViewModel>
 		>({
 			method: HttpMethod.PATCH,
 			url: this.config.endpoints.adminMarkClaimSent(claimId),
@@ -605,5 +623,93 @@ export class LaunchShowcaseRepository {
 			return markDto.data;
 		}
 		return null;
+	}
+
+	async getProductReviews(
+		slug: string,
+		options?: { fetch?: PublicCmsFetchInput }
+	): Promise<LaunchShowcaseProductReviewsPageViewModel | null> {
+		const reqOpts = options?.fetch
+			? publicCmsServerRequestOptions(options.fetch)
+			: { withCredentials: true };
+		return withNotFoundFallback(async () => {
+			const { data: dto, ok } = await this.httpGateway.get<
+				ApiResponseDto<LaunchShowcaseProductReviewsPageViewModel>
+			>(this.config.endpoints.listProductReviews(slug), undefined, reqOpts);
+			if (ok && dto?.success && dto.data) {
+				return dto.data;
+			}
+			return null;
+		}, null);
+	}
+
+	async upsertProductReview(
+		slug: string,
+		payload: { rating: number; body?: string | null }
+	): Promise<{ ok: true; review: LaunchShowcaseProductReviewViewModel } | { ok: false; error: string }> {
+		const trimmedBody = payload.body?.trim() ?? '';
+		const data: { rating: number; body?: string } = { rating: payload.rating };
+		if (trimmedBody.length > 0) {
+			data.body = trimmedBody;
+		}
+		try {
+			const { data: dto, ok, message } = await this.httpGateway.request<
+				ApiResponseDto<LaunchShowcaseProductReviewViewModel>
+			>({
+				method: HttpMethod.PUT,
+				url: this.config.endpoints.upsertProductReview(slug),
+				data,
+				withCredentials: true
+			});
+			if (ok && dto?.success && dto.data) {
+				return { ok: true, review: dto.data };
+			}
+			return { ok: false, error: dto?.message ?? message ?? 'Could not save review.' };
+		} catch (error) {
+			return { ok: false, error: messageFromApiError(error, 'Could not save review.') };
+		}
+	}
+
+	async replyToProductReview(
+		reviewId: string,
+		body: string
+	): Promise<{ ok: true; reply: LaunchShowcaseProductReviewReplyViewModel } | { ok: false; error: string }> {
+		try {
+			const { data: dto, ok, message } = await this.httpGateway.request<
+				ApiResponseDto<LaunchShowcaseProductReviewReplyViewModel>
+			>({
+				method: HttpMethod.POST,
+				url: this.config.endpoints.replyProductReview(reviewId),
+				data: { body },
+				withCredentials: true
+			});
+			if (ok && dto?.success && dto.data) {
+				return { ok: true, reply: dto.data };
+			}
+			return { ok: false, error: dto?.message ?? message ?? 'Could not save reply.' };
+		} catch (error) {
+			return { ok: false, error: messageFromApiError(error, 'Could not save reply.') };
+		}
+	}
+
+	async reportProductReview(
+		reviewId: string,
+		reason?: string | null
+	): Promise<{ ok: true } | { ok: false; error: string }> {
+		try {
+			const trimmedReason = reason?.trim() ?? '';
+			const { data: dto, ok, message } = await this.httpGateway.request<ApiResponseDto<unknown>>({
+				method: HttpMethod.POST,
+				url: this.config.endpoints.reportProductReview(reviewId),
+				data: trimmedReason.length > 0 ? { reason: trimmedReason } : {},
+				withCredentials: true
+			});
+			if (ok && dto?.success) {
+				return { ok: true };
+			}
+			return { ok: false, error: dto?.message ?? message ?? 'Could not report review.' };
+		} catch (error) {
+			return { ok: false, error: messageFromApiError(error, 'Could not report review.') };
+		}
 	}
 }

@@ -1,7 +1,7 @@
 import { browser } from '$app/environment';
 
 import type { PageLoad } from './$types';
-import type { LaunchShowcasePublicClaimPageVm } from '$lib/launch-showcase/launch-showcase.types';
+import type { LaunchShowcasePublicClaimPageViewModel } from '$lib/launch-showcase/launch-showcase.types';
 import type { MetaTagsProps } from 'svelte-meta-tags';
 
 export const load: PageLoad = async ({ parent, data }) => {
@@ -15,7 +15,7 @@ export const load: PageLoad = async ({ parent, data }) => {
 
 	if (browser && data) {
 		const serverData = data as {
-			claimVm: LaunchShowcasePublicClaimPageVm;
+			claimVm: LaunchShowcasePublicClaimPageViewModel;
 			claimToken: string;
 			pageMetaTags: MetaTagsProps;
 		};

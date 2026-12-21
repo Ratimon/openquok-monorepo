@@ -1870,6 +1870,54 @@ COMMENT ON TABLE public.launch_showcase_claims IS
     'Outreach claim links with hashed token; public route uses id, verification uses token_hash server-side.';
 
 -- ---------------------------
+-- Product reviews (public product page)
+-- ---------------------------
+
+CREATE TABLE IF NOT EXISTS public.launch_showcase_product_reviews (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    entry_id UUID NOT NULL REFERENCES public.launch_showcase_entries(id) ON DELETE CASCADE,
+    author_user_id UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+    rating SMALLINT NOT NULL CHECK (rating >= 1 AND rating <= 5),
+    body TEXT,
+    is_hidden BOOLEAN NOT NULL DEFAULT FALSE,
+    report_count INTEGER NOT NULL DEFAULT 0 CHECK (report_count >= 0),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT uq_launch_showcase_product_reviews_author_entry UNIQUE (entry_id, author_user_id)
+);
+
+COMMENT ON TABLE public.launch_showcase_product_reviews IS
+    'Star ratings and optional written reviews on a public chart product page (one row per reviewer per listing).';
+COMMENT ON COLUMN public.launch_showcase_product_reviews.body IS
+    'Optional review text; empty means a star-only rating.';
+
+CREATE TABLE IF NOT EXISTS public.launch_showcase_product_review_replies (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    review_id UUID NOT NULL REFERENCES public.launch_showcase_product_reviews(id) ON DELETE CASCADE,
+    author_user_id UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+    body TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT uq_launch_showcase_product_review_replies_review UNIQUE (review_id),
+    CONSTRAINT launch_showcase_product_review_replies_body_len CHECK (char_length(trim(body)) >= 1)
+);
+
+COMMENT ON TABLE public.launch_showcase_product_review_replies IS
+    'Single public reply from the listing workspace (maker) on a product review.';
+
+CREATE TABLE IF NOT EXISTS public.launch_showcase_product_review_reports (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    review_id UUID NOT NULL REFERENCES public.launch_showcase_product_reviews(id) ON DELETE CASCADE,
+    reporter_user_id UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+    reason TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT uq_launch_showcase_product_review_reports UNIQUE (review_id, reporter_user_id)
+);
+
+COMMENT ON TABLE public.launch_showcase_product_review_reports IS
+    'Abuse reports from signed-in users; duplicate reports per user per review are blocked.';
+
+-- ---------------------------
 -- END OF FILE
 -- ---------------------------
 
@@ -2586,6 +2634,12 @@ CREATE INDEX IF NOT EXISTS idx_launch_showcase_follows_entry
 CREATE INDEX IF NOT EXISTS idx_launch_showcase_claims_unclaimed
     ON public.launch_showcase_claims (created_at DESC)
     WHERE claimed_at IS NULL;
+
+CREATE INDEX IF NOT EXISTS idx_launch_showcase_product_reviews_entry_created
+    ON public.launch_showcase_product_reviews (entry_id, created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_launch_showcase_product_review_reports_review
+    ON public.launch_showcase_product_review_reports (review_id);
 
 -- ---------------------------
 -- END OF FILE
@@ -6327,6 +6381,15 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.launch_showcase_follows TO servic
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.launch_showcase_claims TO service_role;
 
+GRANT SELECT ON public.launch_showcase_product_reviews TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE ON public.launch_showcase_product_reviews TO service_role;
+
+GRANT SELECT ON public.launch_showcase_product_review_replies TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE ON public.launch_showcase_product_review_replies TO service_role;
+
+GRANT SELECT, INSERT ON public.launch_showcase_product_review_reports TO authenticated;
+GRANT SELECT, INSERT, DELETE ON public.launch_showcase_product_review_reports TO service_role;
+
 ALTER TABLE public.launch_showcase_organization_entitlements ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.launch_showcase_entries ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.launch_showcase_profile_integrations ENABLE ROW LEVEL SECURITY;
@@ -6337,6 +6400,9 @@ ALTER TABLE public.launch_showcase_notes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.launch_showcase_note_ratings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.launch_showcase_follows ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.launch_showcase_claims ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.launch_showcase_product_reviews ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.launch_showcase_product_review_replies ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.launch_showcase_product_review_reports ENABLE ROW LEVEL SECURITY;
 
 -- ---------------------------
 -- Organization entitlements (workspace members read; writes via backend)
@@ -6725,7 +6791,70 @@ WITH CHECK (
 );
 
 -- ---------------------------
--- Claims + boost stub (backend only)
+-- Product reviews (public read; writes via backend)
+-- ---------------------------
+
+DROP POLICY IF EXISTS "Everyone can view visible launch showcase product reviews"
+    ON public.launch_showcase_product_reviews;
+CREATE POLICY "Everyone can view visible launch showcase product reviews"
+ON public.launch_showcase_product_reviews
+AS PERMISSIVE FOR SELECT TO anon, authenticated
+USING (
+    is_hidden = FALSE
+    AND EXISTS (
+        SELECT 1 FROM public.launch_showcase_entries e
+        WHERE e.id = launch_showcase_product_reviews.entry_id
+          AND e.status = 'approved'
+    )
+);
+
+DROP POLICY IF EXISTS "Service role manages launch showcase product reviews"
+    ON public.launch_showcase_product_reviews;
+CREATE POLICY "Service role manages launch showcase product reviews"
+ON public.launch_showcase_product_reviews
+AS PERMISSIVE FOR ALL TO service_role
+USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Everyone can view launch showcase product review replies"
+    ON public.launch_showcase_product_review_replies;
+CREATE POLICY "Everyone can view launch showcase product review replies"
+ON public.launch_showcase_product_review_replies
+AS PERMISSIVE FOR SELECT TO anon, authenticated
+USING (
+    EXISTS (
+        SELECT 1 FROM public.launch_showcase_product_reviews r
+        JOIN public.launch_showcase_entries e ON e.id = r.entry_id
+        WHERE r.id = launch_showcase_product_review_replies.review_id
+          AND r.is_hidden = FALSE
+          AND e.status = 'approved'
+    )
+);
+
+DROP POLICY IF EXISTS "Service role manages launch showcase product review replies"
+    ON public.launch_showcase_product_review_replies;
+CREATE POLICY "Service role manages launch showcase product review replies"
+ON public.launch_showcase_product_review_replies
+AS PERMISSIVE FOR ALL TO service_role
+USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Users can report launch showcase product reviews"
+    ON public.launch_showcase_product_review_reports;
+CREATE POLICY "Users can report launch showcase product reviews"
+ON public.launch_showcase_product_review_reports
+AS PERMISSIVE FOR INSERT TO authenticated
+WITH CHECK (
+    reporter_user_id = (SELECT id FROM public.users WHERE auth_id = auth.uid())
+);
+
+DROP POLICY IF EXISTS "Service role manages launch showcase product review reports"
+    ON public.launch_showcase_product_review_reports;
+CREATE POLICY "Service role manages launch showcase product review reports"
+ON public.launch_showcase_product_review_reports
+AS PERMISSIVE FOR ALL TO service_role
+USING (true) WITH CHECK (true);
+
+-- ---------------------------
+-- Claims (backend only)
 -- ---------------------------
 
 DROP POLICY IF EXISTS "Service role manages launch showcase claims"
@@ -9495,7 +9624,7 @@ GRANT EXECUTE ON FUNCTION public.auto_launch_ensure_openquok_business_profile(uu
 -- MODULE DATE: 20261213
 -- MODULE SCOPE: Functions
 -- ---------------------------
--- updated_at trigger helper and table triggers (chart RPC lives in 402_functions_chart).
+-- updated_at trigger helper and table triggers (chart RPC in 402; catalog in 403; dev in 404–405).
 
 BEGIN;
 
@@ -9543,6 +9672,21 @@ CREATE TRIGGER update_launch_showcase_posts_updated_at
 DROP TRIGGER IF EXISTS update_launch_showcase_notes_updated_at ON public.launch_showcase_notes;
 CREATE TRIGGER update_launch_showcase_notes_updated_at
     BEFORE UPDATE ON public.launch_showcase_notes
+    FOR EACH ROW
+    EXECUTE FUNCTION public.update_launch_showcase_updated_at_column();
+
+-- Product reviews (tables in 102_tables)
+DROP TRIGGER IF EXISTS update_launch_showcase_product_reviews_updated_at
+    ON public.launch_showcase_product_reviews;
+CREATE TRIGGER update_launch_showcase_product_reviews_updated_at
+    BEFORE UPDATE ON public.launch_showcase_product_reviews
+    FOR EACH ROW
+    EXECUTE FUNCTION public.update_launch_showcase_updated_at_column();
+
+DROP TRIGGER IF EXISTS update_launch_showcase_product_review_replies_updated_at
+    ON public.launch_showcase_product_review_replies;
+CREATE TRIGGER update_launch_showcase_product_review_replies_updated_at
+    BEFORE UPDATE ON public.launch_showcase_product_review_replies
     FOR EACH ROW
     EXECUTE FUNCTION public.update_launch_showcase_updated_at_column();
 
@@ -10382,7 +10526,7 @@ DECLARE
     v_group_id uuid;
     v_note_id uuid;
     v_body text :=
-        'Local dev seed note from the chart-demo publisher account. Primary dev users can rate this on /products/openquok-chart-demo after posting their own note for the submit gate.';
+        'Local dev seed note from the test member account. The primary dev (listing owner) can rate this on /products/openquok-chart-demo after posting their own note for the submit gate.';
 BEGIN
     IF NOT public.launch_showcase_dev_chart_demo_seed_enabled() THEN
         RETURN NULL;
@@ -10443,7 +10587,7 @@ END;
 $fn$;
 
 COMMENT ON FUNCTION public.launch_showcase_ensure_dev_chart_demo_peer_note(uuid) IS
-    'Idempotently seeds a community note on /products/openquok-chart-demo OpenQuok launch video post from chart-demo@openquok.local so dev@openquok.local can rate it for the submit gate.';
+    'Idempotently seeds a community note on /products/openquok-chart-demo for local submit-gate smoke tests (author is p_author_user_id; bootstrap uses member@openquok.local so the listing owner dev can rate a peer note).';
 
 REVOKE ALL ON FUNCTION public.launch_showcase_ensure_dev_chart_demo_peer_note(uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.launch_showcase_ensure_dev_chart_demo_peer_note(uuid) TO service_role;

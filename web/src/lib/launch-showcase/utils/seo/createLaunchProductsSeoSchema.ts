@@ -18,8 +18,8 @@ import {
 } from '$lib/area-public/constants/getRootPathPublicProducts';
 import { buildListingsHubBreadcrumbItems } from '$lib/content/utils/buildPublicLandingBreadcrumbItems';
 import type {
-	LaunchShowcaseProductCatalogItemVm,
-	LaunchShowcaseProductPageVm
+	LaunchShowcaseProductCatalogItemViewModel,
+	LaunchShowcaseProductPageViewModel
 } from '$lib/launch-showcase/launch-showcase.types';
 import { createBreadcrumbListSchema } from '$lib/seo/buildPublicLandingBreadcrumbJsonLd';
 import type { JsonLdGraphNode } from '$lib/seo/jsonLdSchema';
@@ -83,7 +83,7 @@ export function createLaunchProductsItemListSchema(params: {
 	origin: string;
 	name: string;
 	description: string;
-	products: LaunchShowcaseProductCatalogItemVm[];
+	products: LaunchShowcaseProductCatalogItemViewModel[];
 	totalCount?: number;
 	listOffset?: number;
 }): ItemList {
@@ -213,7 +213,7 @@ export function createLaunchProductsTagTermSetSchema(params: {
 }
 
 export function resolveLaunchProductSeoDescription(
-	profile: LaunchShowcaseProductPageVm['profile']
+	profile: LaunchShowcaseProductPageViewModel['profile']
 ): string {
 	const tagline = profile.tagline?.trim();
 	if (tagline) {
@@ -237,7 +237,7 @@ function launchProductDetailProductId(canonical: string): string {
 
 export function createLaunchProductDetailProductSchema(params: {
 	canonical: string;
-	productVm: LaunchShowcaseProductPageVm;
+	productVm: LaunchShowcaseProductPageViewModel;
 }): Product {
 	const { canonical, productVm } = params;
 	const { profile } = productVm;
@@ -305,7 +305,7 @@ export function createLaunchProductDetailSchema(params: {
 	companyName: string;
 	pageTitle: string;
 	pageDescription: string;
-	productVm: LaunchShowcaseProductPageVm;
+	productVm: LaunchShowcaseProductPageViewModel;
 }): JsonLdGraphNode[] {
 	const { canonical, origin, companyName, pageTitle, pageDescription, productVm } = params;
 

@@ -1,6 +1,6 @@
-import type { LaunchShowcaseChartRowVm, LaunchShowcaseChartVm } from '$lib/launch-showcase/launch-showcase.types';
+import type { LaunchShowcaseChartRowViewModel, LaunchShowcaseChartViewModel } from '$lib/launch-showcase/launch-showcase.types';
 
-function normalizeChartRow(raw: LaunchShowcaseChartRowVm): LaunchShowcaseChartRowVm {
+function normalizeChartRow(raw: LaunchShowcaseChartRowViewModel): LaunchShowcaseChartRowViewModel {
 	return {
 		...raw,
 		listingOrganizationId: raw.listingOrganizationId ?? '',
@@ -11,7 +11,7 @@ function normalizeChartRow(raw: LaunchShowcaseChartRowVm): LaunchShowcaseChartRo
 	};
 }
 
-export function normalizeLaunchShowcaseChartVm(raw: LaunchShowcaseChartVm): LaunchShowcaseChartVm {
+export function normalizeLaunchShowcaseChartViewModel(raw: LaunchShowcaseChartViewModel): LaunchShowcaseChartViewModel {
 	const rows = (raw.rows ?? []).map(normalizeChartRow);
 	return {
 		...raw,

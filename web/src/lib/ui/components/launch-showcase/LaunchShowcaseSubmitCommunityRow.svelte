@@ -15,9 +15,9 @@
 	import { launchShowcaseViewerCanRateNote } from '$lib/launch-showcase/LaunchShowcaseCommunityNotes.logic';
 	import { authenticationRepository } from '$lib/user-auth/index';
 	import type {
-		LaunchShowcaseChartRowVm,
-		LaunchShowcaseNoteVm,
-		LaunchShowcaseSubmitGateVm
+		LaunchShowcaseChartRowViewModel,
+		LaunchShowcaseNoteViewModel,
+		LaunchShowcaseSubmitGateViewModel
 	} from '$lib/launch-showcase/launch-showcase.types';
 	import { getRootPathPublicProducts } from '$lib/area-public/constants/getRootPathPublicProducts';
 	import { route } from '$lib/utils/path';
@@ -30,9 +30,9 @@
 	import { toast } from '$lib/ui/sonner';
 
 	type Props = {
-		row: LaunchShowcaseChartRowVm;
+		row: LaunchShowcaseChartRowViewModel;
 		workspaceId: string | null;
-		submitGate: LaunchShowcaseSubmitGateVm | null;
+		submitGate: LaunchShowcaseSubmitGateViewModel | null;
 		onRefreshGate: () => Promise<void>;
 		compact?: boolean;
 	};
@@ -99,7 +99,7 @@
 	}
 
 	async function onRateNote(
-		note: LaunchShowcaseNoteVm,
+		note: LaunchShowcaseNoteViewModel,
 		rating: 'helpful' | 'somewhat_helpful' | 'not_helpful'
 	) {
 		const result = await launchShowcaseCommunityPresenter.rateTopNote(note.id, rating);
@@ -108,7 +108,7 @@
 		}
 	}
 
-	function rateCardSpotlight(note: LaunchShowcaseNoteVm): 'top' | 'default' {
+	function rateCardSpotlight(note: LaunchShowcaseNoteViewModel): 'top' | 'default' {
 		return row.topNote?.id === note.id ? 'top' : 'default';
 	}
 

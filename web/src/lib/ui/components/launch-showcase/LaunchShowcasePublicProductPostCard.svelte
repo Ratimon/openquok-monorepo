@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { LaunchShowcaseProductPostVm } from '$lib/launch-showcase/launch-showcase.types';
+	import type { LaunchShowcaseProductPostViewModel } from '$lib/launch-showcase/launch-showcase.types';
 	import { resolveLaunchShowcaseLeadPostPlatformLabel } from '$lib/launch-showcase/utils/launchShowcaseLeadPostPreview';
 
 	import { icons } from '$data/icons';
@@ -9,7 +9,7 @@
 	import { cn } from '$lib/ui/helpers/common';
 
 	type Props = {
-		post: LaunchShowcaseProductPostVm;
+		post: LaunchShowcaseProductPostViewModel;
 		class?: string;
 	};
 

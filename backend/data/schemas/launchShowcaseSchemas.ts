@@ -187,6 +187,23 @@ export const launchShowcasePreviewShareTokenParamSchema = z.object({
     token: launchShowcasePreviewShareTokenSchema,
 });
 
+export const launchShowcaseProductReviewIdParamSchema = z.object({
+    reviewId: z.string().uuid(),
+});
+
+export const launchShowcaseUpsertProductReviewBodySchema = z.object({
+    rating: z.number().int().min(1).max(5),
+    body: z.string().trim().max(4_000).nullish(),
+});
+
+export const launchShowcaseProductReviewReplyBodySchema = z.object({
+    body: z.string().trim().min(1).max(4_000),
+});
+
+export const launchShowcaseProductReviewReportBodySchema = z.object({
+    reason: z.string().trim().max(500).optional(),
+});
+
 export const launchShowcaseAdminCreateClaimBodySchema = z.object({
     recipientEmail: z.string().trim().email().max(320),
     businessName: z.string().trim().min(1).max(120),

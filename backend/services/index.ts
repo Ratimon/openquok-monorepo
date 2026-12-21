@@ -72,6 +72,7 @@ import { LaunchShowcaseIngestService } from "./LaunchShowcaseIngestService";
 import { LaunchShowcaseService } from "./LaunchShowcaseService";
 import { LaunchShowcaseEntriesService } from "./LaunchShowcaseEntriesService";
 import { LaunchShowcaseCommunityService } from "./LaunchShowcaseCommunityService";
+import { LaunchShowcaseProductReviewsService } from "./LaunchShowcaseProductReviewsService";
 import { LaunchShowcaseDofollowService } from "./LaunchShowcaseDofollowService";
 import { LaunchShowcaseBillingService } from "./LaunchShowcaseBillingService";
 import { LaunchShowcaseWorkspaceService } from "./LaunchShowcaseWorkspaceService";
@@ -240,6 +241,10 @@ export const launchShowcaseIngestService = new LaunchShowcaseIngestService({
 });
 
 export const launchShowcaseCommunityService = new LaunchShowcaseCommunityService(launchShowcaseRepository);
+
+export const launchShowcaseProductReviewsService = new LaunchShowcaseProductReviewsService(
+    launchShowcaseRepository
+);
 
 export const launchShowcaseService = new LaunchShowcaseService(
     launchShowcaseRepository,

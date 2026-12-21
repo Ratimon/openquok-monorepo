@@ -6,10 +6,10 @@ import type {
 	ListingsHubBreadcrumbVariant
 } from '$lib/content/utils/buildPublicLandingBreadcrumbItems';
 import type {
-	LaunchProductsHubCategorySidebarVm,
+	LaunchProductsHubCategorySidebarViewModel,
 	LaunchProductsHubFilters,
-	LaunchShowcaseProductCatalogItemVm,
-	LaunchShowcaseProductTagVm
+	LaunchShowcaseProductCatalogItemViewModel,
+	LaunchShowcaseProductTagViewModel
 } from '$lib/launch-showcase/launch-showcase.types';
 import type { LaunchProductsHubStatsViewModel } from '$lib/launch-showcase/utils/hub/buildLaunchProductsHubStats';
 
@@ -28,9 +28,9 @@ export const load: PageLoad = async ({ parent, data }) => {
 		const serverData = data as {
 			pageMetaTags: MetaTagsProps;
 			isLoggedIn: boolean;
-			productsVm: LaunchShowcaseProductCatalogItemVm[];
-			tagsVm: LaunchShowcaseProductTagVm[];
-			categoriesVm: LaunchProductsHubCategorySidebarVm[];
+			productsVm: LaunchShowcaseProductCatalogItemViewModel[];
+			tagsVm: LaunchShowcaseProductTagViewModel[];
+			categoriesVm: LaunchProductsHubCategorySidebarViewModel[];
 			totalApprovedCount: number;
 			filtersVm: LaunchProductsHubFilters;
 			filteredCount: number;

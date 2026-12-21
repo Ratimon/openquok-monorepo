@@ -22,6 +22,9 @@ import type {
     LaunchShowcaseClaimPrefill,
     LaunchShowcaseClaimRow,
     LaunchShowcaseEntryPreviewShareSettings,
+    LaunchShowcaseProductReviewReplyRow,
+    LaunchShowcaseProductReviewRow,
+    LaunchShowcasePublicUserBriefRow,
     ShowcasePostMetrics,
     ShowcasePostSnapshotTarget,
 } from "../data/types/launchShowcaseTypes";
@@ -37,6 +40,10 @@ const NOTES = "launch_showcase_notes";
 const FOLLOWS = "launch_showcase_follows";
 const PROFILES_TABLE = "auto_launch_product_profiles";
 const CLAIMS = "launch_showcase_claims";
+const PRODUCT_REVIEWS = "launch_showcase_product_reviews";
+const PRODUCT_REVIEW_REPLIES = "launch_showcase_product_review_replies";
+const PRODUCT_REVIEW_REPORTS = "launch_showcase_product_review_reports";
+const USERS_TABLE = "users";
 
 const ENTRY_COLS =
     "id, organization_id, product_profile_id, slug, status, launch_sku, approved_at, review_queued_at, dofollow_override, submit_gate_waived, top3_dofollow_grace_until, created_by_user_id";
@@ -1791,5 +1798,272 @@ export class LaunchShowcaseRepository {
             });
         }
         return data as LaunchShowcaseEntryPreviewShareSettings;
+    }
+
+    async listVisibleProductReviewsForEntry(entryId: string): Promise<LaunchShowcaseProductReviewRow[]> {
+        const { data, error } = await this.supabase
+            .from(PRODUCT_REVIEWS)
+            .select(
+                "id, entry_id, author_user_id, rating, body, is_hidden, report_count, created_at, updated_at"
+            )
+            .eq("entry_id", entryId)
+            .eq("is_hidden", false)
+            .order("created_at", { ascending: false });
+        if (error) {
+            throw new DatabaseError("Failed to list product reviews", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: PRODUCT_REVIEWS },
+            });
+        }
+        return (data as LaunchShowcaseProductReviewRow[]) ?? [];
+    }
+
+    async listProductReviewRepliesForReviewIds(
+        reviewIds: string[]
+    ): Promise<LaunchShowcaseProductReviewReplyRow[]> {
+        if (reviewIds.length === 0) return [];
+        const { data, error } = await this.supabase
+            .from(PRODUCT_REVIEW_REPLIES)
+            .select("id, review_id, author_user_id, body, created_at, updated_at")
+            .in("review_id", reviewIds);
+        if (error) {
+            throw new DatabaseError("Failed to list product review replies", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: PRODUCT_REVIEW_REPLIES },
+            });
+        }
+        return (data as LaunchShowcaseProductReviewReplyRow[]) ?? [];
+    }
+
+    async listPublicUserBriefs(userIds: string[]): Promise<LaunchShowcasePublicUserBriefRow[]> {
+        if (userIds.length === 0) return [];
+        const { data, error } = await this.supabase
+            .from(USERS_TABLE)
+            .select("id, username, full_name, user_profiles(avatar_url)")
+            .in("id", userIds);
+        if (error) {
+            throw new DatabaseError("Failed to load public user profiles", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: USERS_TABLE },
+            });
+        }
+        return (data ?? []).map((row) => {
+            const rawProfile = row.user_profiles as { avatar_url: string | null } | { avatar_url: string | null }[] | null;
+            const profile = Array.isArray(rawProfile) ? rawProfile[0] : rawProfile;
+            return {
+                id: row.id as string,
+                username: (row.username as string | null) ?? null,
+                full_name: (row.full_name as string | null) ?? null,
+                avatar_url: profile?.avatar_url ?? null,
+            } satisfies LaunchShowcasePublicUserBriefRow;
+        });
+    }
+
+    async findProductReviewForAuthor(
+        entryId: string,
+        authorUserId: string
+    ): Promise<LaunchShowcaseProductReviewRow | null> {
+        const { data, error } = await this.supabase
+            .from(PRODUCT_REVIEWS)
+            .select(
+                "id, entry_id, author_user_id, rating, body, is_hidden, report_count, created_at, updated_at"
+            )
+            .eq("entry_id", entryId)
+            .eq("author_user_id", authorUserId)
+            .maybeSingle();
+        if (error) {
+            throw new DatabaseError("Failed to load product review", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: PRODUCT_REVIEWS },
+            });
+        }
+        return (data as LaunchShowcaseProductReviewRow | null) ?? null;
+    }
+
+    async upsertProductReview(params: {
+        entryId: string;
+        authorUserId: string;
+        rating: number;
+        body: string | null;
+    }): Promise<LaunchShowcaseProductReviewRow> {
+        const now = new Date().toISOString();
+        const { data, error } = await this.supabase
+            .from(PRODUCT_REVIEWS)
+            .upsert(
+                {
+                    entry_id: params.entryId,
+                    author_user_id: params.authorUserId,
+                    rating: params.rating,
+                    body: params.body,
+                    updated_at: now,
+                },
+                { onConflict: "entry_id,author_user_id" }
+            )
+            .select(
+                "id, entry_id, author_user_id, rating, body, is_hidden, report_count, created_at, updated_at"
+            )
+            .single();
+        if (error || !data) {
+            throw new DatabaseError("Failed to save product review", {
+                cause: error as unknown as Error,
+                operation: "upsert",
+                resource: { type: "table", name: PRODUCT_REVIEWS },
+            });
+        }
+        return data as LaunchShowcaseProductReviewRow;
+    }
+
+    async upsertProductReviewReply(params: {
+        reviewId: string;
+        authorUserId: string;
+        body: string;
+    }): Promise<LaunchShowcaseProductReviewReplyRow> {
+        const now = new Date().toISOString();
+        const { data, error } = await this.supabase
+            .from(PRODUCT_REVIEW_REPLIES)
+            .upsert(
+                {
+                    review_id: params.reviewId,
+                    author_user_id: params.authorUserId,
+                    body: params.body,
+                    updated_at: now,
+                },
+                { onConflict: "review_id" }
+            )
+            .select("id, review_id, author_user_id, body, created_at, updated_at")
+            .single();
+        if (error || !data) {
+            throw new DatabaseError("Failed to save product review reply", {
+                cause: error as unknown as Error,
+                operation: "upsert",
+                resource: { type: "table", name: PRODUCT_REVIEW_REPLIES },
+            });
+        }
+        return data as LaunchShowcaseProductReviewReplyRow;
+    }
+
+    async getProductReviewEntryContext(reviewId: string): Promise<{
+        organizationId: string;
+        entryStatus: string;
+        authorUserId: string;
+        reviewHidden: boolean;
+    } | null> {
+        const { data, error } = await this.supabase
+            .from(PRODUCT_REVIEWS)
+            .select(
+                "author_user_id, is_hidden, launch_showcase_entries!inner(organization_id, status)"
+            )
+            .eq("id", reviewId)
+            .maybeSingle();
+        if (error) {
+            throw new DatabaseError("Failed to load product review context", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: PRODUCT_REVIEWS },
+            });
+        }
+        if (!data) return null;
+        const entryJoin = data.launch_showcase_entries as
+            | { organization_id: string; status: string }
+            | { organization_id: string; status: string }[];
+        const entry = Array.isArray(entryJoin) ? entryJoin[0] : entryJoin;
+        if (!entry) return null;
+        return {
+            organizationId: entry.organization_id,
+            entryStatus: entry.status,
+            authorUserId: data.author_user_id as string,
+            reviewHidden: Boolean(data.is_hidden),
+        };
+    }
+
+    async insertProductReviewReport(params: {
+        reviewId: string;
+        reporterUserId: string;
+        reason: string | null;
+    }): Promise<boolean> {
+        const { error } = await this.supabase.from(PRODUCT_REVIEW_REPORTS).insert({
+            review_id: params.reviewId,
+            reporter_user_id: params.reporterUserId,
+            reason: params.reason,
+        });
+        if (error) {
+            if (error.code === "23505") return false;
+            throw new DatabaseError("Failed to report product review", {
+                cause: error as unknown as Error,
+                operation: "insert",
+                resource: { type: "table", name: PRODUCT_REVIEW_REPORTS },
+            });
+        }
+        return true;
+    }
+
+    async listProductReviewReportedIdsForUser(
+        userId: string,
+        reviewIds: string[]
+    ): Promise<Set<string>> {
+        const out = new Set<string>();
+        if (reviewIds.length === 0) return out;
+        const { data, error } = await this.supabase
+            .from(PRODUCT_REVIEW_REPORTS)
+            .select("review_id")
+            .eq("reporter_user_id", userId)
+            .in("review_id", reviewIds);
+        if (error) {
+            throw new DatabaseError("Failed to load product review reports", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: PRODUCT_REVIEW_REPORTS },
+            });
+        }
+        for (const row of data ?? []) {
+            out.add(row.review_id as string);
+        }
+        return out;
+    }
+
+    async incrementProductReviewReportCount(reviewId: string): Promise<number> {
+        const { data, error } = await this.supabase
+            .from(PRODUCT_REVIEWS)
+            .select("report_count")
+            .eq("id", reviewId)
+            .single();
+        if (error || !data) {
+            throw new DatabaseError("Failed to load product review report count", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: PRODUCT_REVIEWS },
+            });
+        }
+        const next = (data.report_count as number) + 1;
+        const { error: updateError } = await this.supabase
+            .from(PRODUCT_REVIEWS)
+            .update({ report_count: next, updated_at: new Date().toISOString() })
+            .eq("id", reviewId);
+        if (updateError) {
+            throw new DatabaseError("Failed to update product review report count", {
+                cause: updateError as unknown as Error,
+                operation: "update",
+                resource: { type: "table", name: PRODUCT_REVIEWS },
+            });
+        }
+        return next;
+    }
+
+    async hideProductReview(reviewId: string): Promise<void> {
+        const { error } = await this.supabase
+            .from(PRODUCT_REVIEWS)
+            .update({ is_hidden: true, updated_at: new Date().toISOString() })
+            .eq("id", reviewId);
+        if (error) {
+            throw new DatabaseError("Failed to hide product review", {
+                cause: error as unknown as Error,
+                operation: "update",
+                resource: { type: "table", name: PRODUCT_REVIEWS },
+            });
+        }
     }
 }

@@ -1,10 +1,10 @@
 import { expandLaunchProductsCategoryTagSlugs } from '$lib/launch-showcase/constants/launchProductsHubCategories';
 import { launchShowcaseRepository } from '$lib/launch-showcase/index';
 import type {
-	LaunchProductsHubCategorySidebarVm,
+	LaunchProductsHubCategorySidebarViewModel,
 	LaunchProductsHubFilters,
-	LaunchShowcaseProductCatalogItemVm,
-	LaunchShowcaseProductTagVm
+	LaunchShowcaseProductCatalogItemViewModel,
+	LaunchShowcaseProductTagViewModel
 } from '$lib/launch-showcase/launch-showcase.types';
 import { loadLaunchProductsHubCategoryCounts } from '$lib/launch-showcase/utils/hub/loadLaunchProductsHubCategoryCounts';
 import {
@@ -14,9 +14,9 @@ import {
 import type { HubListPagination } from '$lib/listings/utils/hubListPagination';
 
 export type ResolveLaunchProductsHubCatalogResult = {
-	productsVm: LaunchShowcaseProductCatalogItemVm[];
-	tagsVm: LaunchShowcaseProductTagVm[];
-	categoriesVm: LaunchProductsHubCategorySidebarVm[];
+	productsVm: LaunchShowcaseProductCatalogItemViewModel[];
+	tagsVm: LaunchShowcaseProductTagViewModel[];
+	categoriesVm: LaunchProductsHubCategorySidebarViewModel[];
 	totalApprovedCount: number;
 	filtersVm: LaunchProductsHubFilters;
 	filteredCount: number;
@@ -58,7 +58,7 @@ export async function resolveLaunchProductsHubCatalog(options: {
 		launchShowcaseRepository.listPublicProductTags({ fetch, limit: 200 }),
 		categoryNotFound || tagNotFound
 			? Promise.resolve({
-					items: [] as LaunchShowcaseProductCatalogItemVm[],
+					items: [] as LaunchShowcaseProductCatalogItemViewModel[],
 					total: 0,
 					limit: itemsPerPage,
 					offset,

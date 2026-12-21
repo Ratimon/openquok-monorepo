@@ -1,11 +1,16 @@
 import type { AutoLaunchProfileSavePayload } from '$lib/auto-launch/AutoLaunchProducts.presenter.svelte';
 import type { LaunchShowcaseRepository } from '$lib/launch-showcase/LaunchShowcase.repository';
-import type {
-	LaunchShowcaseEntryStatus,
-	LaunchShowcaseSku,
-	LaunchShowcaseSubmitGateVm,
-	LaunchShowcaseWorkspaceEntryVm
-} from '$lib/launch-showcase/launch-showcase.types';
+import type { LaunchShowcaseEntryStatus, LaunchShowcaseSku } from '$lib/launch-showcase/launch-showcase.types';
+import type { LaunchShowcaseWorkspaceEntryViewModel } from '$lib/launch-showcase/LaunchShowcaseOwner.presenter.svelte';
+
+export type LaunchShowcaseSubmitGateViewModel = {
+	followSatisfied: boolean;
+	noteSatisfied: boolean;
+	ratingSatisfied: boolean;
+	waived: boolean;
+	canQueue: boolean;
+	noteRequiredAfter: string | null;
+};
 
 const EDITABLE_LISTING_STATUSES: readonly LaunchShowcaseEntryStatus[] = [
 	'draft',
@@ -18,12 +23,12 @@ import { toast } from '$lib/ui/sonner';
 export type SaveLaunchListingResult =
 	| {
 			ok: true;
-			entry: LaunchShowcaseWorkspaceEntryVm;
+			entry: LaunchShowcaseWorkspaceEntryViewModel;
 			mode: 'draft' | 'queued';
 			/** Draft was saved but first-time queue requirements were not met. */
 			submitBlockedByGate?: boolean;
 	  }
-	| { ok: false; message: string; entry?: LaunchShowcaseWorkspaceEntryVm | null };
+	| { ok: false; message: string; entry?: LaunchShowcaseWorkspaceEntryViewModel | null };
 
 export class LaunchShowcaseSubmitPresenter {
 	loading = $state(false);
@@ -32,16 +37,16 @@ export class LaunchShowcaseSubmitPresenter {
 	launchSku = $state<LaunchShowcaseSku>('free');
 	postUrlsText = $state('');
 	integrationIds = $state<string[]>([]);
-	submitGate = $state<LaunchShowcaseSubmitGateVm | null>(null);
-	lastSavedEntry = $state<LaunchShowcaseWorkspaceEntryVm | null>(null);
+	submitGate = $state<LaunchShowcaseSubmitGateViewModel | null>(null);
+	lastSavedEntry = $state<LaunchShowcaseWorkspaceEntryViewModel | null>(null);
 
 	constructor(private readonly launchShowcaseRepository: LaunchShowcaseRepository) {}
 
-	isListingEditableInSubmitFlow(entry: LaunchShowcaseWorkspaceEntryVm): boolean {
+	isListingEditableInSubmitFlow(entry: LaunchShowcaseWorkspaceEntryViewModel): boolean {
 		return EDITABLE_LISTING_STATUSES.includes(entry.status);
 	}
 
-	applyWorkspaceEntry(entry: LaunchShowcaseWorkspaceEntryVm): void {
+	applyWorkspaceEntry(entry: LaunchShowcaseWorkspaceEntryViewModel): void {
 		this.listingSlug = entry.slug;
 		this.launchSku = entry.launchSku;
 		this.lastSavedEntry = entry;
@@ -105,7 +110,7 @@ export class LaunchShowcaseSubmitPresenter {
 				return { ok: false, message: 'Could not save your business profile.' };
 			}
 
-			let entry: LaunchShowcaseWorkspaceEntryVm;
+			let entry: LaunchShowcaseWorkspaceEntryViewModel;
 			try {
 				const saved = await this.launchShowcaseRepository.upsertWorkspaceEntry({
 					organizationId: params.organizationId,

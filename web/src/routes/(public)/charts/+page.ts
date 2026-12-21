@@ -1,7 +1,7 @@
 import type { MetaTagsProps } from 'svelte-meta-tags';
 
 import type { SocialChartCommunityFaqVm } from '$lib/launch-showcase/constants/socialChartCommunityFaq';
-import type { LaunchShowcaseChartVm, SocialChartHubFilters } from '$lib/launch-showcase/launch-showcase.types';
+import type { LaunchShowcaseChartViewModel, SocialChartHubFilters } from '$lib/launch-showcase/launch-showcase.types';
 import type { PageLoad } from './$types';
 
 import { browser } from '$app/environment';
@@ -19,7 +19,7 @@ export const load: PageLoad = async ({ parent, data }) => {
 		const serverData = data as {
 			pageMetaTags: MetaTagsProps;
 			schemaData: Record<string, unknown>;
-			chartVm: LaunchShowcaseChartVm;
+			chartVm: LaunchShowcaseChartViewModel;
 			filters: SocialChartHubFilters;
 			communityFaq: SocialChartCommunityFaqVm;
 		};

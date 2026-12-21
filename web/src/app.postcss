@@ -23,6 +23,14 @@
   --color-accent-content: oklch(14.125% 0.023 185.713);
 }
 
+/* DaisyUI lemonade ships warning at ~0.05 chroma — invisible on yellow-green surfaces (stars, badges). */
+@plugin "daisyui/theme" {
+  name: "lemonade";
+  color-scheme: light;
+  --color-warning: oklch(72% 0.19 83);
+  --color-warning-content: oklch(22% 0.06 83);
+}
+
 @layer base {
   html,
   body {

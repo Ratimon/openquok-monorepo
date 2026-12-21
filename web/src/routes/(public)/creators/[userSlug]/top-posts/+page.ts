@@ -2,7 +2,7 @@ import { browser } from '$app/environment';
 import type { MetaTagsProps } from 'svelte-meta-tags';
 
 import type { ListingCreatorViewModel } from '$lib/listings/index';
-import type { LaunchShowcaseCreatorTopPostVm } from '$lib/launch-showcase/launch-showcase.types';
+import type { LaunchShowcaseCreatorTopPostViewModel } from '$lib/launch-showcase/launch-showcase.types';
 
 import type { PageLoad } from './$types';
 
@@ -22,7 +22,7 @@ export const load: PageLoad = async ({ parent, data }) => {
 			userSlug: string;
 			creator: ListingCreatorViewModel;
 			displayName: string;
-			topPosts: LaunchShowcaseCreatorTopPostVm[];
+			topPosts: LaunchShowcaseCreatorTopPostViewModel[];
 			schemaData: unknown;
 		};
 

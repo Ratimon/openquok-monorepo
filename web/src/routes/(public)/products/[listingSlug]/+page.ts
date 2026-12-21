@@ -4,7 +4,7 @@ import type { MetaTagsProps } from 'svelte-meta-tags';
 import { browser } from '$app/environment';
 import { error } from '@sveltejs/kit';
 
-import type { LaunchShowcaseProductPageVm } from '$lib/launch-showcase/launch-showcase.types';
+import type { LaunchShowcaseProductPageViewModel } from '$lib/launch-showcase/launch-showcase.types';
 import { publicLaunchProductBySlugPagePresenter } from '$lib/area-public/index';
 
 function roleHelpers(currentUser: unknown) {
@@ -35,7 +35,7 @@ export const load: PageLoad = async ({ data, url, fetch, parent }) => {
 	const serverData = data as {
 		listingSlug: string;
 		organizationId: string | null;
-		productVm: LaunchShowcaseProductPageVm | null;
+		productVm: LaunchShowcaseProductPageViewModel | null;
 		deferOwnerPreviewLoad: boolean;
 		pageMetaTags: MetaTagsProps;
 		schemaData: Record<string, unknown> | null;

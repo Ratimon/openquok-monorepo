@@ -3,11 +3,11 @@ import {
 	expandLaunchProductsCategoryTagSlugs
 } from '$lib/launch-showcase/constants/launchProductsHubCategories';
 import { launchShowcaseRepository } from '$lib/launch-showcase/index';
-import type { LaunchProductsHubCategorySidebarVm } from '$lib/launch-showcase/launch-showcase.types';
+import type { LaunchProductsHubCategorySidebarViewModel } from '$lib/launch-showcase/launch-showcase.types';
 
 export async function loadLaunchProductsHubCategoryCounts(
 	fetch?: typeof globalThis.fetch
-): Promise<LaunchProductsHubCategorySidebarVm[]> {
+): Promise<LaunchProductsHubCategorySidebarViewModel[]> {
 	const results = await Promise.all(
 		LAUNCH_PRODUCTS_HUB_CATEGORIES.map(async (category) => {
 			const tagSlugs = expandLaunchProductsCategoryTagSlugs(category.slug);
