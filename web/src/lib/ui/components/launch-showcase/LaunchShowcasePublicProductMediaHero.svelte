@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { LaunchShowcaseProductPostViewModel } from '$lib/launch-showcase/launch-showcase.types';
-	import { launchShowcaseYoutubeVideoId } from '$lib/launch-showcase/utils/launchShowcaseYoutubeVideoId';
+	import { launchShowcaseYoutubeVideoId } from '$lib/launch-showcase/utils/product/launchShowcaseYoutubeVideoId';
 
 	import { icons } from '$data/icons';
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';

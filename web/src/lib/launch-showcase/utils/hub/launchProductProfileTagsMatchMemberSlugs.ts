@@ -1,4 +1,4 @@
-import { slugifyLaunchProductTag } from '$lib/launch-showcase/utils/slugifyLaunchProductTag';
+import { slugifyLaunchProductTag } from '$lib/launch-showcase/utils/shared/slugifyLaunchProductTag';
 
 /** Category (and multi-tag hub) filter: match when any profile tag slug is in `memberTagSlugs`. */
 export function launchProductProfileTagsMatchMemberSlugs(

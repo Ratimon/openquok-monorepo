@@ -96,4 +96,28 @@ export class NotificationRepository {
             hasMore: skip + notifications.length < total,
         };
     }
+
+    async softDeleteForOrganization(
+        organizationId: string,
+        notificationId: string
+    ): Promise<boolean> {
+        const now = new Date().toISOString();
+        const { data, error } = await this.supabase
+            .from(TABLE)
+            .update({ deleted_at: now, updated_at: now })
+            .eq("id", notificationId)
+            .eq("organization_id", organizationId)
+            .is("deleted_at", null)
+            .select("id")
+            .maybeSingle();
+
+        if (error) {
+            throw new DatabaseError("Failed to delete notification", {
+                cause: error as unknown as Error,
+                operation: "softDeleteForOrganization",
+                resource: { type: "table", name: TABLE },
+            });
+        }
+        return data != null;
+    }
 }

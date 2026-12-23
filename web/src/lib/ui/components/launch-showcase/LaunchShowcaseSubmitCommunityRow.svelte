@@ -7,7 +7,7 @@
 		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_RATE_SECTION_TITLE
 	} from '$lib/launch-showcase/constants/launchShowcaseSubmitCommunityGateCopy';
 	import { sortNotesForRatingPriority } from '$lib/launch-showcase/LaunchShowcaseCommunityNotes.logic';
-	import { buildLaunchShowcaseLeadPostPreview } from '$lib/launch-showcase/utils/launchShowcaseLeadPostPreview';
+	import { buildLaunchShowcaseLeadPostPreview } from '$lib/launch-showcase/utils/chart/launchShowcaseLeadPostPreview';
 	import {
 		launchShowcaseCommunityPresenter,
 		launchShowcaseSubmitPresenter

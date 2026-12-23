@@ -14,7 +14,7 @@
 		buildLiveProductHref,
 		buildOwnerProductPreviewHref,
 		isLaunchShowcaseListingPublic
-	} from '$lib/launch-showcase/utils/buildLaunchShowcaseProductHref';
+	} from '$lib/launch-showcase/utils/product/buildLaunchShowcaseProductHref';
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import LaunchShowcaseSharePreviewCard from '$lib/ui/components/launch-showcase/LaunchShowcaseSharePreviewCard.svelte';
@@ -26,6 +26,8 @@
 		| 'core-details'
 		| 'badge'
 		| 'changelog'
+		| 'faq'
+		| 'updates'
 		| 'history';
 
 	type Props = {
@@ -64,6 +66,8 @@
 		{ id: 'core-details', label: 'Core details', segment: 'core-details' },
 		{ id: 'badge', label: 'Badge', segment: 'badge' },
 		{ id: 'changelog', label: 'Changelog', segment: 'changelog' },
+		{ id: 'faq', label: 'FAQ', segment: 'faq' },
+		{ id: 'updates', label: 'Product updates', segment: 'updates' },
 		{ id: 'history', label: 'Post history', segment: 'history' }
 	];
 
@@ -72,6 +76,8 @@
 		if (path.includes('/core-details')) return 'core-details';
 		if (path.includes('/badge')) return 'badge';
 		if (path.includes('/changelog')) return 'changelog';
+		if (path.includes('/faq')) return 'faq';
+		if (path.includes('/updates')) return 'updates';
 		if (path.includes('/history')) return 'history';
 		return 'overview';
 	});

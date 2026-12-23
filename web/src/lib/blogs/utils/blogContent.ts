@@ -4,6 +4,7 @@ import { buildExternalLinkRel, resolveExternalLinkPolicy } from '$lib/utils/exte
 import { stringToSlug } from '$lib/ui/helpers/common';
 import { copyToClipboard } from '$lib/utils/clipboard';
 import { stripHtmlToPlainText } from '$lib/utils/plainTextFromHtml';
+import { stripLinksFromRichHtml } from '$lib/utils/stripLinksFromRichHtml';
 
 /**
  * Align blog-body `<a>` tags with ExternalLink / outbound-link policy.
@@ -303,6 +304,25 @@ export function prepareBlogRichTextForDisplay(content: string): string {
 	}
 	html = linkifyBareUrlsInHtml(html);
 	return normalizeBlogContentLinks(html);
+}
+
+/**
+ * Rich text for surfaces that must not render links (never linkifies bare URLs).
+ * Strips `<a>` tags before and after wrapping so HTML-source paste cannot surface anchors.
+ */
+export function prepareBlogRichTextForDisplayWithoutLinks(content: string): string {
+	const trimmed = content.trim();
+	if (!trimmed) return '';
+
+	let html = repairDoubleEncodedBlogHtml(trimmed);
+	if (looksLikeEncodedHtml(html)) {
+		html = decodeHtmlEntities(html);
+	}
+	html = stripLinksFromRichHtml(html);
+	if (!looksLikeHtml(html)) {
+		html = plainTextToBlogHtml(html);
+	}
+	return stripLinksFromRichHtml(html);
 }
 
 export type ParsedHtmlHeader = {

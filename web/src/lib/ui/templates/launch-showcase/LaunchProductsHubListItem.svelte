@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { LaunchShowcaseProductCatalogItemViewModel } from '$lib/launch-showcase/launch-showcase.types';
-	import { buildLiveProductHref } from '$lib/launch-showcase/utils/buildLaunchShowcaseProductHref';
-	import { slugifyLaunchProductTag } from '$lib/launch-showcase/utils/slugifyLaunchProductTag';
+	import { buildLiveProductHref } from '$lib/launch-showcase/utils/product/buildLaunchShowcaseProductHref';
+	import { slugifyLaunchProductTag } from '$lib/launch-showcase/utils/shared/slugifyLaunchProductTag';
 	import { getRootPathPublicProductsTag } from '$lib/area-public/constants/getRootPathPublicProducts';
 	import { route, url } from '$lib/utils/path';
 

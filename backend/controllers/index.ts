@@ -69,6 +69,7 @@ import {
     launchShowcaseWorkspaceService,
     launchShowcaseClaimsService,
     launchShowcaseProductReviewsService,
+    launchShowcaseProductUpdatesService,
     analyticsService,
     userSessionService,
     acquisitionSurveyService,
@@ -161,6 +162,7 @@ export const launchShowcaseController = new LaunchShowcaseController(
     launchShowcaseBillingService,
     launchShowcaseWorkspaceService,
     launchShowcaseClaimsService,
-    launchShowcaseProductReviewsService
+    launchShowcaseProductReviewsService,
+    launchShowcaseProductUpdatesService
 );
 export const analyticsController = new AnalyticsController(analyticsService, integrationConnectionService, postsService);

@@ -2,6 +2,7 @@ import {
     type BusinessProfilePricingPage,
     type BusinessProfilePricingPlan,
     type BusinessProfilePricingType,
+    normalizeBusinessProfileData,
     normalizeBusinessProfilePricingPage,
 } from "openquok-common";
 import { resolveAutoLaunchProfileImageUrl } from "../images/autoLaunchProfileMediaImages";
@@ -68,6 +69,11 @@ export type LaunchShowcasePublicProductSocialLink = {
     url: string;
 };
 
+export type LaunchShowcasePublicProductPageFaqItem = {
+    question: string;
+    answer: string;
+};
+
 export type LaunchShowcasePublicProductProfileFields = {
     name: string;
     tagline: string | null;
@@ -92,6 +98,7 @@ export type LaunchShowcasePublicProductProfileFields = {
     acquisitionListed: boolean;
     askingPriceUsd: number | null;
     sellingReason: string | null;
+    productPageFaq: LaunchShowcasePublicProductPageFaqItem[];
 };
 
 const SOCIAL_LINK_FIELDS: Array<{ key: string; label: string }> = [
@@ -151,6 +158,16 @@ function socialLinksFromProfileData(data: ProfileData): LaunchShowcasePublicProd
     return links;
 }
 
+function productPageFaqFromProfileData(data: ProfileData): LaunchShowcasePublicProductPageFaqItem[] {
+    const normalized = normalizeBusinessProfileData({ chart_product_faq: data.chart_product_faq });
+    const rows = normalized.chart_product_faq;
+    if (!rows?.length) return [];
+    return rows.map((row) => ({
+        question: row.question,
+        answer: row.answer,
+    }));
+}
+
 export function buildLaunchShowcasePublicProductProfileFields(profile: {
     name: string;
     tagline: string | null;
@@ -187,5 +204,6 @@ export function buildLaunchShowcasePublicProductProfileFields(profile: {
             typeof data.selling_reason === "string" && data.selling_reason.trim()
                 ? data.selling_reason.trim()
                 : null,
+        productPageFaq: productPageFaqFromProfileData(data),
     };
 }

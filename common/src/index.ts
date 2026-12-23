@@ -247,7 +247,10 @@ export {
 } from './auto-launch/richHtmlNormalize.js';
 export {
 	BUSINESS_PROFILE_INCLUDED_ASSET_SLUGS,
+	BUSINESS_PROFILE_CHART_PRODUCT_FAQ_ANSWER_MAX,
+	BUSINESS_PROFILE_CHART_PRODUCT_FAQ_QUESTION_MAX,
 	BUSINESS_PROFILE_MAX_ALTERNATIVES,
+	BUSINESS_PROFILE_MAX_CHART_PRODUCT_FAQ_ITEMS,
 	BUSINESS_PROFILE_MAX_CATEGORIES,
 	BUSINESS_PROFILE_MAX_GALLERY_LABEL_LENGTH,
 	BUSINESS_PROFILE_MAX_GALLERY_URLS,
@@ -265,6 +268,7 @@ export {
 	EMPTY_BUSINESS_PROFILE_DATA,
 	mergeBusinessProfileData,
 	normalizeBusinessProfileData,
+	type BusinessProfileChartProductFaqItem,
 	type BusinessProfileData,
 	type BusinessProfileIncludedAssetSlug,
 	type BusinessProfilePricingType,

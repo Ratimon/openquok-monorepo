@@ -5,7 +5,7 @@ import type { LaunchShowcaseChartRowViewModel } from '$lib/launch-showcase/launc
 import {
 	rankSubmitCommunityChartRows,
 	takeTopSubmitCommunityRows
-} from '$lib/launch-showcase/utils/rankSubmitCommunityChartRows';
+} from '$lib/launch-showcase/utils/chart/rankSubmitCommunityChartRows';
 
 function row(
 	overrides: Partial<LaunchShowcaseChartRowViewModel> & Pick<LaunchShowcaseChartRowViewModel, 'entryId' | 'postGroupId'>

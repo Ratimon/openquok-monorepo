@@ -151,4 +151,17 @@ describe("parseBusinessProfileDataInput", () => {
             chart_changelog: "## v1\n- Launched",
         });
     });
+
+    it("accepts chart_product_faq and drops blank questions", () => {
+        expect(
+            parseBusinessProfileDataPatch({
+                chart_product_faq: [
+                    { question: "What is it?", answer: "<p>Answer</p>" },
+                    { question: "  ", answer: "ignored" },
+                ],
+            })
+        ).toEqual({
+            chart_product_faq: [{ question: "What is it?", answer: "<p>Answer</p>" }],
+        });
+    });
 });

@@ -30,6 +30,7 @@
 		onInsertImageFromLibrary: (storagePath: string, alt?: string) => void;
 		beforeInlineImageAction?: () => boolean;
 		enableInlineImages?: boolean;
+		enableLinks?: boolean;
 		/** Prefill / placeholder when inserting a new link (blog vs directory copy). */
 		linkPlaceholder?: string;
 	};
@@ -41,6 +42,7 @@
 		onInsertImageFromLibrary,
 		beforeInlineImageAction,
 		enableInlineImages = true,
+		enableLinks = true,
 		linkPlaceholder = '/tools/skill-builder'
 	}: Props = $props();
 
@@ -217,14 +219,16 @@
 		<AbstractIcon name={icons.Italic.name} width="18" height="18" />
 	</ContentEditorMenuButton>
 
-	<ContentEditorMenuButton
-		editor={editor}
-		toolbarRevision={toolbarRevision}
-		onClick={handleLinkClick}
-		name="link"
-	>
-		<AbstractIcon name={icons.Link.name} width="18" height="18" />
-	</ContentEditorMenuButton>
+	{#if enableLinks}
+		<ContentEditorMenuButton
+			editor={editor}
+			toolbarRevision={toolbarRevision}
+			onClick={handleLinkClick}
+			name="link"
+		>
+			<AbstractIcon name={icons.Link.name} width="18" height="18" />
+		</ContentEditorMenuButton>
+	{/if}
 
 	{#if enableInlineImages}
 		<ContentEditorMenuButtonImage

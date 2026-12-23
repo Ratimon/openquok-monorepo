@@ -423,4 +423,25 @@ export class UserRepository {
         return { previousLastRead: prior?.lastReadNotifications ?? null };
     }
 
+    /** First non-disabled workspace for a user (stable by membership created_at). */
+    async getPrimaryOrganizationIdForUser(userId: string): Promise<string | null> {
+        const { data, error } = await this.supabase
+            .from("user_organizations")
+            .select("organization_id")
+            .eq("user_id", userId)
+            .eq("disabled", false)
+            .order("created_at", { ascending: true })
+            .limit(1)
+            .maybeSingle();
+
+        if (error) {
+            throw new DatabaseError("Failed to resolve primary organization for user", {
+                cause: error as unknown as Error,
+                operation: "getPrimaryOrganizationIdForUser",
+                resource: { type: "table", name: "user_organizations" },
+            });
+        }
+        return (data?.organization_id as string | undefined) ?? null;
+    }
+
 }

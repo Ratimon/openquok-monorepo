@@ -7,8 +7,12 @@
 		buildLiveProductHref,
 		buildOwnerProductPreviewHref,
 		isLaunchShowcaseListingPublic
-	} from '$lib/launch-showcase/utils/buildLaunchShowcaseProductHref';
-	import { isLaunchShowcaseEntryAcceptingPosts } from '$lib/launch-showcase/utils/isLaunchShowcaseEntryAcceptingPosts';
+	} from '$lib/launch-showcase/utils/product/buildLaunchShowcaseProductHref';
+	import {
+		LOCAL_CHART_DEMO_LISTING_SLUG,
+		LOCAL_CHART_DEMO_ORG_ID
+	} from '$lib/launch-showcase/constants/localChartDemoWorkspace';
+	import { isLaunchShowcaseEntryAcceptingPosts } from '$lib/launch-showcase/utils/submit/isLaunchShowcaseEntryAcceptingPosts';
 	import { workspaceSettingsPresenter } from '$lib/settings';
 	import AccountAreaPageHeaderSync from '$lib/ui/components/account/AccountAreaPageHeaderSync.svelte';
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
@@ -29,9 +33,27 @@
 		{ text: `${workspaceTitleLabel}'s `, style: 'plain' as const },
 		{ text: 'all products', style: 'sticker' as const }
 	]);
+	const workspacesVm = $derived(workspaceSettingsPresenter.workspacesVm);
 	const entries = $derived(pagePresenter.entriesVm);
 	const productCount = $derived(entries.length);
 	const loading = $derived(pagePresenter.loading);
+	const chartDemoWorkspace = $derived(
+		workspacesVm.find((w) => w.id === LOCAL_CHART_DEMO_ORG_ID) ?? null
+	);
+	const showChartDemoWorkspaceHint = $derived(
+		Boolean(
+			chartDemoWorkspace &&
+				workspaceId &&
+				chartDemoWorkspace.id !== workspaceId &&
+				!loading &&
+				entries.length === 0
+		)
+	);
+
+	async function switchToChartDemoWorkspace(): Promise<void> {
+		if (!chartDemoWorkspace) return;
+		await workspaceSettingsPresenter.switchWorkspace(chartDemoWorkspace.id);
+	}
 
 	const accountProductsBase = route(`${getRootPathAccount()}/${getRootPathProducts()}`);
 	const submitHref = url(route(getRootPathPublicSubmit()));
@@ -109,8 +131,20 @@
 		</p>
 	{:else if entries.length === 0}
 		<div class="rounded-lg border border-dashed border-base-300 px-4 py-10 text-center">
-			<p class="text-sm text-base-content/70">No chart listings yet.</p>
-			<Button href={submitHref} variant="outline" class="mt-4">Learn how to submit</Button>
+			<p class="text-sm text-base-content/70">No chart listings in this workspace yet.</p>
+			{#if showChartDemoWorkspaceHint && chartDemoWorkspace}
+				<p class="mx-auto mt-3 max-w-md text-sm text-base-content/70">
+					Local dev seeds <code class="text-xs">{LOCAL_CHART_DEMO_LISTING_SLUG}</code> under
+					<strong class="font-medium text-base-content">{chartDemoWorkspace.name}</strong> — not your
+					default workspace. Switch workspace in the header, or open the public page at
+					<code class="text-xs">/products/{LOCAL_CHART_DEMO_LISTING_SLUG}</code>.
+				</p>
+				<Button type="button" variant="primary" class="mt-4" onclick={() => void switchToChartDemoWorkspace()}>
+					Switch to chart demo workspace
+				</Button>
+			{:else}
+				<Button href={submitHref} variant="outline" class="mt-4">Learn how to submit</Button>
+			{/if}
 		</div>
 	{:else}
 		<div class="overflow-x-auto">

@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { stripHtmlToPlainText } from '$lib/utils/plainTextFromHtml';
+
 /** Shared launch-showcase domain literals, validation schemas, and view-model re-exports. */
 
 export type LaunchShowcaseChartTab =
@@ -92,7 +94,43 @@ export type {
 } from '$lib/launch-showcase/LaunchShowcaseProductReviews.presenter.svelte';
 
 export type {
+	LaunchShowcaseProductUpdateAuthorViewModel,
+	LaunchShowcaseProductUpdateCommentViewModel,
+	LaunchShowcaseProductUpdateMetricsSnapshotViewModel,
+	LaunchShowcaseProductUpdateViewModel,
+	LaunchShowcaseProductUpdatesPageViewModel
+} from '$lib/launch-showcase/LaunchShowcaseProductUpdates.presenter.svelte';
+
+const launchShowcaseProductUpdateBodyField = z
+	.string()
+	.trim()
+	.max(20_000, 'Update body is too long.')
+	.refine((value) => stripHtmlToPlainText(value).trim().length > 0, {
+		message: 'Write an update for your followers.'
+	});
+
+export const launchShowcaseProductUpdateComposeFormSchema = z.object({
+	title: z.string().trim().max(200, 'Title must be at most 200 characters.').optional(),
+	body: launchShowcaseProductUpdateBodyField,
+	captureMetricsSnapshot: z.boolean().optional().default(true)
+});
+
+export type LaunchShowcaseProductUpdateComposeFormValues = z.infer<
+	typeof launchShowcaseProductUpdateComposeFormSchema
+>;
+
+export const launchShowcaseProductUpdateEditFormSchema = z.object({
+	title: z.string().trim().max(200, 'Title must be at most 200 characters.').optional(),
+	body: launchShowcaseProductUpdateBodyField
+});
+
+export type LaunchShowcaseProductUpdateEditFormValues = z.infer<
+	typeof launchShowcaseProductUpdateEditFormSchema
+>;
+
+export type {
 	LaunchShowcaseProductSocialLinkViewModel,
+	LaunchShowcasePublicConnectedChannelViewModel,
 	LaunchShowcaseProductPricingPlanViewModel,
 	LaunchShowcaseProductPricingPageViewModel,
 	LaunchShowcaseProductPublicProfileViewModel,

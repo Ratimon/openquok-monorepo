@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	launchShowcaseReviewWaitLabel,
 	launchShowcaseSubmittedToastMessage
-} from '$lib/launch-showcase/utils/launchShowcaseReviewWaitLabel';
+} from '$lib/launch-showcase/utils/format/launchShowcaseReviewWaitLabel';
 
 describe('launchShowcaseReviewWaitLabel', () => {
 	it('uses longer queue copy for free plan', () => {

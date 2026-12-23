@@ -9,12 +9,16 @@
 	} from '$lib/launch-showcase/constants/publicLaunchProductPageTabs';
 	import type {
 		LaunchShowcaseProductPageViewModel,
-		LaunchShowcaseProductReviewsPageViewModel
+		LaunchShowcaseProductReviewsPageViewModel,
+		LaunchShowcaseProductUpdatesPageViewModel
 	} from '$lib/launch-showcase/launch-showcase.types';
+	import {
+		buildLaunchProductFaqSectionTitle
+	} from '$lib/launch-showcase/utils/product/buildLaunchProductBasicFaq';
 	import {
 		measureScrollSpyActivationLinePx,
 		resolveActiveTabFromHeadingTops
-	} from '$lib/launch-showcase/utils/publicLaunchProductPageScrollSpy';
+	} from '$lib/launch-showcase/utils/product/publicLaunchProductPageScrollSpy';
 
 	import LaunchShowcaseProductRichText from '$lib/ui/components/launch-showcase/LaunchShowcaseProductRichText.svelte';
 	import LaunchShowcasePublicProductGalleryLightbox from '$lib/ui/components/launch-showcase/LaunchShowcasePublicProductGalleryLightbox.svelte';
@@ -22,8 +26,11 @@
 	import LaunchShowcasePublicProductPostGroupsSection from '$lib/ui/components/launch-showcase/LaunchShowcasePublicProductPostGroupsSection.svelte';
 	import LaunchShowcasePublicProductPricingSection from '$lib/ui/components/launch-showcase/LaunchShowcasePublicProductPricingSection.svelte';
 	import LaunchShowcasePublicProductReviewsSection from '$lib/ui/components/launch-showcase/LaunchShowcasePublicProductReviewsSection.svelte';
+	import LaunchShowcasePublicProductFaqSection from '$lib/ui/components/launch-showcase/LaunchShowcasePublicProductFaqSection.svelte';
+	import LaunchShowcasePublicProductUpdatesSection from '$lib/ui/components/launch-showcase/LaunchShowcasePublicProductUpdatesSection.svelte';
 	import LaunchShowcasePublicProductScrollDock from '$lib/ui/components/launch-showcase/LaunchShowcasePublicProductScrollDock.svelte';
 	import LaunchShowcasePublicProductSidebar from '$lib/ui/components/launch-showcase/LaunchShowcasePublicProductSidebar.svelte';
+	import LaunchShowcasePublicProductSocialSection from '$lib/ui/components/launch-showcase/LaunchShowcasePublicProductSocialSection.svelte';
 	import LaunchShowcasePublicProductVisitCta from '$lib/ui/components/launch-showcase/LaunchShowcasePublicProductVisitCta.svelte';
 	import PublicOpportunitiesHubBreadcrumb from '$lib/ui/templates/public-hub/PublicOpportunitiesHubBreadcrumb.svelte';
 	import { cn } from '$lib/ui/helpers/common';
@@ -31,6 +38,7 @@
 	type Props = {
 		productVm: LaunchShowcaseProductPageViewModel;
 		productReviewsVm?: LaunchShowcaseProductReviewsPageViewModel | null;
+		productUpdatesVm?: LaunchShowcaseProductUpdatesPageViewModel | null;
 		submitHref: string;
 		showInternalBadges: boolean;
 		showPostGroupCommunity: boolean;
@@ -42,6 +50,7 @@
 	let {
 		productVm,
 		productReviewsVm = null,
+		productUpdatesVm = null,
 		submitHref,
 		showInternalBadges,
 		showPostGroupCommunity,
@@ -56,28 +65,43 @@
 	let overviewSectionEl = $state<HTMLElement | null>(null);
 	let pricingSectionEl = $state<HTMLElement | null>(null);
 	let reviewsSectionEl = $state<HTMLElement | null>(null);
+	let updatesSectionEl = $state<HTMLElement | null>(null);
+	let faqSectionEl = $state<HTMLElement | null>(null);
 	let sellSectionEl = $state<HTMLElement | null>(null);
 	let postsSectionEl = $state<HTMLElement | null>(null);
 	let overviewHeadingEl = $state<HTMLElement | null>(null);
 	let pricingHeadingEl = $state<HTMLElement | null>(null);
 	let reviewsHeadingEl = $state<HTMLElement | null>(null);
+	let updatesHeadingEl = $state<HTMLElement | null>(null);
+	let faqHeadingEl = $state<HTMLElement | null>(null);
 	let sellHeadingEl = $state<HTMLElement | null>(null);
 	let postsHeadingEl = $state<HTMLElement | null>(null);
 
-	const showReviewsSection = $derived(
+	const showCommunityFeedSections = $derived(
 		productVm.status === 'approved' && !productVm.isSharePreview
 	);
 
+	const updatesTabCount = $derived(productUpdatesVm?.totalCount ?? 0);
+
 	const visiblePageTabs = $derived(
 		PUBLIC_LAUNCH_PRODUCT_PAGE_TABS.filter(
-			(tab) => tab.id !== 'reviews' || showReviewsSection
-		)
+			(tab) =>
+				(tab.id !== 'reviews' && tab.id !== 'updates' && tab.id !== 'faq') ||
+				showCommunityFeedSections
+		).map((tab) => {
+			if (tab.id === 'updates' && updatesTabCount > 0) {
+				return { ...tab, label: `Updates (${updatesTabCount})` };
+			}
+			return tab;
+		})
 	);
 
 	const sectionElByTab: Record<PublicLaunchProductPageTabId, () => HTMLElement | null> = {
 		overview: () => overviewSectionEl,
 		pricing: () => pricingSectionEl,
 		reviews: () => reviewsSectionEl,
+		updates: () => updatesSectionEl,
+		faq: () => faqSectionEl,
 		sell: () => sellSectionEl,
 		posts: () => postsSectionEl
 	};
@@ -86,6 +110,8 @@
 		overview: () => overviewHeadingEl,
 		pricing: () => pricingHeadingEl,
 		reviews: () => reviewsHeadingEl,
+		updates: () => updatesHeadingEl,
+		faq: () => faqHeadingEl,
 		sell: () => sellHeadingEl,
 		posts: () => postsHeadingEl
 	};
@@ -186,11 +212,15 @@
 		void overviewSectionEl;
 		void pricingSectionEl;
 		void reviewsSectionEl;
+		void updatesSectionEl;
+		void faqSectionEl;
 		void sellSectionEl;
 		void postsSectionEl;
 		void overviewHeadingEl;
 		void pricingHeadingEl;
 		void reviewsHeadingEl;
+		void updatesHeadingEl;
+		void faqHeadingEl;
 		void sellHeadingEl;
 		void postsHeadingEl;
 		void stickyTabNavVisible;
@@ -199,13 +229,17 @@
 
 		const sectionEls = [
 			overviewSectionEl,
+			postsSectionEl,
 			pricingSectionEl,
 			reviewsSectionEl,
+			updatesSectionEl,
+			faqSectionEl,
 			sellSectionEl,
-			postsSectionEl,
 			overviewHeadingEl,
 			pricingHeadingEl,
 			reviewsHeadingEl,
+			updatesHeadingEl,
+			faqHeadingEl,
 			sellHeadingEl,
 			postsHeadingEl
 		].filter((el): el is HTMLElement => el != null);
@@ -399,6 +433,27 @@
 				{:else}
 					<p class="mt-4 text-sm text-base-content/65">No description published yet.</p>
 				{/if}
+				<LaunchShowcasePublicProductSocialSection {productVm} />
+			</section>
+
+			<section
+				id="product-posts"
+				bind:this={postsSectionEl}
+				class="scroll-mt-40 mt-12"
+				aria-labelledby="product-posts-heading"
+			>
+				<h2
+					id="product-posts-heading"
+					bind:this={postsHeadingEl}
+					class="text-xl font-semibold text-base-content"
+				>
+					All Posts
+				</h2>
+				<LaunchShowcasePublicProductPostGroupsSection
+					postGroups={productVm.postGroups}
+					{postGroupCommunityById}
+					{showPostGroupCommunity}
+				/>
 			</section>
 
 			<section
@@ -417,7 +472,7 @@
 				<LaunchShowcasePublicProductPricingSection productName={profile.name} {profile} />
 			</section>
 
-			{#if showReviewsSection}
+			{#if showCommunityFeedSections}
 				<section
 					id="product-reviews"
 					bind:this={reviewsSectionEl}
@@ -440,27 +495,45 @@
 						signInReturnPath={signInReturnPath}
 					/>
 				</section>
-			{/if}
 
-			<section
-				id="product-posts"
-				bind:this={postsSectionEl}
-				class="scroll-mt-40 mt-12"
-				aria-labelledby="product-posts-heading"
-			>
-				<h2
-					id="product-posts-heading"
-					bind:this={postsHeadingEl}
-					class="text-xl font-semibold text-base-content"
+				<section
+					id="product-updates"
+					bind:this={updatesSectionEl}
+					class="scroll-mt-40 mt-12"
+					aria-labelledby="product-updates-heading"
 				>
-					All Posts
-				</h2>
-				<LaunchShowcasePublicProductPostGroupsSection
-					postGroups={productVm.postGroups}
-					{postGroupCommunityById}
-					{showPostGroupCommunity}
-				/>
-			</section>
+					<h2
+						id="product-updates-heading"
+						bind:this={updatesHeadingEl}
+						class="text-xl font-semibold text-base-content"
+					>
+						Updates
+					</h2>
+					<LaunchShowcasePublicProductUpdatesSection
+						productName={profile.name}
+						listingSlug={productVm.slug}
+						initialUpdatesPageVm={productUpdatesVm}
+						{isLoggedIn}
+						signInReturnPath={signInReturnPath}
+					/>
+				</section>
+
+				<section
+					id="product-faq"
+					bind:this={faqSectionEl}
+					class="scroll-mt-40 mt-12"
+					aria-labelledby="product-faq-heading"
+				>
+					<h2
+						id="product-faq-heading"
+						bind:this={faqHeadingEl}
+						class="text-xl font-semibold text-base-content"
+					>
+						{buildLaunchProductFaqSectionTitle(profile.name)}
+					</h2>
+					<LaunchShowcasePublicProductFaqSection {productVm} {productReviewsVm} />
+				</section>
+			{/if}
 
 			<section
 				id="product-sell"

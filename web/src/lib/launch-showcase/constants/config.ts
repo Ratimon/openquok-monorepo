@@ -27,6 +27,14 @@ export type LaunchShowcaseConfig = {
 		upsertProductReview: (slug: string) => string;
 		replyProductReview: (reviewId: string) => string;
 		reportProductReview: (reviewId: string) => string;
+		listProductUpdates: (slug: string) => string;
+		createProductUpdate: (entryId: string) => string;
+		patchProductUpdate: (updateId: string) => string;
+		deleteProductUpdate: (updateId: string) => string;
+		likeProductUpdate: (updateId: string) => string;
+		createProductUpdateComment: (updateId: string) => string;
+		createProductUpdateCommentReply: (commentId: string) => string;
+		likeProductUpdateComment: (commentId: string) => string;
 	};
 };
 
@@ -73,6 +81,22 @@ export const launchShowcaseConfig: LaunchShowcaseConfig = {
 		replyProductReview: (reviewId) =>
 			`/api/v1/launch-showcase/product-reviews/${encodeURIComponent(reviewId)}/reply`,
 		reportProductReview: (reviewId) =>
-			`/api/v1/launch-showcase/product-reviews/${encodeURIComponent(reviewId)}/report`
+			`/api/v1/launch-showcase/product-reviews/${encodeURIComponent(reviewId)}/report`,
+		listProductUpdates: (slug) =>
+			`/api/v1/launch-showcase/products/${encodeURIComponent(slug)}/updates`,
+		createProductUpdate: (entryId) =>
+			`/api/v1/launch-showcase/entries/${encodeURIComponent(entryId)}/updates`,
+		patchProductUpdate: (updateId) =>
+			`/api/v1/launch-showcase/product-updates/${encodeURIComponent(updateId)}`,
+		deleteProductUpdate: (updateId) =>
+			`/api/v1/launch-showcase/product-updates/${encodeURIComponent(updateId)}`,
+		likeProductUpdate: (updateId) =>
+			`/api/v1/launch-showcase/product-updates/${encodeURIComponent(updateId)}/like`,
+		createProductUpdateComment: (updateId) =>
+			`/api/v1/launch-showcase/product-updates/${encodeURIComponent(updateId)}/comments`,
+		createProductUpdateCommentReply: (commentId) =>
+			`/api/v1/launch-showcase/product-update-comments/${encodeURIComponent(commentId)}/replies`,
+		likeProductUpdateComment: (commentId) =>
+			`/api/v1/launch-showcase/product-update-comments/${encodeURIComponent(commentId)}/like`
 	}
 };

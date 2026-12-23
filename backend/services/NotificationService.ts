@@ -1,6 +1,7 @@
 import { config } from "../config/GlobalConfig";
 import type { NotificationEmailType } from "openquok-common";
 import { buildNotificationMessageParagraphWithAutolink } from "../emails/notificationTransactionalEmailHtml";
+import { AppError } from "../errors/AppError";
 import { OrganizationForbiddenError } from "../errors/OrganizationError";
 import { UserNotFoundError } from "../errors/UserError";
 import type { NotificationRepository } from "../repositories/NotificationRepository";
@@ -66,6 +67,21 @@ export class NotificationService {
         return { ...batch, page, limit: pageSize };
     }
 
+    async deleteNotification(
+        authUserId: string,
+        organizationId: string,
+        notificationId: string
+    ): Promise<void> {
+        await this.requireActiveMember(authUserId, organizationId);
+        const deleted = await this.notificationRepository.softDeleteForOrganization(
+            organizationId,
+            notificationId
+        );
+        if (!deleted) {
+            throw new AppError("Notification not found", 404);
+        }
+    }
+
     /**
      * Programmatic paginated notifications (`GET {api.prefix}/public/notifications`).
      * Mirrors {@link getNotificationsPaginated} but skips the auth-user membership check
@@ -87,10 +103,11 @@ export class NotificationService {
         message: string,
         sendEmail = false,
         digest = false,
-        type: NotificationEmailType = "success"
+        type: NotificationEmailType = "success",
+        link?: string | null
     ): Promise<void> {
         try {
-            await this.notificationRepository.createNotification(organizationId, message);
+            await this.notificationRepository.createNotification(organizationId, message, link);
         } catch (err) {
             logger.warn({
                 msg: "[NotificationService] Failed to persist in-app notification",

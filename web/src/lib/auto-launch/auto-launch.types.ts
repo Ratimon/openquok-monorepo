@@ -8,8 +8,11 @@ import type {
 	BusinessProfileData
 } from 'openquok-common';
 import {
+	BUSINESS_PROFILE_CHART_PRODUCT_FAQ_ANSWER_MAX,
+	BUSINESS_PROFILE_CHART_PRODUCT_FAQ_QUESTION_MAX,
 	BUSINESS_PROFILE_INCLUDED_ASSET_SLUGS,
 	BUSINESS_PROFILE_MAX_ALTERNATIVES,
+	BUSINESS_PROFILE_MAX_CHART_PRODUCT_FAQ_ITEMS,
 	BUSINESS_PROFILE_MAX_CATEGORIES,
 	BUSINESS_PROFILE_MAX_GALLERY_LABEL_LENGTH,
 	BUSINESS_PROFILE_MAX_GALLERY_URLS,
@@ -190,6 +193,30 @@ const optionalUsdFormField = z
 		return n;
 	});
 
+const chartProductFaqEntryFormSchema = z.object({
+	question: z.string().trim().max(BUSINESS_PROFILE_CHART_PRODUCT_FAQ_QUESTION_MAX),
+	answer: z.string().trim().max(BUSINESS_PROFILE_CHART_PRODUCT_FAQ_ANSWER_MAX)
+});
+
+const chartProductFaqFormField = z
+	.union([
+		z.array(chartProductFaqEntryFormSchema).max(BUSINESS_PROFILE_MAX_CHART_PRODUCT_FAQ_ITEMS),
+		z.null()
+	])
+	.optional()
+	.transform((value) => {
+		if (value === undefined) return undefined;
+		if (value === null) return null;
+		const normalized = value
+			.map((item) => ({
+				question: item.question.trim().slice(0, BUSINESS_PROFILE_CHART_PRODUCT_FAQ_QUESTION_MAX),
+				answer: item.answer.trim().slice(0, BUSINESS_PROFILE_CHART_PRODUCT_FAQ_ANSWER_MAX)
+			}))
+			.filter((item) => item.question.length > 0)
+			.slice(0, BUSINESS_PROFILE_MAX_CHART_PRODUCT_FAQ_ITEMS);
+		return normalized.length === 0 ? null : normalized;
+	});
+
 export const businessProfileDataFormSchema = z
 	.object({
 		slug: z.preprocess(
@@ -281,6 +308,7 @@ export const businessProfileDataFormSchema = z
 			.optional()
 			.default([]),
 		chart_changelog: nullableTrimmedString(20_000),
+		chart_product_faq: chartProductFaqFormField,
 		pricing_page: z
 			.object({
 				summary: nullableTrimmedString(BUSINESS_PROFILE_PRICING_PAGE_SUMMARY_MAX),

@@ -1,5 +1,5 @@
 import type { LaunchShowcaseProductPageViewModel } from '$lib/launch-showcase/launch-showcase.types';
-import { emptyLaunchProductPricingPageVm } from '$lib/launch-showcase/utils/launchProductPricingPage';
+import { emptyLaunchProductPricingPageVm } from '$lib/launch-showcase/utils/product/launchProductPricingPage';
 
 const emptyProfileFields = {
 	launchVideoUrl: null,
@@ -15,6 +15,7 @@ const emptyProfileFields = {
 	acquisitionListed: false,
 	askingPriceUsd: null,
 	sellingReason: null,
+	productPageFaq: [] as LaunchShowcaseProductPageViewModel['profile']['productPageFaq'],
 	pricingType: null as LaunchShowcaseProductPageViewModel['profile']['pricingType'],
 	pricingPage: emptyLaunchProductPricingPageVm()
 };
@@ -26,6 +27,15 @@ export function normalizeLaunchShowcaseProductPageViewModel(
 	const profile = raw.profile ?? ({} as LaunchShowcaseProductPageViewModel['profile']);
 	return {
 		...raw,
+		connectedChannels: Array.isArray(raw.connectedChannels)
+			? raw.connectedChannels.map((channel) => ({
+					identifier: channel.identifier?.trim() || 'unknown',
+					platform: channel.platform ?? null,
+					label: channel.label?.trim() || 'Channel',
+					displayHandle: channel.displayHandle?.trim() || null,
+					profileUrl: channel.profileUrl?.trim() || null
+				}))
+			: [],
 		entryId: raw.entryId ?? '',
 		listingOrganizationId: raw.listingOrganizationId ?? '',
 		viewerIsOwner: raw.viewerIsOwner === true,
@@ -53,7 +63,13 @@ export function normalizeLaunchShowcaseProductPageViewModel(
 			alternatives: Array.isArray(profile.alternatives) ? profile.alternatives : [],
 			socialLinks: Array.isArray(profile.socialLinks) ? profile.socialLinks : [],
 			isOpenSource: profile.isOpenSource === true,
-			acquisitionListed: profile.acquisitionListed === true
+			acquisitionListed: profile.acquisitionListed === true,
+			productPageFaq: Array.isArray(profile.productPageFaq)
+				? profile.productPageFaq.filter(
+						(row): row is LaunchShowcaseProductPageViewModel['profile']['productPageFaq'][number] =>
+							typeof row?.question === 'string' && typeof row?.answer === 'string'
+					)
+				: []
 		},
 		postGroups: Array.isArray(raw.postGroups)
 			? raw.postGroups.map((group) => ({

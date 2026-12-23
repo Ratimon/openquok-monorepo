@@ -234,24 +234,6 @@
 			</div>
 		{/if}
 
-		{#if profile.socialLinks.length > 0}
-			<div class="border-t border-dashed border-base-300/80 p-4">
-				<h2 class="text-sm font-semibold text-base-content">Socials</h2>
-				<ul class="mt-2 flex flex-col gap-1.5">
-					{#each profile.socialLinks as link (link.key)}
-						<li>
-							<ExternalLink
-								href={link.url}
-								class="link link-primary text-sm font-medium"
-								trusted
-							>
-								{link.label}
-							</ExternalLink>
-						</li>
-					{/each}
-				</ul>
-			</div>
-		{/if}
 	</div>
 
 	{#if showPostGroupCommunity && sidebarCommunityBinding}

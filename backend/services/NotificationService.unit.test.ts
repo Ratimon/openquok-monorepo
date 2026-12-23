@@ -1,6 +1,7 @@
 /// <reference types="jest" />
 import { faker } from "@faker-js/faker";
 import { buildNotificationMessageParagraphWithAutolink } from "../emails/notificationTransactionalEmailHtml";
+import { AppError } from "../errors/AppError";
 import { OrganizationForbiddenError } from "../errors/OrganizationError";
 import { UserNotFoundError } from "../errors/UserError";
 import type { NotificationRepository } from "../repositories/NotificationRepository";
@@ -41,6 +42,7 @@ function createMockNotificationRepo(): jest.Mocked<NotificationRepository> {
         countSince: jest.fn(),
         listRecentForOrg: jest.fn(),
         listPaginated: jest.fn(),
+        softDeleteForOrganization: jest.fn(),
     } as unknown as jest.Mocked<NotificationRepository>;
 }
 
@@ -257,15 +259,50 @@ describe("NotificationService", () => {
         });
     });
 
+    describe("deleteNotification", () => {
+        const notificationId = faker.string.uuid();
+
+        it("soft-deletes when the member belongs to the workspace", async () => {
+            stubActiveMember(orgRepo);
+            notificationRepo.softDeleteForOrganization.mockResolvedValue(true);
+
+            await service().deleteNotification(authUserId, organizationId, notificationId);
+
+            expect(notificationRepo.softDeleteForOrganization).toHaveBeenCalledWith(
+                organizationId,
+                notificationId
+            );
+        });
+
+        it("throws when the row is missing or already deleted", async () => {
+            stubActiveMember(orgRepo);
+            notificationRepo.softDeleteForOrganization.mockResolvedValue(false);
+
+            await expect(
+                service().deleteNotification(authUserId, organizationId, notificationId)
+            ).rejects.toBeInstanceOf(AppError);
+        });
+    });
+
     describe("inAppNotification", () => {
         const subject = faker.lorem.words(3);
         const message = faker.lorem.paragraph();
 
         it("always persists notification content", async () => {
             await service().inAppNotification(organizationId, subject, message, false);
-            expect(notificationRepo.createNotification).toHaveBeenCalledWith(organizationId, message);
+            expect(notificationRepo.createNotification).toHaveBeenCalledWith(
+                organizationId,
+                message,
+                undefined
+            );
             expect(transactionalEmail.appendDigestEntry).not.toHaveBeenCalled();
             expect(transactionalEmail.deliverToOrganizationMembers).not.toHaveBeenCalled();
+        });
+
+        it("persists optional deep link on the notification row", async () => {
+            const link = "/products/acme#updates";
+            await service().inAppNotification(organizationId, subject, message, false, false, "info", link);
+            expect(notificationRepo.createNotification).toHaveBeenCalledWith(organizationId, message, link);
         });
 
         it("skips email when sendEmail is false", async () => {
@@ -283,7 +320,11 @@ describe("NotificationService", () => {
 
         it("appends digest entry when digest is true", async () => {
             await service().inAppNotification(organizationId, subject, message, true, true, "fail");
-            expect(notificationRepo.createNotification).toHaveBeenCalledWith(organizationId, message);
+            expect(notificationRepo.createNotification).toHaveBeenCalledWith(
+                organizationId,
+                message,
+                undefined
+            );
             expect(transactionalEmail.appendDigestEntry).toHaveBeenCalledWith(organizationId, {
                 subject,
                 message,
@@ -338,7 +379,11 @@ describe("NotificationService", () => {
                 service().inAppNotification(organizationId, subject, message, true, false, "info")
             ).resolves.toBeUndefined();
 
-            expect(notificationRepo.createNotification).toHaveBeenCalledWith(organizationId, message);
+            expect(notificationRepo.createNotification).toHaveBeenCalledWith(
+                organizationId,
+                message,
+                undefined
+            );
         });
     });
 });

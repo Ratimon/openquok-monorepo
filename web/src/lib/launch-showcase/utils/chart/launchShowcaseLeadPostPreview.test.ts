@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	buildLaunchShowcaseLeadPostPreview,
 	resolveLaunchShowcaseLeadPostPlatformLabel
-} from '$lib/launch-showcase/utils/launchShowcaseLeadPostPreview';
+} from '$lib/launch-showcase/utils/chart/launchShowcaseLeadPostPreview';
 
 describe('launchShowcaseLeadPostPreview', () => {
 	it('prefers lead post title, then business name, then slug', () => {

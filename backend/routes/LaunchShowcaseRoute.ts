@@ -25,6 +25,12 @@ import {
     launchShowcaseProductReviewReplyBodySchema,
     launchShowcaseProductReviewReportBodySchema,
     launchShowcaseUpsertProductReviewBodySchema,
+    launchShowcaseProductUpdatesListQuerySchema,
+    launchShowcaseProductUpdateIdParamSchema,
+    launchShowcaseProductUpdateCommentIdParamSchema,
+    launchShowcaseCreateProductUpdateBodySchema,
+    launchShowcasePatchProductUpdateBodySchema,
+    launchShowcaseProductUpdateCommentBodySchema,
 } from "../data/schemas/launchShowcaseSchemas";
 import { z } from "zod";
 
@@ -83,6 +89,99 @@ launchShowcaseRouter.put(
         body: launchShowcaseUpsertProductReviewBodySchema,
     }),
     launchShowcaseController.upsertProductReview
+);
+
+launchShowcaseRouter.get(
+    "/products/:slug/updates",
+    optionalAuth,
+    validateRequest({
+        params: launchShowcaseSlugParamSchema,
+        query: launchShowcaseProductUpdatesListQuerySchema,
+    }),
+    launchShowcaseController.listProductUpdates
+);
+
+launchShowcaseRouter.post(
+    "/entries/:entryId/updates",
+    auth,
+    validateRequest({
+        params: launchShowcaseEntryIdParamSchema,
+        query: organizationIdQuerySchema,
+        body: launchShowcaseCreateProductUpdateBodySchema,
+    }),
+    launchShowcaseController.createProductUpdate
+);
+
+launchShowcaseRouter.patch(
+    "/product-updates/:updateId",
+    auth,
+    validateRequest({
+        params: launchShowcaseProductUpdateIdParamSchema,
+        body: launchShowcasePatchProductUpdateBodySchema,
+    }),
+    launchShowcaseController.patchProductUpdate
+);
+
+launchShowcaseRouter.delete(
+    "/product-updates/:updateId",
+    auth,
+    validateRequest({ params: launchShowcaseProductUpdateIdParamSchema }),
+    launchShowcaseController.deleteProductUpdate
+);
+
+launchShowcaseRouter.post(
+    "/product-updates/:updateId/like",
+    auth,
+    validateRequest({ params: launchShowcaseProductUpdateIdParamSchema }),
+    launchShowcaseController.likeProductUpdate
+);
+
+launchShowcaseRouter.delete(
+    "/product-updates/:updateId/like",
+    auth,
+    validateRequest({ params: launchShowcaseProductUpdateIdParamSchema }),
+    launchShowcaseController.unlikeProductUpdate
+);
+
+launchShowcaseRouter.post(
+    "/product-updates/:updateId/comments",
+    auth,
+    validateRequest({
+        params: launchShowcaseProductUpdateIdParamSchema,
+        body: launchShowcaseProductUpdateCommentBodySchema,
+    }),
+    launchShowcaseController.createProductUpdateComment
+);
+
+launchShowcaseRouter.post(
+    "/product-update-comments/:commentId/replies",
+    auth,
+    validateRequest({
+        params: launchShowcaseProductUpdateCommentIdParamSchema,
+        body: launchShowcaseProductUpdateCommentBodySchema,
+    }),
+    launchShowcaseController.createProductUpdateCommentReply
+);
+
+launchShowcaseRouter.delete(
+    "/product-update-comments/:commentId",
+    auth,
+    validateRequest({ params: launchShowcaseProductUpdateCommentIdParamSchema }),
+    launchShowcaseController.deleteProductUpdateComment
+);
+
+launchShowcaseRouter.post(
+    "/product-update-comments/:commentId/like",
+    auth,
+    validateRequest({ params: launchShowcaseProductUpdateCommentIdParamSchema }),
+    launchShowcaseController.likeProductUpdateComment
+);
+
+launchShowcaseRouter.delete(
+    "/product-update-comments/:commentId/like",
+    auth,
+    validateRequest({ params: launchShowcaseProductUpdateCommentIdParamSchema }),
+    launchShowcaseController.unlikeProductUpdateComment
 );
 
 launchShowcaseRouter.get(

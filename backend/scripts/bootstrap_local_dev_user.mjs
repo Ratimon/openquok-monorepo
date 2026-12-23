@@ -160,6 +160,25 @@ async function enableLocalOpenQuokProfileSeedFlag(admin) {
     );
 }
 
+async function ensureChartDemoSampleProductUpdate(admin, listingOwnerUserId, listingOwnerEmail) {
+    const { data: updateId, error: rpcErr } = await admin.rpc(
+        "launch_showcase_ensure_dev_chart_demo_product_update",
+        { p_author_user_id: listingOwnerUserId }
+    );
+    if (rpcErr) {
+        throw new Error(`Failed to seed chart demo product update: ${rpcErr.message}`);
+    }
+    if (updateId) {
+        logLine(
+            `Chart demo product update ready on /products/${CHART_DEMO_LISTING_SLUG}#product-updates (update ${updateId}). Posted as ${listingOwnerEmail} (listing owner).`
+        );
+    } else {
+        logLine(
+            "Chart demo product update skipped (listing missing, author missing, or SEED_CHART_DEMO_LISTING_ON_LOCAL off)."
+        );
+    }
+}
+
 async function ensureChartDemoRateableCommunityNote(admin, peerNoteAuthorUserId, peerNoteAuthorEmail) {
     const { data: noteId, error: rpcErr } = await admin.rpc(
         "launch_showcase_ensure_dev_chart_demo_peer_note",
@@ -330,6 +349,9 @@ function printBootstrapSummary(args, chartDemo, testMember) {
         }
         console.log(
             `  Reviews:   ${DEFAULT_TEST_MEMBER_EMAIL} can star/review; ${args.email} can post maker replies.`
+        );
+        console.log(
+            `  Manager:   Account → switch workspace to "${CHART_DEMO_ORG_NAME}" → /account/products (listing is not on your default workspace).`
         );
     } else {
         console.log("  Chart demo listing was not seeded. Re-run bootstrap after db reset or check module_configs.auto_launch flags.");
@@ -537,6 +559,11 @@ try {
         },
         logLine
     );
+
+    if (chartDemoResult.listingEntryId) {
+        logSection("Chart demo product update");
+        await ensureChartDemoSampleProductUpdate(admin, authUserId, args.email);
+    }
 
     if (chartDemoResult.listingEntryId && testMemberResult?.authUserId) {
         logSection("Chart demo peer note (submit gate)");

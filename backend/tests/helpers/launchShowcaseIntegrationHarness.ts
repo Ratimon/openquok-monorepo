@@ -223,6 +223,147 @@ export class LaunchShowcaseIntegrationHarness {
         return count ?? 0;
     }
 
+    getEmailSendCallCount(): number {
+        return this.emailSendSpy?.mock.calls.length ?? 0;
+    }
+
+    followEntry(accessToken: string, entryId: string): Promise<supertest.Response> {
+        return supertest(app)
+            .post(`${launchShowcaseIntegrationPaths.launchShowcase}/entries/${entryId}/follow`)
+            .set("Authorization", `Bearer ${accessToken}`);
+    }
+
+    productUpdatesPath(slug: string): string {
+        return `${launchShowcaseIntegrationPaths.launchShowcase}/products/${slug}/updates`;
+    }
+
+    listProductUpdates(slug: string, accessToken?: string): Promise<supertest.Response> {
+        const req = supertest(app).get(this.productUpdatesPath(slug));
+        if (accessToken) {
+            req.set("Authorization", `Bearer ${accessToken}`);
+        }
+        return req;
+    }
+
+    createProductUpdate(
+        accessToken: string,
+        organizationId: string,
+        entryId: string,
+        body: { body: string; title?: string; captureMetricsSnapshot?: boolean }
+    ): Promise<supertest.Response> {
+        return supertest(app)
+            .post(`${launchShowcaseIntegrationPaths.launchShowcase}/entries/${entryId}/updates`)
+            .query({ organizationId })
+            .set("Authorization", `Bearer ${accessToken}`)
+            .send(body);
+    }
+
+    deleteProductUpdate(accessToken: string, updateId: string): Promise<supertest.Response> {
+        return supertest(app)
+            .delete(`${launchShowcaseIntegrationPaths.launchShowcase}/product-updates/${updateId}`)
+            .set("Authorization", `Bearer ${accessToken}`);
+    }
+
+    likeProductUpdate(accessToken: string, updateId: string): Promise<supertest.Response> {
+        return supertest(app)
+            .post(`${launchShowcaseIntegrationPaths.launchShowcase}/product-updates/${updateId}/like`)
+            .set("Authorization", `Bearer ${accessToken}`);
+    }
+
+    unlikeProductUpdate(accessToken: string, updateId: string): Promise<supertest.Response> {
+        return supertest(app)
+            .delete(`${launchShowcaseIntegrationPaths.launchShowcase}/product-updates/${updateId}/like`)
+            .set("Authorization", `Bearer ${accessToken}`);
+    }
+
+    createProductUpdateComment(
+        accessToken: string,
+        updateId: string,
+        body: string
+    ): Promise<supertest.Response> {
+        return supertest(app)
+            .post(`${launchShowcaseIntegrationPaths.launchShowcase}/product-updates/${updateId}/comments`)
+            .set("Authorization", `Bearer ${accessToken}`)
+            .send({ body });
+    }
+
+    replyToProductUpdateComment(
+        accessToken: string,
+        commentId: string,
+        body: string
+    ): Promise<supertest.Response> {
+        return supertest(app)
+            .post(
+                `${launchShowcaseIntegrationPaths.launchShowcase}/product-update-comments/${commentId}/replies`
+            )
+            .set("Authorization", `Bearer ${accessToken}`)
+            .send({ body });
+    }
+
+    deleteProductUpdateComment(accessToken: string, commentId: string): Promise<supertest.Response> {
+        return supertest(app)
+            .delete(
+                `${launchShowcaseIntegrationPaths.launchShowcase}/product-update-comments/${commentId}`
+            )
+            .set("Authorization", `Bearer ${accessToken}`);
+    }
+
+    likeProductUpdateComment(accessToken: string, commentId: string): Promise<supertest.Response> {
+        return supertest(app)
+            .post(
+                `${launchShowcaseIntegrationPaths.launchShowcase}/product-update-comments/${commentId}/like`
+            )
+            .set("Authorization", `Bearer ${accessToken}`);
+    }
+
+    unlikeProductUpdateComment(accessToken: string, commentId: string): Promise<supertest.Response> {
+        return supertest(app)
+            .delete(
+                `${launchShowcaseIntegrationPaths.launchShowcase}/product-update-comments/${commentId}/like`
+            )
+            .set("Authorization", `Bearer ${accessToken}`);
+    }
+
+    async waitForOrgNotification(
+        organizationId: string,
+        match: { link?: string; contentSubstring?: string },
+        timeoutMs = 15_000
+    ): Promise<{ id: string; content: string; link: string | null }> {
+        const deadline = Date.now() + timeoutMs;
+        while (Date.now() < deadline) {
+            const { data, error } = await this.adminSupabase
+                .from("notifications")
+                .select("id, content, link")
+                .eq("organization_id", organizationId)
+                .is("deleted_at", null)
+                .order("created_at", { ascending: false })
+                .limit(30);
+            if (error) {
+                throw new Error(`waitForOrgNotification query failed: ${error.message}`);
+            }
+            const row = (data ?? []).find((n) => {
+                const content = String(n.content ?? "");
+                const link = (n.link as string | null) ?? null;
+                if (match.link != null && link !== match.link) return false;
+                if (match.contentSubstring != null && !content.includes(match.contentSubstring)) {
+                    return false;
+                }
+                return true;
+            });
+            if (row) {
+                return {
+                    id: row.id as string,
+                    content: row.content as string,
+                    link: (row.link as string | null) ?? null,
+                };
+            }
+            await new Promise((resolve) => setTimeout(resolve, 250));
+        }
+        throw new Error(
+            `Timed out waiting for notification in org ${organizationId} (${JSON.stringify(match)})`
+        );
+    }
+
     async cleanup(): Promise<void> {
         await this.showcaseHelper.cleanup();
         await cleanupIntegrationTestUsers(this.userHelper);

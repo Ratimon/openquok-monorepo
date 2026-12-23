@@ -46,6 +46,15 @@ export const BUSINESS_PROFILE_MAX_GALLERY_LABEL_LENGTH = 200;
 /** Max characters for `profile_data.logo_label`. */
 export const BUSINESS_PROFILE_MAX_LOGO_LABEL_LENGTH = 200;
 
+/** Max Q&A rows in `profile_data.chart_product_faq` (public product FAQ tab). */
+export const BUSINESS_PROFILE_MAX_CHART_PRODUCT_FAQ_ITEMS = 12;
+
+/** Max characters per FAQ question in `profile_data.chart_product_faq`. */
+export const BUSINESS_PROFILE_CHART_PRODUCT_FAQ_QUESTION_MAX = 200;
+
+/** Max characters per FAQ answer in `profile_data.chart_product_faq`. */
+export const BUSINESS_PROFILE_CHART_PRODUCT_FAQ_ANSWER_MAX = 8_000;
+
 /** Minimum characters for `profile_data.selling_reason` when provided or when listed for acquisition. */
 export const BUSINESS_PROFILE_SELLING_REASON_MIN_LENGTH = 20;
 
@@ -76,6 +85,11 @@ export const BUSINESS_PROFILE_INCLUDED_ASSET_SLUGS = [
 	'inventory',
 ] as const;
 export type BusinessProfileIncludedAssetSlug = (typeof BUSINESS_PROFILE_INCLUDED_ASSET_SLUGS)[number];
+
+export type BusinessProfileChartProductFaqItem = {
+	question: string;
+	answer: string;
+};
 
 /**
  * JSON shape for `auto_launch_product_profiles.profile_data`.
@@ -118,6 +132,8 @@ export type BusinessProfileData = {
 	included_assets?: BusinessProfileIncludedAssetSlug[] | null;
 	/** Markdown-style updates shown on the public chart product page. */
 	chart_changelog?: string | null;
+	/** Owner-edited FAQ on the public chart product page (`#product-faq`). */
+	chart_product_faq?: BusinessProfileChartProductFaqItem[] | null;
 	/** Public `/products/:slug` pricing tab (plans table). */
 	pricing_page?: BusinessProfilePricingPage | null;
 };
@@ -266,6 +282,10 @@ export function normalizeBusinessProfileData(
 	const chartChangelog = trimToNull(value.chart_changelog);
 	if (chartChangelog !== undefined) out.chart_changelog = chartChangelog;
 
+	if (value.chart_product_faq !== undefined) {
+		out.chart_product_faq = normalizeChartProductFaq(value.chart_product_faq);
+	}
+
 	if (value.included_assets !== undefined) {
 		out.included_assets = normalizeIncludedAssets(value.included_assets);
 	}
@@ -292,6 +312,28 @@ function normalizeStringArray(value: unknown): string[] | null {
 		.filter((item): item is string => typeof item === 'string')
 		.map((item) => item.trim())
 		.filter((item) => item.length > 0);
+}
+
+function normalizeChartProductFaq(value: unknown): BusinessProfileChartProductFaqItem[] | null {
+	if (value === null) return null;
+	if (!Array.isArray(value)) return null;
+	const out: BusinessProfileChartProductFaqItem[] = [];
+	for (const item of value) {
+		if (out.length >= BUSINESS_PROFILE_MAX_CHART_PRODUCT_FAQ_ITEMS) break;
+		if (!isPlainObject(item)) continue;
+		const question = trimToNull(item.question);
+		if (question === undefined || question === null) continue;
+		const answerRaw = item.answer;
+		const answer =
+			typeof answerRaw === 'string'
+				? answerRaw.trim().slice(0, BUSINESS_PROFILE_CHART_PRODUCT_FAQ_ANSWER_MAX)
+				: '';
+		out.push({
+			question: question.slice(0, BUSINESS_PROFILE_CHART_PRODUCT_FAQ_QUESTION_MAX),
+			answer,
+		});
+	}
+	return out.length === 0 ? null : out;
 }
 
 function normalizeGalleryLabelEntries(value: unknown): string[] | null {

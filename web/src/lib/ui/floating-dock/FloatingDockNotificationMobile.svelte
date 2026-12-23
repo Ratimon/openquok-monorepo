@@ -64,6 +64,7 @@
 				paginateToLastPage={preview.paginateToLastPage}
 				footerHref={preview.footerHref}
 				footerLabel={preview.footerLabel}
+				onDeleteNotification={preview.onDeleteNotification}
 			/>
 		</DropdownMenu.Content>
 	</DropdownMenu.Root>

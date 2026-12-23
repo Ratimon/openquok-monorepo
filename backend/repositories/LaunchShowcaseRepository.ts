@@ -24,6 +24,9 @@ import type {
     LaunchShowcaseEntryPreviewShareSettings,
     LaunchShowcaseProductReviewReplyRow,
     LaunchShowcaseProductReviewRow,
+    LaunchShowcaseProductUpdateCommentRow,
+    LaunchShowcaseProductUpdateMetricsSnapshot,
+    LaunchShowcaseProductUpdateRow,
     LaunchShowcasePublicUserBriefRow,
     ShowcasePostMetrics,
     ShowcasePostSnapshotTarget,
@@ -43,7 +46,16 @@ const CLAIMS = "launch_showcase_claims";
 const PRODUCT_REVIEWS = "launch_showcase_product_reviews";
 const PRODUCT_REVIEW_REPLIES = "launch_showcase_product_review_replies";
 const PRODUCT_REVIEW_REPORTS = "launch_showcase_product_review_reports";
+const PRODUCT_UPDATES = "launch_showcase_product_updates";
+const PRODUCT_UPDATE_LIKES = "launch_showcase_product_update_likes";
+const PRODUCT_UPDATE_COMMENTS = "launch_showcase_product_update_comments";
+const PRODUCT_UPDATE_COMMENT_LIKES = "launch_showcase_product_update_comment_likes";
 const USERS_TABLE = "users";
+
+const PRODUCT_UPDATE_COLS =
+    "id, entry_id, author_user_id, title, body, metrics_snapshot, deleted_at, created_at, updated_at";
+const PRODUCT_UPDATE_COMMENT_COLS =
+    "id, update_id, author_user_id, parent_comment_id, body, deleted_at, created_at, updated_at";
 
 const ENTRY_COLS =
     "id, organization_id, product_profile_id, slug, status, launch_sku, approved_at, review_queued_at, dofollow_override, submit_gate_waived, top3_dofollow_grace_until, created_by_user_id";
@@ -2065,5 +2077,484 @@ export class LaunchShowcaseRepository {
                 resource: { type: "table", name: PRODUCT_REVIEWS },
             });
         }
+    }
+
+    async countVisibleProductUpdatesForEntry(entryId: string): Promise<number> {
+        const { count, error } = await this.supabase
+            .from(PRODUCT_UPDATES)
+            .select("id", { count: "exact", head: true })
+            .eq("entry_id", entryId)
+            .is("deleted_at", null);
+        if (error) {
+            throw new DatabaseError("Failed to count product updates", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: PRODUCT_UPDATES },
+            });
+        }
+        return count ?? 0;
+    }
+
+    async listVisibleProductUpdatesForEntry(
+        entryId: string,
+        limit: number,
+        offset: number
+    ): Promise<LaunchShowcaseProductUpdateRow[]> {
+        const { data, error } = await this.supabase
+            .from(PRODUCT_UPDATES)
+            .select(PRODUCT_UPDATE_COLS)
+            .eq("entry_id", entryId)
+            .is("deleted_at", null)
+            .order("created_at", { ascending: false })
+            .range(offset, offset + limit - 1);
+        if (error) {
+            throw new DatabaseError("Failed to list product updates", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: PRODUCT_UPDATES },
+            });
+        }
+        return (data as LaunchShowcaseProductUpdateRow[]) ?? [];
+    }
+
+    async findVisibleProductUpdateById(updateId: string): Promise<LaunchShowcaseProductUpdateRow | null> {
+        const { data, error } = await this.supabase
+            .from(PRODUCT_UPDATES)
+            .select(PRODUCT_UPDATE_COLS)
+            .eq("id", updateId)
+            .is("deleted_at", null)
+            .maybeSingle();
+        if (error) {
+            throw new DatabaseError("Failed to load product update", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: PRODUCT_UPDATES },
+            });
+        }
+        return (data as LaunchShowcaseProductUpdateRow | null) ?? null;
+    }
+
+    async getProductUpdateEntryContext(updateId: string): Promise<{
+        entryId: string;
+        organizationId: string;
+        entryStatus: string;
+        entrySlug: string;
+        authorUserId: string;
+        deleted: boolean;
+    } | null> {
+        const { data, error } = await this.supabase
+            .from(PRODUCT_UPDATES)
+            .select(
+                "author_user_id, deleted_at, launch_showcase_entries!inner(id, organization_id, status, slug)"
+            )
+            .eq("id", updateId)
+            .maybeSingle();
+        if (error) {
+            throw new DatabaseError("Failed to load product update context", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: PRODUCT_UPDATES },
+            });
+        }
+        if (!data) return null;
+        const entryJoin = data.launch_showcase_entries as
+            | { id: string; organization_id: string; status: string; slug: string }
+            | { id: string; organization_id: string; status: string; slug: string }[];
+        const entry = Array.isArray(entryJoin) ? entryJoin[0] : entryJoin;
+        if (!entry) return null;
+        return {
+            entryId: entry.id,
+            organizationId: entry.organization_id,
+            entryStatus: entry.status,
+            entrySlug: entry.slug,
+            authorUserId: data.author_user_id as string,
+            deleted: data.deleted_at != null,
+        };
+    }
+
+    async insertProductUpdate(params: {
+        entryId: string;
+        authorUserId: string;
+        title: string | null;
+        body: string;
+        metricsSnapshot: LaunchShowcaseProductUpdateMetricsSnapshot | null;
+    }): Promise<LaunchShowcaseProductUpdateRow> {
+        const { data, error } = await this.supabase
+            .from(PRODUCT_UPDATES)
+            .insert({
+                entry_id: params.entryId,
+                author_user_id: params.authorUserId,
+                title: params.title,
+                body: params.body,
+                metrics_snapshot: params.metricsSnapshot,
+            })
+            .select(PRODUCT_UPDATE_COLS)
+            .single();
+        if (error || !data) {
+            throw new DatabaseError("Failed to create product update", {
+                cause: error as unknown as Error,
+                operation: "insert",
+                resource: { type: "table", name: PRODUCT_UPDATES },
+            });
+        }
+        return data as LaunchShowcaseProductUpdateRow;
+    }
+
+    async updateProductUpdate(
+        updateId: string,
+        patch: { title?: string | null; body?: string }
+    ): Promise<LaunchShowcaseProductUpdateRow> {
+        const row: Record<string, unknown> = { updated_at: new Date().toISOString() };
+        if (patch.title !== undefined) row.title = patch.title;
+        if (patch.body !== undefined) row.body = patch.body;
+        const { data, error } = await this.supabase
+            .from(PRODUCT_UPDATES)
+            .update(row)
+            .eq("id", updateId)
+            .is("deleted_at", null)
+            .select(PRODUCT_UPDATE_COLS)
+            .single();
+        if (error || !data) {
+            throw new DatabaseError("Failed to update product update", {
+                cause: error as unknown as Error,
+                operation: "update",
+                resource: { type: "table", name: PRODUCT_UPDATES },
+            });
+        }
+        return data as LaunchShowcaseProductUpdateRow;
+    }
+
+    async softDeleteProductUpdate(updateId: string): Promise<void> {
+        const now = new Date().toISOString();
+        const { error } = await this.supabase
+            .from(PRODUCT_UPDATES)
+            .update({ deleted_at: now, updated_at: now })
+            .eq("id", updateId)
+            .is("deleted_at", null);
+        if (error) {
+            throw new DatabaseError("Failed to delete product update", {
+                cause: error as unknown as Error,
+                operation: "update",
+                resource: { type: "table", name: PRODUCT_UPDATES },
+            });
+        }
+    }
+
+    async countFollowersForEntry(entryId: string): Promise<number> {
+        const { count, error } = await this.supabase
+            .from(FOLLOWS)
+            .select("id", { count: "exact", head: true })
+            .eq("entry_id", entryId);
+        if (error) {
+            throw new DatabaseError("Failed to count showcase followers", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: FOLLOWS },
+            });
+        }
+        return count ?? 0;
+    }
+
+    async listFollowerUserIdsForEntry(entryId: string): Promise<string[]> {
+        const { data, error } = await this.supabase.from(FOLLOWS).select("user_id").eq("entry_id", entryId);
+        if (error) {
+            throw new DatabaseError("Failed to list showcase followers", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: FOLLOWS },
+            });
+        }
+        return (data ?? []).map((row) => row.user_id as string);
+    }
+
+    async insertProductUpdateLike(updateId: string, userId: string): Promise<void> {
+        const { error } = await this.supabase.from(PRODUCT_UPDATE_LIKES).upsert(
+            { update_id: updateId, user_id: userId },
+            { onConflict: "update_id,user_id", ignoreDuplicates: true }
+        );
+        if (error) {
+            throw new DatabaseError("Failed to like product update", {
+                cause: error as unknown as Error,
+                operation: "insert",
+                resource: { type: "table", name: PRODUCT_UPDATE_LIKES },
+            });
+        }
+    }
+
+    async deleteProductUpdateLike(updateId: string, userId: string): Promise<void> {
+        const { error } = await this.supabase
+            .from(PRODUCT_UPDATE_LIKES)
+            .delete()
+            .eq("update_id", updateId)
+            .eq("user_id", userId);
+        if (error) {
+            throw new DatabaseError("Failed to unlike product update", {
+                cause: error as unknown as Error,
+                operation: "delete",
+                resource: { type: "table", name: PRODUCT_UPDATE_LIKES },
+            });
+        }
+    }
+
+    async countProductUpdateLikes(updateId: string): Promise<number> {
+        const { count, error } = await this.supabase
+            .from(PRODUCT_UPDATE_LIKES)
+            .select("id", { count: "exact", head: true })
+            .eq("update_id", updateId);
+        if (error) {
+            throw new DatabaseError("Failed to count product update likes", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: PRODUCT_UPDATE_LIKES },
+            });
+        }
+        return count ?? 0;
+    }
+
+    async listProductUpdateLikeCounts(updateIds: string[]): Promise<Map<string, number>> {
+        const out = new Map<string, number>();
+        if (updateIds.length === 0) return out;
+        const { data, error } = await this.supabase
+            .from(PRODUCT_UPDATE_LIKES)
+            .select("update_id")
+            .in("update_id", updateIds);
+        if (error) {
+            throw new DatabaseError("Failed to list product update likes", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: PRODUCT_UPDATE_LIKES },
+            });
+        }
+        for (const id of updateIds) out.set(id, 0);
+        for (const row of data ?? []) {
+            const updateId = row.update_id as string;
+            out.set(updateId, (out.get(updateId) ?? 0) + 1);
+        }
+        return out;
+    }
+
+    async listProductUpdateLikedIdsForUser(userId: string, updateIds: string[]): Promise<Set<string>> {
+        const out = new Set<string>();
+        if (updateIds.length === 0) return out;
+        const { data, error } = await this.supabase
+            .from(PRODUCT_UPDATE_LIKES)
+            .select("update_id")
+            .eq("user_id", userId)
+            .in("update_id", updateIds);
+        if (error) {
+            throw new DatabaseError("Failed to load product update likes for user", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: PRODUCT_UPDATE_LIKES },
+            });
+        }
+        for (const row of data ?? []) {
+            out.add(row.update_id as string);
+        }
+        return out;
+    }
+
+    async listVisibleProductUpdateCommentsForUpdateIds(
+        updateIds: string[]
+    ): Promise<LaunchShowcaseProductUpdateCommentRow[]> {
+        if (updateIds.length === 0) return [];
+        const { data, error } = await this.supabase
+            .from(PRODUCT_UPDATE_COMMENTS)
+            .select(PRODUCT_UPDATE_COMMENT_COLS)
+            .in("update_id", updateIds)
+            .is("deleted_at", null)
+            .order("created_at", { ascending: true });
+        if (error) {
+            throw new DatabaseError("Failed to list product update comments", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: PRODUCT_UPDATE_COMMENTS },
+            });
+        }
+        return (data as LaunchShowcaseProductUpdateCommentRow[]) ?? [];
+    }
+
+    async insertProductUpdateComment(params: {
+        updateId: string;
+        authorUserId: string;
+        parentCommentId: string | null;
+        body: string;
+    }): Promise<LaunchShowcaseProductUpdateCommentRow> {
+        const { data, error } = await this.supabase
+            .from(PRODUCT_UPDATE_COMMENTS)
+            .insert({
+                update_id: params.updateId,
+                author_user_id: params.authorUserId,
+                parent_comment_id: params.parentCommentId,
+                body: params.body,
+            })
+            .select(PRODUCT_UPDATE_COMMENT_COLS)
+            .single();
+        if (error || !data) {
+            throw new DatabaseError("Failed to create product update comment", {
+                cause: error as unknown as Error,
+                operation: "insert",
+                resource: { type: "table", name: PRODUCT_UPDATE_COMMENTS },
+            });
+        }
+        return data as LaunchShowcaseProductUpdateCommentRow;
+    }
+
+    async getProductUpdateCommentContext(commentId: string): Promise<{
+        updateId: string;
+        entryId: string;
+        organizationId: string;
+        entryStatus: string;
+        authorUserId: string;
+        parentCommentId: string | null;
+        deleted: boolean;
+    } | null> {
+        const { data, error } = await this.supabase
+            .from(PRODUCT_UPDATE_COMMENTS)
+            .select(
+                "update_id, author_user_id, parent_comment_id, deleted_at, launch_showcase_product_updates!inner(id, deleted_at, launch_showcase_entries!inner(id, organization_id, status))"
+            )
+            .eq("id", commentId)
+            .maybeSingle();
+        if (error) {
+            throw new DatabaseError("Failed to load product update comment context", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: PRODUCT_UPDATE_COMMENTS },
+            });
+        }
+        if (!data) return null;
+        const updateJoin = data.launch_showcase_product_updates as
+            | {
+                  id: string;
+                  deleted_at: string | null;
+                  launch_showcase_entries:
+                      | { id: string; organization_id: string; status: string }
+                      | { id: string; organization_id: string; status: string }[];
+              }
+            | {
+                  id: string;
+                  deleted_at: string | null;
+                  launch_showcase_entries:
+                      | { id: string; organization_id: string; status: string }
+                      | { id: string; organization_id: string; status: string }[];
+              }[];
+        const updateRow = Array.isArray(updateJoin) ? updateJoin[0] : updateJoin;
+        if (!updateRow) return null;
+        const entryJoin = updateRow.launch_showcase_entries;
+        const entry = Array.isArray(entryJoin) ? entryJoin[0] : entryJoin;
+        if (!entry) return null;
+        return {
+            updateId: updateRow.id,
+            entryId: entry.id,
+            organizationId: entry.organization_id,
+            entryStatus: entry.status,
+            authorUserId: data.author_user_id as string,
+            parentCommentId: (data.parent_comment_id as string | null) ?? null,
+            deleted: data.deleted_at != null || updateRow.deleted_at != null,
+        };
+    }
+
+    async softDeleteProductUpdateComment(commentId: string): Promise<void> {
+        const now = new Date().toISOString();
+        const { error } = await this.supabase
+            .from(PRODUCT_UPDATE_COMMENTS)
+            .update({ deleted_at: now, updated_at: now })
+            .eq("id", commentId)
+            .is("deleted_at", null);
+        if (error) {
+            throw new DatabaseError("Failed to delete product update comment", {
+                cause: error as unknown as Error,
+                operation: "update",
+                resource: { type: "table", name: PRODUCT_UPDATE_COMMENTS },
+            });
+        }
+    }
+
+    async insertProductUpdateCommentLike(commentId: string, userId: string): Promise<void> {
+        const { error } = await this.supabase.from(PRODUCT_UPDATE_COMMENT_LIKES).upsert(
+            { comment_id: commentId, user_id: userId },
+            { onConflict: "comment_id,user_id", ignoreDuplicates: true }
+        );
+        if (error) {
+            throw new DatabaseError("Failed to like product update comment", {
+                cause: error as unknown as Error,
+                operation: "insert",
+                resource: { type: "table", name: PRODUCT_UPDATE_COMMENT_LIKES },
+            });
+        }
+    }
+
+    async deleteProductUpdateCommentLike(commentId: string, userId: string): Promise<void> {
+        const { error } = await this.supabase
+            .from(PRODUCT_UPDATE_COMMENT_LIKES)
+            .delete()
+            .eq("comment_id", commentId)
+            .eq("user_id", userId);
+        if (error) {
+            throw new DatabaseError("Failed to unlike product update comment", {
+                cause: error as unknown as Error,
+                operation: "delete",
+                resource: { type: "table", name: PRODUCT_UPDATE_COMMENT_LIKES },
+            });
+        }
+    }
+
+    async countProductUpdateCommentLikes(commentId: string): Promise<number> {
+        const { count, error } = await this.supabase
+            .from(PRODUCT_UPDATE_COMMENT_LIKES)
+            .select("id", { count: "exact", head: true })
+            .eq("comment_id", commentId);
+        if (error) {
+            throw new DatabaseError("Failed to count product update comment likes", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: PRODUCT_UPDATE_COMMENT_LIKES },
+            });
+        }
+        return count ?? 0;
+    }
+
+    async listProductUpdateCommentLikeCounts(commentIds: string[]): Promise<Map<string, number>> {
+        const out = new Map<string, number>();
+        if (commentIds.length === 0) return out;
+        const { data, error } = await this.supabase
+            .from(PRODUCT_UPDATE_COMMENT_LIKES)
+            .select("comment_id")
+            .in("comment_id", commentIds);
+        if (error) {
+            throw new DatabaseError("Failed to list product update comment likes", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: PRODUCT_UPDATE_COMMENT_LIKES },
+            });
+        }
+        for (const id of commentIds) out.set(id, 0);
+        for (const row of data ?? []) {
+            const commentId = row.comment_id as string;
+            out.set(commentId, (out.get(commentId) ?? 0) + 1);
+        }
+        return out;
+    }
+
+    async listProductUpdateCommentLikedIdsForUser(userId: string, commentIds: string[]): Promise<Set<string>> {
+        const out = new Set<string>();
+        if (commentIds.length === 0) return out;
+        const { data, error } = await this.supabase
+            .from(PRODUCT_UPDATE_COMMENT_LIKES)
+            .select("comment_id")
+            .eq("user_id", userId)
+            .in("comment_id", commentIds);
+        if (error) {
+            throw new DatabaseError("Failed to load product update comment likes for user", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: PRODUCT_UPDATE_COMMENT_LIKES },
+            });
+        }
+        for (const row of data ?? []) {
+            out.add(row.comment_id as string);
+        }
+        return out;
     }
 }

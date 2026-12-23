@@ -2,7 +2,7 @@
 	import { getRootPathAccount, getRootPathProducts } from '$lib/area-protected';
 	import { getRootPathPublicSubmit } from '$lib/area-public/constants/getRootPathPublicSubmit';
 	import { launchShowcaseOwnerPresenter } from '$lib/launch-showcase/index';
-	import { isLaunchShowcaseEntryAcceptingPosts } from '$lib/launch-showcase/utils/isLaunchShowcaseEntryAcceptingPosts';
+	import { isLaunchShowcaseEntryAcceptingPosts } from '$lib/launch-showcase/utils/submit/isLaunchShowcaseEntryAcceptingPosts';
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import { route, url } from '$lib/utils/path';
 

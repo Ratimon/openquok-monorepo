@@ -32,10 +32,11 @@ export function createPublicFaqSEOSchema(
 	}
 
 	const pageBase = pageUrl.replace(/#.*$/, '');
+	const fragment = pageUrl.includes('#') ? (pageUrl.split('#')[1]?.trim() || 'faq') : 'faq';
 
 	return {
 		'@type': 'FAQPage',
-		'@id': `${pageBase}#faq`,
+		'@id': `${pageBase}#${fragment}`,
 		...(name ? { name } : {}),
 		...(description ? { description } : {}),
 		url: pageBase,

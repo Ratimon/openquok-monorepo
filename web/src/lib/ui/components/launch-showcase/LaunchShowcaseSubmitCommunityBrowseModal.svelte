@@ -3,11 +3,11 @@
 		LaunchShowcaseChartRowViewModel,
 		LaunchShowcaseSubmitGateViewModel
 	} from '$lib/launch-showcase/launch-showcase.types';
-	import type { SubmitCommunityChartSort } from '$lib/launch-showcase/utils/rankSubmitCommunityChartRows';
+	import type { SubmitCommunityChartSort } from '$lib/launch-showcase/utils/chart/rankSubmitCommunityChartRows';
 
 	import { icons } from '$data/icons';
 	import { LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_BROWSE_DESCRIPTION } from '$lib/launch-showcase/constants/launchShowcaseSubmitCommunityGateCopy';
-	import { buildLaunchShowcaseLeadPostPreview } from '$lib/launch-showcase/utils/launchShowcaseLeadPostPreview';
+	import { buildLaunchShowcaseLeadPostPreview } from '$lib/launch-showcase/utils/chart/launchShowcaseLeadPostPreview';
 	import { createRemotePagination } from '$lib/ui/helpers/createRemotePagination.svelte';
 	import { cn } from '$lib/ui/helpers/common';
 

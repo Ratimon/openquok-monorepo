@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseSocialPostUrl } from '$lib/launch-showcase/utils/parseSocialPostUrl';
+import { parseSocialPostUrl } from '$lib/launch-showcase/utils/chart/parseSocialPostUrl';
 
 describe('parseSocialPostUrl', () => {
 	it('parses X status URLs', () => {

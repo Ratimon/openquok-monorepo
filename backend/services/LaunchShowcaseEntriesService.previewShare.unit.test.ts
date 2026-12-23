@@ -73,7 +73,8 @@ describe("LaunchShowcaseEntriesService preview share", () => {
             {} as never,
             {} as never,
             {} as never,
-            { listNotesForPostGroups: jest.fn().mockResolvedValue(new Map()) }
+            { listNotesForPostGroups: jest.fn().mockResolvedValue(new Map()) },
+            { listPublicSummaryByIds: jest.fn().mockResolvedValue([]) }
         );
     });
 

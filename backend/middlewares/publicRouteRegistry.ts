@@ -24,6 +24,8 @@ export const LAUNCH_SHOWCASE_PRODUCT_GET_PATH =
 /** Public read for star ratings and reviews on an approved product page. */
 export const LAUNCH_SHOWCASE_PRODUCT_REVIEWS_GET_PATH =
     /^\/launch-showcase\/products\/(?!preview\/|tags$)[^/]+\/reviews$/;
+export const LAUNCH_SHOWCASE_PRODUCT_UPDATES_GET_PATH =
+    /^\/launch-showcase\/products\/(?!preview\/|tags$)[^/]+\/updates$/;
 export const LAUNCH_SHOWCASE_PRODUCT_PREVIEW_GET_PATH =
     /^\/launch-showcase\/products\/preview\/[^/]+$/;
 
@@ -188,6 +190,10 @@ export const isAuthExemptRoute = (req: Request, routePath: string): boolean => {
     }
 
     if (req.method === "GET" && LAUNCH_SHOWCASE_PRODUCT_REVIEWS_GET_PATH.test(routePath)) {
+        return true;
+    }
+
+    if (req.method === "GET" && LAUNCH_SHOWCASE_PRODUCT_UPDATES_GET_PATH.test(routePath)) {
         return true;
     }
 

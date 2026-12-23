@@ -92,54 +92,55 @@
 	{#if localFaqs.length > 0}
 		<div class="space-y-6">
 			{#each localFaqs as faq, index (faq.id)}
-				<div class="relative space-y-4 rounded-lg border border-base-300 p-4">
-					<div class="absolute top-2 right-2 flex items-center gap-1">
-						<div class="flex flex-col gap-0.5">
-							<Button
-								variant="ghost"
-								size="icon"
-								type="button"
-								class="h-7 w-7"
-								disabled={index === 0}
-								onclick={() => moveFaq(index, index - 1)}
-								aria-label="Move FAQ {index + 1} up"
-							>
-								<AbstractIcon name={icons.ChevronUp.name} class="size-4" width="16" height="16" />
-							</Button>
-							<Button
-								variant="ghost"
-								size="icon"
-								type="button"
-								class="h-7 w-7"
-								disabled={index === localFaqs.length - 1}
-								onclick={() => moveFaq(index, index + 1)}
-								aria-label="Move FAQ {index + 1} down"
-							>
-								<AbstractIcon
-									name={icons.ChevronDown.name}
-									class="size-4"
-									width="16"
-									height="16"
-								/>
-							</Button>
-						</div>
-						<Button
-							variant="ghost"
-							size="icon"
-							type="button"
-							class="text-error"
-							aria-label="Remove FAQ {index + 1}"
-							onclick={() => removeFaq(index)}
-						>
-							<AbstractIcon name={icons.Trash.name} class="size-4" width="16" height="16" />
-						</Button>
-					</div>
-
+				<div class="space-y-4 rounded-lg border border-base-300 p-4">
 					<Field.Group>
-						<Field.Label for="faq-question-{faq.id}">Question {index + 1}</Field.Label>
+						<div class="flex flex-wrap items-center justify-between gap-2">
+							<Field.Label class="mb-0" for="faq-question-{faq.id}">
+								Question {index + 1}
+							</Field.Label>
+							<div class="flex shrink-0 items-center gap-0.5">
+								<Button
+									variant="ghost"
+									size="icon"
+									type="button"
+									class="h-8 w-8"
+									disabled={index === 0}
+									onclick={() => moveFaq(index, index - 1)}
+									aria-label="Move FAQ {index + 1} up"
+								>
+									<AbstractIcon name={icons.ChevronUp.name} class="size-4" width="16" height="16" />
+								</Button>
+								<Button
+									variant="ghost"
+									size="icon"
+									type="button"
+									class="h-8 w-8"
+									disabled={index === localFaqs.length - 1}
+									onclick={() => moveFaq(index, index + 1)}
+									aria-label="Move FAQ {index + 1} down"
+								>
+									<AbstractIcon
+										name={icons.ChevronDown.name}
+										class="size-4"
+										width="16"
+										height="16"
+									/>
+								</Button>
+								<Button
+									variant="ghost"
+									size="icon"
+									type="button"
+									class="h-8 w-8 text-error"
+									aria-label="Remove FAQ {index + 1}"
+									onclick={() => removeFaq(index)}
+								>
+									<AbstractIcon name={icons.Trash.name} class="size-4" width="16" height="16" />
+								</Button>
+							</div>
+						</div>
 						<input
 							id="faq-question-{faq.id}"
-							class="input input-bordered w-full"
+							class="input input-bordered mt-2 w-full"
 							type="text"
 							placeholder="Enter the question"
 							value={faq.question}

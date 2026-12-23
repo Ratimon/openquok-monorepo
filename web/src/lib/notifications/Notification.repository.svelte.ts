@@ -1,5 +1,5 @@
 import type { HttpGateway } from '$lib/core/HttpGateway';
-import { ApiError } from '$lib/core/HttpGateway';
+import { ApiError, HttpMethod } from '$lib/core/HttpGateway';
 
 export interface NotificationMainCountProgrammerModel {
 	total: number;
@@ -50,6 +50,7 @@ export interface NotificationConfig {
 		mainPageCount: string;
 		list: string;
 		paginated: string;
+		delete: (notificationId: string) => string;
 	};
 }
 
@@ -137,5 +138,39 @@ export class NotificationRepository {
 			page: d.page ?? page,
 			limit: d.limit ?? 0
 		};
+	}
+
+	public async deleteNotification(
+		organizationId: string,
+		notificationId: string
+	): Promise<{ success: boolean; message: string }> {
+		try {
+			const { ok, data: dto } = await this.httpGateway.request<{
+				success: boolean;
+				message?: string;
+			}>({
+				method: HttpMethod.DELETE,
+				url: this.config.endpoints.delete(notificationId),
+				params: { organizationId },
+				withCredentials: true
+			});
+			if (ok && dto?.success) {
+				return { success: true, message: dto.message ?? 'Notification removed.' };
+			}
+			return { success: false, message: dto?.message ?? 'Could not remove notification.' };
+		} catch (error) {
+			if (error instanceof ApiError) {
+				return {
+					success: false,
+					message:
+						typeof error.data === 'object' &&
+						error.data !== null &&
+						typeof (error.data as { message?: string }).message === 'string'
+							? (error.data as { message: string }).message
+							: error.message
+				};
+			}
+			return { success: false, message: 'Could not remove notification.' };
+		}
 	}
 }

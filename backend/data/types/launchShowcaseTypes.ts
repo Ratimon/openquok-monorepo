@@ -222,3 +222,32 @@ export type LaunchShowcasePublicUserBriefRow = {
     full_name: string | null;
     avatar_url: string | null;
 };
+
+export type LaunchShowcaseProductUpdateMetricsSnapshot = {
+    followerCount?: number;
+    reviewCount?: number;
+    averageRating?: number | null;
+};
+
+export type LaunchShowcaseProductUpdateRow = {
+    id: string;
+    entry_id: string;
+    author_user_id: string;
+    title: string | null;
+    body: string;
+    metrics_snapshot: LaunchShowcaseProductUpdateMetricsSnapshot | null;
+    deleted_at: string | null;
+    created_at: string;
+    updated_at: string;
+};
+
+export type LaunchShowcaseProductUpdateCommentRow = {
+    id: string;
+    update_id: string;
+    author_user_id: string;
+    parent_comment_id: string | null;
+    body: string;
+    deleted_at: string | null;
+    created_at: string;
+    updated_at: string;
+};

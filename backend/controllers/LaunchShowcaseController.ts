@@ -23,6 +23,12 @@ import {
     launchShowcaseProductReviewReplyBodySchema,
     launchShowcaseProductReviewReportBodySchema,
     launchShowcaseUpsertProductReviewBodySchema,
+    launchShowcaseProductUpdatesListQuerySchema,
+    launchShowcaseProductUpdateIdParamSchema,
+    launchShowcaseProductUpdateCommentIdParamSchema,
+    launchShowcaseCreateProductUpdateBodySchema,
+    launchShowcasePatchProductUpdateBodySchema,
+    launchShowcaseProductUpdateCommentBodySchema,
 } from "../data/schemas/launchShowcaseSchemas";
 import type { AuthenticatedRequest } from "../guards";
 import type { LaunchShowcaseCommunityService } from "../services/LaunchShowcaseCommunityService";
@@ -32,6 +38,7 @@ import type { LaunchShowcaseBillingService } from "../services/LaunchShowcaseBil
 import type { LaunchShowcaseWorkspaceService } from "../services/LaunchShowcaseWorkspaceService";
 import type { LaunchShowcaseClaimsService } from "../services/LaunchShowcaseClaimsService";
 import type { LaunchShowcaseProductReviewsService } from "../services/LaunchShowcaseProductReviewsService";
+import type { LaunchShowcaseProductUpdatesService } from "../services/LaunchShowcaseProductUpdatesService";
 import type { IntegrationConnectionService } from "../services/IntegrationConnectionService";
 import { OrganizationForbiddenError } from "../errors/OrganizationError";
 import { UserAuthorizationError, UserValidationError } from "../errors/UserError";
@@ -50,7 +57,8 @@ export class LaunchShowcaseController {
         private readonly launchShowcaseBillingService: LaunchShowcaseBillingService,
         private readonly launchShowcaseWorkspaceService: LaunchShowcaseWorkspaceService,
         private readonly launchShowcaseClaimsService: LaunchShowcaseClaimsService,
-        private readonly launchShowcaseProductReviewsService: LaunchShowcaseProductReviewsService
+        private readonly launchShowcaseProductReviewsService: LaunchShowcaseProductReviewsService,
+        private readonly launchShowcaseProductUpdatesService: LaunchShowcaseProductUpdatesService
     ) {}
 
     listProducts = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
@@ -926,6 +934,273 @@ export class LaunchShowcaseController {
                 reason: reasonText && reasonText.length > 0 ? reasonText : null,
             });
             res.status(200).json({ success: true });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    listProductUpdates = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            const params = launchShowcaseSlugParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid slug" });
+                return;
+            }
+            const query = launchShowcaseProductUpdatesListQuerySchema.safeParse(req.query);
+            if (!query.success) {
+                res.status(400).json({
+                    success: false,
+                    message: query.error.issues.map((i) => i.message).join(" "),
+                });
+                return;
+            }
+            const data = await this.launchShowcaseProductUpdatesService.listForProductSlug({
+                slug: params.data.slug,
+                viewerUserId: authReq.user?.id ?? null,
+                limit: query.data.limit,
+                offset: query.data.offset,
+            });
+            res.status(200).json({ success: true, data });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    createProductUpdate = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const params = launchShowcaseEntryIdParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid entry id" });
+                return;
+            }
+            const orgParsed = organizationIdQuerySchema.safeParse(req.query);
+            if (!orgParsed.success) {
+                return next(new UserValidationError("organizationId is required"));
+            }
+            await this.integrationConnectionService.assertOrganizationMember(
+                authReq.user.id,
+                orgParsed.data.organizationId
+            );
+            const body = launchShowcaseCreateProductUpdateBodySchema.safeParse(req.body);
+            if (!body.success) {
+                res.status(400).json({
+                    success: false,
+                    message: body.error.issues.map((i) => i.message).join(" "),
+                });
+                return;
+            }
+            const titleText = body.data.title?.trim();
+            const update = await this.launchShowcaseProductUpdatesService.createUpdate({
+                entryId: params.data.entryId,
+                organizationId: orgParsed.data.organizationId,
+                userId: authReq.user.id,
+                title: titleText && titleText.length > 0 ? titleText : null,
+                body: body.data.body,
+                captureMetricsSnapshot: body.data.captureMetricsSnapshot,
+            });
+            res.status(201).json({ success: true, data: update });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    patchProductUpdate = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const params = launchShowcaseProductUpdateIdParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid update id" });
+                return;
+            }
+            const body = launchShowcasePatchProductUpdateBodySchema.safeParse(req.body);
+            if (!body.success) {
+                res.status(400).json({
+                    success: false,
+                    message: body.error.issues.map((i) => i.message).join(" "),
+                });
+                return;
+            }
+            const update = await this.launchShowcaseProductUpdatesService.patchUpdate({
+                updateId: params.data.updateId,
+                userId: authReq.user.id,
+                title: body.data.title,
+                body: body.data.body,
+            });
+            res.status(200).json({ success: true, data: update });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    deleteProductUpdate = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const params = launchShowcaseProductUpdateIdParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid update id" });
+                return;
+            }
+            await this.launchShowcaseProductUpdatesService.deleteUpdate({
+                updateId: params.data.updateId,
+                userId: authReq.user.id,
+            });
+            res.status(200).json({ success: true });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    likeProductUpdate = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const params = launchShowcaseProductUpdateIdParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid update id" });
+                return;
+            }
+            const data = await this.launchShowcaseProductUpdatesService.likeUpdate({
+                updateId: params.data.updateId,
+                userId: authReq.user.id,
+            });
+            res.status(200).json({ success: true, data });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    unlikeProductUpdate = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const params = launchShowcaseProductUpdateIdParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid update id" });
+                return;
+            }
+            const data = await this.launchShowcaseProductUpdatesService.unlikeUpdate({
+                updateId: params.data.updateId,
+                userId: authReq.user.id,
+            });
+            res.status(200).json({ success: true, data });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    createProductUpdateComment = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const params = launchShowcaseProductUpdateIdParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid update id" });
+                return;
+            }
+            const body = launchShowcaseProductUpdateCommentBodySchema.safeParse(req.body);
+            if (!body.success) {
+                res.status(400).json({
+                    success: false,
+                    message: body.error.issues.map((i) => i.message).join(" "),
+                });
+                return;
+            }
+            const comment = await this.launchShowcaseProductUpdatesService.createComment({
+                updateId: params.data.updateId,
+                userId: authReq.user.id,
+                body: body.data.body,
+            });
+            res.status(201).json({ success: true, data: comment });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    createProductUpdateCommentReply = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const params = launchShowcaseProductUpdateCommentIdParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid comment id" });
+                return;
+            }
+            const body = launchShowcaseProductUpdateCommentBodySchema.safeParse(req.body);
+            if (!body.success) {
+                res.status(400).json({
+                    success: false,
+                    message: body.error.issues.map((i) => i.message).join(" "),
+                });
+                return;
+            }
+            const comment = await this.launchShowcaseProductUpdatesService.createReply({
+                commentId: params.data.commentId,
+                userId: authReq.user.id,
+                body: body.data.body,
+            });
+            res.status(201).json({ success: true, data: comment });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    deleteProductUpdateComment = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const params = launchShowcaseProductUpdateCommentIdParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid comment id" });
+                return;
+            }
+            await this.launchShowcaseProductUpdatesService.deleteComment({
+                commentId: params.data.commentId,
+                userId: authReq.user.id,
+            });
+            res.status(200).json({ success: true });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    likeProductUpdateComment = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const params = launchShowcaseProductUpdateCommentIdParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid comment id" });
+                return;
+            }
+            const data = await this.launchShowcaseProductUpdatesService.likeComment({
+                commentId: params.data.commentId,
+                userId: authReq.user.id,
+            });
+            res.status(200).json({ success: true, data });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    unlikeProductUpdateComment = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const params = launchShowcaseProductUpdateCommentIdParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid comment id" });
+                return;
+            }
+            const data = await this.launchShowcaseProductUpdatesService.unlikeComment({
+                commentId: params.data.commentId,
+                userId: authReq.user.id,
+            });
+            res.status(200).json({ success: true, data });
         } catch (error) {
             next(error);
         }

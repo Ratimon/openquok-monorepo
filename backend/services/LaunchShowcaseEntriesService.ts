@@ -25,7 +25,9 @@ import {
     buildLaunchShowcasePreviewSharePublicUrl,
     LAUNCH_SHOWCASE_PREVIEW_SHARE_PATH_PREFIX,
 } from "../utils/launchShowcase/launchShowcasePreviewSharePath";
+import { buildLaunchShowcasePublicConnectedChannels } from "../utils/launchShowcase/buildLaunchShowcasePublicConnectedChannels";
 import { buildLaunchShowcasePublicProductProfileFields } from "../utils/launchShowcase/launchShowcasePublicProductProfileFields";
+import type { IntegrationService } from "./IntegrationService";
 
 export type LaunchShowcaseProductPageDto = {
     slug: string;
@@ -36,7 +38,7 @@ export type LaunchShowcaseProductPageDto = {
     isOwnerPreview: boolean;
     isSharePreview: boolean;
     profile: ReturnType<typeof buildLaunchShowcasePublicProductProfileFields>;
-    integrationIds: string[];
+    connectedChannels: ReturnType<typeof buildLaunchShowcasePublicConnectedChannels>;
     entryId: string;
     listingOrganizationId: string;
     viewerIsOwner: boolean;
@@ -139,8 +141,22 @@ export class LaunchShowcaseEntriesService {
         private readonly launchShowcaseCommunityService: Pick<
             LaunchShowcaseCommunityService,
             "listNotesForPostGroups"
-        >
+        >,
+        private readonly integrationService: Pick<IntegrationService, "listPublicSummaryByIds">
     ) {}
+
+    private async listPublicConnectedChannelsForProfile(
+        organizationId: string,
+        integrationIds: string[]
+    ): Promise<ReturnType<typeof buildLaunchShowcasePublicConnectedChannels>> {
+        if (integrationIds.length === 0) return [];
+        const rows = await this.integrationService.listPublicSummaryByIds(organizationId, integrationIds);
+        const order = new Map(integrationIds.map((id, index) => [id, index]));
+        const sorted = [...rows].sort(
+            (a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0)
+        );
+        return buildLaunchShowcasePublicConnectedChannels(sorted);
+    }
 
     async getSlugAvailability(slug: string, excludeEntryId?: string): Promise<{ available: boolean }> {
         const taken = await this.launchShowcaseRepository.isSlugTaken(slug, excludeEntryId);
@@ -390,7 +406,10 @@ export class LaunchShowcaseEntriesService {
             viewerIsOwner,
             viewerIsFollowing,
             profile: buildLaunchShowcasePublicProductProfileFields(profile),
-            integrationIds,
+            connectedChannels: await this.listPublicConnectedChannelsForProfile(
+                entry.organization_id,
+                integrationIds
+            ),
             postGroups: groups.map((g: LaunchShowcasePostGroupRow) => ({
                 id: g.id,
                 onChart: g.on_chart,

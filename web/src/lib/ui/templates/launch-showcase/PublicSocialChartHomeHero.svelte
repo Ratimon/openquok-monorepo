@@ -7,7 +7,7 @@
 	import {
 		buildSocialChartFiltersUrl,
 		buildSocialChartHubPath
-	} from '$lib/launch-showcase/utils/buildSocialChartHubUrl';
+	} from '$lib/launch-showcase/utils/chart/buildSocialChartHubUrl';
 	import { hostedMarketingHref } from '$lib/utils/hostedMarketingHref';
 	import { route } from '$lib/utils/path';
 

@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { notificationController } from "../controllers/index";
 import {
+    validateNotificationDelete,
     validateNotificationOrganizationQuery,
     validateNotificationPaginatedQuery,
 } from "../data/schemas/notificationSchemas";
@@ -38,6 +39,13 @@ notificationRouter.get(
     validateNotificationPaginatedQuery,
     parseNotificationPaginatedQuery,
     notificationController.paginated
+);
+notificationRouter.delete(
+    "/:notificationId",
+    auth,
+    validateNotificationDelete,
+    parseNotificationOrganizationQuery,
+    notificationController.deleteNotification
 );
 
 export { notificationRouter };

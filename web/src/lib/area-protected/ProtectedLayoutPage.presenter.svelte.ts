@@ -110,6 +110,29 @@ export class ProtectedLayoutPagePresenter {
 		this.setNotificationPreviewPage(this.notificationPreviewTotalPages);
 	}
 
+	async deleteNotification(notificationId: string): Promise<{ success: boolean; message: string }> {
+		const organizationId = this.workspaceSettingsPresenter.currentWorkspaceId;
+		if (!organizationId) {
+			return { success: false, message: 'Select a workspace to manage notifications.' };
+		}
+		const result = await this.notificationRepository.deleteNotification(
+			organizationId,
+			notificationId
+		);
+		if (result.success) {
+			const remainingOnPage = this.notificationPreviewVm.length - 1;
+			const nextPage =
+				remainingOnPage <= 0 && this.notificationPreviewPage > 1
+					? this.notificationPreviewPage - 1
+					: this.notificationPreviewPage;
+			await Promise.all([
+				this.loadNotificationPreview(nextPage),
+				this.refreshEditorDockNotifications()
+			]);
+		}
+		return result;
+	}
+
 	getNotificationsDockPreview(): DockNotificationsPreview {
 		return {
 			items: this.notificationPreviewVm,
@@ -133,7 +156,8 @@ export class ProtectedLayoutPagePresenter {
 			},
 			paginateToLastPage: () => {
 				this.notificationPreviewPaginateToLastPage();
-			}
+			},
+			onDeleteNotification: (notificationId) => this.deleteNotification(notificationId)
 		};
 	}
 }

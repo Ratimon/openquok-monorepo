@@ -46,6 +46,10 @@ export class IntegrationService {
         return this.integrationRepository.listByOrganization(organizationId);
     }
 
+    listPublicSummaryByIds(organizationId: string, integrationIds: string[]) {
+        return this.integrationRepository.listPublicSummaryByIds(organizationId, integrationIds);
+    }
+
     /** Returns repository row shape; controller maps to DTO just before response. */
     async customers(organizationId: string): Promise<IntegrationCustomerListItem[]> {
         const cacheKey = integrationCustomersListCacheKey(organizationId);

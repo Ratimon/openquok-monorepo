@@ -4,7 +4,7 @@
 
 	import { getRootPathAccount, getRootPathProducts } from '$lib/area-protected';
 	import { launchShowcaseOwnerPresenter } from '$lib/launch-showcase/index';
-	import { isLaunchShowcaseEntryAcceptingPosts } from '$lib/launch-showcase/utils/isLaunchShowcaseEntryAcceptingPosts';
+	import { isLaunchShowcaseEntryAcceptingPosts } from '$lib/launch-showcase/utils/submit/isLaunchShowcaseEntryAcceptingPosts';
 	import LaunchShowcaseAddPostFlow from '$lib/ui/components/launch-showcase/LaunchShowcaseAddPostFlow.svelte';
 	import InternalLink from '$lib/ui/links/InternalLink.svelte';
 	import { toast } from '$lib/ui/sonner';

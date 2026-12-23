@@ -26,6 +26,7 @@
 	import { ContentEditorCodeBlock } from '$lib/ui/editor/extensions/contentEditorCodeBlock';
 	import { contentEditorTableKit } from '$lib/ui/editor/extensions/contentEditorTable';
 	import { stripInlineImagesFromRichHtml } from '$lib/utils/stripInlineImagesFromRichHtml';
+	import { stripLinksFromRichHtml } from '$lib/utils/stripLinksFromRichHtml';
 
 	let element: HTMLElement;
 	let editor = $state<TiptapEditor>();
@@ -55,6 +56,7 @@
 		maxLength?: number;
 		placeholder?: string;
 		enableInlineImages?: boolean;
+		enableLinks?: boolean;
 		linkPlaceholder?: string;
 	};
 
@@ -71,6 +73,7 @@
 		maxLength,
 		placeholder,
 		enableInlineImages = true,
+		enableLinks = true,
 		linkPlaceholder
 	}: Props = $props();
 
@@ -78,10 +81,12 @@
 		const extensions = [
 			StarterKit.configure({
 				codeBlock: false,
-				link: {
-					openOnClick: false
-					// rel/target applied in normalizeBlogContentLinks (ExternalLink-aligned)
-				}
+				link: enableLinks
+					? {
+							openOnClick: false
+							// rel/target applied in normalizeBlogContentLinks (ExternalLink-aligned)
+						}
+					: false
 			}),
 			ContentEditorCodeBlock.configure({
 				HTMLAttributes: {
@@ -205,9 +210,14 @@
 			}
 			next = doc.innerHTML;
 		}
-		next = normalizeBlogContentLinks(next);
+		if (enableLinks) {
+			next = normalizeBlogContentLinks(next);
+		}
 		if (!enableInlineImages) {
 			next = stripInlineImagesFromRichHtml(next);
+		}
+		if (!enableLinks) {
+			next = stripLinksFromRichHtml(next);
 		}
 		return next;
 	}
@@ -335,6 +345,9 @@
 			if (!enableInlineImages) {
 				newContent = stripInlineImagesFromRichHtml(newContent);
 			}
+			if (!enableLinks) {
+				newContent = stripLinksFromRichHtml(newContent);
+			}
 		}
 
 		currentContent = newContent;
@@ -380,6 +393,7 @@
 			onInsertImageFromLibrary={insertImageFromLibrary}
 			{beforeInlineImageAction}
 			{enableInlineImages}
+			{enableLinks}
 			{linkPlaceholder}
 		/>
 	{/if}

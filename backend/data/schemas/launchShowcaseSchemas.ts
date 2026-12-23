@@ -204,6 +204,42 @@ export const launchShowcaseProductReviewReportBodySchema = z.object({
     reason: z.string().trim().max(500).optional(),
 });
 
+export const launchShowcaseProductUpdatesListQuerySchema = z.object({
+    limit: z.coerce.number().int().min(1).max(50).optional().default(20),
+    offset: z.coerce.number().int().min(0).max(10_000).optional().default(0),
+});
+
+export type LaunchShowcaseProductUpdatesListQuerySchemaType = z.infer<
+    typeof launchShowcaseProductUpdatesListQuerySchema
+>;
+
+export const launchShowcaseProductUpdateIdParamSchema = z.object({
+    updateId: z.string().uuid(),
+});
+
+export const launchShowcaseProductUpdateCommentIdParamSchema = z.object({
+    commentId: z.string().uuid(),
+});
+
+export const launchShowcaseCreateProductUpdateBodySchema = z.object({
+    title: z.string().trim().max(200).optional(),
+    body: z.string().trim().min(1).max(20_000),
+    captureMetricsSnapshot: z.boolean().optional().default(true),
+});
+
+export const launchShowcasePatchProductUpdateBodySchema = z
+    .object({
+        title: z.string().trim().max(200).nullish(),
+        body: z.string().trim().min(1).max(20_000).optional(),
+    })
+    .refine((v) => v.title !== undefined || v.body !== undefined, {
+        message: "At least one of title or body is required",
+    });
+
+export const launchShowcaseProductUpdateCommentBodySchema = z.object({
+    body: z.string().trim().min(1).max(20_000),
+});
+
 export const launchShowcaseAdminCreateClaimBodySchema = z.object({
     recipientEmail: z.string().trim().email().max(320),
     businessName: z.string().trim().min(1).max(120),

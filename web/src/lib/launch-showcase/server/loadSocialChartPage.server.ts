@@ -5,7 +5,7 @@ import { CONFIG_SCHEMA_COMPANY } from '$lib/config/constants/config';
 import { launchShowcaseRepository } from '$lib/launch-showcase/index';
 import { publicCmsSsrFetch } from '$lib/public-cms';
 import type { LaunchShowcasePlatformFilter, SocialChartHubFilters } from '$lib/launch-showcase/launch-showcase.types';
-import { parseSocialChartHubQueryFromUrl } from '$lib/launch-showcase/utils/parseSocialChartHubQuery';
+import { parseSocialChartHubQueryFromUrl } from '$lib/launch-showcase/utils/chart/parseSocialChartHubQuery';
 import {
 	buildSocialChartCommunityFaqVm,
 	type SocialChartCommunityFaqVm

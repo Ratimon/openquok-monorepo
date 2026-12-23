@@ -3,7 +3,7 @@
 	import { goto } from '$app/navigation';
 
 	import type { LaunchShowcaseChartRowViewModel, SocialChartHubFilters } from '$lib/launch-showcase/launch-showcase.types';
-	import { buildSocialChartFiltersUrl } from '$lib/launch-showcase/utils/buildSocialChartHubUrl';
+	import { buildSocialChartFiltersUrl } from '$lib/launch-showcase/utils/chart/buildSocialChartHubUrl';
 	import { getRootPathPublicCharts } from '$lib/area-public/constants/getRootPathPublicCharts';
 	import {
 		SOCIAL_CHART_FULL_PAGE_HERO_TITLE,

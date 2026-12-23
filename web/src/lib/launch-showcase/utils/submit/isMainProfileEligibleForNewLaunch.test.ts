@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { LaunchShowcaseWorkspaceEntryViewModel } from '$lib/launch-showcase/launch-showcase.types';
 
-import { isMainProfileEligibleForNewLaunch } from '$lib/launch-showcase/utils/isMainProfileEligibleForNewLaunch';
+import { isMainProfileEligibleForNewLaunch } from '$lib/launch-showcase/utils/submit/isMainProfileEligibleForNewLaunch';
 
 function entry(status: LaunchShowcaseWorkspaceEntryViewModel['status']): LaunchShowcaseWorkspaceEntryViewModel {
 	return {

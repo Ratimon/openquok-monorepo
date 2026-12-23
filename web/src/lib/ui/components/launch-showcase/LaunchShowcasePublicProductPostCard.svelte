@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { LaunchShowcaseProductPostViewModel } from '$lib/launch-showcase/launch-showcase.types';
-	import { resolveLaunchShowcaseLeadPostPlatformLabel } from '$lib/launch-showcase/utils/launchShowcaseLeadPostPreview';
+	import { resolveLaunchShowcaseLeadPostPlatformLabel } from '$lib/launch-showcase/utils/chart/launchShowcaseLeadPostPreview';
 
 	import { icons } from '$data/icons';
 

@@ -45,14 +45,18 @@ import type {
 	LaunchShowcaseProductReviewsPageViewModel,
 	LaunchShowcaseProductReviewViewModel
 } from '$lib/launch-showcase/LaunchShowcaseProductReviews.presenter.svelte';
+import type {
+	LaunchShowcaseProductUpdatesPageViewModel,
+	LaunchShowcaseProductUpdateViewModel
+} from '$lib/launch-showcase/LaunchShowcaseProductUpdates.presenter.svelte';
 import type { LaunchShowcaseSubmitGateViewModel } from '$lib/launch-showcase/LaunchShowcaseSubmit.presenter.svelte';
 import type {
 	LaunchShowcaseProductCatalogViewModel,
 	LaunchShowcaseProductTagViewModel
 } from '$lib/area-public/PublicLaunchProductsHubPage.presenter.svelte';
 import type { LaunchShowcaseProductPageViewModel } from '$lib/area-public/PublicLaunchProductBySlugPage.presenter.svelte';
-import { normalizeLaunchShowcaseChartViewModel } from '$lib/launch-showcase/utils/normalizeLaunchShowcaseChartVm';
-import { normalizeLaunchShowcaseProductPageViewModel } from '$lib/launch-showcase/utils/normalizeLaunchShowcaseProductPageVm';
+import { normalizeLaunchShowcaseChartViewModel } from '$lib/launch-showcase/utils/chart/normalizeLaunchShowcaseChartVm';
+import { normalizeLaunchShowcaseProductPageViewModel } from '$lib/launch-showcase/utils/product/normalizeLaunchShowcaseProductPageVm';
 
 type ApiResponseDto<T> = {
 	success: boolean;
@@ -710,6 +714,224 @@ export class LaunchShowcaseRepository {
 			return { ok: false, error: dto?.message ?? message ?? 'Could not report review.' };
 		} catch (error) {
 			return { ok: false, error: messageFromApiError(error, 'Could not report review.') };
+		}
+	}
+
+	async getProductUpdates(
+		slug: string,
+		options?: { fetch?: PublicCmsFetchInput; limit?: number; offset?: number }
+	): Promise<LaunchShowcaseProductUpdatesPageViewModel | null> {
+		const reqOpts = options?.fetch
+			? publicCmsServerRequestOptions(options.fetch)
+			: { withCredentials: true };
+		const query =
+			options?.limit != null || options?.offset != null
+				? {
+						...(options.limit != null ? { limit: String(options.limit) } : {}),
+						...(options.offset != null ? { offset: String(options.offset) } : {})
+					}
+				: undefined;
+		return withNotFoundFallback(async () => {
+			const { data: dto, ok } = await this.httpGateway.get<
+				ApiResponseDto<LaunchShowcaseProductUpdatesPageViewModel>
+			>(this.config.endpoints.listProductUpdates(slug), query, reqOpts);
+			if (ok && dto?.success && dto.data) {
+				return dto.data;
+			}
+			return null;
+		}, null);
+	}
+
+	async toggleProductUpdateLike(
+		updateId: string,
+		viewerLiked: boolean
+	): Promise<
+		| { ok: true; likeCount: number; viewerLiked: boolean }
+		| { ok: false; error: string }
+	> {
+		try {
+			const { data: dto, ok, message } = await this.httpGateway.request<
+				ApiResponseDto<{ likeCount: number; viewerLiked: boolean }>
+			>({
+				method: viewerLiked ? HttpMethod.DELETE : HttpMethod.POST,
+				url: this.config.endpoints.likeProductUpdate(updateId),
+				withCredentials: true
+			});
+			if (ok && dto?.success && dto.data) {
+				return {
+					ok: true,
+					likeCount: dto.data.likeCount,
+					viewerLiked: dto.data.viewerLiked
+				};
+			}
+			return { ok: false, error: dto?.message ?? message ?? 'Could not update like.' };
+		} catch (error) {
+			return { ok: false, error: messageFromApiError(error, 'Could not update like.') };
+		}
+	}
+
+	async createProductUpdateComment(
+		updateId: string,
+		body: string
+	): Promise<{ ok: true } | { ok: false; error: string }> {
+		try {
+			const { data: dto, ok, message } = await this.httpGateway.request<ApiResponseDto<unknown>>({
+				method: HttpMethod.POST,
+				url: this.config.endpoints.createProductUpdateComment(updateId),
+				data: { body },
+				withCredentials: true
+			});
+			if (ok && dto?.success) {
+				return { ok: true };
+			}
+			return { ok: false, error: dto?.message ?? message ?? 'Could not post comment.' };
+		} catch (error) {
+			return { ok: false, error: messageFromApiError(error, 'Could not post comment.') };
+		}
+	}
+
+	async createProductUpdateCommentReply(
+		commentId: string,
+		body: string
+	): Promise<{ ok: true } | { ok: false; error: string }> {
+		try {
+			const { data: dto, ok, message } = await this.httpGateway.request<ApiResponseDto<unknown>>({
+				method: HttpMethod.POST,
+				url: this.config.endpoints.createProductUpdateCommentReply(commentId),
+				data: { body },
+				withCredentials: true
+			});
+			if (ok && dto?.success) {
+				return { ok: true };
+			}
+			return { ok: false, error: dto?.message ?? message ?? 'Could not post reply.' };
+		} catch (error) {
+			return { ok: false, error: messageFromApiError(error, 'Could not post reply.') };
+		}
+	}
+
+	async toggleProductUpdateCommentLike(
+		commentId: string,
+		viewerLiked: boolean
+	): Promise<
+		| { ok: true; likeCount: number; viewerLiked: boolean }
+		| { ok: false; error: string }
+	> {
+		try {
+			const { data: dto, ok, message } = await this.httpGateway.request<
+				ApiResponseDto<{ likeCount: number; viewerLiked: boolean }>
+			>({
+				method: viewerLiked ? HttpMethod.DELETE : HttpMethod.POST,
+				url: this.config.endpoints.likeProductUpdateComment(commentId),
+				withCredentials: true
+			});
+			if (ok && dto?.success && dto.data) {
+				return {
+					ok: true,
+					likeCount: dto.data.likeCount,
+					viewerLiked: dto.data.viewerLiked
+				};
+			}
+			return { ok: false, error: dto?.message ?? message ?? 'Could not update like.' };
+		} catch (error) {
+			return { ok: false, error: messageFromApiError(error, 'Could not update like.') };
+		}
+	}
+
+	async createProductUpdate(params: {
+		entryId: string;
+		organizationId: string;
+		title?: string | null;
+		body: string;
+		captureMetricsSnapshot?: boolean;
+	}): Promise<
+		| { ok: true; update: LaunchShowcaseProductUpdateViewModel }
+		| { ok: false; error: string }
+	> {
+		try {
+			const titleText = params.title?.trim() ?? '';
+			const { data: createProductUpdateDto, ok, message } = await this.httpGateway.request<
+				ApiResponseDto<LaunchShowcaseProductUpdateViewModel>
+			>({
+				method: HttpMethod.POST,
+				url: `${this.config.endpoints.createProductUpdate(params.entryId)}?organizationId=${encodeURIComponent(params.organizationId)}`,
+				data: {
+					body: params.body,
+					...(titleText.length > 0 ? { title: titleText } : {}),
+					...(params.captureMetricsSnapshot !== undefined
+						? { captureMetricsSnapshot: params.captureMetricsSnapshot }
+						: {})
+				},
+				withCredentials: true
+			});
+			if (ok && createProductUpdateDto?.success && createProductUpdateDto.data) {
+				return { ok: true, update: createProductUpdateDto.data };
+			}
+			return {
+				ok: false,
+				error: createProductUpdateDto?.message ?? message ?? 'Could not publish update.'
+			};
+		} catch (error) {
+			return { ok: false, error: messageFromApiError(error, 'Could not publish update.') };
+		}
+	}
+
+	async patchProductUpdate(
+		updateId: string,
+		patch: { title?: string | null; body?: string }
+	): Promise<
+		| { ok: true; update: LaunchShowcaseProductUpdateViewModel }
+		| { ok: false; error: string }
+	> {
+		try {
+			const bodyPayload: { title?: string | null; body?: string } = {};
+			if (patch.title !== undefined) {
+				const titleText = patch.title?.trim() ?? '';
+				bodyPayload.title = titleText.length > 0 ? titleText : null;
+			}
+			if (patch.body !== undefined) {
+				bodyPayload.body = patch.body;
+			}
+			const { data: patchProductUpdateDto, ok, message } = await this.httpGateway.request<
+				ApiResponseDto<LaunchShowcaseProductUpdateViewModel>
+			>({
+				method: HttpMethod.PATCH,
+				url: this.config.endpoints.patchProductUpdate(updateId),
+				data: bodyPayload,
+				withCredentials: true
+			});
+			if (ok && patchProductUpdateDto?.success && patchProductUpdateDto.data) {
+				return { ok: true, update: patchProductUpdateDto.data };
+			}
+			return {
+				ok: false,
+				error: patchProductUpdateDto?.message ?? message ?? 'Could not save changes.'
+			};
+		} catch (error) {
+			return { ok: false, error: messageFromApiError(error, 'Could not save changes.') };
+		}
+	}
+
+	async deleteProductUpdate(
+		updateId: string
+	): Promise<{ ok: true } | { ok: false; error: string }> {
+		try {
+			const { data: deleteProductUpdateDto, ok, message } = await this.httpGateway.request<
+				ApiResponseDto<unknown>
+			>({
+				method: HttpMethod.DELETE,
+				url: this.config.endpoints.deleteProductUpdate(updateId),
+				withCredentials: true
+			});
+			if (ok && deleteProductUpdateDto?.success) {
+				return { ok: true };
+			}
+			return {
+				ok: false,
+				error: deleteProductUpdateDto?.message ?? message ?? 'Could not delete update.'
+			};
+		} catch (error) {
+			return { ok: false, error: messageFromApiError(error, 'Could not delete update.') };
 		}
 	}
 }

@@ -18,6 +18,10 @@ export interface DockNotificationsPreview {
 	/** Optional footer link under the list */
 	footerHref?: string;
 	footerLabel?: string;
+	/** When set, signed-in workspace members can remove notifications (opens confirm modal). */
+	onDeleteNotification?: (
+		notificationId: string
+	) => Promise<{ success: boolean; message: string }>;
 }
 
 /** Compatible with store-like subscription + get (used by dock for mouse position; no svelte-motion to avoid NaN keyframes) */
@@ -32,7 +36,9 @@ export interface DockDropdownItem {
 	href?: string;
 	iconName?: IconName;
 	onclick?: () => void;
-	/** Optional extra class for the item (e.g. destructive style) */
+	/** Sign out and other destructive actions (readable error color on light themes). */
+	variant?: 'default' | 'destructive';
+	/** Optional extra class for the item */
 	customStyle?: string;
 }
 

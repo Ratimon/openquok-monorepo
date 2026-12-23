@@ -66,6 +66,7 @@
 									</div>
 								{/if}
 								{#each item.sublinks as sub (sub.label)}
+									{@const isDestructive = sub.variant === 'destructive'}
 									{#if sub.href != null}
 										<a
 											href={sub.href}
@@ -91,12 +92,21 @@
 												openSublinksFor = null;
 											}}
 											class={cn(
-												'flex w-full items-center gap-2 rounded-md py-1.5 px-2 text-left text-sm font-medium text-base-content/70 hover:text-base-content hover:bg-base-300',
+												'flex w-full items-center gap-2 rounded-md py-1.5 px-2 text-left text-sm font-semibold',
+												isDestructive
+													? 'text-error hover:bg-error/15'
+													: 'font-medium text-base-content/70 hover:text-base-content hover:bg-base-300',
 												sub?.customStyle
 											)}
 										>
 											{#if sub.iconName != null}
-												<AbstractIcon name={sub.iconName} width="14" height="14" class="shrink-0" focusable="false" />
+												<AbstractIcon
+													name={sub.iconName}
+													width="14"
+													height="14"
+													class={cn('shrink-0', isDestructive && 'text-error')}
+													focusable="false"
+												/>
 											{/if}
 											{sub.label}
 										</button>

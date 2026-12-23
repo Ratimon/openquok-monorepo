@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest';
 import {
 	measureScrollSpyActivationLinePx,
 	resolveActiveTabFromHeadingTops
-} from '$lib/launch-showcase/utils/publicLaunchProductPageScrollSpy';
+} from '$lib/launch-showcase/utils/product/publicLaunchProductPageScrollSpy';
 
-const tabOrder = ['overview', 'pricing', 'posts', 'sell'] as const;
+const tabOrder = ['overview', 'posts', 'pricing', 'sell'] as const;
 
 describe('resolveActiveTabFromHeadingTops', () => {
 	it('keeps overview when later headings are far below the nav', () => {
@@ -27,8 +27,8 @@ describe('resolveActiveTabFromHeadingTops', () => {
 			tabOrder,
 			[
 				{ id: 'overview', topPx: -240 },
-				{ id: 'pricing', topPx: 120 },
 				{ id: 'posts', topPx: 200 },
+				{ id: 'pricing', topPx: 420 },
 				{ id: 'sell', topPx: 920 }
 			],
 			132

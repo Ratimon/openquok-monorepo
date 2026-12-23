@@ -18,3 +18,12 @@ export const notificationPaginatedQuerySchema = notificationOrganizationQuerySch
 export const validateNotificationPaginatedQuery: RequestHandler = validateRequest({
     query: notificationPaginatedQuerySchema,
 });
+
+export const notificationDeleteParamsSchema = z.object({
+    notificationId: z.string().uuid("Invalid notification id"),
+});
+
+export const validateNotificationDelete: RequestHandler = validateRequest({
+    params: notificationDeleteParamsSchema,
+    query: notificationOrganizationQuerySchema,
+});

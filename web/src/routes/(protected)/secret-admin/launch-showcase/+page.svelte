@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 
 	import { launchShowcaseAdminPresenter } from '$lib/launch-showcase/index';
-	import { buildLiveProductHref } from '$lib/launch-showcase/utils/buildLaunchShowcaseProductHref';
+	import { buildLiveProductHref } from '$lib/launch-showcase/utils/product/buildLaunchShowcaseProductHref';
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import { absoluteUrl, url } from '$lib/utils/path';
 

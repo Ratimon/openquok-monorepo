@@ -1922,6 +1922,94 @@ COMMENT ON TABLE public.launch_showcase_product_review_reports IS
 -- ---------------------------
 
 
+-- Module: launch-showcase, File: 103_20261222_tables.sql
+-- ---------------------------
+-- MODULE NAME: Launch Showcase
+-- MODULE DATE: 20261222
+-- MODULE SCOPE: Tables
+-- ---------------------------
+
+BEGIN;
+
+-- ---------------------------
+-- Product updates (public product page feed)
+-- ---------------------------
+
+CREATE TABLE IF NOT EXISTS public.launch_showcase_product_updates (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    entry_id UUID NOT NULL REFERENCES public.launch_showcase_entries(id) ON DELETE CASCADE,
+    author_user_id UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+    title TEXT,
+    body TEXT NOT NULL,
+    metrics_snapshot JSONB,
+    deleted_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT launch_showcase_product_updates_title_len CHECK (
+        title IS NULL OR char_length(trim(title)) <= 200
+    ),
+    CONSTRAINT launch_showcase_product_updates_body_len CHECK (
+        char_length(trim(body)) >= 1 AND char_length(body) <= 20000
+    )
+);
+
+COMMENT ON TABLE public.launch_showcase_product_updates IS
+    'Maker posts on a chart product page (timeline feed); distinct from chart_changelog on the overview tab.';
+COMMENT ON COLUMN public.launch_showcase_product_updates.title IS
+    'Optional headline for the update; omitted or blank means body-only post.';
+COMMENT ON COLUMN public.launch_showcase_product_updates.body IS
+    'Required update text (markdown/plain at the application layer).';
+COMMENT ON COLUMN public.launch_showcase_product_updates.metrics_snapshot IS
+    'Optional counters captured at publish time (e.g. followerCount, reviewCount, averageRating).';
+COMMENT ON COLUMN public.launch_showcase_product_updates.deleted_at IS
+    'Soft-delete; hidden from public read while preserving aggregate counts where applicable.';
+
+CREATE TABLE IF NOT EXISTS public.launch_showcase_product_update_likes (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    update_id UUID NOT NULL REFERENCES public.launch_showcase_product_updates(id) ON DELETE CASCADE,
+    user_id UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT uq_launch_showcase_product_update_likes UNIQUE (update_id, user_id)
+);
+
+COMMENT ON TABLE public.launch_showcase_product_update_likes IS
+    'One like per signed-in user per product update.';
+
+CREATE TABLE IF NOT EXISTS public.launch_showcase_product_update_comments (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    update_id UUID NOT NULL REFERENCES public.launch_showcase_product_updates(id) ON DELETE CASCADE,
+    author_user_id UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+    parent_comment_id UUID REFERENCES public.launch_showcase_product_update_comments(id) ON DELETE CASCADE,
+    body TEXT NOT NULL,
+    deleted_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT launch_showcase_product_update_comments_body_len CHECK (
+        char_length(trim(body)) >= 1 AND char_length(body) <= 20000
+    )
+);
+
+COMMENT ON TABLE public.launch_showcase_product_update_comments IS
+    'Threaded comments on a product update (top-level row or one-level reply via parent_comment_id).';
+COMMENT ON COLUMN public.launch_showcase_product_update_comments.parent_comment_id IS
+    'When set, must reference a top-level comment on the same update (enforced by trigger).';
+
+CREATE TABLE IF NOT EXISTS public.launch_showcase_product_update_comment_likes (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    comment_id UUID NOT NULL REFERENCES public.launch_showcase_product_update_comments(id) ON DELETE CASCADE,
+    user_id UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT uq_launch_showcase_product_update_comment_likes UNIQUE (comment_id, user_id)
+);
+
+COMMENT ON TABLE public.launch_showcase_product_update_comment_likes IS
+    'One like per signed-in user per comment on a product update.';
+
+-- ---------------------------
+-- END OF FILE
+-- ---------------------------
+
+
 -- Module: signature, File: 101_20260430_tables.sql
 -- ---------------------------
 -- MODULE NAME: signature
@@ -2640,6 +2728,38 @@ CREATE INDEX IF NOT EXISTS idx_launch_showcase_product_reviews_entry_created
 
 CREATE INDEX IF NOT EXISTS idx_launch_showcase_product_review_reports_review
     ON public.launch_showcase_product_review_reports (review_id);
+
+-- ---------------------------
+-- END OF FILE
+-- ---------------------------
+
+
+-- Module: launch-showcase, File: 202_20261222_indexes.sql
+-- ---------------------------
+-- MODULE NAME: Launch Showcase
+-- MODULE DATE: 20261222
+-- MODULE SCOPE: Indexes
+-- ---------------------------
+
+BEGIN;
+
+CREATE INDEX IF NOT EXISTS idx_launch_showcase_product_updates_entry_created
+    ON public.launch_showcase_product_updates (entry_id, created_at DESC)
+    WHERE deleted_at IS NULL;
+
+CREATE INDEX IF NOT EXISTS idx_launch_showcase_product_update_likes_update
+    ON public.launch_showcase_product_update_likes (update_id);
+
+CREATE INDEX IF NOT EXISTS idx_launch_showcase_product_update_comments_update_created
+    ON public.launch_showcase_product_update_comments (update_id, created_at ASC)
+    WHERE deleted_at IS NULL;
+
+CREATE INDEX IF NOT EXISTS idx_launch_showcase_product_update_comments_parent
+    ON public.launch_showcase_product_update_comments (parent_comment_id)
+    WHERE parent_comment_id IS NOT NULL;
+
+CREATE INDEX IF NOT EXISTS idx_launch_showcase_product_update_comment_likes_comment
+    ON public.launch_showcase_product_update_comment_likes (comment_id);
 
 -- ---------------------------
 -- END OF FILE
@@ -6869,6 +6989,289 @@ USING (true) WITH CHECK (true);
 -- ---------------------------
 
 
+-- Module: launch-showcase, File: 303_20261222_rlsgrants.sql
+-- ---------------------------
+-- MODULE NAME: Launch Showcase
+-- MODULE DATE: 20261222
+-- MODULE SCOPE: Row Level Security and Grants
+-- ---------------------------
+
+BEGIN;
+
+GRANT SELECT ON public.launch_showcase_product_updates TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE ON public.launch_showcase_product_updates TO service_role;
+
+GRANT SELECT ON public.launch_showcase_product_update_likes TO anon, authenticated;
+GRANT SELECT, INSERT, DELETE ON public.launch_showcase_product_update_likes TO service_role;
+GRANT INSERT, DELETE ON public.launch_showcase_product_update_likes TO authenticated;
+
+GRANT SELECT ON public.launch_showcase_product_update_comments TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE ON public.launch_showcase_product_update_comments TO service_role;
+GRANT INSERT, UPDATE ON public.launch_showcase_product_update_comments TO authenticated;
+
+GRANT SELECT ON public.launch_showcase_product_update_comment_likes TO anon, authenticated;
+GRANT SELECT, INSERT, DELETE ON public.launch_showcase_product_update_comment_likes TO service_role;
+GRANT INSERT, DELETE ON public.launch_showcase_product_update_comment_likes TO authenticated;
+
+ALTER TABLE public.launch_showcase_product_updates ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.launch_showcase_product_update_likes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.launch_showcase_product_update_comments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.launch_showcase_product_update_comment_likes ENABLE ROW LEVEL SECURITY;
+
+-- ---------------------------
+-- Product updates
+-- ---------------------------
+
+DROP POLICY IF EXISTS "Everyone can view launch showcase product updates on approved entries"
+    ON public.launch_showcase_product_updates;
+CREATE POLICY "Everyone can view launch showcase product updates on approved entries"
+ON public.launch_showcase_product_updates
+AS PERMISSIVE FOR SELECT TO anon, authenticated
+USING (
+    deleted_at IS NULL
+    AND EXISTS (
+        SELECT 1 FROM public.launch_showcase_entries e
+        WHERE e.id = launch_showcase_product_updates.entry_id
+          AND e.status = 'approved'
+    )
+);
+
+DROP POLICY IF EXISTS "Workspace members can insert launch showcase product updates"
+    ON public.launch_showcase_product_updates;
+CREATE POLICY "Workspace members can insert launch showcase product updates"
+ON public.launch_showcase_product_updates
+AS PERMISSIVE FOR INSERT TO authenticated
+WITH CHECK (
+    author_user_id = (SELECT id FROM public.users WHERE auth_id = auth.uid())
+    AND EXISTS (
+        SELECT 1 FROM public.launch_showcase_entries e
+        JOIN public.user_organizations uo ON uo.organization_id = e.organization_id
+        JOIN public.users u ON u.id = uo.user_id
+        WHERE e.id = launch_showcase_product_updates.entry_id
+          AND u.auth_id = auth.uid()
+          AND uo.disabled = FALSE
+    )
+);
+
+DROP POLICY IF EXISTS "Authors and workspace members can update launch showcase product updates"
+    ON public.launch_showcase_product_updates;
+CREATE POLICY "Authors and workspace members can update launch showcase product updates"
+ON public.launch_showcase_product_updates
+AS PERMISSIVE FOR UPDATE TO authenticated
+USING (
+    author_user_id = (SELECT id FROM public.users WHERE auth_id = auth.uid())
+    OR EXISTS (
+        SELECT 1 FROM public.launch_showcase_entries e
+        JOIN public.user_organizations uo ON uo.organization_id = e.organization_id
+        JOIN public.users u ON u.id = uo.user_id
+        WHERE e.id = launch_showcase_product_updates.entry_id
+          AND u.auth_id = auth.uid()
+          AND uo.disabled = FALSE
+    )
+)
+WITH CHECK (
+    author_user_id = (SELECT id FROM public.users WHERE auth_id = auth.uid())
+    OR EXISTS (
+        SELECT 1 FROM public.launch_showcase_entries e
+        JOIN public.user_organizations uo ON uo.organization_id = e.organization_id
+        JOIN public.users u ON u.id = uo.user_id
+        WHERE e.id = launch_showcase_product_updates.entry_id
+          AND u.auth_id = auth.uid()
+          AND uo.disabled = FALSE
+    )
+);
+
+DROP POLICY IF EXISTS "Service role manages launch showcase product updates"
+    ON public.launch_showcase_product_updates;
+CREATE POLICY "Service role manages launch showcase product updates"
+ON public.launch_showcase_product_updates
+AS PERMISSIVE FOR ALL TO service_role
+USING (true) WITH CHECK (true);
+
+-- ---------------------------
+-- Product update likes
+-- ---------------------------
+
+DROP POLICY IF EXISTS "Everyone can view launch showcase product update likes"
+    ON public.launch_showcase_product_update_likes;
+CREATE POLICY "Everyone can view launch showcase product update likes"
+ON public.launch_showcase_product_update_likes
+AS PERMISSIVE FOR SELECT TO anon, authenticated
+USING (
+    EXISTS (
+        SELECT 1 FROM public.launch_showcase_product_updates u
+        JOIN public.launch_showcase_entries e ON e.id = u.entry_id
+        WHERE u.id = launch_showcase_product_update_likes.update_id
+          AND u.deleted_at IS NULL
+          AND e.status = 'approved'
+    )
+);
+
+DROP POLICY IF EXISTS "Users can like launch showcase product updates"
+    ON public.launch_showcase_product_update_likes;
+CREATE POLICY "Users can like launch showcase product updates"
+ON public.launch_showcase_product_update_likes
+AS PERMISSIVE FOR INSERT TO authenticated
+WITH CHECK (
+    user_id = (SELECT id FROM public.users WHERE auth_id = auth.uid())
+    AND EXISTS (
+        SELECT 1 FROM public.launch_showcase_product_updates u
+        JOIN public.launch_showcase_entries e ON e.id = u.entry_id
+        WHERE u.id = launch_showcase_product_update_likes.update_id
+          AND u.deleted_at IS NULL
+          AND e.status = 'approved'
+    )
+);
+
+DROP POLICY IF EXISTS "Users can unlike launch showcase product updates"
+    ON public.launch_showcase_product_update_likes;
+CREATE POLICY "Users can unlike launch showcase product updates"
+ON public.launch_showcase_product_update_likes
+AS PERMISSIVE FOR DELETE TO authenticated
+USING (
+    user_id = (SELECT id FROM public.users WHERE auth_id = auth.uid())
+);
+
+DROP POLICY IF EXISTS "Service role manages launch showcase product update likes"
+    ON public.launch_showcase_product_update_likes;
+CREATE POLICY "Service role manages launch showcase product update likes"
+ON public.launch_showcase_product_update_likes
+AS PERMISSIVE FOR ALL TO service_role
+USING (true) WITH CHECK (true);
+
+-- ---------------------------
+-- Product update comments
+-- ---------------------------
+
+DROP POLICY IF EXISTS "Everyone can view launch showcase product update comments"
+    ON public.launch_showcase_product_update_comments;
+CREATE POLICY "Everyone can view launch showcase product update comments"
+ON public.launch_showcase_product_update_comments
+AS PERMISSIVE FOR SELECT TO anon, authenticated
+USING (
+    deleted_at IS NULL
+    AND EXISTS (
+        SELECT 1 FROM public.launch_showcase_product_updates u
+        JOIN public.launch_showcase_entries e ON e.id = u.entry_id
+        WHERE u.id = launch_showcase_product_update_comments.update_id
+          AND u.deleted_at IS NULL
+          AND e.status = 'approved'
+    )
+);
+
+DROP POLICY IF EXISTS "Authenticated users can comment on launch showcase product updates"
+    ON public.launch_showcase_product_update_comments;
+CREATE POLICY "Authenticated users can comment on launch showcase product updates"
+ON public.launch_showcase_product_update_comments
+AS PERMISSIVE FOR INSERT TO authenticated
+WITH CHECK (
+    author_user_id = (SELECT id FROM public.users WHERE auth_id = auth.uid())
+    AND EXISTS (
+        SELECT 1 FROM public.launch_showcase_product_updates u
+        JOIN public.launch_showcase_entries e ON e.id = u.entry_id
+        WHERE u.id = launch_showcase_product_update_comments.update_id
+          AND u.deleted_at IS NULL
+          AND e.status = 'approved'
+    )
+);
+
+DROP POLICY IF EXISTS "Authors and workspace members can update launch showcase product update comments"
+    ON public.launch_showcase_product_update_comments;
+CREATE POLICY "Authors and workspace members can update launch showcase product update comments"
+ON public.launch_showcase_product_update_comments
+AS PERMISSIVE FOR UPDATE TO authenticated
+USING (
+    author_user_id = (SELECT id FROM public.users WHERE auth_id = auth.uid())
+    OR EXISTS (
+        SELECT 1 FROM public.launch_showcase_product_updates u
+        JOIN public.launch_showcase_entries e ON e.id = u.entry_id
+        JOIN public.user_organizations uo ON uo.organization_id = e.organization_id
+        JOIN public.users usr ON usr.id = uo.user_id
+        WHERE u.id = launch_showcase_product_update_comments.update_id
+          AND usr.auth_id = auth.uid()
+          AND uo.disabled = FALSE
+    )
+)
+WITH CHECK (
+    author_user_id = (SELECT id FROM public.users WHERE auth_id = auth.uid())
+    OR EXISTS (
+        SELECT 1 FROM public.launch_showcase_product_updates u
+        JOIN public.launch_showcase_entries e ON e.id = u.entry_id
+        JOIN public.user_organizations uo ON uo.organization_id = e.organization_id
+        JOIN public.users usr ON usr.id = uo.user_id
+        WHERE u.id = launch_showcase_product_update_comments.update_id
+          AND usr.auth_id = auth.uid()
+          AND uo.disabled = FALSE
+    )
+);
+
+DROP POLICY IF EXISTS "Service role manages launch showcase product update comments"
+    ON public.launch_showcase_product_update_comments;
+CREATE POLICY "Service role manages launch showcase product update comments"
+ON public.launch_showcase_product_update_comments
+AS PERMISSIVE FOR ALL TO service_role
+USING (true) WITH CHECK (true);
+
+-- ---------------------------
+-- Product update comment likes
+-- ---------------------------
+
+DROP POLICY IF EXISTS "Everyone can view launch showcase product update comment likes"
+    ON public.launch_showcase_product_update_comment_likes;
+CREATE POLICY "Everyone can view launch showcase product update comment likes"
+ON public.launch_showcase_product_update_comment_likes
+AS PERMISSIVE FOR SELECT TO anon, authenticated
+USING (
+    EXISTS (
+        SELECT 1 FROM public.launch_showcase_product_update_comments c
+        JOIN public.launch_showcase_product_updates u ON u.id = c.update_id
+        JOIN public.launch_showcase_entries e ON e.id = u.entry_id
+        WHERE c.id = launch_showcase_product_update_comment_likes.comment_id
+          AND c.deleted_at IS NULL
+          AND u.deleted_at IS NULL
+          AND e.status = 'approved'
+    )
+);
+
+DROP POLICY IF EXISTS "Users can like launch showcase product update comments"
+    ON public.launch_showcase_product_update_comment_likes;
+CREATE POLICY "Users can like launch showcase product update comments"
+ON public.launch_showcase_product_update_comment_likes
+AS PERMISSIVE FOR INSERT TO authenticated
+WITH CHECK (
+    user_id = (SELECT id FROM public.users WHERE auth_id = auth.uid())
+    AND EXISTS (
+        SELECT 1 FROM public.launch_showcase_product_update_comments c
+        JOIN public.launch_showcase_product_updates u ON u.id = c.update_id
+        JOIN public.launch_showcase_entries e ON e.id = u.entry_id
+        WHERE c.id = launch_showcase_product_update_comment_likes.comment_id
+          AND c.deleted_at IS NULL
+          AND u.deleted_at IS NULL
+          AND e.status = 'approved'
+    )
+);
+
+DROP POLICY IF EXISTS "Users can unlike launch showcase product update comments"
+    ON public.launch_showcase_product_update_comment_likes;
+CREATE POLICY "Users can unlike launch showcase product update comments"
+ON public.launch_showcase_product_update_comment_likes
+AS PERMISSIVE FOR DELETE TO authenticated
+USING (
+    user_id = (SELECT id FROM public.users WHERE auth_id = auth.uid())
+);
+
+DROP POLICY IF EXISTS "Service role manages launch showcase product update comment likes"
+    ON public.launch_showcase_product_update_comment_likes;
+CREATE POLICY "Service role manages launch showcase product update comment likes"
+ON public.launch_showcase_product_update_comment_likes
+AS PERMISSIVE FOR ALL TO service_role
+USING (true) WITH CHECK (true);
+
+-- ---------------------------
+-- END OF FILE
+-- ---------------------------
+
+
 -- Module: signature, File: 301_20260430_rlsgrants.sql
 -- ---------------------------
 -- MODULE NAME: signature
@@ -10591,6 +10994,154 @@ COMMENT ON FUNCTION public.launch_showcase_ensure_dev_chart_demo_peer_note(uuid)
 
 REVOKE ALL ON FUNCTION public.launch_showcase_ensure_dev_chart_demo_peer_note(uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.launch_showcase_ensure_dev_chart_demo_peer_note(uuid) TO service_role;
+
+
+-- Module: launch-showcase, File: 406_20261222_functions_product_updates.sql
+-- ---------------------------
+-- MODULE NAME: Launch Showcase
+-- MODULE DATE: 20261222
+-- MODULE SCOPE: Functions
+-- ---------------------------
+
+BEGIN;
+
+CREATE OR REPLACE FUNCTION public.validate_launch_showcase_product_update_comment_parent()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+    IF NEW.parent_comment_id IS NOT NULL THEN
+        IF NOT EXISTS (
+            SELECT 1
+            FROM public.launch_showcase_product_update_comments p
+            WHERE p.id = NEW.parent_comment_id
+              AND p.update_id = NEW.update_id
+              AND p.parent_comment_id IS NULL
+              AND p.deleted_at IS NULL
+        ) THEN
+            RAISE EXCEPTION
+                'parent_comment_id must reference a top-level comment on the same product update';
+        END IF;
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.validate_launch_showcase_product_update_comment_parent() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.validate_launch_showcase_product_update_comment_parent() FROM anon, authenticated;
+
+DROP TRIGGER IF EXISTS validate_launch_showcase_product_update_comment_parent
+    ON public.launch_showcase_product_update_comments;
+CREATE TRIGGER validate_launch_showcase_product_update_comment_parent
+    BEFORE INSERT OR UPDATE OF parent_comment_id, update_id
+    ON public.launch_showcase_product_update_comments
+    FOR EACH ROW
+    EXECUTE FUNCTION public.validate_launch_showcase_product_update_comment_parent();
+
+DROP TRIGGER IF EXISTS update_launch_showcase_product_updates_updated_at
+    ON public.launch_showcase_product_updates;
+CREATE TRIGGER update_launch_showcase_product_updates_updated_at
+    BEFORE UPDATE ON public.launch_showcase_product_updates
+    FOR EACH ROW
+    EXECUTE FUNCTION public.update_launch_showcase_updated_at_column();
+
+DROP TRIGGER IF EXISTS update_launch_showcase_product_update_comments_updated_at
+    ON public.launch_showcase_product_update_comments;
+CREATE TRIGGER update_launch_showcase_product_update_comments_updated_at
+    BEFORE UPDATE ON public.launch_showcase_product_update_comments
+    FOR EACH ROW
+    EXECUTE FUNCTION public.update_launch_showcase_updated_at_column();
+
+
+-- Module: launch-showcase, File: 407_20261222_functions_dev_chart_demo_product_update.sql
+-- ---------------------------
+-- MODULE NAME: Launch Showcase
+-- MODULE DATE: 20261222
+-- MODULE SCOPE: Functions (local dev — sample product update on chart demo listing)
+-- ---------------------------
+
+BEGIN;
+
+CREATE OR REPLACE FUNCTION public.launch_showcase_ensure_dev_chart_demo_product_update(p_author_user_id uuid)
+RETURNS uuid
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $fn$
+DECLARE
+    v_entry_id uuid;
+    v_update_id uuid;
+    v_title text := 'Local dev sample update';
+    v_body text :=
+        'This is a seeded product update on /products/openquok-chart-demo. Workspace members compose real posts under Product updates in the owner manager; followers get an in-app bell notification (no email) when a new update ships.';
+BEGIN
+    IF NOT public.launch_showcase_dev_chart_demo_seed_enabled() THEN
+        RETURN NULL;
+    END IF;
+
+    IF p_author_user_id IS NULL THEN
+        RETURN NULL;
+    END IF;
+
+    IF NOT EXISTS (SELECT 1 FROM public.users AS u WHERE u.id = p_author_user_id) THEN
+        RETURN NULL;
+    END IF;
+
+    SELECT e.id
+    INTO v_entry_id
+    FROM public.launch_showcase_entries AS e
+    WHERE e.slug = 'openquok-chart-demo'
+      AND e.status = 'approved'
+    LIMIT 1;
+
+    IF v_entry_id IS NULL THEN
+        RETURN NULL;
+    END IF;
+
+    SELECT u.id
+    INTO v_update_id
+    FROM public.launch_showcase_product_updates AS u
+    WHERE u.entry_id = v_entry_id
+      AND u.author_user_id = p_author_user_id
+      AND u.deleted_at IS NULL
+    ORDER BY u.created_at ASC
+    LIMIT 1;
+
+    IF v_update_id IS NOT NULL THEN
+        RETURN v_update_id;
+    END IF;
+
+    INSERT INTO public.launch_showcase_product_updates (
+        entry_id,
+        author_user_id,
+        title,
+        body,
+        metrics_snapshot
+    )
+    VALUES (
+        v_entry_id,
+        p_author_user_id,
+        v_title,
+        v_body,
+        jsonb_build_object(
+            'followerCount', 0,
+            'reviewCount', 0,
+            'averageRating', NULL
+        )
+    )
+    RETURNING id INTO v_update_id;
+
+    RETURN v_update_id;
+END;
+$fn$;
+
+COMMENT ON FUNCTION public.launch_showcase_ensure_dev_chart_demo_product_update(uuid) IS
+    'Idempotently seeds one product update on /products/openquok-chart-demo when local chart demo seeding is enabled (author is p_author_user_id; bootstrap uses the primary dev listing owner).';
+
+REVOKE ALL ON FUNCTION public.launch_showcase_ensure_dev_chart_demo_product_update(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.launch_showcase_ensure_dev_chart_demo_product_update(uuid) TO service_role;
 
 
 -- Module: user-management, File: 500_20260227_seed.sql

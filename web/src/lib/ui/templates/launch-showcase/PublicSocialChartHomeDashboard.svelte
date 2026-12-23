@@ -6,7 +6,7 @@
 		SOCIAL_CHART_TOP_THREE_HEADING
 	} from '$lib/launch-showcase/constants/socialChartHomeCopy';
 	import type { LaunchShowcaseChartRowViewModel, SocialChartHubFilters } from '$lib/launch-showcase/launch-showcase.types';
-	import { buildSocialChartHubPath } from '$lib/launch-showcase/utils/buildSocialChartHubUrl';
+	import { buildSocialChartHubPath } from '$lib/launch-showcase/utils/chart/buildSocialChartHubUrl';
 	import { hostedMarketingHref } from '$lib/utils/hostedMarketingHref';
 
 	import PublicLandingSectionHeading from '$lib/ui/templates/titles/PublicLandingSectionHeading.svelte';

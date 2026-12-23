@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { slugifyLaunchProductTag } from '$lib/launch-showcase/utils/slugifyLaunchProductTag';
+import { slugifyLaunchProductTag } from '$lib/launch-showcase/utils/shared/slugifyLaunchProductTag';
 
 describe('slugifyLaunchProductTag', () => {
 	it('slugifies labels like the backend helper', () => {

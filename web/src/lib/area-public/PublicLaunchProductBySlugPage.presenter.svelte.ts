@@ -32,6 +32,14 @@ export type LaunchShowcaseProductSocialLinkViewModel = {
 	url: string;
 };
 
+export type LaunchShowcasePublicConnectedChannelViewModel = {
+	identifier: string;
+	platform: LaunchShowcasePlatformFilter | null;
+	label: string;
+	displayHandle: string | null;
+	profileUrl: string | null;
+};
+
 export type LaunchShowcaseProductPricingPlanViewModel = {
 	name: string;
 	priceAmount: number | null;
@@ -49,6 +57,11 @@ export type LaunchShowcaseProductPricingPageViewModel = {
 	sourceUrl: string | null;
 	verifiedAt: string | null;
 	plans: LaunchShowcaseProductPricingPlanViewModel[];
+};
+
+export type LaunchShowcaseProductPageFaqItemViewModel = {
+	question: string;
+	answer: string;
 };
 
 export type LaunchShowcaseProductPublicProfileViewModel = {
@@ -75,6 +88,7 @@ export type LaunchShowcaseProductPublicProfileViewModel = {
 	acquisitionListed: boolean;
 	askingPriceUsd: number | null;
 	sellingReason: string | null;
+	productPageFaq: LaunchShowcaseProductPageFaqItemViewModel[];
 };
 
 export type LaunchShowcaseProductPostViewModel = {
@@ -98,6 +112,7 @@ export type LaunchShowcaseProductPageViewModel = {
 	listingOrganizationId: string;
 	viewerIsOwner: boolean;
 	viewerIsFollowing: boolean;
+	connectedChannels: LaunchShowcasePublicConnectedChannelViewModel[];
 	profile: LaunchShowcaseProductPublicProfileViewModel;
 	postGroups: Array<{
 		id: string;

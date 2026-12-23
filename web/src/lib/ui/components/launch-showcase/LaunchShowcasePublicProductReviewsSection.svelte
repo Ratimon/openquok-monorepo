@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { launchShowcaseProductReviewsPresenter } from '$lib/launch-showcase/LaunchShowcaseProductReviews.presenter.svelte';
-	import { launchProductReviewStarLabel } from '$lib/launch-showcase/utils/launchProductReviewStarLabel';
+	import { launchProductReviewStarLabel } from '$lib/launch-showcase/utils/format/launchProductReviewStarLabel';
 	import type {
 		LaunchShowcaseProductReviewViewModel,
 		LaunchShowcaseProductReviewsPageViewModel

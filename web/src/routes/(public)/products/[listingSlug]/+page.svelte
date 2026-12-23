@@ -85,6 +85,7 @@
 	<LaunchShowcasePublicProductPage
 		{productVm}
 		productReviewsVm={data.productReviewsVm ?? null}
+		productUpdatesVm={data.productUpdatesVm ?? null}
 		submitHref={pagePresenter.submitHref}
 		showInternalBadges={pagePresenter.showInternalBadgesFor(productVm)}
 		showPostGroupCommunity={productVm.status === 'approved'}

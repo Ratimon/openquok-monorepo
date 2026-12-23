@@ -73,6 +73,8 @@ import { LaunchShowcaseService } from "./LaunchShowcaseService";
 import { LaunchShowcaseEntriesService } from "./LaunchShowcaseEntriesService";
 import { LaunchShowcaseCommunityService } from "./LaunchShowcaseCommunityService";
 import { LaunchShowcaseProductReviewsService } from "./LaunchShowcaseProductReviewsService";
+import { LaunchShowcaseProductUpdatesService } from "./LaunchShowcaseProductUpdatesService";
+import { LaunchShowcaseProductUpdateNotificationService } from "./LaunchShowcaseProductUpdateNotificationService";
 import { LaunchShowcaseDofollowService } from "./LaunchShowcaseDofollowService";
 import { LaunchShowcaseBillingService } from "./LaunchShowcaseBillingService";
 import { LaunchShowcaseWorkspaceService } from "./LaunchShowcaseWorkspaceService";
@@ -246,6 +248,18 @@ export const launchShowcaseProductReviewsService = new LaunchShowcaseProductRevi
     launchShowcaseRepository
 );
 
+export const launchShowcaseProductUpdateNotificationService =
+    new LaunchShowcaseProductUpdateNotificationService(
+        launchShowcaseRepository,
+        userRepository,
+        notificationService
+    );
+
+export const launchShowcaseProductUpdatesService = new LaunchShowcaseProductUpdatesService(
+    launchShowcaseRepository,
+    launchShowcaseProductUpdateNotificationService
+);
+
 export const launchShowcaseService = new LaunchShowcaseService(
     launchShowcaseRepository,
     launchShowcaseCommunityService
@@ -256,7 +270,8 @@ export const launchShowcaseEntriesService = new LaunchShowcaseEntriesService(
     autoLaunchRepository,
     launchShowcaseIngestService,
     launchShowcaseBillingService,
-    launchShowcaseCommunityService
+    launchShowcaseCommunityService,
+    integrationService
 );
 
 export const launchShowcaseDofollowService = new LaunchShowcaseDofollowService(launchShowcaseRepository);

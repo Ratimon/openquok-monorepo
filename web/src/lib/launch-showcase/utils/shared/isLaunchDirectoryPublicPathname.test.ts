@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isLaunchDirectoryPublicPathname } from '$lib/launch-showcase/utils/isLaunchDirectoryPublicPathname';
+import { isLaunchDirectoryPublicPathname } from '$lib/launch-showcase/utils/shared/isLaunchDirectoryPublicPathname';
 
 describe('isLaunchDirectoryPublicPathname', () => {
 	it('matches launch directory public roots', () => {

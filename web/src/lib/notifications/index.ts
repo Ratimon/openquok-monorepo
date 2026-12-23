@@ -7,7 +7,8 @@ const notificationConfig: NotificationConfig = {
 	endpoints: {
 		mainPageCount: '/api/v1/notifications',
 		list: '/api/v1/notifications/list',
-		paginated: '/api/v1/notifications/paginated'
+		paginated: '/api/v1/notifications/paginated',
+		delete: (notificationId: string) => `/api/v1/notifications/${notificationId}`
 	}
 };
 

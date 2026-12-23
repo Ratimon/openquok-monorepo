@@ -1,5 +1,5 @@
 import { getRootPathAccount, getRootPathProducts } from '$lib/area-protected/getRootPathProtectedArea';
-import { isLaunchDirectoryPublicPathname } from '$lib/launch-showcase/utils/isLaunchDirectoryPublicPathname';
+import { isLaunchDirectoryPublicPathname } from '$lib/launch-showcase/utils/shared/isLaunchDirectoryPublicPathname';
 import { route } from '$lib/utils/path';
 
 export const THEME_STORAGE_KEY = 'theme';

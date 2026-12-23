@@ -1,5 +1,8 @@
 import {
 	alignGalleryLabelsToUrlCount,
+	BUSINESS_PROFILE_CHART_PRODUCT_FAQ_ANSWER_MAX,
+	BUSINESS_PROFILE_CHART_PRODUCT_FAQ_QUESTION_MAX,
+	BUSINESS_PROFILE_MAX_CHART_PRODUCT_FAQ_ITEMS,
 	BUSINESS_PROFILE_MAX_GALLERY_URLS,
 	BUSINESS_PROFILE_MAX_LOGO_LABEL_LENGTH,
 	BUSINESS_PROFILE_MAX_TAGS,
@@ -126,6 +129,45 @@ describe('normalizeBusinessProfileData', () => {
 			logo_label: 'L'.repeat(BUSINESS_PROFILE_MAX_LOGO_LABEL_LENGTH),
 		});
 		expect(normalizeBusinessProfileData({ logo_label: null })).toEqual({ logo_label: null });
+	});
+
+	it('normalizes chart_product_faq and drops rows without a question', () => {
+		const longQuestion = 'Q'.repeat(BUSINESS_PROFILE_CHART_PRODUCT_FAQ_QUESTION_MAX + 5);
+		const longAnswer = 'A'.repeat(BUSINESS_PROFILE_CHART_PRODUCT_FAQ_ANSWER_MAX + 5);
+		expect(
+			normalizeBusinessProfileData({
+				chart_product_faq: [
+					{ question: '  What is it?  ', answer: '  A product.  ' },
+					{ question: '', answer: 'skipped' },
+					{ question: longQuestion, answer: longAnswer },
+				],
+			})
+		).toEqual({
+			chart_product_faq: [
+				{ question: 'What is it?', answer: 'A product.' },
+				{
+					question: 'Q'.repeat(BUSINESS_PROFILE_CHART_PRODUCT_FAQ_QUESTION_MAX),
+					answer: 'A'.repeat(BUSINESS_PROFILE_CHART_PRODUCT_FAQ_ANSWER_MAX),
+				},
+			],
+		});
+	});
+
+	it('caps chart_product_faq at BUSINESS_PROFILE_MAX_CHART_PRODUCT_FAQ_ITEMS', () => {
+		const rows = Array.from({ length: BUSINESS_PROFILE_MAX_CHART_PRODUCT_FAQ_ITEMS + 2 }, (_, i) => ({
+			question: `Question ${i}`,
+			answer: `Answer ${i}`,
+		}));
+		const normalized = normalizeBusinessProfileData({ chart_product_faq: rows });
+		expect(normalized.chart_product_faq).toHaveLength(BUSINESS_PROFILE_MAX_CHART_PRODUCT_FAQ_ITEMS);
+	});
+
+	it('stores null chart_product_faq when every row is dropped', () => {
+		expect(
+			normalizeBusinessProfileData({
+				chart_product_faq: [{ question: '   ', answer: 'nope' }],
+			})
+		).toEqual({ chart_product_faq: null });
 	});
 });
 

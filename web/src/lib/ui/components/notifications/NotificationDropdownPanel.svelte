@@ -1,7 +1,12 @@
 <script lang="ts">
 	import type { NotificationItemViewModel } from '$lib/notifications/GetNotification.presenter.svelte';
 
+	import { icons } from '$data/icons';
+
+	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
+	import ActionVerificationModal from '$lib/ui/modals/ActionVerificationModal.svelte';
 	import NotificationDropdownPagination from '$lib/ui/components/notifications/NotificationDropdownPagination.svelte';
+	import Button from '$lib/ui/buttons/Button.svelte';
 
 	const URL_IN_TEXT = /(https?:\/\/[^\s<]+)/i;
 
@@ -24,6 +29,8 @@
 		}
 	}
 
+	type DeleteModalData = { notificationId: string };
+
 	type Props = {
 		previewItemsVm: NotificationItemViewModel[];
 		previewLoading: boolean;
@@ -38,6 +45,9 @@
 		paginateToLastPage: () => void;
 		footerHref?: string;
 		footerLabel?: string;
+		onDeleteNotification?: (
+			notificationId: string
+		) => Promise<{ success: boolean; message: string }>;
 	};
 
 	let {
@@ -53,8 +63,34 @@
 		paginateToFirstPage,
 		paginateToLastPage,
 		footerHref,
-		footerLabel = 'View all notifications'
+		footerLabel = 'View all notifications',
+		onDeleteNotification
 	}: Props = $props();
+
+	const canDelete = $derived(typeof onDeleteNotification === 'function');
+
+	let deleteModalOpen = $state(false);
+	let pendingDelete = $state<DeleteModalData | null>(null);
+
+	function openDeleteModal(notificationId: string) {
+		if (!canDelete) return;
+		pendingDelete = { notificationId };
+		deleteModalOpen = true;
+	}
+
+	$effect(() => {
+		if (!deleteModalOpen) pendingDelete = null;
+	});
+
+	async function executeDeleteNotification(
+		data: unknown
+	): Promise<{ success: boolean; message: string }> {
+		const { notificationId } = data as DeleteModalData;
+		if (!onDeleteNotification) {
+			return { success: false, message: 'You must be signed in to remove notifications.' };
+		}
+		return onDeleteNotification(notificationId);
+	}
 </script>
 
 <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -72,9 +108,23 @@
 					<li
 						class="rounded-md border border-base-300/80 bg-base-100 px-3 py-2.5 text-left text-sm text-base-content"
 					>
-						<time class="block text-[10px] text-base-content/50" datetime={row.createdAt}>
-							{row.createdAtLabel}
-						</time>
+						<div class="flex items-start justify-between gap-2">
+							<time class="block text-[10px] text-base-content/50" datetime={row.createdAt}>
+								{row.createdAtLabel}
+							</time>
+							{#if canDelete}
+								<Button
+									type="button"
+									variant="ghost"
+									size="icon"
+									class="size-7 shrink-0 text-base-content/50 hover:text-error"
+									aria-label="Remove notification"
+									onclick={() => openDeleteModal(row.id)}
+								>
+									<AbstractIcon name={icons.Trash.name} width="14" height="14" focusable="false" />
+								</Button>
+							{/if}
+						</div>
 						<p class="mt-1 line-clamp-4 whitespace-pre-wrap text-xs leading-snug">
 							{parsed.text || row.content}
 						</p>
@@ -115,3 +165,17 @@
 		</div>
 	{/if}
 </div>
+
+{#if canDelete && pendingDelete}
+	<ActionVerificationModal
+		data={pendingDelete}
+		bind:open={deleteModalOpen}
+		executionFunction={executeDeleteNotification}
+		buttonIconName={icons.Trash.name}
+		buttonText="Remove"
+		modalTitle="Remove notification?"
+		modalDescription="This removes the notification from your workspace feed. It cannot be undone."
+		modalVerficationWithAnswer={false}
+		confirmButtonVariant="red"
+	/>
+{/if}

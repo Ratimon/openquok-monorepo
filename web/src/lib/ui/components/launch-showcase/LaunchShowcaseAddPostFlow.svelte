@@ -15,12 +15,12 @@
 		parseSocialPostUrl,
 		providerIdentifierToShowcasePlatform,
 		showcasePlatformLabel
-	} from '$lib/launch-showcase/utils/parseSocialPostUrl';
+	} from '$lib/launch-showcase/utils/chart/parseSocialPostUrl';
 	import {
 		clearAddPostOAuthResume,
 		peekAddPostOAuthResume,
 		persistAddPostOAuthResume
-	} from '$lib/launch-showcase/utils/addPostOAuthStorage';
+	} from '$lib/launch-showcase/utils/submit/addPostOAuthStorage';
 	import { cn } from '$lib/ui/helpers/common';
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
 	import IntegrationChannelPicture from '$lib/ui/components/posts/IntegrationChannelPicture.svelte';

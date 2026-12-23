@@ -1,4 +1,4 @@
-import type { ShowcasePostPlatform } from '$lib/launch-showcase/utils/parseSocialPostUrl';
+import type { ShowcasePostPlatform } from '$lib/launch-showcase/utils/chart/parseSocialPostUrl';
 
 const STORAGE_KEY = 'launchShowcaseSubmitWizardOAuth';
 

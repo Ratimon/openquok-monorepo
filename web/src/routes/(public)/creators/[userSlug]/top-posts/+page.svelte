@@ -3,7 +3,7 @@
 
 	import { getRootPathPublicCreators } from '$lib/area-public/constants/getRootPathPublicCreators';
 	import { getRootPathPublicProducts } from '$lib/area-public/constants/getRootPathPublicProducts';
-	import { formatSocialChartCount } from '$lib/launch-showcase/utils/formatSocialChartMetric';
+	import { formatSocialChartCount } from '$lib/launch-showcase/utils/format/formatSocialChartMetric';
 	import { url, route } from '$lib/utils/path';
 
 	import * as Avatar from '$lib/ui/components/avatar';

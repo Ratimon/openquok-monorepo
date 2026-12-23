@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { ContentEditor } from '$lib/ui/editor';
 	import { stripInlineImagesFromRichHtml } from '$lib/utils/stripInlineImagesFromRichHtml';
+	import { stripLinksFromRichHtml } from '$lib/utils/stripLinksFromRichHtml';
 
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import { Textarea } from '$lib/ui/textarea';
@@ -19,6 +20,8 @@
 		beforeInlineImageAction?: () => boolean;
 		/** When false, toolbar image actions are hidden and `<img>` is stripped from HTML. */
 		enableInlineImages?: boolean;
+		/** When false, the link control is hidden and `<a>` tags are stripped from HTML. */
+		enableLinks?: boolean;
 		linkPlaceholder?: string;
 	};
 
@@ -32,11 +35,23 @@
 		inlineImageBucket: _inlineImageBucket,
 		beforeInlineImageAction,
 		enableInlineImages = true,
+		enableLinks = true,
 		linkPlaceholder = 'https://example.com'
 	}: Props = $props();
 
+	function sanitizeHtml(next: string): string {
+		let sanitized = next;
+		if (!enableInlineImages) {
+			sanitized = stripInlineImagesFromRichHtml(sanitized);
+		}
+		if (!enableLinks) {
+			sanitized = stripLinksFromRichHtml(sanitized);
+		}
+		return sanitized;
+	}
+
 	function emitChange(next: string) {
-		onChange(enableInlineImages ? next : stripInlineImagesFromRichHtml(next));
+		onChange(sanitizeHtml(next));
 	}
 
 	let mode = $state<EditorMode>('visual');
@@ -46,9 +61,21 @@
 	function switchMode(next: EditorMode) {
 		if (next === mode) return;
 		if (next === 'html') {
-			htmlSource = editorRef?.getCurrentContent?.() ?? value ?? '';
+			htmlSource = sanitizeHtml(editorRef?.getCurrentContent?.() ?? value ?? '');
+		} else {
+			const sanitized = sanitizeHtml(htmlSource);
+			htmlSource = sanitized;
+			emitChange(sanitized);
 		}
 		mode = next;
+	}
+
+	function commitHtmlSource() {
+		const sanitized = sanitizeHtml(htmlSource);
+		if (sanitized !== htmlSource) {
+			htmlSource = sanitized;
+		}
+		emitChange(sanitized);
 	}
 </script>
 
@@ -81,6 +108,7 @@
 			{userId}
 			{beforeInlineImageAction}
 			{enableInlineImages}
+			{enableLinks}
 			{linkPlaceholder}
 			{placeholder}
 			class="prose-sm min-h-24 text-sm"
@@ -95,6 +123,7 @@
 				htmlSource = e.currentTarget.value;
 				emitChange(e.currentTarget.value);
 			}}
+			onblur={commitHtmlSource}
 		/>
 	{/if}
 </div>

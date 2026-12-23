@@ -85,4 +85,30 @@ export class NotificationController {
             next(error);
         }
     };
+
+    /**
+     * DELETE /notifications/:notificationId — soft-delete for active workspace members.
+     */
+    deleteNotification = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            const authUserId = authReq.user?.id;
+            if (!authUserId) {
+                next(new UserAuthorizationError("Not authenticated"));
+                return;
+            }
+            const notificationId = String(req.params.notificationId ?? "");
+            const opts =
+                (req as Request & { parsedQuery?: Partial<ParsedNotificationOrganizationQuery> }).parsedQuery ??
+                {};
+            await this.notificationService.deleteNotification(
+                authUserId,
+                opts.organizationId as string,
+                notificationId
+            );
+            res.status(200).json({ success: true, message: "Notification removed" });
+        } catch (error) {
+            next(error);
+        }
+    };
 }

@@ -26,6 +26,7 @@ function makeProductVm(
 		listingOrganizationId: 'org-1',
 		viewerIsOwner: false,
 		viewerIsFollowing: false,
+		connectedChannels: [],
 		profile: {
 			name: 'Demo App',
 			tagline: 'Ship faster',
@@ -49,7 +50,8 @@ function makeProductVm(
 			socialLinks: [],
 			acquisitionListed: false,
 			askingPriceUsd: null,
-			sellingReason: null
+			sellingReason: null,
+			productPageFaq: []
 		},
 		postGroups: [],
 		...overrides
@@ -81,7 +83,7 @@ describe('createLaunchProductDetailSchema', () => {
 			productVm: makeProductVm()
 		});
 
-		expect(nodes).toHaveLength(3);
+		expect(nodes.length).toBeGreaterThanOrEqual(4);
 		expect(nodes[0]).toMatchObject({
 			'@type': 'BreadcrumbList',
 			itemListElement: expect.arrayContaining([
@@ -109,14 +111,61 @@ describe('createLaunchProductDetailSchema', () => {
 			productVm: makeProductVm()
 		});
 		expect(product).toMatchObject({
-			'@type': 'Product',
+			'@type': ['Product', 'SoftwareApplication'],
 			'@id': `${canonical}#product`,
 			name: 'Demo App',
 			description: 'Ship faster',
 			url: canonical,
 			image: 'https://cdn.example.com/logo.png',
 			category: 'SaaS',
-			sameAs: 'https://example.com'
+			brand: { '@id': `${canonical}#listed-organization` }
+		});
+		expect(product.sameAs).toEqual(expect.arrayContaining(['https://example.com']));
+	});
+
+	it('emits Review nodes and aggregateRating when reviews are provided', () => {
+		const nodes = createLaunchProductDetailSchema({
+			canonical: 'https://www.openquok.com/products/demo-app',
+			origin: 'https://www.openquok.com',
+			companyName: 'OpenQuok',
+			pageTitle: 'Demo App',
+			pageDescription: 'Ship faster',
+			productVm: makeProductVm({
+				profile: { ...makeProductVm().profile, pricingType: 'freemium' }
+			}),
+			reviewsInput: {
+				summary: { reviewCount: 2, averageRating: 4.5 },
+				reviews: [
+					{
+						id: 'r1',
+						rating: 5,
+						body: 'Great tool',
+						createdAt: '2026-06-01T00:00:00.000Z',
+						author: { fullName: 'Alex', username: 'alex' }
+					}
+				]
+			},
+			hasFaqSection: true
+		});
+
+		const product = nodes.find(
+			(node) => node['@type'] === 'Product' || (Array.isArray(node['@type']) && node['@type'].includes('Product'))
+		);
+		expect(product).toMatchObject({
+			aggregateRating: {
+				'@type': 'AggregateRating',
+				ratingValue: 4.5,
+				reviewCount: 2
+			}
+		});
+		expect(nodes.some((node) => node['@type'] === 'Review')).toBe(true);
+
+		const webPage = nodes.find((node) => node['@type'] === 'WebPage');
+		expect(webPage).toMatchObject({
+			hasPart: expect.arrayContaining([
+				{ '@id': 'https://www.openquok.com/products/demo-app#product-faq' },
+				{ '@id': 'https://www.openquok.com/products/demo-app#product-reviews' }
+			])
 		});
 	});
 });

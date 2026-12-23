@@ -194,6 +194,41 @@ export class IntegrationRepository {
         await this.updateIntegrationGroup(organizationId, integrationId, customerId);
     }
 
+    /** Safe fields for public launch-directory channel chips (no tokens). */
+    async listPublicSummaryByIds(
+        organizationId: string,
+        integrationIds: string[]
+    ): Promise<
+        Array<
+            Pick<
+                IntegrationLike,
+                "id" | "name" | "provider_identifier" | "profile" | "internal_id" | "disabled"
+            >
+        >
+    > {
+        if (integrationIds.length === 0) return [];
+        const { data, error } = await this.supabase
+            .from(TABLE)
+            .select("id, name, provider_identifier, profile, internal_id, disabled")
+            .eq("organization_id", organizationId)
+            .in("id", integrationIds)
+            .is("deleted_at", null);
+
+        if (error) {
+            throw new DatabaseError("Failed to list integrations for product page", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: TABLE },
+            });
+        }
+        return (data ?? []).filter((row) => row.disabled !== true) as Array<
+            Pick<
+                IntegrationLike,
+                "id" | "name" | "provider_identifier" | "profile" | "internal_id" | "disabled"
+            >
+        >;
+    }
+
     async getById(organizationId: string, id: string): Promise<IntegrationLike | null> {
         const { data, error } = await this.supabase.rpc("internal_get_integration_by_org_and_id", {
             p_organization_id: organizationId,

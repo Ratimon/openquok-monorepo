@@ -220,7 +220,9 @@ Snapshots are **not** refreshed when a competitor asks. A shared job runs on a t
 
 Layout reference: Uneed tool page (logo, name, tagline, visit, status). Visual reference: Nick Launches (peach ground, black type, orange actions). One route, not both `/products/...` and `/profile/products/...`.
 
-Show: logo, name, tagline, pricing label, tags, website (`ExternalLink` with `follow` from the dofollow rule), connected-account chips, listed post groups, changelog, and a badge embed snippet the owner copies from the manager.
+Show: logo, name, tagline, pricing label, tags, website (`ExternalLink` with `follow` from the dofollow rule), on **Overview** a merged **Publishing on the chart** block (OAuth-claimed channels from `launch_showcase_profile_integrations`, outbound profile links only) plus **More links** from profile `social_*` fields (deduped by showcase platform; GitHub and other auto-launch URLs stay here for directory submit), listed post groups, owner-authored **changelog** on the Overview tab (`chart_changelog`), a scroll-spy **Updates** feed (maker posts distinct from changelog), star **Reviews**, a scroll-spy **FAQ** accordion (owner-edited or auto-generated — see [Product FAQ](#product-faq-v1)), and a badge embed snippet the owner copies from the manager. The right sidebar no longer duplicates social URLs.
+
+**Public tabs** (scroll-spy on the product page): Overview, Pricing, Reviews, Updates (label shows a count when &gt; 0), **FAQ**, All Posts, Sell. Deep link with `#product-updates` and `#product-faq`. Reviews, Updates, and FAQ tabs render only on **approved** listings and are hidden on **share-preview** URLs so preview links stay lean.
 
 Three ways to see the page before or beside the public chart URL:
 
@@ -279,7 +281,7 @@ The form is the business-profile composer already used by `MyProductsTab.svelte`
 | Own workspace | Notes on your own listing or organization never count. |
 | Waive | Platform admin can set `submit_gate_waived` on a specific entry so that listing queues without a fresh note (seed listings only). |
 
-Following a listed business profile is **optional** (feed tracking only) and does **not** satisfy the gate.
+Following a listed business profile is **optional** and does **not** satisfy the gate. It is for **product updates**: when a workspace member posts a new update on that listing, each follower (except the publisher) gets an **in-app** workspace notification with a deep link to `/products/{listingSlug}#product-updates`. **No email** for update, comment, reply, or like events in v1.
 
 The default note prompt is **“Why is this working?”** (a specific claim: hook, format, or audience). A tag for “looks generated” can exist on the note form. It is not the assignment. Leading with “is this AI slop?” fills the corpus with dunks and makes the first action feel like a trick.
 
@@ -304,6 +306,8 @@ Owner sidebar (Nick Launches theme), same profile switcher on every page:
 | Core details | `/account/products/{listingSlug}/core-details` |
 | Badge | `/account/products/{listingSlug}/badge` |
 | Changelog | `/account/products/{listingSlug}/changelog` |
+| FAQ | `/account/products/{listingSlug}/faq` |
+| Product updates | `/account/products/{listingSlug}/updates` |
 | Post history | `/account/products/{listingSlug}/history` |
 
 Switch-product modal lists the workspace’s profiles and navigates to the same section on the other slug. Do not also mount `/profile/products/...` or `/account/product/...` (singular). Public visitors never see this sidebar. They see `/products/{listingSlug}`.
@@ -401,6 +405,59 @@ Notes are unlimited on every plan. They are the free path to dofollow and the re
 
 ---
 
+## Product updates (v1)
+
+**Updates** are maker posts on the public product page—a timeline separate from the Overview **changelog** (`chart_changelog`). They answer “what shipped lately?” for people following the listing, not the structured release notes the owner edits on Changelog. The public **Updates** tab shows only the **latest** post (`limit=1`); the tab badge still reflects the full count. Owners manage the full history under **Account → Products → … → Updates**.
+
+| Surface | Behavior |
+| --- | --- |
+| **Read** | Anyone on an **approved** listing (same visibility gate as product reviews). |
+| **Write** | Workspace members of the listing organization (owner/maker compose in `/account/products/{listingSlug}/updates`). |
+| **Comments** | Signed-in users; not limited to followers. Top-level comments and one level of replies (`parent_comment_id`). |
+| **Likes** | Signed-in toggle on updates and comments. |
+| **Delete** | Author or listing workspace member; soft-delete via `deleted_at`. |
+| **Maker badge** | UI marks **Maker** when the author belongs to the entry’s `organization_id`. |
+
+**Notifications (in-app only, v1)**
+
+| Event | Who is notified | Email |
+| --- | --- | --- |
+| New update | Each **follower** of the listing (publisher skipped), at the follower’s primary workspace | No |
+| New comment on an update | Listing workspace (`entry.organization_id`) | No |
+| Reply to a comment | Parent comment author’s primary workspace | No |
+
+Followers do **not** get notified on every comment—only the listing workspace and the replied-to author.
+
+Local dev: when `SEED_CHART_DEMO_LISTING_ON_LOCAL` is on, bootstrap seeds one sample update on `/products/openquok-chart-demo` (listing owner as author) after the chart-demo listing RPC runs.
+
+---
+
+## Product FAQ (v1)
+
+**FAQ** is a scroll-spy tab on the public product page—a Q&amp;A block for readers and search, separate from the Overview **changelog** and the **Updates** timeline. Answers use the same rich HTML FAQ display as site-wide FAQ pages (internal chart links allowed).
+
+| Surface | Behavior |
+| --- | --- |
+| **Read** | Anyone on an **approved** listing (same visibility gate as product reviews and updates). Section title: **Questions about {productName}**, plus a short intro and accordion rows. Deep link: `/products/{listingSlug}#product-faq`. |
+| **Resolved content** | Saved `profile_data.chart_product_faq` when at least one row has a non-empty question after trim; otherwise a **basic auto-generated FAQ** built from the live profile (pricing type, tags, categories, alternatives, approval date, review summary, website). |
+| **Write** | Workspace members edit under **Account → Products → … → FAQ** (`/account/products/{listingSlug}/faq`). The editor seeds from saved rows, or from the same basic template when nothing is saved yet (editable before first save). Save merges into `auto_launch_product_profiles.profile_data` like changelog—no new showcase table. |
+| **Limits** | Up to **12** Q&amp;A pairs; question ≤ **200** characters; answer ≤ **8_000** characters. Rows with an empty question are dropped on normalize. Clearing all rows and saving stores `null`; the public page falls back to regenerated basics. |
+
+Default basic questions (when owners have not saved custom copy):
+
+1. What is {name}?
+2. Is {name} legit?
+3. Is {name} free?
+4. How much does {name} cost?
+5. What are alternatives to {name}?
+6. What category does {name} belong to?
+
+Approved listings append a **`FAQPage`** JSON-LD node to the product page graph (`{canonical}#product-faq`), using the same resolved Q&amp;A list as the Svelte section.
+
+Share-preview and draft/queued/rejected owner-preview URLs do not show the FAQ tab (same gate as Reviews and Updates).
+
+---
+
 ## Data, on the launch-showcase prefix
 
 New tables under `backend/supabase/db/launch-showcase/`, following migration naming.
@@ -421,6 +478,10 @@ New tables under `backend/supabase/db/launch-showcase/`, following migration nam
 | `launch_showcase_product_reviews` | Star rating and optional body per signed-in reviewer per listing. |
 | `launch_showcase_product_review_replies` | One maker reply per review. |
 | `launch_showcase_product_review_reports` | Abuse reports; backend may hide after threshold. |
+| `launch_showcase_product_updates` | Maker timeline posts on the product page (optional title, required body, optional `metrics_snapshot` at publish). |
+| `launch_showcase_product_update_likes` | One row per user per update. |
+| `launch_showcase_product_update_comments` | Thread on an update; optional `parent_comment_id` for replies (two levels max). |
+| `launch_showcase_product_update_comment_likes` | One row per user per comment. |
 | Entitlements | Organization flags and Stripe price ids, next to existing billing. Not a showcase table. |
 
 Calendar reads `launch_showcase_posts` where the workspace owns the profile. Scheduler success upserts into that table inside the same transaction as today’s publish record, then attaches the post to a group when the publish batch id matches.

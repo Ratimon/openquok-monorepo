@@ -147,8 +147,8 @@
 				{
 					label: 'Sign out',
 					iconName: icons.LogOut.name,
-					onclick: onSignout,
-					customStyle: '!text-error hover:!bg-error/10 focus-visible:!text-error'
+					variant: 'destructive',
+					onclick: () => void onSignout()
 				}
 			]
 		}

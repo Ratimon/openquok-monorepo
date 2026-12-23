@@ -20,7 +20,7 @@
 	} from 'openquok-common';
 	import { BUSINESS_PROFILE_INCLUDED_ASSET_OPTIONS } from '$lib/auto-launch/utils/businessProfileIncludedAssetLabels';
 	import { resolveAutoLaunchProfileMediaStorageKey } from '$lib/auto-launch/utils/autoLaunchProfileMediaImages';
-	import { formatLaunchProductPublicUrlPreview } from '$lib/launch-showcase/utils/formatLaunchProductPublicUrlPreview';
+	import { formatLaunchProductPublicUrlPreview } from '$lib/launch-showcase/utils/format/formatLaunchProductPublicUrlPreview';
 	import { suggestBusinessProfileSlug } from '$lib/auto-launch/utils/suggestBusinessProfileSlug';
 	import { icons } from '$data/icons';
 	import { toast } from '$lib/ui/sonner';

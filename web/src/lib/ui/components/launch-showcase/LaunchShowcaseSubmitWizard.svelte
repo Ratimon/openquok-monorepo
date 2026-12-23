@@ -11,7 +11,7 @@
 		LaunchShowcaseChartRowViewModel,
 		LaunchShowcaseWorkspaceEntryViewModel
 	} from '$lib/launch-showcase/launch-showcase.types';
-	import type { ShowcasePostPlatform } from '$lib/launch-showcase/utils/parseSocialPostUrl';
+	import type { ShowcasePostPlatform } from '$lib/launch-showcase/utils/chart/parseSocialPostUrl';
 
 	import { onDestroy, onMount, tick } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -30,25 +30,25 @@
 		rankSubmitCommunityChartRows,
 		takeTopSubmitCommunityRows,
 		type SubmitCommunityChartSort
-	} from '$lib/launch-showcase/utils/rankSubmitCommunityChartRows';
+	} from '$lib/launch-showcase/utils/chart/rankSubmitCommunityChartRows';
 	import {
 		LAUNCH_SHOWCASE_SUBMIT_BLOCKED_BY_GATE_MESSAGE,
 		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_STEP_VALIDATION_NOTE_TOAST,
 		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_STEP_VALIDATION_TOAST,
 		LAUNCH_SHOWCASE_SUBMIT_FOR_REVIEW_GATE_TOOLTIP
 	} from '$lib/launch-showcase/constants/launchShowcaseSubmitCommunityGateCopy';
-	import { launchShowcaseSubmittedToastMessage } from '$lib/launch-showcase/utils/launchShowcaseReviewWaitLabel';
+	import { launchShowcaseSubmittedToastMessage } from '$lib/launch-showcase/utils/format/launchShowcaseReviewWaitLabel';
 	import {
 		parseSocialPostUrl,
 		providerIdentifierToShowcasePlatform,
 		showcasePlatformLabel
-	} from '$lib/launch-showcase/utils/parseSocialPostUrl';
-	import { isMainProfileEligibleForNewLaunch } from '$lib/launch-showcase/utils/isMainProfileEligibleForNewLaunch';
+	} from '$lib/launch-showcase/utils/chart/parseSocialPostUrl';
+	import { isMainProfileEligibleForNewLaunch } from '$lib/launch-showcase/utils/submit/isMainProfileEligibleForNewLaunch';
 	import {
 		clearSubmitWizardOAuthResume,
 		peekSubmitWizardOAuthResume,
 		persistSubmitWizardOAuthResume
-	} from '$lib/launch-showcase/utils/submitWizardOAuthStorage';
+	} from '$lib/launch-showcase/utils/submit/submitWizardOAuthStorage';
 	import { workspaceSettingsPresenter } from '$lib/settings';
 	import BusinessProfilePickerModal from '$lib/ui/components/auto-launch/BusinessProfilePickerModal.svelte';
 	import LaunchShowcaseSubmitCommunityBrowseModal from '$lib/ui/components/launch-showcase/LaunchShowcaseSubmitCommunityBrowseModal.svelte';

@@ -18,7 +18,7 @@
 		SOCIAL_CHART_WINDOW_OPTIONS
 	} from '$lib/launch-showcase/constants/socialChartPlatforms';
 	import type { SocialChartHubFilters } from '$lib/launch-showcase/launch-showcase.types';
-	import { buildSocialChartHubPath } from '$lib/launch-showcase/utils/buildSocialChartHubUrl';
+	import { buildSocialChartHubPath } from '$lib/launch-showcase/utils/chart/buildSocialChartHubUrl';
 	import { getRootPathSignin, getRootPathSignup } from '$lib/user-auth/constants/getRootpathUserAuth';
 	import { hostedMarketingHref } from '$lib/utils/hostedMarketingHref';
 	import { route } from '$lib/utils/path';

@@ -147,6 +147,7 @@
 				paginateToLastPage={notificationsPreview.paginateToLastPage}
 				footerHref={notificationsPreview.footerHref}
 				footerLabel={notificationsPreview.footerLabel}
+				onDeleteNotification={notificationsPreview.onDeleteNotification}
 			/>
 		</DropdownMenu.Content>
 	</DropdownMenu.Root>
@@ -187,6 +188,7 @@
 				</DropdownMenu.Label>
 			{/if}
 			{#each item.sublinks ?? [] as sub (sub.label)}
+				{@const isDestructive = sub.variant === 'destructive'}
 				{#if sub.href != null}
 					<DropdownMenu.Item class="cursor-pointer p-0 focus:bg-transparent data-[highlighted]:bg-transparent">
 						<a
@@ -204,14 +206,24 @@
 					</DropdownMenu.Item>
 				{:else}
 					<DropdownMenu.Item
+						variant={isDestructive ? 'destructive' : 'default'}
 						class={cn(
-							'cursor-pointer gap-2 rounded-md py-2 text-sm font-medium text-base-content/70 data-[highlighted]:bg-base-300 data-[highlighted]:text-base-content',
+							'cursor-pointer gap-2 rounded-md py-2 text-sm font-semibold',
+							isDestructive
+								? 'text-error data-[highlighted]:bg-error/15 data-[highlighted]:text-error [&_svg]:!text-error'
+								: 'font-medium text-base-content/70 data-[highlighted]:bg-base-300 data-[highlighted]:text-base-content',
 							sub?.customStyle
 						)}
-						onclick={() => sub.onclick?.()}
+						onSelect={() => sub.onclick?.()}
 					>
 						{#if sub.iconName != null}
-							<AbstractIcon name={sub.iconName} width="16" height="16" class="shrink-0" focusable="false" />
+							<AbstractIcon
+								name={sub.iconName}
+								width="16"
+								height="16"
+								class={cn('shrink-0', isDestructive && 'text-error')}
+								focusable="false"
+							/>
 						{/if}
 						{sub.label}
 					</DropdownMenu.Item>
