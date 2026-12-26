@@ -28,7 +28,7 @@ OpenQuok runs **social posting** and **directory launch** in the same workspace.
 | | Social posting | Directory launch |
 | --- | --- | --- |
 | **What you add** | A social account from <strong>Add Channel</strong> on <a href="/account">My Dashboard</a> → <strong>Channels</strong> tab — OAuth, API key, or extension | A directory destination from the same picker — OpenQuok does not sign you in on the directory site |
-| **What you organize** | Link each social channel to a **business profile** (below) | A **product profile** on <a href="/account/products">My Dashboard</a> → <strong>Products</strong> tab — pitch, logo, readiness, submission status |
+| **What you organize** | Link each social channel to a **business profile** (below) | A **product profile** on <a href="/account?tab=auto-submit">My Dashboard</a> → <strong>Auto-submit</strong> tab — pitch, logo, readiness, submission status |
 | **What OpenQuok does** | Schedule and publish posts — calendar, kanban, composer | Autofill the directory form with the <a href="/docs/installation/chrome-extension">browser extension</a> — **you** click submit on the directory |
 
 Directory destinations do not appear in the post composer and do not schedule on the calendar.
@@ -73,7 +73,7 @@ You can still add or remove individual channels after that.
 
 ## Connect a client’s channel first
 
-<p>These steps apply to <strong>social</strong> channels only. Directory launch uses <a href="/account/products">My Dashboard</a> → <strong>Products</strong> tab — see <a href="/docs/directory-submission">Directory submission</a>.</p>
+<p>These steps apply to <strong>social</strong> channels only. Directory launch uses <a href="/account?tab=auto-submit">My Dashboard</a> → <strong>Auto-submit</strong> tab — see <a href="/docs/directory-submission">Directory submission</a>.</p>
 
 You do not need their OpenQuok login. Send an **invite link**, so they authorize on the social account themselves.
 

@@ -32,16 +32,17 @@ The sketch has three inversions. The table below is the model to implement unles
 
 Free was “5 listed posts per week” (about 260 a year). Standard was “10 listed posts” total. Premium was “20” total. A free account would out-list every paid launch.
 
-**Fix.** Caps are **concurrent listed post groups**, not a weekly firehose.
+**Fix.** Caps are **new listings per rolling week**, not lifetime totals on paid tiers.
 
-| Plan | Concurrent listed post groups | After the cap |
+| Plan | Posts listed per week | On the public chart |
 | --- | --- | --- |
-| Free Launch | 5 | Oldest public row drops off the chart. It stays on the owner calendar. |
-| Standard Launch ($19 one-time) | 10 | Same. Extra slots are credit packs. |
-| Premium Launch ($59 one-time) | 20 | Same. |
-| Credit pack | +1 slot per credit consumed as an **import or extra slot**, not as a weekly reset | See credits below. |
+| Free Launch | 5 | New groups list on the chart; buy credits to add more in the same week. |
+| Standard Launch ($19 one-time) | 10 | Buy credits to list more in the same week. |
+| Premium Launch ($59 one-time) | 30 | Same. |
+| Paid workspace subscription | Unlimited | Applies while the subscription is active (not during the scheduler trial). |
+| Credit pack | +1 credit per credit consumed | Extra scheduled post over monthly workspace cap, extra weekly post-list, or one chart attach step when auto-list does not apply — see credits below. |
 
-“5 per week” on Free becomes: at most 5 groups on the public chart at once, and at most **5 new imports or new scheduler listings per week**. That weekly cap stops a free account from rotating viral posts every day.
+Free launch stops rotating unlimited viral posts by capping **new** chart rows per week. Standard and Premium one-time launches raise the weekly cap; paid workspace subscriptions remove it.
 
 ### 2. “Unlimited retrieval” on Solo makes Premium worse than a subscription
 
@@ -51,12 +52,12 @@ Solo / Team were “one Standard launch + unlimited retrieval”. Ultimate / 10X
 
 | Existing plan | Included launch, granted on the first **paid** invoice only | New imports | Metric refresh on posts already listed | Extra business profiles |
 | --- | --- | --- | --- | --- |
-| Solo | 1 Standard | 10 concurrent, same as Standard | Included | Unlimited profiles in the workspace. Each **additional** public product page needs its own purchased Standard or Premium launch. |
-| Team | 1 Standard | 10 concurrent | Included | Same. |
-| Ultimate | 1 Premium | 20 concurrent | Included | Same. |
-| 10X (MAX) | 1 Premium | 20 concurrent | Included | Same. |
+| Solo | 1 Standard | Unlimited weekly, same as Standard | Included | Unlimited profiles in the workspace. Each **additional** public product page needs its own purchased Standard or Premium launch. |
+| Team | 1 Standard | Unlimited weekly | Included | Same. |
+| Ultimate | 1 Premium | Unlimited weekly | Included | Same. |
+| 10X (MAX) | 1 Premium | Unlimited weekly | Included | Same. |
 
-Scheduling through OpenQuok stays on the subscription (today’s product). Each scheduled publish that should also appear on the chart still consumes a listing slot. Refreshing views on a row that is already listed does not consume a credit.
+Scheduling through OpenQuok stays on the subscription (today’s product). When the workspace is on a **paid subscription and not in scheduler trial**, scheduled publishes **auto-list** on the chart without per-channel credit charges. Launch-only and trial workspaces still spend credits for chart attach on scheduled publishes. Each billable scheduled post over the monthly **scheduling per month** cap can consume one launch credit instead of blocking the queue. Refreshing views on a row that is already listed does not consume a credit.
 
 The included launch is **once per organization per subscription lifetime**. Cancel and resubscribe does not grant a second Standard or Premium. Trial, then cancel before the first charge, grants nothing.
 
@@ -66,10 +67,10 @@ Gating credits behind Premium leaves Standard (and Solo / Team) with no way to l
 
 | Pack | Price | Credits | Unit |
 | --- | --- | --- | --- |
-| Single | $1 | 1 | 1 native import **or** 1 extra concurrent slot for 30 days **or** 1 scheduler publish to one platform |
+| Single | $1 | 1 | 1 extra scheduled/queued post over monthly cap **or** 1 extra weekly post-list **or** 1 chart attach step (per platform channel when auto-list does not apply) |
 | Bundle | $100 | 200 | Same unit. $0.50 per credit. |
 
-A post group that publishes to four platforms from OpenQuok costs **4 schedule credits** (four API publishes) and **1 listing slot** (one chart row). An import of four native URLs that the owner groups costs **4 import credits** and **1 listing slot**.
+A post group that publishes to four platforms from OpenQuok on a paid subscription costs **0 chart credits** (auto-list) and **1 weekly post-list slot** when that cap applies. On launch-only plans, the same batch may cost chart credits per channel. Scheduling overflow beyond **posts per month** costs **1 credit per billable scheduled post row**, independent of channel count on that row.
 
 ### Dofollow, without unpublishing the page
 
@@ -331,7 +332,7 @@ New manager, two jobs:
 
 ## Access control
 
-`FirstBillingGate` currently replaces the protected shell for a workspace with no subscription. That blanket block fights this product: a free account must be able to submit a listing.
+The protected app no longer uses a full-page billing paywall. Free workspaces stay in the shell; `ProtectedAppBillingPresenter` locks scheduler and directory auto-submit until a subscription is active. That matches Launchpad: a free account must be able to submit a listing.
 
 Split capabilities. Use `icons.Lock` on the locked ones.
 
@@ -503,7 +504,7 @@ Web:
 - Nested owner routes under `account/products/[listingSlug]/`.
 - Creator tabs under `web/src/routes/(public)/creators/[userSlug]/`.
 - `web/src/routes/(public)/pricing` and `web/.env.development.example` price ids for Standard, Premium, credit 1, credit 200.
-- `web/src/lib/billing/FirstBillingGate.presenter.svelte.ts` — stop treating “no subscription” as “no app”. Gate scheduler and auto-submit only.
+- `web/src/lib/billing/ProtectedAppBilling.presenter.svelte.ts` — workspace billing context; `subscriptionSchedulerLocked` gates scheduler and auto-submit only (not the whole app).
 - `web/src/lib/ui/components/account/MyProductsTab.svelte` — slug, post URLs, connected accounts, on the composer used by `/account` and `/submit/new`.
 - `web/src/routes/(protected)/secret-admin` — review queue and claims.
 - `web/src/routes/(protected)/account/settings` — entitlement line.
@@ -524,6 +525,8 @@ VITE_PUBLIC_STRIPE_PRICE_ID_CREDIT_200=
 ```
 
 These are one-time prices, not the monthly Solo / Team / Ultimate / MAX prices.
+
+**Local dual paywall smoke test:** Configure Stripe Test mode (backend + web env), forward webhooks with the Stripe CLI, seed `member@openquok.local` (`pnpm backend:db:bootstrap-local-test-member-user`), then verify scheduler locks on Calendar vs open Products/Submit and the one-free-launch limit → `/account/billing?tab=launch`. Full steps: [Stripe billing (docs)](https://www.openquok.com/docs/configuration-backend/stripe#local-dual-paywall-testing) (`web/src/content/docs/configuration-backend/stripe.md`).
 
 ---
 

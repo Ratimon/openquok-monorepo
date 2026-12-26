@@ -36,7 +36,7 @@ Marketing routes render `<PublicFaq … />` with SSR `faqItems` and matching `cr
 | Kind | Routes | Q&A source | IDs on items |
 | --- | --- | --- | --- |
 | **CMS home FAQ** | `/` | Secret-admin `public_faq.ITEMS`; git fallback `PUBLIC_FAQ_ITEMS` via `resolvePublicFaqItemsVm` | CMS rows may omit `id`; defaults have `PublicFaqItemId` |
-| **Pricing FAQ** | `/pricing` | `getPublicPricingFaqItems()` only — **not** full CMS list | From `PUBLIC_PRICING_FAQ_ITEM_IDS` |
+| **Pricing FAQ** | `/pricing`, `/pricing/launchpad`, `/pricing/social-scheduler`, `/pricing/directory` | `getPublicPricingFaqSections(routeId)` in UI; `getPublicPricingFaqItems(routeId)` flattened for JSON-LD — **not** full CMS list | Per-route sections in `faq/pricing/pricingFaq.ts` |
 | **pSEO / hub / detail** | Hubs, channels, agents, tools, API marketing, self-hosting, … | **Tailored** constants first, then **append** shared git-default rows | Appended rows always have `id` |
 
 **Do not** replace tailored hub or channel FAQ arrays with only `getPublic*HubFaqItems()` — that drops page-specific questions. **Do not** duplicate full `PUBLIC_FAQ_ITEMS` on every hub.
@@ -50,7 +50,7 @@ Marketing routes render `<PublicFaq … />` with SSR `faqItems` and matching `cr
 | `resolvePublicFaqItemsByIds(ids)` | Map ids → items (compare pairs, curated lists) |
 | `appendPublicGeneralFaqItems(tailored, generalIds)` | Tailored first; append 2–3 shared items; skip duplicate `id` or **exact `title`** |
 | `PUBLIC_*_FAQ_ITEM_IDS` | Per-route general append set (see table below) |
-| `getPublicPricingFaqItems()` | Pricing-only subset (`PUBLIC_PRICING_FAQ_ITEM_IDS`) |
+| `getPublicPricingFaqSections(routeId)` / `getPublicPricingFaqItems(routeId)` | Hub `all` → three FAQ blocks (Launchpad, Social Scheduler, Auto Submit); sub-routes → one full section each (`faq/pricing/pricingFaq.ts`) |
 
 Add or edit **global** Q&A copy once in `PUBLIC_FAQ_ITEMS`, assign a new `PublicFaqItemId`, then reference the id from pricing lists, hub append arrays, or `ComparePair.faqItemIds`.
 
@@ -70,7 +70,7 @@ Add or edit **global** Q&A copy once in `PUBLIC_FAQ_ITEMS`, assign a new `Public
 | `PUBLIC_API_POSTING_HUB_FAQ_ITEM_IDS` | Posting API hub |
 | `PUBLIC_API_SCHEDULING_HUB_FAQ_ITEM_IDS` | Scheduling API hub |
 | `PUBLIC_API_PLATFORM_FAQ_ITEM_IDS` | `buildPublicApiPlatformFaqItems()` in `channels/api/_shared/shared.ts` |
-| `PUBLIC_PRICING_FAQ_ITEM_IDS` | `/pricing` only — **no** `appendPublicGeneralFaqItems` |
+| `PUBLIC_PRICING_*_FAQ_ITEM_IDS` | Social / directory / shared billing id lists in `faq/pricing/pricingFaq.ts` — **no** `appendPublicGeneralFaqItems` on the page itself |
 
 Pick general ids that **do not** repeat a tailored question title (e.g. agents hub uses `try-free` instead of `agent-host-vs-mcp-billing` because the hub already asks how agent vs MCP billing works).
 
@@ -107,10 +107,10 @@ Tailored per-slug copy stays in `buildPublicApiPlatformFaqItems()`; return `appe
 - Client: `resolvePublicFaqItemsVm(data.publicFaqItemsVm)` in `+page.svelte`
 - Empty CMS → full `PUBLIC_FAQ_ITEMS`
 
-### Pricing (`/pricing`)
+### Pricing (`/pricing` and `/pricing/*`)
 
-- `getPublicPricingFaqItems()` in `+page.server.ts` for accordion + schema
-- FAQ **headers** from `public_faq` config only (**web-seo-cms-copy**)
+- `getPublicPricingFaqSections(routeId)` → `PublicPricingFaqSections` (per-section title / subtitle / description); `getPublicPricingFaqItems(routeId)` in `loadPublicPricingPage` for JSON-LD
+- Hub shows three sections; product routes show one scoped section
 
 ### `PublicFaq.svelte`
 

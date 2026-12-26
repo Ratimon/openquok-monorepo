@@ -10,6 +10,7 @@
 	import LaunchShowcaseCommunityNoteCard from '$lib/ui/components/launch-showcase/LaunchShowcaseCommunityNoteCard.svelte';
 	import LaunchShowcaseProductPostGroupCommunity from '$lib/ui/components/launch-showcase/LaunchShowcaseProductPostGroupCommunity.svelte';
 	import LaunchShowcasePublicProductPostCard from '$lib/ui/components/launch-showcase/LaunchShowcasePublicProductPostCard.svelte';
+	import { communityNotesForLaunchShowcaseProductPostExport } from '$lib/launch-showcase/utils/product/launchShowcaseProductPostExportNotes';
 	import * as Collapsible from '$lib/ui/collapsible/index.js';
 	import { cn } from '$lib/ui/helpers/common';
 
@@ -17,6 +18,8 @@
 
 	type Props = {
 		group: PostGroup;
+		listingSlug: string;
+		productName: string;
 		defaultOpen?: boolean;
 		communityBinding: PublicLaunchProductPostGroupCommunityBindingViewModel | null;
 		showPostGroupCommunity: boolean;
@@ -24,6 +27,8 @@
 
 	let {
 		group,
+		listingSlug,
+		productName,
 		defaultOpen = false,
 		communityBinding,
 		showPostGroupCommunity
@@ -59,6 +64,10 @@
 	});
 
 	const readOnlyHeroNote = $derived(group.communityNotes[0] ?? null);
+
+	const exportNotes = $derived(
+		communityNotesForLaunchShowcaseProductPostExport(group, communityBinding)
+	);
 </script>
 
 <article
@@ -73,7 +82,7 @@
 			{/if}
 		</div>
 		{#if group.onChart}
-			<span class="badge badge-primary badge-sm">On chart</span>
+			<span class="badge badge-primary badge-sm">On leaderboard</span>
 		{/if}
 	</div>
 
@@ -105,7 +114,17 @@
 			<Collapsible.Content class="space-y-4 px-4 pb-5 pt-0 sm:px-5">
 				<div class="flex gap-3 overflow-x-auto pb-1 snap-x snap-mandatory" role="list">
 					{#each group.posts as post (post.id)}
-						<LaunchShowcasePublicProductPostCard {post} />
+						<LaunchShowcasePublicProductPostCard
+							{post}
+							exportContext={{
+								listingSlug,
+								productName,
+								postGroupId: group.id,
+								publishedAt: group.publishedAt,
+								onChart: group.onChart,
+								communityNotes: exportNotes
+							}}
+						/>
 					{/each}
 				</div>
 

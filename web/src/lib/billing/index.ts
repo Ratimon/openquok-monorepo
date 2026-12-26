@@ -2,7 +2,7 @@ import { httpGateway } from '$lib/core/index';
 import type { BillingConfig } from '$lib/billing/Billing.repository.svelte';
 import { BillingRepository } from '$lib/billing/Billing.repository.svelte';
 import { BillingPresenter } from '$lib/billing/Billing.presenter.svelte';
-import { FirstBillingGatePresenter } from '$lib/billing/FirstBillingGate.presenter.svelte';
+import { ProtectedAppBillingPresenter } from '$lib/billing/ProtectedAppBilling.presenter.svelte';
 import { OwnedAccountBillingPresenter } from '$lib/billing/OwnedAccountBilling.presenter.svelte';
 import { GetBillingPresenter } from '$lib/billing/GetBilling.presenter.svelte';
 import { GetPublicPricingPresenter } from '$lib/billing/GetPublicPricing.presenter.svelte';
@@ -25,7 +25,8 @@ const billingConfig: BillingConfig = {
 		isTrialFinished: '/api/v1/billing/is-trial-finished',
 		retryOpenInvoice: '/api/v1/billing/retry-open-invoice',
 		prorate: '/api/v1/billing/prorate',
-		cancel: '/api/v1/billing/cancel'
+		cancel: '/api/v1/billing/cancel',
+		launchShowcaseCheckout: '/api/v1/billing/launch-showcase/checkout'
 	}
 };
 
@@ -37,7 +38,7 @@ export const getPublicPricingPresenter = new GetPublicPricingPresenter();
 
 export const billingPresenter = new BillingPresenter(billingRepository, workspaceSettingsPresenter);
 
-export const firstBillingGatePresenter = new FirstBillingGatePresenter(
+export const protectedAppBillingPresenter = new ProtectedAppBillingPresenter(
 	getBillingPresenter,
 	workspaceSettingsPresenter
 );
@@ -45,7 +46,10 @@ export const firstBillingGatePresenter = new FirstBillingGatePresenter(
 export const ownedAccountBillingPresenter = new OwnedAccountBillingPresenter(getBillingPresenter);
 
 export { BillingPresenter } from '$lib/billing/Billing.presenter.svelte';
-export { FirstBillingGatePresenter } from '$lib/billing/FirstBillingGate.presenter.svelte';
+export {
+	ProtectedAppBillingPresenter,
+	type ProtectedAppBillingEvaluateOptions
+} from '$lib/billing/ProtectedAppBilling.presenter.svelte';
 export { OwnedAccountBillingPresenter } from '$lib/billing/OwnedAccountBilling.presenter.svelte';
 export {
 	GetBillingPresenter,
@@ -74,7 +78,12 @@ export {
 	type BillingSubscriptionProgrammerModel,
 	type ListBillingPlansProgrammerModel
 } from '$lib/billing/Billing.repository.svelte';
-export { stripePriceIdForTier, STRIPE_PUBLISHABLE_KEY } from '$lib/billing/constants/config';
+export {
+	launchShowcaseStripePriceId,
+	stripePriceIdForTier,
+	STRIPE_PUBLISHABLE_KEY,
+	type LaunchShowcaseCheckoutProduct
+} from '$lib/billing/constants/config';
 export {
 	getPublicPricingLandingPlanOverrides,
 	getPublicPricingLandingSection,
@@ -98,4 +107,27 @@ export {
 	ensureCloudTrialBrowserSignal,
 	getCloudTrialBrowserSignalId
 } from '$lib/billing/utils/cloudTrialBrowserSignal';
-export { isSubscriptionSchedulerLocked } from '$lib/billing/utils/subscriptionFeatureLocks';
+export {
+	ACCOUNT_BILLING_QUERY_PARAM_TAB,
+	ACCOUNT_BILLING_TAB_CREDITS,
+	ACCOUNT_BILLING_TAB_LAUNCH,
+	ACCOUNT_BILLING_TAB_SOCIAL,
+	accountBillingBasePathSegment,
+	accountBillingCanonicalPathSegment,
+	accountBillingRequestNeedsCanonicalRedirect,
+	accountBillingTabHref,
+	accountBillingTabPathSegment,
+	accountLaunchesLegacyRedirectPathSegment,
+	isAccountBillingLaunchCheckoutReturn,
+	isAccountBillingTab,
+	parseAccountBillingTab,
+	type AccountBillingTab,
+	type AccountBillingTabHrefOptions
+} from '$lib/billing/constants/accountBillingTabs';
+export {
+	isSchedulerSidebarSegment,
+	isSubscriptionSchedulerLocked,
+	SCHEDULER_BILLING_SUBSCRIBE_PATH_SEGMENT,
+	SCHEDULER_SIDEBAR_SEGMENTS,
+	schedulerBillingSubscribePathSegment
+} from '$lib/billing/utils/subscriptionFeatureLocks';

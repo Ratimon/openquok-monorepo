@@ -450,6 +450,8 @@
 					All Posts
 				</h2>
 				<LaunchShowcasePublicProductPostGroupsSection
+					listingSlug={productVm.slug}
+					productName={profile.name}
 					postGroups={productVm.postGroups}
 					{postGroupCommunityById}
 					{showPostGroupCommunity}

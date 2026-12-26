@@ -3,7 +3,10 @@
 
 	import { launchShowcaseCommunityPresenter, launchShowcaseRepository } from '$lib/launch-showcase/index';
 	import type { LaunchShowcaseChartRowViewModel, LaunchShowcaseNoteViewModel } from '$lib/launch-showcase/launch-showcase.types';
-	import { launchShowcaseViewerCanRateNote } from '$lib/launch-showcase/LaunchShowcaseCommunityNotes.logic';
+	import {
+		launchShowcaseViewerCanRateNote,
+		launchShowcaseViewerRateBlockReason
+	} from '$lib/launch-showcase/LaunchShowcaseCommunityNotes.logic';
 	import { authenticationRepository } from '$lib/user-auth/index';
 	import { withAuthRedirectQuery } from '$lib/posts/utils/buildGuestComposerAuthHrefs';
 	import { getRootPathSignin } from '$lib/user-auth/constants/getRootpathUserAuth';
@@ -52,6 +55,11 @@
 	function canRateNote(note: LaunchShowcaseNoteViewModel): boolean {
 		if (ratingBusyNoteId === note.id) return false;
 		return launchShowcaseViewerCanRateNote(note, rateNoteContext);
+	}
+
+	function rateBlockReason(note: LaunchShowcaseNoteViewModel): string | null {
+		if (canRateNote(note) || note.viewerRating) return null;
+		return launchShowcaseViewerRateBlockReason(note, rateNoteContext);
 	}
 
 	const topSpotlightNoteVm = $derived.by((): LaunchShowcaseNoteViewModel | null => {
@@ -129,7 +137,7 @@
 	) {
 		if (!canRateNote(note)) return;
 		if (!isLoggedIn) {
-			promptSignIn('Sign in to rate notes', 'Sign in to rate community notes on this chart row.');
+			promptSignIn('Sign in to rate notes', 'Sign in to rate community notes on this showcased post.');
 			return;
 		}
 		if (ratingBusyNoteId) return;
@@ -203,6 +211,7 @@
 				showRatingActions={canRateNote(latestSpotlightNote)}
 				isOwner={!canRateNote(latestSpotlightNote) &&
 					latestSpotlightNote.authorUserId === viewerUserId}
+				rateBlockedReason={rateBlockReason(latestSpotlightNote)}
 				onRate={(rating) => void onRateNote(latestSpotlightNote, rating)}
 			/>
 		</div>
@@ -221,6 +230,7 @@
 						spotlightKind="default"
 						showRatingActions={canRateNote(note)}
 						isOwner={!canRateNote(note) && note.authorUserId === viewerUserId}
+						rateBlockedReason={rateBlockReason(note)}
 						onRate={(rating) => void onRateNote(note, rating)}
 					/>
 				</li>
@@ -231,7 +241,7 @@
 	<div class="mt-3 flex flex-wrap items-center gap-2">
 		{#if isOwner}
 			<span class="badge badge-outline badge-sm">Your listing</span>
-			<p class="text-xs text-base-content/55">You already own this chart row — follows are for other users.</p>
+			<p class="text-xs text-base-content/55">You already own this showcased post — follows are for other users.</p>
 		{:else}
 			<Button type="button" variant={followed ? 'outline' : 'ghost'} size="sm" onclick={() => void onFollow()}>
 				<AbstractIcon name={icons.UserPlus.name} width="14" height="14" aria-hidden="true" />

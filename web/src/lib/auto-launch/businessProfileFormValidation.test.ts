@@ -89,6 +89,19 @@ describe('parseBusinessProfileFormIssues', () => {
 		}
 	});
 
+	it('humanizes null pricing plans for toast copy', () => {
+		const result = autoLaunchProductProfileFormSchema.safeParse({
+			name: 'Acme',
+			profileData: {
+				pricing_page: {
+					summary: 'Paid',
+					plans: null,
+				},
+			},
+		});
+		expect(result.success).toBe(true);
+	});
+
 	it('routes tech stack errors to the discovery tab', () => {
 		const result = autoLaunchProductProfileFormSchema.safeParse({
 			name: 'Acme',

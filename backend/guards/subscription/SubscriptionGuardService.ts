@@ -15,6 +15,8 @@ import type { OrganizationRepository } from "../../repositories/OrganizationRepo
 import type { PostsRepository } from "../../repositories/PostsRepository";
 import type { RbacRepository } from "../../repositories/RbacRepository";
 import type { DirectorySeoRepository } from "../../repositories/DirectorySeoRepository";
+import type { LaunchShowcaseRepository } from "../../repositories/LaunchShowcaseRepository";
+import type { SubscriptionRepository } from "../../repositories/SubscriptionRepository";
 import { resolveSessionChannelsPerWorkspace } from "../../utils/dtos/UserMeDTO";
 import {
     GUARD_REGISTRY,
@@ -40,7 +42,9 @@ export class SubscriptionGuardService {
         private readonly organizationRepository: OrganizationRepository,
         private readonly postsRepository: PostsRepository,
         private readonly rbacRepository: RbacRepository,
-        private readonly directorySeoRepository: DirectorySeoRepository
+        private readonly directorySeoRepository: DirectorySeoRepository,
+        private readonly launchShowcaseRepository: LaunchShowcaseRepository,
+        private readonly subscriptionRepository: SubscriptionRepository
     ) {}
 
     private billingUrl(): string {
@@ -361,14 +365,6 @@ export class SubscriptionGuardService {
         const cap = limits.posts_per_month;
         if (isUnlimitedPlanCap(cap, SubscriptionSection.POSTS_PER_MONTH)) return;
 
-        if (cap < 1) {
-            throw new SubscriptionError(
-                "Scheduled posts are not included on your current plan.",
-                SubscriptionSection.POSTS_PER_MONTH,
-                this.billingUrl()
-            );
-        }
-
         const { organization } = await this.organizationRepository.findOrganizationById(
             workspaceCtx.organizationId
         );
@@ -381,13 +377,50 @@ export class SubscriptionGuardService {
             periodStart
         );
 
-        if (count + rowsToAdd > cap) {
+        if (cap >= 1 && count + rowsToAdd <= cap) {
+            return;
+        }
+
+        const orgBilling = await this.subscriptionRepository.getOrganizationBilling(
+            workspaceCtx.organizationId
+        );
+        if (orgBilling?.is_trialing) {
+            if (cap < 1) {
+                throw new SubscriptionError(
+                    "Scheduled posts are not included on your current plan.",
+                    SubscriptionSection.POSTS_PER_MONTH,
+                    this.billingUrl()
+                );
+            }
             throw new SubscriptionError(
                 `Your plan allows up to ${cap} scheduled posts per billing month. Upgrade to schedule more.`,
                 SubscriptionSection.POSTS_PER_MONTH,
                 this.billingUrl()
             );
         }
+
+        const creditsNeeded = cap < 1 ? rowsToAdd : count + rowsToAdd - cap;
+        const consumed = await this.launchShowcaseRepository.tryConsumeCredits(
+            workspaceCtx.organizationId,
+            creditsNeeded
+        );
+        if (consumed) {
+            return;
+        }
+
+        if (cap < 1) {
+            throw new SubscriptionError(
+                "Scheduled posts are not included on your current plan. Buy launch credits or upgrade to schedule posts.",
+                SubscriptionSection.POSTS_PER_MONTH,
+                this.billingUrl()
+            );
+        }
+
+        throw new SubscriptionError(
+            `Your plan allows up to ${cap} scheduled posts per billing month. Buy launch credits for extra posts or upgrade your plan.`,
+            SubscriptionSection.POSTS_PER_MONTH,
+            this.billingUrl()
+        );
     }
 
     private async assertConnectSocialChannel(ctx: SubscriptionGuardContext): Promise<void> {

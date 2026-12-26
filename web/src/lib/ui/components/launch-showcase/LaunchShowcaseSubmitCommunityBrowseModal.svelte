@@ -138,7 +138,7 @@
 <Dialog.Root bind:open>
 	<Dialog.Content class="flex max-h-[min(92vh,40rem)] max-w-2xl flex-col gap-0 p-0">
 		<Dialog.Header class="shrink-0 border-b border-base-300 px-4 py-4 sm:px-6">
-			<Dialog.Title>Browse chart listings</Dialog.Title>
+			<Dialog.Title>Browse product listings</Dialog.Title>
 			<Dialog.Description>
 				{LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_BROWSE_DESCRIPTION}
 			</Dialog.Description>
@@ -146,7 +146,7 @@
 
 		<div class="flex min-h-0 flex-1 flex-col gap-3 px-4 py-4 sm:px-6">
 			<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-				<div class="flex gap-1.5" role="group" aria-label="Sort chart listings">
+				<div class="flex gap-1.5" role="group" aria-label="Sort product listings">
 					<button
 						type="button"
 						class={cn(

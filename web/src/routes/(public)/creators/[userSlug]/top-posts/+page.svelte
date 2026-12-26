@@ -86,7 +86,7 @@
 									<p class="text-xs font-medium uppercase tracking-wide text-base-content/50">
 										{platformLabel(post.platform)}
 										{#if post.onChart}
-											· On chart
+											· On leaderboard
 										{/if}
 									</p>
 									<p class="mt-1 font-semibold text-base-content">

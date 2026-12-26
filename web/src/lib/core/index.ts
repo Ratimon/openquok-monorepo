@@ -56,6 +56,7 @@ export { httpGateway };
 export {
 	HttpGateway,
 	ApiError,
+	apiErrorCodeFromUnknown,
 	isApiError,
 	withNotFoundFallback,
 	withClientErrorFallback,

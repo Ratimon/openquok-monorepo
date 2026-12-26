@@ -38,10 +38,10 @@ OpenQuok shows directory sites in more than one place:
 | --- | --- |
 | <a href="/build-backlinks">Build Backlinks</a> | Research and shortlist — compare many sites |
 | <a href="/channels#public-directory-channels-hub-heading">Channels — Directory launch platforms</a> | Setup-oriented copy for destinations OpenQuok can autofill today |
-| <a href="/account/products">My Dashboard</a> → <strong>Products</strong> tab | Run a wired launch — readiness, extension handoff, submission status |
+| <a href="/account?tab=auto-submit">My Dashboard</a> → <strong>Auto-submit</strong> tab | Run a wired launch — readiness, extension handoff, submission status |
 
 <Callout type="note">
-<p>One site can appear on Build Backlinks and on <a href="/account/products">My Dashboard</a> → <strong>Products</strong> tab. Compare on the catalog. Launch from <strong>Products</strong> when OpenQuok supports autofill for that destination. See <a href="/docs/directory-submission/track-submissions#build-backlinks-vs-my-products-tracking">Track submissions — Build Backlinks vs My Products</a>.</p>
+<p>One site can appear on Build Backlinks and on <a href="/account?tab=auto-submit">My Dashboard</a> → <strong>Auto-submit</strong> tab. Compare on the catalog. Launch from <strong>Auto-submit</strong> when OpenQuok supports autofill for that destination. See <a href="/docs/directory-submission/track-submissions#build-backlinks-vs-my-products-tracking">Track submissions — Build Backlinks vs My Products</a>.</p>
 </Callout>
 
 ## Related

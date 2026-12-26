@@ -32,43 +32,48 @@ export function pricingPageFromEditorState(params: {
 	summary: string;
 	sourceUrl: string;
 	plans: PricingPlanEditorRow[];
-}): BusinessProfilePricingPage {
+}): BusinessProfilePricingPage | undefined {
 	const { summary, sourceUrl, plans } = params;
-	const parsedPlans = plans.map((row, index) => {
-		const amountRaw = row.priceAmount.trim().replace(/,/g, '');
-		const price_amount =
-			amountRaw === ''
-				? null
-				: Number.isFinite(Number(amountRaw))
-					? Number(amountRaw)
-					: null;
-		const features = row.featuresText
-			.split('\n')
-			.map((line) => line.trim())
-			.filter(Boolean)
-			.slice(0, BUSINESS_PROFILE_PRICING_PLAN_MAX_FEATURES);
-		return {
-			name: row.name.trim(),
-			price_amount,
-			price_currency: row.priceCurrency.trim() || 'USD',
-			price_period: row.pricePeriod || null,
-			price_display: row.priceDisplay.trim() || null,
-			description: row.description.trim() || null,
-			features: features.length > 0 ? features : null,
-			highlighted: row.highlighted,
-			sort_order: index,
-		};
-	});
+	const parsedPlans = plans
+		.map((row, index) => {
+			const name = row.name.trim();
+			if (!name) return null;
 
-	const hasMeta = summary.trim() || sourceUrl.trim();
+			const amountRaw = row.priceAmount.trim().replace(/,/g, '');
+			const price_amount =
+				amountRaw === ''
+					? null
+					: Number.isFinite(Number(amountRaw))
+						? Number(amountRaw)
+						: null;
+			const features = row.featuresText
+				.split('\n')
+				.map((line) => line.trim())
+				.filter(Boolean)
+				.slice(0, BUSINESS_PROFILE_PRICING_PLAN_MAX_FEATURES);
+			return {
+				name,
+				price_amount,
+				price_currency: row.priceCurrency.trim() || 'USD',
+				price_period: row.pricePeriod || null,
+				price_display: row.priceDisplay.trim() || null,
+				description: row.description.trim() || null,
+				features: features.length > 0 ? features : null,
+				highlighted: row.highlighted,
+				sort_order: index,
+			};
+		})
+		.filter((plan): plan is NonNullable<typeof plan> => plan !== null);
+
+	const hasMeta = summary.trim().length > 0 || sourceUrl.trim().length > 0;
 	if (!hasMeta && parsedPlans.length === 0) {
-		return { plans: null };
+		return undefined;
 	}
 
 	return {
 		summary: summary.trim() || null,
 		source_url: sourceUrl.trim() || null,
-		plans: parsedPlans.length > 0 ? parsedPlans : null,
+		plans: parsedPlans,
 	};
 }
 

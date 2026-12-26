@@ -86,7 +86,7 @@
 			</h3>
 			<p class="mt-1 text-xs leading-relaxed text-base-content/70">
 				Get feedback before you launch. Anyone with the link sees your page as it will look, with no
-				chart listing. Preview links are not indexed.
+				product listing. Preview links are not indexed.
 			</p>
 		</div>
 	</div>

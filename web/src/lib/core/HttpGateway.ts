@@ -72,7 +72,15 @@ const UUID_PATTERN =
 
 const API_ERROR_CODE_MESSAGES: Record<string, string> = {
 	ORGANIZATION_NOT_FOUND: 'This workspace could not be found.',
-	ORGANIZATION_FORBIDDEN: 'You do not have access to this workspace.'
+	ORGANIZATION_FORBIDDEN: 'You do not have access to this workspace.',
+	LAUNCH_BLOCKED_DURING_TRIAL:
+		'Launch credits unlock after your subscription trial ends and your first invoice is paid.',
+	FREE_LAUNCH_LIMIT_REACHED:
+		'This workspace has already used its one free launch listing. Choose Standard or Premium, or buy credits under Account billing.',
+	FREE_WEEKLY_LAUNCH_LIMIT_REACHED:
+		'Free Launch allows five posts listed per week. Buy credits under Account billing for more this week.',
+	LAUNCH_CHECKOUT_REQUIRED:
+		'Standard and Premium launches require checkout. Open Account billing to complete payment.'
 };
 
 function apiErrorCodeFromBody(error: ApiError): string | undefined {
@@ -84,6 +92,12 @@ function apiErrorCodeFromBody(error: ApiError): string | undefined {
 		const errorCode = (nested as Record<string, unknown>).errorCode;
 		if (typeof errorCode === 'string') return errorCode;
 	}
+	return undefined;
+}
+
+/** Stable `errorCode` from an API error body (e.g. `FREE_LAUNCH_LIMIT_REACHED`). */
+export function apiErrorCodeFromUnknown(error: unknown): string | undefined {
+	if (error instanceof ApiError) return apiErrorCodeFromBody(error);
 	return undefined;
 }
 

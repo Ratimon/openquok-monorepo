@@ -14,6 +14,7 @@ import {
 import type { DirectoryLaunchSiteSummaryRow } from '$lib/auto-launch/groupDirectoryLaunchSiteSummaryRows';
 import { requestDirectoryLaunchProfileRefresh } from '$lib/auto-launch/browser-extension/directoryLaunchHandoff';
 import { resolveAutoLaunchProfileMediaStorageKey } from '$lib/auto-launch/utils/autoLaunchProfileMediaImages';
+import { apiErrorHttpStatus } from '$lib/core/HttpGateway';
 import type { WorkspaceSettingsPresenter } from '$lib/settings/WorkspaceSettings.presenter.svelte';
 export type AutoLaunchProductsComposerTab = 'general' | 'discovery';
 
@@ -180,9 +181,31 @@ export class AutoLaunchProductsPresenter {
 		this.submissionsByProfileIdVm = byProfile;
 	}
 
+	/** Directory launch submissions are paid-plan only; Launchpad profile saves must not fail when this is gated. */
+	private async loadLaunchProgressWhenEntitled(): Promise<void> {
+		try {
+			await this.loadLaunchProgress();
+		} catch (error) {
+			if (apiErrorHttpStatus(error) === 402) {
+				this.publishedDestinationsVm = [];
+				this.submissionsByProfileIdVm = {};
+				return;
+			}
+			throw error;
+		}
+	}
+
+	private async refreshProfilesAfterSave(saved?: AutoLaunchProductProfileDto): Promise<void> {
+		if (saved) {
+			this.upsertProfileInList(saved);
+		}
+		await this.loadProfiles();
+		await this.loadLaunchProgressWhenEntitled();
+	}
+
 	async loadProductsTab(): Promise<void> {
 		await this.loadProfiles();
-		await this.loadLaunchProgress();
+		await this.loadLaunchProgressWhenEntitled();
 	}
 
 	/** After listing-details save or manual complete — updates grid/cards without a full tab reload. */
@@ -346,7 +369,7 @@ export class AutoLaunchProductsPresenter {
 				} else if (keepEditingId) {
 					this.editingProfileId = keepEditingId;
 				}
-				await this.loadProductsTab();
+				await this.refreshProfilesAfterSave(resultPm.profile);
 				void requestDirectoryLaunchProfileRefresh();
 				return {
 					ok: true,
@@ -371,6 +394,7 @@ export class AutoLaunchProductsPresenter {
 					error: 'Profile created, but media upload failed. Edit the profile and save again.'
 				};
 			}
+			let savedProfile = resultPm.profile;
 			const hasMediaPatch =
 				media &&
 				(media.logoUrl !== undefined || media.galleryUrls !== undefined);
@@ -383,10 +407,11 @@ export class AutoLaunchProductsPresenter {
 				if (!patchPm.ok) {
 					return { ok: false, error: patchPm.error };
 				}
+				savedProfile = patchPm.profile;
 			}
 			this.composerOpen = false;
 			this.closeComposer();
-			await this.loadProductsTab();
+			await this.refreshProfilesAfterSave(savedProfile);
 			return {
 				ok: true,
 				created: true,

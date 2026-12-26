@@ -95,7 +95,9 @@ function createService(
         organizationRepo as unknown as OrganizationRepository,
         {} as PostsRepository,
         { isPlatformAdmin: jest.fn().mockResolvedValue(false) } as never,
-        { countCompetitorsForOrganization: jest.fn().mockResolvedValue(0) } as never
+        { countCompetitorsForOrganization: jest.fn().mockResolvedValue(0) } as never,
+        { tryConsumeCredits: jest.fn().mockResolvedValue(false) } as never,
+        { getOrganizationBilling: jest.fn().mockResolvedValue({ is_trialing: false }) } as never
     );
     service.setSubscriptionGuard(guard);
     service.setIntegrationService(
@@ -338,6 +340,16 @@ describe("SubscriptionService", () => {
             const usage = await service.getWorkspaceDriveUsage(organizationId);
             expect(usage.tier).toBe("SOLO");
             expect(usage.total).toBe(pricing.SOLO.media_storage_bytes_per_workspace);
+        });
+
+        it("uses FREE launch quota when billing is enabled and there is no subscription row", async () => {
+            setBillingEnabled(true);
+            (subscriptionRepo.getSubscriptionByOrganizationId as jest.Mock).mockResolvedValue(null);
+            (mediaRepo.listAllMedia as jest.Mock).mockResolvedValue([]);
+            const service = createService(subscriptionRepo, mediaRepo, organizationRepo);
+            const usage = await service.getWorkspaceDriveUsage(organizationId);
+            expect(usage.tier).toBe("FREE");
+            expect(usage.total).toBe(pricing.FREE.media_storage_bytes_per_workspace);
         });
     });
 

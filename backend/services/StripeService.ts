@@ -659,6 +659,59 @@ export class StripeService {
             }
             const sessionPaid =
                 session?.payment_status === "paid" || session?.status === "complete";
+            if (session && sessionPaid && !session.subscription) {
+                const launchProduct = session.metadata?.[STRIPE_METADATA_LAUNCH_SHOWCASE_PRODUCT];
+                if (
+                    typeof launchProduct === "string" &&
+                    LAUNCH_SHOWCASE_PRODUCTS.has(launchProduct as LaunchShowcaseStripeProduct)
+                ) {
+                    const resolvedOrgId = sessionOrgId ?? organizationId;
+                    const entryIdRaw = session.metadata?.[STRIPE_METADATA_LAUNCH_SHOWCASE_ENTRY_ID];
+                    const entryId =
+                        typeof entryIdRaw === "string" && entryIdRaw.trim()
+                            ? entryIdRaw.trim()
+                            : undefined;
+                    if (this.launchShowcaseBillingService && resolvedOrgId) {
+                        if (
+                            entryId &&
+                            (await this.launchShowcaseBillingService.isLaunchCheckoutFulfilled({
+                                organizationId: resolvedOrgId,
+                                product: launchProduct as LaunchShowcaseStripeProduct,
+                                entryId,
+                            }))
+                        ) {
+                            return {
+                                status: 2,
+                                organizationId: resolvedOrgId,
+                            };
+                        }
+                        try {
+                            await this.launchShowcaseBillingService.applyLaunchShowcaseCheckoutProduct({
+                                organizationId: resolvedOrgId,
+                                product: launchProduct as LaunchShowcaseStripeProduct,
+                                entryId,
+                            });
+                        } catch (error) {
+                            logger.warn({
+                                msg: "checkCheckoutStatus: failed to apply launch showcase checkout (webhook may not have run)",
+                                organizationId: resolvedOrgId,
+                                checkoutId,
+                                launchProduct,
+                                entryId,
+                                error: error instanceof Error ? error.message : String(error),
+                            });
+                            return {
+                                status: 0,
+                                organizationId: resolvedOrgId,
+                            };
+                        }
+                    }
+                    return {
+                        status: 2,
+                        organizationId: resolvedOrgId,
+                    };
+                }
+            }
             if (session && sessionPaid && session.subscription) {
                 const subId =
                     typeof session.subscription === "string"
@@ -1170,6 +1223,7 @@ export class StripeService {
                 // Custom Payment Element checkout (initCheckoutElementsSdk on the web app).
                 ui_mode: "elements",
                 mode: "subscription",
+                currency: "usd",
                 customer,
                 line_items: [{ price: priceId, quantity: 1 }],
                 allow_promotion_codes: true,
@@ -1398,6 +1452,11 @@ export class StripeService {
             );
         }
 
+        await this.launchShowcaseBillingService.assertLaunchShowcaseCheckoutProductAllowed(
+            params.organizationId,
+            product
+        );
+
         const customer = await this.createOrGetCustomer(params.organizationId);
         const uniqueId = makeId(12);
         const frontend = this.frontendUrl();
@@ -1408,6 +1467,8 @@ export class StripeService {
         }
 
         const entryId = params.body.entryId?.trim();
+        const billingTab =
+            product === "credit_1" || product === "credit_200" ? "credits" : "launch";
         const metadata: Stripe.Metadata = {
             service: STRIPE_SERVICE_METADATA,
             uniqueId,
@@ -1425,8 +1486,12 @@ export class StripeService {
                 line_items: [{ price: priceId, quantity: 1 }],
                 allow_promotion_codes: true,
                 adaptive_pricing: { enabled: true },
-                success_url: `${frontend}/account/products?checkout=${uniqueId}`,
-                cancel_url: `${frontend}/submit/new`,
+                success_url: `${frontend}/account/billing?tab=${billingTab}&checkout=${uniqueId}${
+                    entryId ? `&entryId=${encodeURIComponent(entryId)}` : ""
+                }`,
+                cancel_url: entryId
+                    ? `${frontend}/account/billing?tab=${billingTab}&entryId=${encodeURIComponent(entryId)}`
+                    : `${frontend}/account/billing?tab=${billingTab}`,
                 metadata,
             });
             const url = session.url?.trim();

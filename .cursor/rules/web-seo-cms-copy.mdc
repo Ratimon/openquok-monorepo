@@ -37,7 +37,7 @@ Three FAQ patterns share `faqLink` / `publicFaqHref`. **Wiring and append ids:**
 | `landing_page` | `getLandingPageConfigDefaults()` | Hero, demo, landing FAQ **headers** |
 | `public_faq` | `getPublicFaqConfigDefaults()` | FAQ section headers + Q&A **items** |
 
-Parse FAQ with `parsePublicFaqConfigModule()` → `publicFaqConfigPm` / `publicFaqItemsVm`. On `/`, run `resolvePublicFaqItemsVm` before JSON-LD. On `/pricing`, use `getPublicPricingFaqItems()` for items (see **web-landing-faqs**).
+Parse FAQ with `parsePublicFaqConfigModule()` → `publicFaqConfigPm` / `publicFaqItemsVm`. On `/`, run `resolvePublicFaqItemsVm` before JSON-LD. On `/pricing`, use `getPublicPricingFaqSections` + `getPublicPricingFaqItems(routeId)` (see **web-landing-faqs**).
 
 ## Landing vs pricing FAQ headers
 

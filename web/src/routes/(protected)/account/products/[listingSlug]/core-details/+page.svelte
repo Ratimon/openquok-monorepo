@@ -41,7 +41,7 @@
 
 <h2 class="text-lg font-semibold">Core details</h2>
 <p class="mt-1 text-sm text-base-content/70">
-	These fields feed your public chart product page and connected launch profiles.
+	These fields feed your leaderboard product page and connected launch profiles.
 </p>
 
 {#if !profileId || !editingProfile}

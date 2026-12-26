@@ -60,7 +60,7 @@
 						{new Date(group.publishedAt).toLocaleString()}
 					</span>
 					<span class="badge badge-sm {group.onChart ? 'badge-success' : 'badge-ghost'}">
-						{group.onChart ? 'On chart' : 'Off chart'}
+						{group.onChart ? 'On leaderboard' : 'Not on leaderboard'}
 					</span>
 				</div>
 				<ul class="mt-2 space-y-2">

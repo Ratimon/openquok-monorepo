@@ -15,6 +15,8 @@
 		getRootPathCalendar,
 		protectedPlugsPagePresenter
 	} from '$lib/area-protected';
+	import { protectedAppBillingPresenter, isSubscriptionSchedulerLocked } from '$lib/billing';
+	import SubscriptionSchedulerLockPanel from '$lib/ui/components/billing/SubscriptionSchedulerLockPanel.svelte';
 	import { workspaceSettingsPresenter } from '$lib/settings';
 	import { createPlugGridTableFilter } from '$lib/plugs';
 	import { plugsGridActionsKey } from '$lib/ui/components/plugs/plugsGridContext';
@@ -42,6 +44,9 @@
 	const pagePresenter = protectedPlugsPagePresenter;
 	const gridPresenter = pagePresenter.plugGridTable;
 	const filterPresenter = pagePresenter.plugGridFilterBuilder;
+	const schedulerLocked = $derived(
+		isSubscriptionSchedulerLocked(protectedAppBillingPresenter.subscriptionSchedulerLocked)
+	);
 
 	function readViewportWidthPx(): number {
 		if (!browser || typeof window === 'undefined') return 0;
@@ -307,6 +312,12 @@
 	description="Global automation rules per connected channel — for example auto-reply when a post reaches a like threshold."
 />
 
+{#if schedulerLocked}
+	<SubscriptionSchedulerLockPanel
+		title="Auto plugs require a plan"
+		description="Subscribe to run per-channel automation rules after posts go live. Product listings and directory submit stay available on the free plan."
+	/>
+{:else}
 <div class="mx-auto max-w-6xl min-w-0 px-4 py-8">
 	<div class="mb-6 flex flex-wrap items-start justify-end gap-4">
 		{#if supportedChannelsVm.length}
@@ -456,6 +467,7 @@
 		</div>
 	{/if}
 </div>
+{/if}
 
 <AddPlugRuleModal
 	open={pagePresenter.addPlugRuleModalOpen}

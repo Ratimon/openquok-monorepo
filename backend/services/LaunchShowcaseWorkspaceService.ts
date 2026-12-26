@@ -9,7 +9,10 @@ import type {
 } from "../data/types/launchShowcaseTypes";
 import { AppError } from "../errors/AppError";
 import { qualifyingNoteCutoffIso } from "../utils/launchShowcase/launchShowcaseDofollowRules";
-import { resolveConcurrentListingCap } from "../utils/launchShowcase/launchShowcaseSlots";
+import {
+    FREE_WEEKLY_NEW_POST_GROUP_LIMIT,
+    rollingWeekStartIso,
+} from "../utils/launchShowcase/launchShowcaseSlots";
 import type { ListingRepository } from "../repositories/ListingRepository";
 
 const SIX_MONTHS_MS = 183 * 24 * 60 * 60 * 1000;
@@ -22,10 +25,15 @@ export type LaunchShowcaseWorkspaceSettingsDto = {
     bundledLaunchGrantConsumed: boolean;
     primaryListingSlug: string | null;
     primaryLaunchSku: LaunchShowcaseSku | null;
-    chartSlotsUsed: number;
-    chartSlotsCap: number;
+    freeLaunchAvailable: boolean;
+    freeLaunchListingSlug: string | null;
+    weeklyNewListingsUsed: number;
+    weeklyNewListingsLimit: number | null;
+    onChartPostGroups: number;
     websiteDofollow: boolean;
     nextQualifyingNoteBy: string | null;
+    chartAutoListIncluded: boolean;
+    schedulerTrialBlocksLaunch: boolean;
 };
 
 export type LaunchShowcaseOwnerOverviewDto = {
@@ -39,8 +47,9 @@ export type LaunchShowcaseOwnerOverviewDto = {
         approvedAt: string | null;
         websiteFollow: boolean;
     };
-    chartSlotsUsed: number;
-    chartSlotsCap: number;
+    weeklyNewListingsUsed: number;
+    weeklyNewListingsLimit: number | null;
+    onChartPostGroups: number;
     totalPostGroups: number;
     changelog: string | null;
 };
@@ -93,8 +102,15 @@ export class LaunchShowcaseWorkspaceService {
     ) {}
 
     async getWorkspaceSettings(organizationId: string): Promise<LaunchShowcaseWorkspaceSettingsDto> {
-        const entitlements = await this.launchShowcaseBillingService.getEntitlements(organizationId);
+        const [entitlements, chartAutoListIncluded, schedulerTrialBlocksLaunch] = await Promise.all([
+            this.launchShowcaseBillingService.getEntitlements(organizationId),
+            this.launchShowcaseBillingService.chartAutoListIncludedForOrganization(organizationId),
+            this.launchShowcaseBillingService.schedulerTrialBlocksLaunchForOrganization(organizationId),
+        ]);
         const row = await this.launchShowcaseRepository.ensureOrganizationEntitlements(organizationId);
+        const freeLaunchConsuming =
+            await this.launchShowcaseRepository.findFreeLaunchConsumingEntry(organizationId);
+        const freeLaunchAvailable = freeLaunchConsuming == null;
 
         const entries = await this.launchShowcaseRepository.listEntriesForOrganization(organizationId);
         let primaryEntry: LaunchShowcaseEntryRow | null = null;
@@ -109,8 +125,9 @@ export class LaunchShowcaseWorkspaceService {
                 null;
         }
 
-        let chartSlotsUsed = 0;
-        let chartSlotsCap = 0;
+        let weeklyNewListingsUsed = 0;
+        let weeklyNewListingsLimit: number | null = null;
+        let onChartPostGroups = 0;
         let websiteDofollow = false;
         let nextQualifyingNoteBy: string | null = null;
         let primaryListingSlug: string | null = null;
@@ -119,17 +136,23 @@ export class LaunchShowcaseWorkspaceService {
         if (primaryEntry) {
             primaryListingSlug = primaryEntry.slug;
             primaryLaunchSku = primaryEntry.launch_sku;
-            const entRow = await this.launchShowcaseRepository.getOrganizationEntitlements(organizationId);
-            chartSlotsCap = resolveConcurrentListingCap(
-                primaryEntry.launch_sku,
-                entRow?.extra_slot_expires_at ?? null
+            weeklyNewListingsLimit =
+                await this.launchShowcaseBillingService.resolveWeeklyNewPostGroupLimitForEntry({
+                    organizationId,
+                    entry: primaryEntry,
+                });
+            weeklyNewListingsUsed = await this.launchShowcaseRepository.countPostGroupsCreatedSince(
+                primaryEntry.id,
+                rollingWeekStartIso()
             );
-            chartSlotsUsed = await this.launchShowcaseRepository.countOnChartGroups(primaryEntry.id);
+            onChartPostGroups = await this.launchShowcaseRepository.countOnChartGroups(primaryEntry.id);
             websiteDofollow = primaryEntry.dofollow_override === "follow";
             nextQualifyingNoteBy = await this.nextQualifyingNoteDeadline(
                 organizationId,
                 primaryEntry
             );
+        } else {
+            weeklyNewListingsLimit = chartAutoListIncluded ? null : FREE_WEEKLY_NEW_POST_GROUP_LIMIT;
         }
 
         return {
@@ -139,10 +162,15 @@ export class LaunchShowcaseWorkspaceService {
             bundledLaunchGrantConsumed: entitlements.bundledLaunchGrantConsumed,
             primaryListingSlug,
             primaryLaunchSku,
-            chartSlotsUsed,
-            chartSlotsCap,
+            freeLaunchAvailable,
+            freeLaunchListingSlug: freeLaunchConsuming?.slug ?? null,
+            weeklyNewListingsUsed,
+            weeklyNewListingsLimit,
+            onChartPostGroups,
             websiteDofollow,
             nextQualifyingNoteBy,
+            chartAutoListIncluded,
+            schedulerTrialBlocksLaunch,
         };
     }
 
@@ -175,9 +203,16 @@ export class LaunchShowcaseWorkspaceService {
             throw new AppError("Listing not found", 404);
         }
         const profile = await this.launchShowcaseRepository.getProductProfileForEntry(entry.product_profile_id);
-        const entRow = await this.launchShowcaseRepository.getOrganizationEntitlements(organizationId);
-        const chartSlotsCap = resolveConcurrentListingCap(entry.launch_sku, entRow?.extra_slot_expires_at ?? null);
-        const chartSlotsUsed = await this.launchShowcaseRepository.countOnChartGroups(entry.id);
+        const weeklyNewListingsLimit =
+            await this.launchShowcaseBillingService.resolveWeeklyNewPostGroupLimitForEntry({
+                organizationId,
+                entry,
+            });
+        const weeklyNewListingsUsed = await this.launchShowcaseRepository.countPostGroupsCreatedSince(
+            entry.id,
+            rollingWeekStartIso()
+        );
+        const onChartPostGroups = await this.launchShowcaseRepository.countOnChartGroups(entry.id);
         const totalPostGroups = await this.launchShowcaseRepository.countPostGroupsForEntry(entry.id);
 
         return {
@@ -191,8 +226,9 @@ export class LaunchShowcaseWorkspaceService {
                 approvedAt: entry.approved_at,
                 websiteFollow: entry.dofollow_override === "follow",
             },
-            chartSlotsUsed,
-            chartSlotsCap,
+            weeklyNewListingsUsed,
+            weeklyNewListingsLimit,
+            onChartPostGroups,
             totalPostGroups,
             changelog: chartChangelogFromProfile(
                 (profile?.profile_data as Record<string, unknown> | null) ?? null

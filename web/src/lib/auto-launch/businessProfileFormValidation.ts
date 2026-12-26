@@ -35,7 +35,8 @@ const FIELD_LABELS: Record<string, string> = {
 	'profileData.included_assets': 'Included assets',
 	'profileData.chart_changelog': 'Changelog',
 	'profileData.pricing_page.summary': 'Pricing summary',
-	'profileData.pricing_page.source_url': 'Official pricing URL'
+	'profileData.pricing_page.source_url': 'Official pricing URL',
+	'profileData.pricing_page.plans': 'Pricing plans'
 };
 
 const PRICING_PLAN_FIELD_LABELS: Record<string, string> = {
@@ -125,6 +126,15 @@ function humanizeZodIssueMessage(issue: ZodIssue, fieldKey: string): string {
 		if (raw === 'String must contain at least 1 character(s)') {
 			return 'Required';
 		}
+		if (/^Expected .+, received null$/i.test(raw)) {
+			if (fieldKey === 'profileData.pricing_page.plans') {
+				return 'Optional — leave plans empty or add at least one plan with a name';
+			}
+			return 'Optional — leave this blank';
+		}
+		if (/^Expected .+, received undefined$/i.test(raw)) {
+			return 'Enter a valid value';
+		}
 		return raw;
 	}
 
@@ -135,6 +145,13 @@ function humanizeZodIssueMessage(issue: ZodIssue, fieldKey: string): string {
 		return 'Required';
 	}
 	if (issue.code === 'invalid_type') {
+		if (
+			fieldKey === 'profileData.pricing_page.plans' &&
+			issue.expected === 'array' &&
+			issue.received === 'null'
+		) {
+			return 'Optional — leave plans empty or add at least one plan with a name';
+		}
 		if (leafField === 'price_amount' || leafField.endsWith('_usd')) {
 			return 'Enter a valid amount (0 or greater)';
 		}

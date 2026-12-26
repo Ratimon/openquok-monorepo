@@ -13,7 +13,7 @@
 	} from '$lib/posts/utils/postStatusColors';
 
 	import { getRootPathAccount } from '$lib/area-protected';
-	import { firstBillingGatePresenter } from '$lib/billing';
+	import { protectedAppBillingPresenter } from '$lib/billing';
 	import { route, url } from '$lib/utils/path';
 
 	import { icons } from '$data/icons';
@@ -85,7 +85,7 @@
 
 	const accountBillingHref = $derived(url(`${route(getRootPathAccount())}/billing`));
 	const sharePostPreviewEnabled = $derived.by(() => {
-		const pricingVm = firstBillingGatePresenter.pricingVm;
+		const pricingVm = protectedAppBillingPresenter.pricingVm;
 		if (!pricingVm?.billingEnabled) return true;
 		return pricingVm.currentVm?.limits?.sharePostPreview ?? false;
 	});

@@ -42,7 +42,7 @@ export async function load({ params, url, fetch, parent }) {
 	const previewPageMeta = Object.freeze({
 		robots: 'noindex, nofollow',
 		title: 'Listing preview',
-		description: 'Private owner preview of a chart listing.'
+		description: 'Private owner preview of a product listing.'
 	}) satisfies MetaTagsProps;
 
 	if (ownerPreviewIntent) {

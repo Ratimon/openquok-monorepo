@@ -68,6 +68,22 @@ describe('createPublicPricingSEOSchema', () => {
 		expect(offers.at(-1)?.price).toBe('0');
 	});
 
+	it('tags launchpad one-time offers separately from subscriptions', () => {
+		const launchOffers = createPublicPaidPlanOffers({
+			pageUrl: 'https://www.openquok.com/pricing/launchpad',
+			cadence: 'ONE_TIME',
+			productLine: 'launchpad'
+		});
+
+		expect(launchOffers).toHaveLength(3);
+		expect(launchOffers[0]).toMatchObject({
+			category: 'launchpad',
+			priceCurrency: 'USD'
+		});
+		expect(String(launchOffers[1]?.itemOffered?.name)).toContain('Launchpad');
+		expect(launchOffers[1]?.price).toBe(19);
+	});
+
 	it('emits a WebPage node at #pricing for marketing landing sections', () => {
 		const node = createPublicPricingSectionSEOSchema({
 			pageUrl,

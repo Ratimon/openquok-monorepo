@@ -16,6 +16,9 @@
 		faqConfigVm?: Record<string, string>;
 		faqItems?: PublicFaqItem[];
 		sectionClass?: string;
+		/** Defaults to `faq` (home). Pricing passes per-product anchors. */
+		sectionId?: string;
+		headingId?: string;
 	};
 
 	let {
@@ -25,10 +28,12 @@
 		faqDescription: faqDescriptionProp,
 		faqConfigVm = {},
 		faqItems = [],
-		sectionClass = 'mt-24'
+		sectionClass = 'mt-24',
+		sectionId = 'faq',
+		headingId: headingIdProp
 	}: Props = $props();
 
-	const headingId = 'public-faq-heading';
+	const headingId = $derived(headingIdProp ?? `${sectionId}-heading`);
 	const faqDefaults = getPublicFaqConfigDefaults();
 	const resolvedFaqItems = $derived(
 		faqItems.length > 0 ? faqItems : [...PUBLIC_FAQ_ITEMS]
@@ -44,7 +49,7 @@
 </script>
 
 <section
-	id="faq"
+	id={sectionId}
 	class="{sectionClass} relative isolate"
 	aria-labelledby={headingId}
 >

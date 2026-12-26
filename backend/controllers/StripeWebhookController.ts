@@ -28,9 +28,14 @@ export class StripeWebhookController {
             await this.stripeService.handleWebhookEvent(event);
             res.status(200).json({ received: true });
         } catch (error) {
+            const cause =
+                error instanceof Error && "cause" in error && error.cause instanceof Error
+                    ? error.cause.message
+                    : undefined;
             logger.error({
                 msg: "[Stripe] Webhook processing failed",
                 error: error instanceof Error ? error.message : String(error),
+                ...(cause ? { cause } : {}),
             });
             next(error);
         }

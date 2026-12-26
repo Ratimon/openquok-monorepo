@@ -70,7 +70,7 @@
 	<h1 class="text-xl font-semibold text-base-content">
 		Platform admin</h1>
 	<p class="text-sm text-base-content/70 mt-1">
-		Manage feedback, roles, users, blog, and chart listings from the sidebar or the links below.
+		Manage feedback, roles, users, blog, and product listings from the sidebar or the links below.
 	</p>
 	<ul class="mt-4 list-disc list-inside space-y-1 text-sm">
 		<li><a href={feedbackManagerUrl} class="link link-primary">Feedback manager</a></li>

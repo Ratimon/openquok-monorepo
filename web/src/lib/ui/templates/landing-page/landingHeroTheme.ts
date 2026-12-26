@@ -251,6 +251,8 @@ const LANDING_HERO_TITLE_HIGHLIGHT_WORDS = [
 	'directories',
 	'directory',
 	'launch platforms',
+	'product launchpad',
+	'launch deals',
 	'launch plan',
 	'submission costs',
 	'not weeks',

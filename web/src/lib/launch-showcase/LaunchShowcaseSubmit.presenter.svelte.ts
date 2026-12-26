@@ -1,7 +1,16 @@
 import type { AutoLaunchProfileSavePayload } from '$lib/auto-launch/AutoLaunchProducts.presenter.svelte';
 import type { LaunchShowcaseRepository } from '$lib/launch-showcase/LaunchShowcase.repository';
 import type { LaunchShowcaseEntryStatus, LaunchShowcaseSku } from '$lib/launch-showcase/launch-showcase.types';
-import type { LaunchShowcaseWorkspaceEntryViewModel } from '$lib/launch-showcase/LaunchShowcaseOwner.presenter.svelte';
+import type {
+	LaunchShowcaseWorkspaceEntryViewModel,
+	LaunchShowcaseWorkspaceSettingsViewModel
+} from '$lib/launch-showcase/LaunchShowcaseOwner.presenter.svelte';
+import type { LaunchShowcaseCheckoutProduct } from '$lib/billing/constants/config';
+import {
+	checkoutProductForLaunchSku,
+	isPaidLaunchSku,
+	submitFlowNeedsLaunchCheckout
+} from '$lib/launch-showcase/utils/submit/submitLaunchListingSku';
 
 export type LaunchShowcaseSubmitGateViewModel = {
 	followSatisfied: boolean;
@@ -17,24 +26,35 @@ const EDITABLE_LISTING_STATUSES: readonly LaunchShowcaseEntryStatus[] = [
 	'rejected',
 	'queued'
 ];
-import { messageFromApiError } from '$lib/core/HttpGateway';
+import {
+	apiErrorCodeFromUnknown,
+	messageFromApiError,
+	userFacingApiErrorMessage
+} from '$lib/core/HttpGateway';
 import { toast } from '$lib/ui/sonner';
 
 export type SaveLaunchListingResult =
 	| {
 			ok: true;
 			entry: LaunchShowcaseWorkspaceEntryViewModel;
-			mode: 'draft' | 'queued';
+			mode: 'draft' | 'queued' | 'checkout';
+			/** Present when mode is checkout — Stripe hosted checkout for the selected paid tier. */
+			checkoutProduct?: LaunchShowcaseCheckoutProduct;
 			/** Draft was saved but first-time queue requirements were not met. */
 			submitBlockedByGate?: boolean;
 	  }
-	| { ok: false; message: string; entry?: LaunchShowcaseWorkspaceEntryViewModel | null };
+	| {
+			ok: false;
+			message: string;
+			errorCode?: string;
+			entry?: LaunchShowcaseWorkspaceEntryViewModel | null;
+	  };
 
 export class LaunchShowcaseSubmitPresenter {
 	loading = $state(false);
 	submitting = $state(false);
 	listingSlug = $state('');
-	launchSku = $state<LaunchShowcaseSku>('free');
+	launchSku = $state<LaunchShowcaseSku>('standard');
 	postUrlsText = $state('');
 	integrationIds = $state<string[]>([]);
 	submitGate = $state<LaunchShowcaseSubmitGateViewModel | null>(null);
@@ -48,13 +68,13 @@ export class LaunchShowcaseSubmitPresenter {
 
 	applyWorkspaceEntry(entry: LaunchShowcaseWorkspaceEntryViewModel): void {
 		this.listingSlug = entry.slug;
-		this.launchSku = entry.launchSku;
+		this.launchSku = entry.targetLaunchSku ?? 'standard';
 		this.lastSavedEntry = entry;
 	}
 
 	resetListingDraftFields(): void {
 		this.listingSlug = '';
-		this.launchSku = 'free';
+		this.launchSku = 'standard';
 		this.postUrlsText = '';
 		this.integrationIds = [];
 		this.lastSavedEntry = null;
@@ -79,6 +99,7 @@ export class LaunchShowcaseSubmitPresenter {
 
 	async saveDraftAndQueue(params: {
 		organizationId: string;
+		workspaceSettings?: LaunchShowcaseWorkspaceSettingsViewModel | null;
 		onSaveProfile: (
 			payload: AutoLaunchProfileSavePayload,
 			uploadMediaForProfile?: (profileId: string) => Promise<
@@ -102,6 +123,8 @@ export class LaunchShowcaseSubmitPresenter {
 
 		this.submitting = true;
 		try {
+			const desiredLaunchSku = this.launchSku;
+
 			const productProfileId = await params.onSaveProfile(
 				params.profilePayload,
 				params.uploadMediaForProfile
@@ -116,7 +139,7 @@ export class LaunchShowcaseSubmitPresenter {
 					organizationId: params.organizationId,
 					productProfileId,
 					slug,
-					launchSku: this.launchSku,
+					targetLaunchSku: desiredLaunchSku,
 					integrationIds: this.integrationIds,
 					postUrls: this.postUrlsText
 						.split('\n')
@@ -130,7 +153,8 @@ export class LaunchShowcaseSubmitPresenter {
 			} catch (error) {
 				return {
 					ok: false,
-					message: messageFromApiError(error, 'Could not save your launch listing.')
+					message: userFacingApiErrorMessage(error, 'Could not save your launch listing.'),
+					errorCode: apiErrorCodeFromUnknown(error)
 				};
 			}
 
@@ -139,6 +163,20 @@ export class LaunchShowcaseSubmitPresenter {
 
 			if (!params.queueAfterSave) {
 				return { ok: true, entry, mode: 'draft' };
+			}
+
+			if (
+				submitFlowNeedsLaunchCheckout(desiredLaunchSku, entry, params.workspaceSettings ?? null)
+			) {
+				if (!isPaidLaunchSku(desiredLaunchSku)) {
+					return { ok: false, message: 'Choose a launch plan before submitting.' };
+				}
+				return {
+					ok: true,
+					entry,
+					mode: 'checkout',
+					checkoutProduct: checkoutProductForLaunchSku(desiredLaunchSku)
+				};
 			}
 
 			if (!this.submitGate?.canQueue) {
@@ -154,7 +192,7 @@ export class LaunchShowcaseSubmitPresenter {
 				const queued = await this.launchShowcaseRepository.queueWorkspaceEntry(
 					params.organizationId,
 					entry.id,
-					this.launchSku
+					desiredLaunchSku
 				);
 				if (!queued) {
 					return {
@@ -168,7 +206,11 @@ export class LaunchShowcaseSubmitPresenter {
 			} catch (error) {
 				return {
 					ok: false,
-					message: messageFromApiError(error, 'Could not add your listing to the review queue.'),
+					message: userFacingApiErrorMessage(
+						error,
+						'Could not add your listing to the review queue.'
+					),
+					errorCode: apiErrorCodeFromUnknown(error),
 					entry
 				};
 			}

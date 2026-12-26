@@ -1,8 +1,8 @@
 import {
-    DEFAULT_MEDIA_STORAGE_QUOTA_BYTES,
     type PaidSubscriptionTier,
     planLimitsForTier,
     pricing,
+    resolveWorkspaceMediaStorageQuotaBytes,
     type SubscriptionPeriod,
     type SubscriptionTier,
 } from "openquok-common";
@@ -172,8 +172,8 @@ export class SubscriptionService {
     ): Promise<WorkspaceDriveUsage> {
         const subscription = await this.getEffectiveSubscription(organizationId, authUserId);
         const tier = this.resolveTier(subscription);
-        const total =
-            planLimitsForTier(tier).media_storage_bytes_per_workspace || DEFAULT_MEDIA_STORAGE_QUOTA_BYTES;
+        const limits = planLimitsForTier(tier);
+        const total = resolveWorkspaceMediaStorageQuotaBytes(limits, this.billingEnabled());
         const items = await this.mediaRepository.listAllMedia(organizationId);
         const used = items.reduce((sum, row) => sum + (row.size ?? 0), 0);
         return {

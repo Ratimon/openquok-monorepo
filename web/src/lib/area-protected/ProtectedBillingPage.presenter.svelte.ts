@@ -8,8 +8,9 @@ import type {
 	BillingPricingViewModel,
 	GetBillingPresenter
 } from '$lib/billing/GetBilling.presenter.svelte';
-import type { FirstBillingGatePresenter } from '$lib/billing/FirstBillingGate.presenter.svelte';
+import type { ProtectedAppBillingPresenter } from '$lib/billing/ProtectedAppBilling.presenter.svelte';
 import type { PaidSubscriptionTier, SubscriptionPeriod, SubscriptionTier } from 'openquok-common';
+import type { LaunchShowcaseOwnerPresenter } from '$lib/launch-showcase/LaunchShowcaseOwner.presenter.svelte';
 import type { WorkspaceSettingsPresenter } from '$lib/settings/WorkspaceSettings.presenter.svelte';
 
 import { teamMemberDowngradeWarning } from '$lib/billing/utils/planChangeWarnings';
@@ -27,9 +28,12 @@ export type HostedCheckoutReturnResult =
 	| 'unauthorized'
 	| 'pending_confirmation';
 
+export type LaunchCheckoutReturnResult = 'success' | 'unauthorized' | 'pending_confirmation';
+
 /**
- * Page presenter for account billing: loads pricing via {@link GetBillingPresenter},
- * delegates checkout and portal to {@link BillingPresenter}, and wires product analytics on subscribe.
+ * Page presenter for `/account/billing` only: loads pricing for that hub, delegates checkout and
+ * portal to {@link BillingPresenter}, and handles Stripe return URLs. For workspace-wide billing
+ * context (tier cache, scheduler lock), see {@link ProtectedAppBillingPresenter}.
  */
 export class ProtectedBillingPagePresenter {
 	loading = $state(true);
@@ -39,12 +43,14 @@ export class ProtectedBillingPagePresenter {
 
 	private loadInFlight: Promise<void> | null = null;
 	private subscriptionUpdatedNotified = false;
+	private launchCheckoutReturnHandledFor: string | null = null;
 
 	constructor(
 		private readonly getBillingPresenter: GetBillingPresenter,
 		private readonly workspaceSettingsPresenter: WorkspaceSettingsPresenter,
 		readonly billingPresenter: BillingPresenter,
-		private readonly firstBillingGatePresenter: FirstBillingGatePresenter
+		private readonly protectedAppBillingPresenter: ProtectedAppBillingPresenter,
+		private readonly launchShowcaseOwnerPresenter: LaunchShowcaseOwnerPresenter
 	) {
 		this.billingPresenter.bindReloadPricing(() => this.load({ force: true }));
 	}
@@ -71,10 +77,10 @@ export class ProtectedBillingPagePresenter {
 			const canReuseGateVm =
 				!force &&
 				Boolean(orgId) &&
-				this.firstBillingGatePresenter.hasPricingVmForOrganization(orgId);
+				this.protectedAppBillingPresenter.hasPricingVmForOrganization(orgId);
 
 			const pricingVm: BillingPricingViewModel = canReuseGateVm
-				? this.firstBillingGatePresenter.pricingVm!
+				? this.protectedAppBillingPresenter.pricingVm!
 				: await this.getBillingPresenter.loadBillingPricingVmStateless(orgId || undefined);
 
 			this.plansVm = pricingVm.plansVm;
@@ -82,7 +88,7 @@ export class ProtectedBillingPagePresenter {
 			this.billingEnabled = pricingVm.billingEnabled;
 
 			if (!canReuseGateVm) {
-				this.firstBillingGatePresenter.applyPricingVm(pricingVm, orgId || undefined);
+				this.protectedAppBillingPresenter.applyPricingVm(pricingVm, orgId || undefined);
 			}
 		} finally {
 			this.loading = false;
@@ -137,7 +143,7 @@ export class ProtectedBillingPagePresenter {
 
 	/**
 	 * Plan checkout and changes (POST /billing/subscribe): hosted redirect for new subscribers,
-	 * in-place Stripe update when a subscription already exists. Embedded checkout lives on FirstBilling only.
+	 * in-place Stripe update when a subscription already exists. Embedded checkout lives on `/account/billing` (social tab).
 	 */
 	async subscribeWithTracking(
 		tier: PaidSubscriptionTier,
@@ -198,6 +204,49 @@ export class ProtectedBillingPagePresenter {
 		}
 
 		toast.error('We could not confirm your subscription yet. Refresh the page in a moment.');
+		return 'pending_confirmation';
+	}
+
+	async refreshLaunchEntitlements(): Promise<void> {
+		const organizationId = this.organizationId;
+		if (!organizationId) return;
+		await Promise.all([
+			this.launchShowcaseOwnerPresenter.loadWorkspaceSettings(organizationId),
+			this.launchShowcaseOwnerPresenter.loadEntries(organizationId)
+		]);
+	}
+
+	/**
+	 * After Stripe hosted checkout redirect to `/account/billing?tab=launch|credits&checkout=`.
+	 * Idempotent per checkout id for this page session.
+	 */
+	async completeLaunchCheckoutReturn(checkoutId: string): Promise<LaunchCheckoutReturnResult> {
+		const id = checkoutId.trim();
+		if (!id || this.launchCheckoutReturnHandledFor === id) {
+			return 'pending_confirmation';
+		}
+		this.launchCheckoutReturnHandledFor = id;
+
+		await this.workspaceSettingsPresenter.load({ includeTeam: false });
+		await this.alignWorkspaceForCheckoutReturn(id);
+		await this.load();
+
+		if (!this.workspaceSettingsPresenter.canManageSentInvitesInCurrentWorkspace) {
+			toast.error('Only the workspace owner can complete checkout for this workspace.');
+			return 'unauthorized';
+		}
+
+		const confirmed = await this.pollCheckout(id);
+		await this.refreshLaunchEntitlements();
+
+		if (confirmed) {
+			toast.success(
+				'Payment confirmed. Your listing has the paid launch tier — submit it for review when ready.'
+			);
+			return 'success';
+		}
+
+		toast.error('We could not confirm your purchase yet. Refresh the page in a moment.');
 		return 'pending_confirmation';
 	}
 

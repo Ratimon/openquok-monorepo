@@ -4,7 +4,7 @@
 		PublicPricingCompareSectionViewModel,
 		PublicPricingPlanCardViewModel
 	} from '$lib/billing/GetPublicPricing.presenter.svelte';
-	import type { PaidSubscriptionTier, SubscriptionPeriod } from 'openquok-common';
+	import type { SubscriptionPeriod } from 'openquok-common';
 
 	import { icons } from '$data/icons';
 	import { publicPricingCompareSectionFragmentId } from '$lib/billing/constants/publicPricingCompareSections';
@@ -16,7 +16,8 @@
 
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
 	import PublicPricingCompareRowIconStack from '$lib/ui/components/pricing/PublicPricingCompareRowIconStack.svelte';
-	import BillingPeriodToggle from '$lib/ui/components/billing/BillingPeriodToggle.svelte';
+	import PublicPricingCadenceToggle from '$lib/ui/components/pricing/PublicPricingCadenceToggle.svelte';
+	import type { PublicPricingCadence } from '$lib/billing/constants/publicPricingCadence';
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import FeaturesSectionHeader from '$lib/ui/templates/feature-grid/FeaturesSectionHeader.svelte';
 	import * as Table from '$lib/ui/table';
@@ -25,28 +26,52 @@
 	type Props = {
 		plans: PublicPricingPlanCardViewModel[];
 		compareSections: PublicPricingCompareSectionViewModel[];
-		featuredTier: PaidSubscriptionTier;
+		pricingKind: 'subscription' | 'launch';
+		cadence: PublicPricingCadence;
 		period: SubscriptionPeriod;
 		onPeriodChange: (period: SubscriptionPeriod) => void;
+		onCadenceChange: (cadence: PublicPricingCadence) => void;
+		lockLaunchCadence?: boolean;
+		disableOneTimeDeals?: boolean;
 		ctaHref: string;
+		showCadenceToggle?: boolean;
+		sectionTitle?: string;
+		compareSectionId?: string;
+		class?: string;
 	};
 
-	let { plans, compareSections, featuredTier, period, onPeriodChange, ctaHref }: Props = $props();
+	let {
+		plans,
+		compareSections,
+		pricingKind,
+		cadence,
+		period,
+		onPeriodChange,
+		onCadenceChange,
+		lockLaunchCadence = false,
+		disableOneTimeDeals = false,
+		ctaHref,
+		showCadenceToggle = true,
+		sectionTitle = 'Compare plans and find the best fit',
+		compareSectionId = 'pricing-compare',
+		class: className = ''
+	}: Props = $props();
 
-	const headingId = 'pricing-compare-heading';
+	const headingId = $derived(`${compareSectionId}-heading`);
 	const planColumnCount = $derived(plans.length + 1);
-
-	function isFeaturedColumn(tier: PaidSubscriptionTier): boolean {
-		return tier === featuredTier;
-	}
+	const isLaunchPricing = $derived(pricingKind === 'launch');
 </script>
 
-<section id="pricing-compare" class="mt-24 scroll-mt-24" aria-labelledby={headingId}>
+<section
+	id={compareSectionId}
+	class={cn('mt-24 scroll-mt-24', className)}
+	aria-labelledby={headingId}
+>
 	<FeaturesSectionHeader
 		heroTheme={landingHeroTheme}
 		{headingId}
 		subtitle="Compare"
-		title="Compare plans and find the best fit"
+		title={sectionTitle}
 		description="Line up limits and features side by side, then pick the tier that matches how you and your team work."
 	/>
 
@@ -56,13 +81,22 @@
 				<Table.Row class="border-0 hover:bg-transparent">
 					<Table.Head class="w-[18rem] min-w-[18rem] align-bottom border-0 bg-transparent p-3">
 						<div class="text-lg font-bold">Plans</div>
-						<p class="mt-1 text-sm font-normal text-base-content/60">Save with yearly billing</p>
-						<div class="mt-4 w-max">
-							<BillingPeriodToggle {period} {onPeriodChange} />
-						</div>
+						<p class="mt-1 text-sm font-normal text-base-content/60">
+							{isLaunchPricing ? 'One-time launch SKUs' : 'Save with yearly billing'}
+						</p>
+						{#if showCadenceToggle}
+							<div class="mt-4 w-max">
+								<PublicPricingCadenceToggle
+									{cadence}
+									onCadenceChange={onCadenceChange}
+									lockOneTime={lockLaunchCadence}
+									{disableOneTimeDeals}
+								/>
+							</div>
+						{/if}
 					</Table.Head>
-					{#each plans as plan (plan.tier)}
-						{@const featured = isFeaturedColumn(plan.tier)}
+					{#each plans as plan (plan.planKey)}
+						{@const featured = plan.isFeatured}
 						<Table.Head
 							class={cn(
 								'min-w-[10rem] rounded-2xl border-0 p-4 align-top',
@@ -189,9 +223,9 @@
 				</div>
 			</div>
 		</Table.Cell>
-		{#each plans as plan (plan.tier)}
-			{@const featured = isFeaturedColumn(plan.tier)}
-			{@const cell = row.cells[plan.tier]}
+		{#each plans as plan (plan.planKey)}
+			{@const featured = plan.isFeatured}
+			{@const cell = row.cells[plan.planKey] ?? { kind: 'excluded' as const }}
 			<Table.Cell
 				class={cn(
 					'rounded-xl border-0 p-4 text-center align-middle',

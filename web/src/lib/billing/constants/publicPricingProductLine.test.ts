@@ -14,12 +14,13 @@ import {
 	mergeLandingTabFeaturesForAllProductLines,
 	publicPricingCardFeatureLabels
 } from '$lib/billing/constants/publicPricingProductLines';
+import { allowsPublicPricingOneTimeCadence } from '$lib/billing/constants/publicPricingCadence';
 import { planLimitsForTier } from 'openquok-common';
 
 describe('publicPricingProductLine catalog', () => {
 	it('tags every compare row with a product line', () => {
 		for (const row of PUBLIC_PRICING_COMPARE_ROWS) {
-			expect(['social', 'directory', 'shared']).toContain(row.line);
+			expect(['social', 'directory', 'shared', 'launchpad']).toContain(row.line);
 		}
 	});
 
@@ -67,7 +68,7 @@ describe('publicPricingProductLine catalog', () => {
 	});
 
 	it('mergeLandingTabFeaturesForAllProductLines unions social and directory tab bullets', () => {
-		const social = ['1 agent workspace', '500 posts per month', 'Calendar views'];
+		const social = ['1 agent workspace', '500 scheduling per month', 'Calendar views'];
 		const directory = ['1 agent workspace', '3 competitor domains', 'Domain rating analytics'];
 		const merged = mergeLandingTabFeaturesForAllProductLines(
 			social,
@@ -195,10 +196,13 @@ describe('GetPublicPricingPresenter product-line filters', () => {
 		expect(socialPlan!.features.some((f) => /calendar views/i.test(f))).toBe(true);
 		expect(socialPlan!.features.some((f) => /^browser extension$/i.test(f.trim()))).toBe(true);
 		expect(socialPlan!.features.some((f) => /directory analytics/i.test(f))).toBe(false);
-		expect(socialPlan!.features.some((f) => /posts per month/i.test(f))).toBe(true);
+		expect(socialPlan!.features.some((f) => /scheduling per month/i.test(f))).toBe(true);
+		expect(socialPlan!.features.some((f) => /post lists per week on launchpad/i.test(f))).toBe(
+			true
+		);
 
 		expect(directoryPlan!.features.some((f) => /domain rating analytics/i.test(f))).toBe(true);
-		expect(directoryPlan!.features.some((f) => /posts per month/i.test(f))).toBe(false);
+		expect(directoryPlan!.features.some((f) => /scheduling per month/i.test(f))).toBe(false);
 		expect(directoryPlan!.features.some((f) => /calendar views/i.test(f))).toBe(false);
 		expect(directoryPlan!.features.some((f) => /competitor domains/i.test(f))).toBe(true);
 		expect(directoryPlan!.features.some((f) => /ai writer/i.test(f))).toBe(false);
@@ -248,7 +252,7 @@ describe('GetPublicPricingPresenter product-line filters', () => {
 		);
 
 		expect(merged.some((line) => /domain rating analytics/i.test(line))).toBe(true);
-		expect(merged.some((line) => /posts per month/i.test(line))).toBe(true);
+		expect(merged.some((line) => /scheduling per month/i.test(line))).toBe(true);
 		expect(merged.some((line) => /business profiles/i.test(line))).toBe(true);
 	});
 
@@ -256,6 +260,71 @@ describe('GetPublicPricingPresenter product-line filters', () => {
 		const allSolo = presenter.buildPageVm('MONTHLY', 'all').plans.find((p) => p.tier === 'SOLO');
 		expect(allSolo).toBeDefined();
 		expect(allSolo!.features.some((line) => /competitor domains/i.test(line))).toBe(true);
+	});
+});
+
+describe('launchpad product line', () => {
+	const presenter = new GetPublicPricingPresenter();
+
+	it('buildPageVm launchpad monthly returns subscription tiers with bundled launch bullets', () => {
+		const vm = presenter.buildPageVm('MONTHLY', 'launchpad');
+		expect(vm.pricingKind).toBe('subscription');
+		expect(vm.plans).toHaveLength(4);
+		const solo = vm.plans.find((p) => p.tier === 'SOLO');
+		const ultimate = vm.plans.find((p) => p.tier === 'ULTIMATE');
+		expect(solo?.features.some((f) => /Standard Launch included/i.test(f))).toBe(true);
+		expect(ultimate?.features.some((f) => /Premium Launch included/i.test(f))).toBe(true);
+		expect(solo?.features.some((f) => /scheduling per month/i.test(f))).toBe(true);
+		expect(solo?.features.some((f) => /post lists per week on launchpad/i.test(f))).toBe(true);
+		expect(solo?.features.some((f) => /calendar scheduling/i.test(f))).toBe(false);
+		expect(ultimate?.features.some((f) => /Unlimited scheduling per month/i.test(f))).toBe(true);
+		expect(solo?.features.some((f) => /cloud storage/i.test(f))).toBe(false);
+		expect(solo?.features.some((f) => /AI Writer/i.test(f))).toBe(false);
+	});
+
+	it('buildPageVm one-time returns three launch SKUs with expected prices', () => {
+		const vm = presenter.buildPageVm('ONE_TIME', 'launchpad');
+		expect(vm.pricingKind).toBe('launch');
+		expect(vm.plans).toHaveLength(3);
+		expect(vm.plans.map((p) => p.sku)).toEqual(['free', 'standard', 'premium']);
+		expect(vm.plans.find((p) => p.sku === 'free')?.displayPrice).toBe(0);
+		expect(vm.plans.find((p) => p.sku === 'standard')?.displayPrice).toBe(19);
+		expect(vm.plans.find((p) => p.sku === 'premium')?.displayPrice).toBe(59);
+		expect(vm.plans.every((p) => p.periodLabel === 'one-time')).toBe(true);
+		expect(vm.compareRows.length).toBeGreaterThan(0);
+	});
+
+	it('launchpad filter includes launchpad compare rows and shared rows', () => {
+		const launchRows = filterCompareRowsByProductLine(PUBLIC_PRICING_COMPARE_ROWS, 'launchpad');
+		const launchIds = launchRows.map((row) => row.id);
+		expect(launchIds).toContain('subscription_bundled_launch');
+		expect(launchIds).toContain('workspaces');
+		expect(launchIds).toContain('posts_per_month');
+		expect(launchIds).toContain('calendar_views');
+	});
+
+	it('buildPageVm ALL cadence returns subscription pricing for period', () => {
+		const vm = presenter.buildPageVm('ALL', 'all', 'YEARLY');
+		expect(vm.pricingKind).toBe('subscription');
+		expect(vm.plans[0]?.periodLabel).toBe('/ year');
+	});
+
+	it('buildLaunchSectionVm returns one-time SKUs and credit packs', () => {
+		const vm = presenter.buildLaunchSectionVm();
+		expect(vm.pricingKind).toBe('launch');
+		expect(vm.plans).toHaveLength(3);
+		expect(vm.creditPlans).toHaveLength(2);
+		expect(vm.creditPlans?.[0]?.displayPrice).toBe(1);
+		expect(vm.creditPlans?.[1]?.displayPrice).toBe(100);
+	});
+});
+
+describe('allowsPublicPricingOneTimeCadence', () => {
+	it('enables one-time tab only on hub and Launchpad product lines', () => {
+		expect(allowsPublicPricingOneTimeCadence('all')).toBe(true);
+		expect(allowsPublicPricingOneTimeCadence('launchpad')).toBe(true);
+		expect(allowsPublicPricingOneTimeCadence('social')).toBe(false);
+		expect(allowsPublicPricingOneTimeCadence('directory')).toBe(false);
 	});
 });
 

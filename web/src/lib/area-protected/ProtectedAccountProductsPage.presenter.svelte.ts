@@ -3,7 +3,7 @@ import type { LaunchShowcaseWorkspaceEntryViewModel } from '$lib/launch-showcase
 import type { WorkspaceSettingsPresenter } from '$lib/settings/WorkspaceSettings.presenter.svelte';
 
 /**
- * Account → Products (chart listings index).
+ * Account → Products (product listings index).
  * Reuses {@link LaunchShowcaseOwnerPresenter} so rows stay in sync with listing detail routes.
  */
 export class ProtectedAccountProductsPagePresenter {

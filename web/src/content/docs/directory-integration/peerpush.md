@@ -88,5 +88,5 @@ Return to OpenQuok. Mark the launch complete and paste the live <strong>listing 
 <LinkCard title="Uneed integration" description="Join the line and paid launch on Uneed" href="/docs/directory-integration/uneed" />
 <LinkCard title="Open Launch integration" description="Premium launch and free queue on open-launch.com" href="/docs/directory-integration/open-launch" />
 <LinkCard title="Directory integration overview" description="Social vs directory channels" href="/docs/directory-integration" />
-<LinkCard title="Business profiles" description="Products tab and channel grouping" href="/docs/channels/channel-groups" />
+<LinkCard title="Business profiles" description="Auto-submit tab and channel grouping" href="/docs/channels/channel-groups" />
 </CardGrid>

@@ -22,13 +22,13 @@ const chromeWebStoreLinkLabel = PUBLIC_BROWSER_EXTENSION_CHROME_STORE_DOCS_LINK_
 
 > One business profile, extension autofill, you click submit on the directory site.
 
-A **directory launch** is how you list a product on directory websites. OpenQuok stores your pitch in a **product profile** on <a href="/account/products">My Dashboard</a> → <strong>Products</strong> tab.
+A **directory launch** is how you list a product on directory websites. OpenQuok stores your pitch in a **product profile** on <a href="/account?tab=auto-submit">My Dashboard</a> → <strong>Auto-submit</strong> tab.
 
 ![Launch Directory Features in web ui and extension](/docs/_assets/directory-submission/products-dashboard-browser.webp)
 
 <p><strong>Add a destination.</strong> Click <strong>Add Channel</strong> on <a href="/account">My Dashboard</a> → <strong>Channels</strong> tab — directory tiles sit beside social networks. OpenQuok does not sign you in on the directory site. See <a href="/docs/channels/connect#directory-launch-in-add-channel">Connect a channel</a>.</p>
 
-<p><strong>Select where to launch.</strong> On <a href="/account/products">My Dashboard</a> → <strong>Products</strong> tab, each wired site shows on the product card with <strong>readiness</strong>. Click <strong>Launch to directory</strong>, pick the site, and choose a <strong>variant</strong> when the catalog offers more than one path (for example PeerPush Standard launch or Uneed Join the line).</p>
+<p><strong>Select where to launch.</strong> On <a href="/account?tab=auto-submit">My Dashboard</a> → <strong>Auto-submit</strong> tab, each wired site shows on the product card with <strong>readiness</strong>. Click <strong>Launch to directory</strong>, pick the site, and choose a <strong>variant</strong> when the catalog offers more than one path (for example PeerPush Standard launch or Uneed Join the line).</p>
 
 <p><strong>Autofill in Chrome.</strong> OpenQuok opens the directory URL and sends a handoff to the <a href="/docs/installation/chrome-extension">browser extension</a>. Install from the  <DocsExternalLink href={chromeWebStoreHref}>{chromeWebStoreLinkLabel}</DocsExternalLink>  when you use Chrome. Use the side panel <strong>Directory</strong> tab or <strong>Fill</strong> on the page.</p>
 
@@ -51,7 +51,7 @@ A **directory launch** is how you list a product on directory websites. OpenQuok
 
 | Area | What you do |
 | --- | --- |
-| <a href="/account/products">My Dashboard</a> → <strong>Products</strong> tab | Create or edit a product profile, see directory cards, readiness, and submitted counts |
+| <a href="/account?tab=auto-submit">My Dashboard</a> → <strong>Auto-submit</strong> tab | Create or edit a product profile, see directory cards, readiness, and submitted counts |
 | <strong>Launch to directory</strong> on the product card | Pick a site and variant, then hand off to the extension |
 | <a href="/account">My Dashboard</a> → <strong>Channels</strong> tab — <strong>Add Channel</strong> | Directory launch tiles beside social networks — no OAuth. See <a href="/docs/channels/connect#directory-launch-in-add-channel">Connect a channel</a> |
 
@@ -70,7 +70,7 @@ Link social accounts to the same business profile when you want one client or br
 
 ### Create a product profile
 
-<p>On <a href="/account/products">My Dashboard</a> → <strong>Products</strong> tab, add a product profile for your product. Fill name, tagline, description, website, logo, and any directory-specific fields the composer shows.</p>
+<p>On <a href="/account?tab=auto-submit">My Dashboard</a> → <strong>Auto-submit</strong> tab, add a product profile for your product. Fill name, tagline, description, website, logo, and any directory-specific fields the composer shows.</p>
 
 <Callout type="note">
 <p>For CLI and MCP, programmatic clients set <Badge text="logoUrl" variant="param" /> and screenshot URLs in <Badge text="profileData.gallery_urls" variant="param" /> (up to three) on the profile API — not via the composer upload bucket. See <a href="/docs/cli-usages/directory-launch#logo-and-screenshots">Directory launch CLI — logo and screenshots</a>.</p>
@@ -98,7 +98,7 @@ Each destination shows **readiness** on the product card. Fix missing fields in 
 
 ### Mark complete and save the listing URL
 
-<p>Back in OpenQuok, on <a href="/account/products">My Dashboard</a> → <strong>Products</strong> tab, mark the launch complete and paste the public listing URL when you have it. See <a href="/docs/directory-submission/track-submissions">Track submissions</a>.</p>
+<p>Back in OpenQuok, on <a href="/account?tab=auto-submit">My Dashboard</a> → <strong>Auto-submit</strong> tab, mark the launch complete and paste the public listing URL when you have it. See <a href="/docs/directory-submission/track-submissions">Track submissions</a>.</p>
 
 </Steps>
 
@@ -110,7 +110,7 @@ Compare directory sites on three surfaces:
 | --- | --- |
 | <a href="/channels#public-directory-channels-hub-heading">Channels — Directory launch platforms</a> | Supported destinations with setup copy — links to <a href="/docs/directory-integration">Directory integration</a> |
 | <a href="/build-backlinks">Build Backlinks</a> | Public research catalog — cost, dofollow, editorial notes, and bookmarks |
-| <a href="/account/products">My Dashboard</a> → <strong>Products</strong> tab | Executable launches — profile, readiness, extension, submission status |
+| <a href="/account?tab=auto-submit">My Dashboard</a> → <strong>Auto-submit</strong> tab | Executable launches — profile, readiness, extension, submission status |
 
 <p>See <a href="/docs/directory-submission/build-backlinks">Build Backlinks</a> for the public catalog. Manage bookmarks on <a href="/account/saved?tab=backlinks">Account → Saved</a> → <strong>Backlinks</strong> tab — <a href="/docs/saved/backlinks">Backlinks management</a>.</p>
 

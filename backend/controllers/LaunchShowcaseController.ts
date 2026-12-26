@@ -359,6 +359,33 @@ export class LaunchShowcaseController {
         }
     };
 
+    deleteWorkspaceEntry = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const params = launchShowcaseEntryIdParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid entry id" });
+                return;
+            }
+            const orgParsed = organizationIdQuerySchema.safeParse(req.query);
+            if (!orgParsed.success) {
+                return next(new UserValidationError("organizationId is required"));
+            }
+            await this.integrationConnectionService.assertOrganizationMember(
+                authReq.user.id,
+                orgParsed.data.organizationId
+            );
+            await this.launchShowcaseEntriesService.deleteWorkspaceEntry(
+                orgParsed.data.organizationId,
+                params.data.entryId
+            );
+            res.status(200).json({ success: true });
+        } catch (error) {
+            next(error);
+        }
+    };
+
     getSubmitGate = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         try {
             const authReq = req as AuthenticatedRequest;
@@ -406,12 +433,14 @@ export class LaunchShowcaseController {
                 authReq.user.id,
                 orgParsed.data.organizationId
             );
+            const targetLaunchSku =
+                parsed.data.targetLaunchSku ?? parsed.data.launchSku ?? "standard";
             const entry = await this.launchShowcaseEntriesService.upsertWorkspaceEntry({
                 organizationId: orgParsed.data.organizationId,
                 userId: authReq.user.id,
                 productProfileId: parsed.data.productProfileId,
                 slug: parsed.data.slug,
-                launchSku: parsed.data.launchSku,
+                targetLaunchSku,
                 integrationIds: parsed.data.integrationIds,
                 postUrls: parsed.data.postUrls,
             });

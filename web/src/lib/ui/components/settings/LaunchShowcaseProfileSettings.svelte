@@ -70,7 +70,7 @@
 
 <div class="flex flex-col gap-3 p-4 sm:p-6">
 	<div>
-		<h3 class="text-sm font-semibold text-base-content">Social chart (workspace)</h3>
+		<h3 class="text-sm font-semibold text-base-content">Launchpad (workspace)</h3>
 		<p class="mt-1 text-xs text-base-content/60">
 			Applies to the workspace selected in the header. Creator slug is your personal username below.
 		</p>
@@ -85,7 +85,7 @@
 					— <a href={creatorHref} class="link link-primary" target="_blank" rel="noopener">View creator page</a>
 				{/if}
 			{:else}
-				Set a username above to publish playbooks and chart creator tabs.
+				Set a username above to publish playbooks and public creator tabs.
 			{/if}
 		</p>
 	</div>
@@ -93,7 +93,7 @@
 	<div class="rounded-lg border border-base-300 bg-base-100 px-4 py-3 text-sm">
 		<label class="font-medium text-base-content" for="default-import-profile">Default import profile</label>
 		<p class="mt-1 text-xs text-base-content/60">
-			Used when you import native posts into the chart from connected accounts.
+			Used when you import native social posts from connected accounts into Launchpad.
 		</p>
 		<select
 			id="default-import-profile"
@@ -123,7 +123,7 @@
 	<div class="rounded-lg border border-dashed border-base-300 bg-base-200/40 px-4 py-3 text-sm text-base-content/80">
 		<p class="font-medium text-base-content">Entitlements (read-only)</p>
 		{#if !workspaceId}
-			<p class="mt-2">Select a workspace to see chart entitlements.</p>
+			<p class="mt-2">Select a workspace to see Launchpad entitlements.</p>
 		{:else if !settings}
 			<p class="mt-2">Loading…</p>
 		{:else}
@@ -140,8 +140,18 @@
 				</li>
 				{#if settings.primaryListingSlug}
 					<li>
-						<span class="text-base-content/60">Chart slots ({settings.primaryListingSlug}):</span>
-						{settings.chartSlotsUsed} / {settings.chartSlotsCap}
+						<span class="text-base-content/60">Posts listed this week ({settings.primaryListingSlug}):</span>
+						{#if settings.weeklyNewListingsLimit == null && settings.chartAutoListIncluded}
+							Unlimited ({settings.weeklyNewListingsUsed} added)
+						{:else if settings.weeklyNewListingsLimit != null}
+							{settings.weeklyNewListingsUsed} / {settings.weeklyNewListingsLimit}
+						{:else}
+							{settings.weeklyNewListingsUsed} added
+						{/if}
+					</li>
+					<li>
+						<span class="text-base-content/60">On leaderboard:</span>
+						{settings.onChartPostGroups}
 					</li>
 					<li>
 						<span class="text-base-content/60">Website dofollow:</span>
@@ -152,7 +162,7 @@
 						{formatDeadline(settings.nextQualifyingNoteBy)}
 					</li>
 				{:else}
-					<li>No chart listing in this workspace yet.</li>
+					<li>No Product listed in this workspace yet.</li>
 				{/if}
 			</ul>
 		{/if}

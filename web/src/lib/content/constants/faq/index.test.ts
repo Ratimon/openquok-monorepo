@@ -8,7 +8,6 @@ import {
 	getPublicAgentsHubFaqItems,
 	getPublicApiPlatformFaqItems,
 	getPublicChannelsHubFaqItems,
-	getPublicPricingFaqItems,
 	getPublicSocialAutopilotFaqItems,
 	PUBLIC_AGENT_HOST_FAQ_ITEM_IDS,
 	PUBLIC_AGENTS_HUB_FAQ_ITEM_IDS,
@@ -18,10 +17,10 @@ import {
 	PUBLIC_COMPARE_DETAIL_DIRECTORY_FAQ_ITEM_IDS,
 	PUBLIC_COMPARE_DETAIL_SOCIAL_FAQ_ITEM_IDS,
 	PUBLIC_FAQ_ITEMS,
-	PUBLIC_PRICING_FAQ_ITEM_IDS,
 	PUBLIC_TOOLS_HUB_FAQ_ITEM_IDS,
 	resolvePublicFaqItemsByIds
 } from '$lib/content/constants/faq';
+import { getPublicPricingFaqItems } from '$lib/content/constants/faq/pricing/pricingFaq';
 import { createPublicFaqSEOSchema } from '$lib/content/utils/createPublicFaqSEOSchema';
 import { resolvePublicFaqItemsVm } from '$lib/content/utils/parsePublicFaqConfig';
 import { assertNoNofollowOnFirstPartyFaqLinks } from '$lib/content/utils/publicFaqFunnel.test-utils';
@@ -119,31 +118,41 @@ describe('public landing hub FAQ getters', () => {
 });
 
 describe('getPublicPricingFaqItems', () => {
-	it('uses git-default copy from PUBLIC_FAQ_ITEMS with doc links', () => {
-		const items = getPublicPricingFaqItems();
-		const tryFree = PUBLIC_FAQ_ITEMS.find((item) => item.id === 'try-free');
+	it('scopes hub FAQ to abbreviated multi-section copy', () => {
+		const hubItems = getPublicPricingFaqItems('all');
+		const monolith = getPublicPricingFaqItems('social-scheduler');
 
-		expect(items.length).toBe(PUBLIC_PRICING_FAQ_ITEM_IDS.length);
-		expect(items[0]?.title).toBe(tryFree?.title);
-		expect(items[0]?.description).toBe(tryFree?.description);
-		expect(items[0]?.description).toContain('href="/docs/');
+		expect(hubItems.length).toBeLessThan(monolith.length);
+		expect(hubItems.some((item) => item.title.includes('Launchpad'))).toBe(true);
+		expect(hubItems.some((item) => item.title.includes('cost to list'))).toBe(true);
+	});
+
+	it('uses git-default billing copy on social-scheduler pricing', () => {
+		const tryFree = PUBLIC_FAQ_ITEMS.find((item) => item.id === 'try-free');
+		const items = getPublicPricingFaqItems('social-scheduler');
+		const tryFreeOnPage = items.find((item) => item.id === 'try-free');
+
+		expect(tryFreeOnPage?.title).toBe(tryFree?.title);
+		expect(tryFreeOnPage?.description).toBe(tryFree?.description);
+		expect(tryFreeOnPage?.description).toContain('href="/docs/');
 	});
 
 	it('keeps first-party FAQ links followable', () => {
-		assertNoNofollowOnFirstPartyFaqLinks(getPublicPricingFaqItems());
+		assertNoNofollowOnFirstPartyFaqLinks(getPublicPricingFaqItems('social-scheduler'));
 	});
 
-	it('omits general how-to and MCP-only landing questions', () => {
-		const titles = getPublicPricingFaqItems().map((item) => item.title);
+	it('omits general how-to and MCP-only landing questions on social pricing', () => {
+		const titles = getPublicPricingFaqItems('social-scheduler').map((item) => item.title);
 
 		expect(titles).not.toContain('Why switch from Buffer or Hootsuite?');
 		expect(titles).not.toContain('How do I schedule social media posts with OpenQuok?');
 		expect(titles).not.toContain('What is MCP and how does OpenQuok use it?');
 	});
 
-	it('links team collaboration walkthrough on pricing FAQ', () => {
+	it('links team collaboration walkthrough on social-scheduler pricing FAQ', () => {
 		const teamMembers =
-			getPublicPricingFaqItems().find((item) => item.id === 'team-members')?.description ?? '';
+			getPublicPricingFaqItems('social-scheduler').find((item) => item.id === 'team-members')
+				?.description ?? '';
 
 		expect(teamMembers).toContain(publicFaqHref.blogTeamCollaboration);
 		expect(teamMembers).toContain(publicFaqHref.docsApprovals);

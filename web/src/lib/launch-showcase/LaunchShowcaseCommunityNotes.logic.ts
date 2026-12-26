@@ -67,11 +67,27 @@ export function launchShowcaseViewerCanRateNote(
 	note: LaunchShowcaseNoteViewModel,
 	ctx: LaunchShowcaseCommunityNoteRateContext
 ): boolean {
-	if (ctx.viewerOwnsListing || ctx.viewerWorkspaceOwnsListing) return false;
-	if (!ctx.viewerUserId) return false;
-	if (note.authorUserId === ctx.viewerUserId) return false;
-	if (note.viewerRating) return false;
-	return true;
+	return launchShowcaseViewerRateBlockReason(note, ctx) === null;
+}
+
+/** User-facing reason rating actions are hidden (null when the viewer may rate). */
+export function launchShowcaseViewerRateBlockReason(
+	note: LaunchShowcaseNoteViewModel,
+	ctx: LaunchShowcaseCommunityNoteRateContext
+): string | null {
+	if (!ctx.viewerUserId) {
+		return 'Sign in to rate community notes.';
+	}
+	if (note.viewerRating) {
+		return 'You already rated this note.';
+	}
+	if (note.authorUserId === ctx.viewerUserId) {
+		return 'You cannot rate your own note.';
+	}
+	if (ctx.viewerOwnsListing || ctx.viewerWorkspaceOwnsListing) {
+		return 'You cannot rate notes on your own organization’s chart posts — pick another launch or switch workspace.';
+	}
+	return null;
 }
 
 export function sortNotesForRatingPriority(

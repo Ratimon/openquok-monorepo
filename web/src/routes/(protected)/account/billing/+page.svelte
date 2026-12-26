@@ -1,24 +1,44 @@
 <script lang="ts">
+	import type { LaunchShowcaseCheckoutProduct } from '$lib/billing/constants/config';
+	import type { AccountBillingTab } from '$lib/billing/constants/accountBillingTabs';
 	import type { PaidSubscriptionTier, SubscriptionPeriod } from 'openquok-common';
 
+	import { browser } from '$app/environment';
+	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 
 	import { icons } from '$data/icons';
 	import { getRootPathAccount, protectedBillingPagePresenter } from '$lib/area-protected';
+	import {
+		ACCOUNT_BILLING_TAB_CREDITS,
+		ACCOUNT_BILLING_TAB_LAUNCH,
+		ACCOUNT_BILLING_TAB_SOCIAL,
+		accountBillingBasePathSegment,
+		accountBillingCanonicalPathSegment,
+		accountBillingRequestNeedsCanonicalRedirect,
+		accountBillingTabPathSegment,
+		protectedAppBillingPresenter,
+		parseAccountBillingTab
+	} from '$lib/billing';
+	import { launchShowcaseOwnerPresenter } from '$lib/launch-showcase/index';
 	import { workspaceSettingsPresenter } from '$lib/settings';
-	import { route } from '$lib/utils/path';
+	import { route, url } from '$lib/utils/path';
 	import { formatSubscriptionCancelDate } from '$lib/ui/helpers/formatters';
 
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import {
+		AccountBillingProductTabs,
 		BillingCancelFeedbackDialog,
 		BillingCancelRetentionDialog,
+		BillingCreditsCheckoutSection,
 		BillingFaq,
+		BillingLaunchCheckoutSection,
 		BillingPaymentDetailsSection,
 		BillingPeriodToggle,
 		BillingPlansSection,
+		BillingSchedulerSubscribeSection,
 		BillingWorkspaceSelect,
 		FinishTrial
 	} from '$lib/ui/components/billing';
@@ -48,6 +68,12 @@
 	);
 	const finishTrialQuery = $derived(page.url.searchParams.get('finishTrial'));
 	const paymentMethodUpdatedQuery = $derived(page.url.searchParams.get('paymentMethod'));
+	const activeTab = $derived(parseAccountBillingTab(page.url.searchParams));
+	const checkoutId = $derived(page.url.searchParams.get('checkout'));
+	const entryIdFromQuery = $derived(page.url.searchParams.get('entryId')?.trim() ?? '');
+
+	const launchSettings = $derived(launchShowcaseOwnerPresenter.workspaceSettings);
+	const launchEntries = $derived(launchShowcaseOwnerPresenter.entries);
 
 	let period = $state<'MONTHLY' | 'YEARLY'>('MONTHLY');
 	let paymentDetailsExpanded = $state(true);
@@ -77,15 +103,76 @@
 	const hasSubscriptionRecord = $derived(Boolean(subscription?.id));
 	const checkoutEnabled = $derived(pagePresenter.billingEnabled);
 	const billingActionsEnabled = $derived(checkoutEnabled && canManageBilling);
+	const onSocialBillingTab = $derived(activeTab === ACCOUNT_BILLING_TAB_SOCIAL);
+	const showSchedulerSubscribeSection = $derived(
+		checkoutEnabled && userOnFreeTier && onSocialBillingTab
+	);
+	const showSubscriptionPlansSection = $derived(
+		onSocialBillingTab && hasActiveSubscription
+	);
+	const showSubscriptionAccountSections = $derived(onSocialBillingTab);
 	const showPaymentDetailsSection = $derived(
-		billingActionsEnabled && hasActiveSubscription
+		showSubscriptionAccountSections && billingActionsEnabled && hasActiveSubscription
+	);
+	const shouldLoadLaunchCatalog = $derived(
+		activeTab === ACCOUNT_BILLING_TAB_LAUNCH ||
+			activeTab === ACCOUNT_BILLING_TAB_CREDITS ||
+			Boolean(checkoutId)
 	);
 	const canCancelSubscription = $derived(
 		billingActionsEnabled && hasActiveSubscription && !cancelAt
 	);
+	const launchCheckoutReturnInFlight = $derived(
+		Boolean(checkoutId) &&
+			protectedAppBillingPresenter.checkoutReturnInFlightFor === checkoutId
+	);
+
+	function billingHrefWithoutCheckout(): string {
+		const entryId = entryIdFromQuery || undefined;
+		return url(
+			route(
+				accountBillingTabPathSegment(activeTab, {
+					query: entryId ? { entryId } : undefined
+				})
+			)
+		);
+	}
 
 	function handleSwitchWorkspace(workspaceId: string): void {
 		void workspaceSettingsPresenter.switchWorkspace(workspaceId);
+	}
+
+	function onBillingTabChange(tab: AccountBillingTab): void {
+		const preserveCheckout =
+			checkoutId &&
+			(tab === ACCOUNT_BILLING_TAB_LAUNCH || tab === ACCOUNT_BILLING_TAB_CREDITS)
+				? checkoutId
+				: undefined;
+		const preserveEntryId = tab === ACCOUNT_BILLING_TAB_LAUNCH ? entryIdFromQuery : undefined;
+		const path = url(
+			route(
+				accountBillingTabPathSegment(tab, {
+					query: {
+						checkout: preserveCheckout ?? undefined,
+						entryId: preserveEntryId || undefined
+					}
+				})
+			)
+		);
+		void goto(path, { replaceState: true, keepFocus: true, noScroll: true });
+	}
+
+	async function startLaunchCheckout(
+		product: LaunchShowcaseCheckoutProduct,
+		entryId: string
+	): Promise<void> {
+		if (!billingActionsEnabled || checkoutBusy) return;
+		await pagePresenter.billingPresenter.checkoutLaunchShowcase({ product, entryId: entryId.trim() });
+	}
+
+	async function startCreditsCheckout(product: LaunchShowcaseCheckoutProduct): Promise<void> {
+		if (!billingActionsEnabled || checkoutBusy) return;
+		await pagePresenter.billingPresenter.checkoutLaunchShowcase({ product });
 	}
 
 	const cancelConfirmDescription = $derived.by(() => {
@@ -228,6 +315,51 @@
 		}
 	});
 
+	$effect(() => {
+		if (!browser) return;
+		if (page.url.pathname !== route(accountBillingBasePathSegment())) return;
+		const params = page.url.searchParams;
+		if (!accountBillingRequestNeedsCanonicalRedirect(params)) return;
+		const canonical = url(route(accountBillingCanonicalPathSegment(params)));
+		if (page.url.href === canonical) return;
+		void goto(canonical, { replaceState: true, keepFocus: true, noScroll: true });
+	});
+
+	$effect(() => {
+		const orgId = organizationId;
+		if (!orgId || !shouldLoadLaunchCatalog) return;
+		void pagePresenter.refreshLaunchEntitlements();
+	});
+
+	const shouldCompleteLaunchCheckoutReturn = $derived(
+		Boolean(checkoutId) &&
+			(activeTab === ACCOUNT_BILLING_TAB_LAUNCH || activeTab === ACCOUNT_BILLING_TAB_CREDITS)
+	);
+
+	$effect(() => {
+		if (!browser || !checkoutId || !shouldCompleteLaunchCheckoutReturn) return;
+		if (!protectedAppBillingPresenter.tryBeginCheckoutReturn(checkoutId)) return;
+
+		void (async () => {
+			try {
+				const result = await pagePresenter.completeLaunchCheckoutReturn(checkoutId);
+				if (
+					result === 'success' ||
+					result === 'pending_confirmation' ||
+					result === 'unauthorized'
+				) {
+					protectedAppBillingPresenter.markCheckoutResolved(checkoutId);
+				}
+			} finally {
+				protectedAppBillingPresenter.endCheckoutReturn();
+				const withoutCheckout = billingHrefWithoutCheckout();
+				if (browser && page.url.href !== withoutCheckout) {
+					void goto(withoutCheckout, { replaceState: true, keepFocus: true, noScroll: true });
+				}
+			}
+		})();
+	});
+
 </script>
 
 <div class="flex flex-1 flex-col gap-4 p-5">
@@ -313,37 +445,103 @@
 				</div>
 			{/if}
 
-			<div class="flex flex-col gap-4">
-				<div class="flex justify-end max-lg:justify-stretch">
-					<BillingPeriodToggle
-						{period}
-						onPeriodChange={(next: SubscriptionPeriod) => {
-							period = next;
-						}}
+			<div
+				class="space-y-6 rounded-xl border border-primary/25 bg-primary/5 p-4 shadow-sm sm:p-6"
+			>
+				{#snippet billingProductTabs()}
+					<AccountBillingProductTabs
+						value={activeTab}
+						onChange={onBillingTabChange}
+						alignStart
 					/>
-				</div>
+				{/snippet}
 
-				<BillingPlansSection
-					plansVm={pagePresenter.plansVm}
-					bind:period
-					{currentTier}
-					{subscriptionPeriod}
-					{cancelAt}
-					{hasActiveSubscription}
-					{hasSubscriptionRecord}
-					checkoutEnabled={billingActionsEnabled}
-					{checkoutBusy}
-					{allowTrial}
-					{userOnFreeTier}
-					previewProrate={(tier, billingPeriod) =>
-						pagePresenter.previewProration(tier, billingPeriod)}
-					onSubscribe={requestSubscribe}
-					onReactivate={() => void pagePresenter.reactivateSubscription()}
-					onCancelSubscription={startCancelSubscription}
-				/>
+				{#key activeTab}
+					{#if activeTab === ACCOUNT_BILLING_TAB_SOCIAL}
+						{#if showSchedulerSubscribeSection}
+							<BillingSchedulerSubscribeSection
+								checkoutEnabled={billingActionsEnabled}
+								beforePlanGrid={billingProductTabs}
+							/>
+						{:else if showSubscriptionPlansSection}
+							<div class="flex flex-col gap-4">
+								<AccountBillingProductTabs
+									value={activeTab}
+									onChange={onBillingTabChange}
+									alignStart
+								/>
+								<div class="flex justify-end max-lg:justify-stretch">
+									<BillingPeriodToggle
+										{period}
+										onPeriodChange={(next: SubscriptionPeriod) => {
+											period = next;
+										}}
+									/>
+								</div>
+
+								<BillingPlansSection
+									plansVm={pagePresenter.plansVm}
+									bind:period
+									{currentTier}
+									{subscriptionPeriod}
+									{cancelAt}
+									{hasActiveSubscription}
+									{hasSubscriptionRecord}
+									checkoutEnabled={billingActionsEnabled}
+									{checkoutBusy}
+									{allowTrial}
+									{userOnFreeTier}
+									previewProrate={(tier, billingPeriod) =>
+										pagePresenter.previewProration(tier, billingPeriod)}
+									onSubscribe={requestSubscribe}
+									onReactivate={() => void pagePresenter.reactivateSubscription()}
+									onCancelSubscription={startCancelSubscription}
+								/>
+							</div>
+						{:else if userOnFreeTier && checkoutEnabled}
+							<p class="text-center text-sm text-base-content/70">
+								Choose a subscription plan above to unlock the scheduler, calendar, plugs,
+								analytics, and directory auto-submit.
+							</p>
+						{/if}
+					{:else if activeTab === ACCOUNT_BILLING_TAB_LAUNCH}
+						<BillingLaunchCheckoutSection
+							settings={launchSettings}
+							entries={launchEntries}
+							initialEntryId={entryIdFromQuery}
+							billingEnabled={checkoutEnabled}
+							canManageBilling={billingActionsEnabled}
+							{checkoutBusy}
+							beforePlanGrid={billingProductTabs}
+							onCheckout={(product, entryId) => void startLaunchCheckout(product, entryId)}
+						/>
+					{:else if activeTab === ACCOUNT_BILLING_TAB_CREDITS}
+						<BillingCreditsCheckoutSection
+							settings={launchSettings}
+							billingEnabled={checkoutEnabled}
+							canManageBilling={billingActionsEnabled}
+							{checkoutBusy}
+							beforePlanGrid={billingProductTabs}
+							onCheckout={(product) => void startCreditsCheckout(product)}
+						/>
+					{/if}
+				{/key}
+
+				{#if launchCheckoutReturnInFlight && (activeTab === ACCOUNT_BILLING_TAB_LAUNCH || activeTab === ACCOUNT_BILLING_TAB_CREDITS)}
+					<div class="flex items-center justify-center gap-2 text-sm text-base-content/70">
+						<AbstractIcon
+							name={icons.Loader.name}
+							class="size-4 animate-spin"
+							width="16"
+							height="16"
+							aria-hidden="true"
+						/>
+						Confirming your purchase…
+					</div>
+				{/if}
 			</div>
 
-			{#if requiresPaymentUpdate && billingActionsEnabled}
+			{#if requiresPaymentUpdate && billingActionsEnabled && showSubscriptionAccountSections}
 				<HomeAccountNoticeBanner
 					iconName={icons.CircleAlert.name}
 					tone="accent"
@@ -381,28 +579,30 @@
 				</div>
 			{/if}
 
-			{#if canCancelSubscription}
-				<div class="flex flex-wrap justify-center gap-2.5">
-					<Button
-						variant="red"
-						size="default"
-						disabled={checkoutBusy}
-						onclick={startCancelSubscription}
-					>
-						Cancel subscription
-					</Button>
-				</div>
-			{/if}
+			{#if showSubscriptionAccountSections}
+				{#if canCancelSubscription}
+					<div class="flex flex-wrap justify-center gap-2.5">
+						<Button
+							variant="red"
+							size="default"
+							disabled={checkoutBusy}
+							onclick={startCancelSubscription}
+						>
+							Cancel subscription
+						</Button>
+					</div>
+				{/if}
 
-			{#if cancelAt}
-				<p class="text-center text-sm text-base-content/70">
-					Your subscription will be canceled at {formatSubscriptionCancelDate(cancelAt)}.
-					<br />
-					You will not be charged again after that date.
-				</p>
-			{/if}
+				{#if cancelAt}
+					<p class="text-center text-sm text-base-content/70">
+						Your subscription will be canceled at {formatSubscriptionCancelDate(cancelAt)}.
+						<br />
+						You will not be charged again after that date.
+					</p>
+				{/if}
 
-			<BillingFaq {allowTrial} />
+				<BillingFaq {allowTrial} />
+			{/if}
 		{/if}
 	</div>
 

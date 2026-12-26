@@ -78,7 +78,10 @@ export const PUBLIC_PRICING_CARD_FEATURE_DEFINITIONS: readonly PublicPricingCard
 	{ label: 'Domain rating analytics', line: 'directory' },
 	{ label: 'Profile variants per directory', line: 'directory' },
 	{ label: 'Community features', line: 'shared' },
-	{ label: 'Dark / light mode', line: 'shared' }
+	{ label: 'Dark / light mode', line: 'shared' },
+	{ label: 'Leaderboard listing', line: 'launchpad' },
+	{ label: 'Hosted /products/{slug} page', line: 'launchpad' },
+	{ label: 'Curated viral idea', line: 'launchpad' }
 ];
 
 const cardFeatureLabels = (definitions: readonly PublicPricingCardFeatureDefinition[]) =>
@@ -149,7 +152,10 @@ export type PublicPricingCompareRowId =
 	| 'community'
 	| 'help_articles'
 	| 'email_support'
-	| 'discord_chat';
+	| 'discord_chat'
+	| 'subscription_bundled_launch'
+	| 'launchpad_posts_listed_per_week'
+	| 'launchpad_community_note_insights';
 
 export type PublicPricingCompareRowDefinition = {
 	id: PublicPricingCompareRowId;
@@ -176,8 +182,16 @@ export const PUBLIC_PRICING_COMPARE_ROWS: readonly PublicPricingCompareRowDefini
 	{
 		id: 'posts_per_month',
 		line: 'social',
-		label: 'Posts per month',
-		tooltip: 'Maximum scheduled and published posts per month across your account.'
+		label: 'Scheduling per month',
+		tooltip:
+			'Social scheduler publishes and calendar posts — separate from Launchpad post lists on the leaderboard.'
+	},
+	{
+		id: 'launchpad_posts_listed_per_week',
+		line: 'launchpad',
+		label: 'Post lists per week',
+		tooltip:
+			'New post lists on the Launchpad leaderboard each week. Unlimited on paid subscriptions (not during the scheduler trial).'
 	},
 	{
 		id: 'team_members',
@@ -412,6 +426,20 @@ export const PUBLIC_PRICING_COMPARE_ROWS: readonly PublicPricingCompareRowDefini
 			'Editorial domain rating metrics from the Build Backlinks catalog on My Products directory cards — compare directory opportunities before you launch.'
 	},
 	{
+		id: 'launchpad_community_note_insights',
+		line: 'launchpad',
+		label: 'Curated viral idea',
+		tooltip:
+			'Export the angle from community notes on your listing, then write your own version. Keep the hook and why it worked — rewrite every line in your voice. Do not copy viral posts word-for-word; near-duplicates can hurt reach on X and other networks.'
+	},
+	{
+		id: 'subscription_bundled_launch',
+		line: 'launchpad',
+		label: 'Included launch (subscription)',
+		tooltip:
+			'Solo and Team: one Standard Launch. Ultimate and Max: one Premium Launch. Granted on the first paid invoice (not during the 7-day scheduler trial). One grant per workspace lifetime.'
+	},
+	{
 		id: 'help_articles',
 		line: 'shared',
 		label: 'Help articles',
@@ -435,7 +463,7 @@ export const PUBLIC_PRICING_COMPARE_ROWS: readonly PublicPricingCompareRowDefini
 		id: 'community',
 		line: 'shared',
 		label: 'Community features',
-		tooltip: 'Blog comments, and related community surfaces.'
+		tooltip: 'Comments and follows on blog, chart, and /products pages.'
 	},
 	{
 		id: 'dark_light_mode',
@@ -446,7 +474,5 @@ export const PUBLIC_PRICING_COMPARE_ROWS: readonly PublicPricingCompareRowDefini
 ];
 
 export type { PublicFaqItem as PublicPricingFaqItem } from '$lib/content/constants/faq';
-export {
-	getPublicPricingFaqItems,
-	PUBLIC_PRICING_FAQ_ITEM_IDS
-} from '$lib/content/constants/faq';
+export { PUBLIC_PRICING_FAQ_ITEM_IDS } from '$lib/content/constants/faq';
+export { getPublicPricingFaqItems } from '$lib/content/constants/faq/pricing/pricingFaq';

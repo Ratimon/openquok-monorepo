@@ -1,7 +1,7 @@
 import type { PublicPricingProductLine } from '$lib/billing/constants/publicPricingProductLines';
 
 /** URL segment under `/pricing` (empty string = hub). */
-export type PublicPricingRouteId = 'all' | 'social-scheduler' | 'directory';
+export type PublicPricingRouteId = 'all' | 'social-scheduler' | 'directory' | 'launchpad';
 
 export type PublicPricingPageHeroCopy = {
 	lead: string;
@@ -15,7 +15,7 @@ export type PublicPricingPageSeoDefinition = {
 	routeId: PublicPricingRouteId;
 	productLine: PublicPricingProductLine;
 	/** Path segment after `/pricing` (omit for hub). */
-	pathSegment: '' | 'social-scheduler' | 'directory';
+	pathSegment: '' | 'social-scheduler' | 'directory' | 'launchpad';
 	metaTitle: string;
 	metaDescription: string;
 	keywords: readonly string[];
@@ -51,6 +51,16 @@ const DIRECTORY_HERO: PublicPricingPageHeroCopy = {
 		'Business profiles, extension autofill, submission tracking, domain rating analytics, and competitor domains — on the same plans as social scheduling.',
 	subnote:
 		'Every paid plan includes social scheduling on the same workspace — switch to Social Scheduler pricing for channel and post limits.'
+};
+
+const LAUNCHPAD_HERO: PublicPricingPageHeroCopy = {
+	lead: 'Launch on the',
+	highlight: 'leaderboard',
+	gradient: 'with one-time deals',
+	description:
+		'Free queue, Standard ($19), and Premium ($59) list your product on the leaderboard and /products page. Credits extend post lists after you hit the weekly cap.',
+	subnote:
+		'Social scheduler and calendar publish are a separate monthly subscription — switch to Social Scheduler pricing when you need scheduling.'
 };
 
 export const PUBLIC_PRICING_PAGE_SEO: Record<PublicPricingRouteId, PublicPricingPageSeoDefinition> = {
@@ -104,6 +114,23 @@ export const PUBLIC_PRICING_PAGE_SEO: Record<PublicPricingRouteId, PublicPricing
 		],
 		breadcrumbLabel: 'Directory launch pricing',
 		hero: DIRECTORY_HERO
+	},
+	launchpad: {
+		routeId: 'launchpad',
+		productLine: 'launchpad',
+		pathSegment: 'launchpad',
+		metaTitle: 'Launchpad Pricing',
+		metaDescription:
+			'OpenQuok Launchpad pricing: one free launch per workspace, Standard ($19) and Premium ($59) one-time listings, and credit packs ($1 / $100) for extra post lists.',
+		keywords: [
+			'product launch pricing',
+			'startup directory launch',
+			'leaderboard listing',
+			'one-time product launch',
+			'launch queue pricing'
+		],
+		breadcrumbLabel: 'Launchpad pricing',
+		hero: LAUNCHPAD_HERO
 	}
 };
 
@@ -118,6 +145,7 @@ export function publicPricingPathForRouteId(routeId: PublicPricingRouteId): stri
 export function publicPricingPathForProductLine(line: PublicPricingProductLine): string {
 	if (line === 'social') return publicPricingPathForRouteId('social-scheduler');
 	if (line === 'directory') return publicPricingPathForRouteId('directory');
+	if (line === 'launchpad') return publicPricingPathForRouteId('launchpad');
 	return publicPricingPathForRouteId('all');
 }
 
@@ -126,6 +154,7 @@ export function publicPricingRouteIdFromPathname(pathname: string): PublicPricin
 	if (normalized === PRICING_HUB_PATH) return 'all';
 	if (normalized === `${PRICING_HUB_PATH}/social-scheduler`) return 'social-scheduler';
 	if (normalized === `${PRICING_HUB_PATH}/directory`) return 'directory';
+	if (normalized === `${PRICING_HUB_PATH}/launchpad`) return 'launchpad';
 	return null;
 }
 

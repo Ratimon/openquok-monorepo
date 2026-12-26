@@ -7,21 +7,8 @@ import { app } from "../../app";
 import { config } from "../../config/GlobalConfig";
 import { SubscriptionError } from "../../errors/SubscriptionError";
 import { EmailService } from "../../services/EmailService";
-import {
-    integrationManager,
-    integrationService,
-    subscriptionGuard,
-    refreshIntegrationService,
-    subscriptionService,
-} from "../../services/index";
-import { storageR2Repository } from "../../repositories/index";
-import type { AuthTokenDetails, SocialProvider } from "../../integrations/social.integrations.interface";
-import { cacheServiceConnection } from "../../connections/index";
-import {
-    insertTestSocialIntegration,
-    seedSocialConnectOAuthState,
-    stubInMemorySocialConnectCache,
-} from "../helpers/integrationTestHelper";
+import { subscriptionGuard, subscriptionService } from "../../services/index";
+import { insertTestSocialIntegration } from "../helpers/integrationTestHelper";
 import { ACTIVE_ORGANIZATION_COOKIE } from "../../utils/session/sessionCookies";
 import { UserTestHelper } from "../helpers/userTestHelper";
 import {
@@ -30,17 +17,13 @@ import {
 } from "../helpers/integrationAuthTestHelper";
 import { activateWorkspace } from "../helpers/workspaceTestHelper";
 import { generateRandomVerificationToken } from "../utils/getVerificationTokenStub";
-import { DEFAULT_MEDIA_STORAGE_QUOTA_BYTES, planLimitsForTier, SubscriptionSection } from "openquok-common";
+import { planLimitsForTier, SubscriptionSection } from "openquok-common";
 
 const apiPrefix = (config.api as { prefix?: string })?.prefix ?? "/api/v1";
 const authPath = `${apiPrefix}/auth`;
 const usersPath = `${apiPrefix}/users`;
 const settingsPath = `${apiPrefix}/settings`;
 const postsPath = `${apiPrefix}/posts`;
-const mediaPath = `${apiPrefix}/media`;
-const integrationsPath = `${apiPrefix}/integrations`;
-const SOCIAL_CONNECT_PROVIDER = "threads";
-
 const inviteTokenSecret = (config.auth as { inviteTokenSecret?: string } | undefined)?.inviteTokenSecret?.trim();
 const itIfInviteSigning = inviteTokenSecret ? it : it.skip;
 
@@ -57,8 +40,10 @@ jest.mock("openquok-orchestrator", () => ({
 /**
  * FREE tier caps from the shared plan catalog (`planLimitsForTier("FREE")`):
  * - zero workspaces cap skips create-workspace enforcement (signup default org still allowed)
- * - no connected channels, scheduled posts, or catalog media bytes; one seat (owner) per workspace
- * - runtime media quota falls back to {@link DEFAULT_MEDIA_STORAGE_QUOTA_BYTES} when catalog bytes are 0
+ * - launch-friendly channel and media caps; no scheduled posts; one seat (owner) per workspace
+ *
+ * Channel and media enforcement: {@link ./Plan.free.channels.integration.test.ts},
+ * {@link ./Plan.free.media.integration.test.ts}.
  *
  * Policy checks run when Stripe billing is configured; this suite forces billing on via a spy
  * and leaves organizations without a paid `organization_subscriptions` row (resolved tier FREE).
@@ -178,85 +163,6 @@ describeIfSupabase("FREE plan subscription limits (integration)", () => {
         }
     );
 
-    it("blocks the first social channel when FREE channel_per_workspace cap is 0", async () => {
-        const freeLimits = planLimitsForTier("FREE");
-        const channelCap = freeLimits.channel_per_workspace;
-        expect(channelCap).toBe(0);
-
-        const payload = userHelper.setupTestUser1();
-        const { accessToken } = await signupVerifyAndSignIn(payload);
-        const orgId = await firstOrganizationId(accessToken);
-
-        const connectedChannels = await integrationService.listByOrganization(orgId);
-        expect(connectedChannels).toHaveLength(0);
-
-        await expect(
-            subscriptionGuard.assert(SubscriptionSection.CHANNEL_PER_WORKSPACE, {
-                scope: "workspaceWithReconnect",
-                organizationId: orgId,
-                reconnectInternalId: "free-first-channel",
-            })
-        ).rejects.toBeInstanceOf(SubscriptionError);
-
-        const mockAuthDetails = (internalId: string, name: string): AuthTokenDetails => ({
-            id: internalId,
-            accessToken: "mock-access-token",
-            refreshToken: "mock-refresh-token",
-            expiresIn: 3600,
-            name,
-            username: "mock-user",
-            additionalSettings: [],
-        });
-        const mockAuthenticate = jest.fn(
-            async (_params: { code: string; codeVerifier: string; refresh?: string }) =>
-                mockAuthDetails("free-first-channel", "Blocked channel")
-        );
-        const getSocialIntegrationSpy = jest
-            .spyOn(integrationManager, "getSocialIntegration")
-            .mockImplementation((identifier: string) => {
-                if (identifier !== SOCIAL_CONNECT_PROVIDER) return undefined;
-                return {
-                    identifier: SOCIAL_CONNECT_PROVIDER,
-                    name: "Threads",
-                    editor: "normal",
-                    isBetweenSteps: false,
-                    scopes: [],
-                    maxLength: () => 10_000,
-                    authenticate: mockAuthenticate,
-                } as unknown as SocialProvider;
-            });
-        const refreshWorkflowSpy = jest
-            .spyOn(refreshIntegrationService, "startRefreshWorkflow")
-            .mockResolvedValue(false);
-        const oauthCacheStub = stubInMemorySocialConnectCache();
-
-        try {
-            const blockedState = `free-cap-blocked-${uuidv4()}`;
-            await seedSocialConnectOAuthState(cacheServiceConnection, orgId, blockedState);
-
-            const blockedRes = await supertest(app)
-                .post(`${integrationsPath}/social-connect/${SOCIAL_CONNECT_PROVIDER}`)
-                .set("Authorization", `Bearer ${accessToken}`)
-                .send({
-                    state: blockedState,
-                    code: "mock-oauth-code",
-                    timezone: "0",
-                });
-
-            expect(blockedRes.status).toBe(402);
-            expect(blockedRes.body?.success).toBe(false);
-            expect(blockedRes.body?.error?.section).toBe("channel_per_workspace");
-            expect(mockAuthenticate).toHaveBeenCalledTimes(1);
-
-            const afterBlocked = await integrationService.listByOrganization(orgId);
-            expect(afterBlocked).toHaveLength(0);
-        } finally {
-            oauthCacheStub.restore();
-            getSocialIntegrationSpy.mockRestore();
-            refreshWorkflowSpy.mockRestore();
-        }
-    });
-
     it("blocks scheduling a post when FREE posts_per_month cap is 0", async () => {
         const freeLimits = planLimitsForTier("FREE");
         const postsCap = freeLimits.posts_per_month;
@@ -310,70 +216,5 @@ describeIfSupabase("FREE plan subscription limits (integration)", () => {
         expect(createRes.status).toBe(402);
         expect(createRes.body?.success).toBe(false);
         expect(createRes.body?.error?.section).toBe("posts_per_month");
-    });
-
-    it("blocks complete-multipart-upload when FREE workspace is at the effective media quota", async () => {
-        const freeLimits = planLimitsForTier("FREE");
-        expect(freeLimits.media_storage_bytes_per_workspace).toBe(0);
-
-        const effectiveStorageCap = DEFAULT_MEDIA_STORAGE_QUOTA_BYTES;
-        expect(effectiveStorageCap).toBeGreaterThan(0);
-
-        const payload = userHelper.setupTestUser1();
-        const { accessToken } = await signupVerifyAndSignIn(payload);
-        const orgId = await firstOrganizationId(accessToken);
-
-        const driveUsageSpy = jest.spyOn(subscriptionService, "getWorkspaceDriveUsage").mockResolvedValue({
-            used: effectiveStorageCap - 512,
-            total: effectiveStorageCap,
-            tier: "FREE",
-        });
-        const completeMultipartSpy = jest
-            .spyOn(storageR2Repository, "completeMultipartUpload")
-            .mockResolvedValue({ Location: "free-cap-test.png" });
-
-        try {
-            const uploadRes = await supertest(app)
-                .post(`${mediaPath}/complete-multipart-upload`)
-                .set("Authorization", `Bearer ${accessToken}`)
-                .send({
-                    organizationId: orgId,
-                    key: "free-cap-test.png",
-                    uploadId: "test-upload-id",
-                    parts: [{ ETag: '"etag"', PartNumber: 1 }],
-                    file: { name: "over-cap.png", size: 1024 },
-                    contentType: "image/png",
-                });
-
-            expect(uploadRes.status).toBe(402);
-            expect(uploadRes.body?.success).toBe(false);
-            expect(uploadRes.body?.error?.section).toBe("media_storage_bytes_per_workspace");
-            expect(completeMultipartSpy).not.toHaveBeenCalled();
-        } finally {
-            driveUsageSpy.mockRestore();
-            completeMultipartSpy.mockRestore();
-        }
-    });
-
-    it("rejects additional bytes via assertMediaStorageAvailable when FREE effective storage is full", async () => {
-        const effectiveStorageCap = DEFAULT_MEDIA_STORAGE_QUOTA_BYTES;
-
-        const payload = userHelper.setupTestUser1();
-        const { accessToken } = await signupVerifyAndSignIn(payload);
-        const orgId = await firstOrganizationId(accessToken);
-
-        const driveUsageSpy = jest.spyOn(subscriptionService, "getWorkspaceDriveUsage").mockResolvedValue({
-            used: effectiveStorageCap,
-            total: effectiveStorageCap,
-            tier: "FREE",
-        });
-
-        try {
-            await expect(subscriptionService.assertMediaStorageAvailable(orgId, 1)).rejects.toBeInstanceOf(
-                SubscriptionError
-            );
-        } finally {
-            driveUsageSpy.mockRestore();
-        }
     });
 });

@@ -13,12 +13,15 @@
 	import { ACCOUNT_MAIN_SIDEBAR_LINKS } from '$lib/config';
 	import {
 		getRootPathAccount,
-		getRootPathCalendar,
 		protectedHomePagePresenter,
 		protectedLayoutPagePresenter
 	} from '$lib/area-protected';
-	import { firstBillingGatePresenter, isSubscriptionSchedulerLocked } from '$lib/billing';
-	import { route } from '$lib/utils/path';
+	import { protectedAppBillingPresenter, isSubscriptionSchedulerLocked } from '$lib/billing';
+	import {
+		isSchedulerSidebarSegment,
+		schedulerBillingSubscribePathSegment
+	} from '$lib/billing/utils/subscriptionFeatureLocks';
+	import { route, url } from '$lib/utils/path';
 	import { scheduleDeferredWork } from '$lib/utils/scheduleDeferredWork';
 	import { SETTINGS_SIDEBAR_KEY } from '$lib/ui/templates/sidebar-secondary-context';
 	import {
@@ -58,19 +61,24 @@
 	const accountPath = route(rootPathAccount);
 
 	const schedulerLocked = $derived(
-		isSubscriptionSchedulerLocked(firstBillingGatePresenter.restrictFreeUser)
+		isSubscriptionSchedulerLocked(protectedAppBillingPresenter.subscriptionSchedulerLocked)
 	);
+	const schedulerBillingHref = url(route(schedulerBillingSubscribePathSegment()));
 
 	const mainLinks: SidebarLinkItem[] = $derived(
-		ACCOUNT_MAIN_SIDEBAR_LINKS.map((link) => ({
-			label: link.title,
-			href:
-				link.segment === ''
-					? accountPath
-					: route(`${rootPathAccount}/${link.segment}`),
-			iconName: link.iconName,
-			locked: schedulerLocked && link.segment === getRootPathCalendar()
-		}))
+		ACCOUNT_MAIN_SIDEBAR_LINKS.map((link) => {
+			const locked = schedulerLocked && isSchedulerSidebarSegment(link.segment);
+			return {
+				label: link.title,
+				href:
+					link.segment === ''
+						? accountPath
+						: route(`${rootPathAccount}/${link.segment}`),
+				iconName: link.iconName,
+				locked,
+				lockedHref: locked ? schedulerBillingHref : undefined
+			};
+		})
 	);
 
 	const SETTINGS_NAV: SettingsNavItem<AppSettingsSectionId>[] = [

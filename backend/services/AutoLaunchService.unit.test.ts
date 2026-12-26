@@ -9,6 +9,7 @@ import type {
 } from "../data/types/autoLaunchTypes";
 import type { IntegrationConnectionService } from "./IntegrationConnectionService";
 import type { SubscriptionGuardService } from "../guards/subscription/SubscriptionGuardService";
+import { SubscriptionSection } from "openquok-common";
 import { AutoLaunchService } from "./AutoLaunchService";
 import { signLaunchToken } from "../utils/auth/launchToken";
 import { computeListingFingerprintForSubmission } from "./autoLaunch/submissionListingSync";
@@ -189,6 +190,25 @@ describe("AutoLaunchService", () => {
                     },
                 },
             });
+        });
+
+        it("gates profile saves with community features (Launchpad Free), not directory launch", async () => {
+            const existing = profileRow();
+            const updated = profileRow({ name: "OpenQuok2" });
+            repo.findProfileById.mockResolvedValue(existing);
+            repo.updateProfile.mockResolvedValue(updated);
+
+            const service = createService();
+            await service.updateProfile(authUserId, profileId, { name: "OpenQuok2" });
+
+            expect(subscriptionGuard.assert).toHaveBeenCalledWith(
+                SubscriptionSection.COMMUNITY_FEATURES,
+                expect.objectContaining({ organizationId, authUserId })
+            );
+            expect(subscriptionGuard.assert).not.toHaveBeenCalledWith(
+                SubscriptionSection.DIRECTORY_LAUNCH_ENABLED,
+                expect.anything()
+            );
         });
     });
 

@@ -36,6 +36,7 @@
 		if (!orgId || !slug) return;
 		void ownerPresenter.loadEntries(orgId);
 		void ownerPresenter.loadOverview(orgId, slug);
+		void ownerPresenter.loadWorkspaceSettings(orgId);
 	});
 </script>
 
@@ -48,7 +49,7 @@
 />
 
 {#if !workspaceId}
-	<p class="text-sm text-base-content/70">Select a workspace to manage chart listings.</p>
+	<p class="text-sm text-base-content/70">Select a workspace to manage product listings.</p>
 {:else if !entryRow && !ownerPresenter.loading}
 	<p class="text-sm text-base-content/70">This listing was not found in the current workspace.</p>
 {:else}

@@ -37,6 +37,8 @@ CREATE TABLE IF NOT EXISTS public.launch_showcase_entries (
         CHECK (status IN ('draft', 'queued', 'approved', 'rejected', 'unpublished')),
     launch_sku TEXT NOT NULL DEFAULT 'free'
         CHECK (launch_sku IN ('free', 'standard', 'premium')),
+    target_launch_sku TEXT NOT NULL DEFAULT 'free'
+        CHECK (target_launch_sku IN ('free', 'standard', 'premium')),
     approved_at TIMESTAMPTZ,
     review_queued_at TIMESTAMPTZ,
     dofollow_override TEXT
@@ -55,6 +57,10 @@ CREATE TABLE IF NOT EXISTS public.launch_showcase_entries (
 
 COMMENT ON TABLE public.launch_showcase_entries IS
     'One public product page per business profile: slug, review status, launch SKU, and optional dofollow override.';
+COMMENT ON COLUMN public.launch_showcase_entries.launch_sku IS
+    'Paid tier entitled on this listing (set by checkout, bundled grant at queue, or free). Drives limits and billing.';
+COMMENT ON COLUMN public.launch_showcase_entries.target_launch_sku IS
+    'Launch plan the maker selected for this listing; may differ from launch_sku until checkout or grant applies.';
 COMMENT ON COLUMN public.launch_showcase_entries.submit_gate_waived IS
     'When true, admin waives the community-note submit gate for queue (seed listings only).';
 COMMENT ON COLUMN public.launch_showcase_entries.review_queued_at IS

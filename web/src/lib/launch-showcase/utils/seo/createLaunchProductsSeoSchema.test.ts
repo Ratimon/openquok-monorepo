@@ -178,7 +178,7 @@ describe('createLaunchProductsCollectionPageSchema', () => {
 			origin: 'https://www.openquok.com',
 			companyName: 'OpenQuok',
 			name: 'All products',
-			description: 'Every live chart listing.',
+			description: 'Every live product listing.',
 			mainEntityId: `${canonical}#products-list`
 		});
 

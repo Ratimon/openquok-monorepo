@@ -29,6 +29,14 @@ describe("UserMeDTO", () => {
             );
         });
 
+        it("exposes FREE launch channel cap when billing is enabled", () => {
+            const free = planLimitsForTier("FREE");
+            expect(resolveSessionChannelsPerWorkspace(true, "FREE", free, null)).toBe(
+                free.channel_per_workspace
+            );
+            expect(free.channel_per_workspace).toBe(3);
+        });
+
         it("prefers max of snapshot and plan cap", () => {
             const solo = planLimitsForTier("SOLO");
             expect(

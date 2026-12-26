@@ -26,6 +26,13 @@ import {
 	getRootPathPublicSocialAutopilotLanding,
 	PUBLIC_SOCIAL_AUTOPILOT_LANDING_LEGACY_PATH
 } from '$lib/area-public/constants/getRootPathPublicSocialAutopilotLanding';
+import {
+	LEGACY_ACCOUNT_LAUNCHES_PATH_SEGMENT,
+	accountBillingBasePathSegment,
+	accountBillingCanonicalPathSegment,
+	accountBillingRequestNeedsCanonicalRedirect,
+	accountLaunchesLegacyRedirectPathSegment
+} from '$lib/billing/constants/accountBillingTabs';
 import { appendVisitorClientIpHeaders, isSsrBackendApiRequest } from '$lib/server/ssr';
 import { MARKETING_DEFAULT_THEME, resolveRouteDefaultTheme } from '$lib/ui/daisyui/appThemes';
 import { route } from '$lib/utils/path';
@@ -166,6 +173,21 @@ export const handle: Handle = async ({ event, resolve }) => {
 			const suffix = event.url.pathname.slice(legacyDoc.length);
 			redirect(308, `${mcpGuidesRoot}/${canonicalSegment}${suffix}${event.url.search}`);
 		}
+	}
+
+	const legacyAccountLaunchesPath = route(LEGACY_ACCOUNT_LAUNCHES_PATH_SEGMENT);
+	if (event.url.pathname === legacyAccountLaunchesPath) {
+		const target = route(accountLaunchesLegacyRedirectPathSegment(event.url.searchParams));
+		redirect(308, `${target}${event.url.hash}`);
+	}
+
+	const accountBillingPath = route(accountBillingBasePathSegment());
+	if (
+		event.url.pathname === accountBillingPath &&
+		accountBillingRequestNeedsCanonicalRedirect(event.url.searchParams)
+	) {
+		const target = route(accountBillingCanonicalPathSegment(event.url.searchParams));
+		redirect(308, `${target}${event.url.hash}`);
 	}
 
 	const legacyListingManagerPrefix = route(

@@ -58,7 +58,7 @@
 					<p class="text-base-content/70">No product categories available yet.</p>
 				{:else}
 					<p class="mb-8 text-base-content/70">
-						Curated groups based on profile tags — open a category to see matching chart listings.
+						Curated groups based on profile tags — open a category to see matching product listings.
 					</p>
 					<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
 						{#each categories as category (category.slug)}

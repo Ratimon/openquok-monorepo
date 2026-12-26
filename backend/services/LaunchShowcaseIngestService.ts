@@ -54,7 +54,13 @@ import { config } from "../config/GlobalConfig";
 import { logger } from "../utils/Logger";
 import { parseSocialPostUrl, providerIdentifierToShowcasePlatform } from "../utils/launchShowcase/parseSocialPostUrl";
 import type { LaunchShowcaseBillingService } from "./LaunchShowcaseBillingService";
+import type { NotificationService } from "./NotificationService";
 import { showcaseMetricsFromAnalytics } from "../utils/launchShowcase/showcaseMetrics";
+import {
+    buildLaunchShowcaseAttachFailedNotification,
+    isLaunchShowcaseAttachBillingFailure,
+    LAUNCH_SHOWCASE_ATTACH_FAILED_ACCOUNT_PATH,
+} from "../utils/notifications/buildLaunchShowcaseAttachFailedNotification";
 
 export type LaunchShowcaseIngestServiceDeps = {
     launchShowcaseRepository: LaunchShowcaseRepository;
@@ -63,6 +69,7 @@ export type LaunchShowcaseIngestServiceDeps = {
     integrationRepository: IntegrationRepository;
     integrationManager: IntegrationManager;
     refreshIntegrationService: RefreshIntegrationService;
+    notificationService?: Pick<NotificationService, "inAppNotification">;
 };
 
 export class LaunchShowcaseIngestService {
@@ -231,6 +238,11 @@ export class LaunchShowcaseIngestService {
                 postId: post.id,
                 error: err instanceof Error ? err.message : String(err),
             });
+            void this.notifyLaunchShowcaseAttachBillingFailure({
+                organizationId,
+                postId: post.id,
+                err,
+            });
         }
     }
 
@@ -311,28 +323,24 @@ export class LaunchShowcaseIngestService {
 
         let createdNewGroup = false;
         if (!postGroupId) {
-            const groupPlan = await this.deps.launchShowcaseBillingService.planNewPostGroup({
-                organizationId: params.organizationId,
-                entry,
-            });
             await this.deps.launchShowcaseBillingService.requireCreditForNewShowcasePost({
                 organizationId: params.organizationId,
                 entry,
                 source: params.source,
                 createsNewGroup: true,
             });
+            await this.deps.launchShowcaseBillingService.planNewPostGroup({
+                organizationId: params.organizationId,
+                entry,
+            });
             const group = await this.deps.launchShowcaseRepository.insertPostGroup({
                 entryId: entry.id,
                 schedulerPostGroup: params.schedulerPostGroup,
-                onChart: groupPlan.onChart,
+                onChart: true,
                 publishedAt: params.owned.publishedAt,
             });
             postGroupId = group.id;
             createdNewGroup = true;
-            await this.deps.launchShowcaseRepository.enforceConcurrentChartCap(
-                entry.id,
-                groupPlan.concurrentCap
-            );
         }
 
         let schedulerPostId = params.existingSchedulerPostId;
@@ -598,6 +606,43 @@ export class LaunchShowcaseIngestService {
     private xOwnedPostsMax(): number {
         const cfg = (config as { launchShowcase?: { xOwnedPostsMaxResults?: number } }).launchShowcase;
         return cfg?.xOwnedPostsMaxResults ?? 100;
+    }
+
+    /** Best-effort; never throws — publish already succeeded on the network. */
+    private async notifyLaunchShowcaseAttachBillingFailure(params: {
+        organizationId: string;
+        postId: string;
+        err: unknown;
+    }): Promise<void> {
+        if (!isLaunchShowcaseAttachBillingFailure(params.err)) return;
+
+        const chartIncluded = await this.deps.launchShowcaseBillingService.chartAutoListIncludedForOrganization(
+            params.organizationId
+        );
+        if (chartIncluded) return;
+
+        const notificationService = this.deps.notificationService;
+        if (!notificationService) return;
+
+        const { subject, message } = buildLaunchShowcaseAttachFailedNotification(params.err);
+        try {
+            await notificationService.inAppNotification(
+                params.organizationId,
+                subject,
+                message,
+                false,
+                false,
+                "info",
+                LAUNCH_SHOWCASE_ATTACH_FAILED_ACCOUNT_PATH
+            );
+        } catch (notifyErr) {
+            logger.warn({
+                msg: "[LaunchShowcase] Failed to notify chart attach billing failure",
+                organizationId: params.organizationId,
+                postId: params.postId,
+                error: notifyErr instanceof Error ? notifyErr.message : String(notifyErr),
+            });
+        }
     }
 }
 

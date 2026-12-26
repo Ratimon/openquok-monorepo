@@ -1,3 +1,4 @@
+import type { LaunchShowcaseCheckoutProduct } from '$lib/billing/constants/config';
 import type { HttpGateway } from '$lib/core/HttpGateway';
 import type { PaidSubscriptionTier, SubscriptionPeriod, SubscriptionTier } from 'openquok-common';
 import { UNLIMITED_POSTS_PER_MONTH, UNLIMITED_TEAM_MEMBERS_PER_WORKSPACE } from 'openquok-common';
@@ -23,6 +24,7 @@ export interface BillingConfig {
 		retryOpenInvoice: string;
 		prorate: string;
 		cancel: string;
+		launchShowcaseCheckout: string;
 	};
 }
 
@@ -288,6 +290,30 @@ export class BillingRepository {
 		const payload = paymentMethodEmbeddedDto.data;
 		const clientSecret = (payload.clientSecret ?? payload.client_secret)?.trim();
 		return clientSecret ? { clientSecret } : null;
+	}
+
+	async createLaunchShowcaseCheckout(params: {
+		organizationId: string;
+		product: LaunchShowcaseCheckoutProduct;
+		stripePriceId: string;
+		entryId?: string;
+	}): Promise<{ url?: string } | null> {
+		const { data: launchCheckoutDto, ok } = await this.httpGateway.post<{
+			success: boolean;
+			data?: { url?: string };
+		}>(
+			this.config.endpoints.launchShowcaseCheckout,
+			{
+				organizationId: params.organizationId,
+				product: params.product,
+				stripePriceId: params.stripePriceId,
+				...(params.entryId ? { entryId: params.entryId } : {})
+			},
+			{ withCredentials: true }
+		);
+
+		if (ok && launchCheckoutDto?.data) return launchCheckoutDto.data;
+		return null;
 	}
 
 	async subscribe(params: {

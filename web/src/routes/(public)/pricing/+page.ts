@@ -2,7 +2,9 @@ import { browser } from '$app/environment';
 import type { MetaTagsProps } from 'svelte-meta-tags';
 
 import type { PublicFaqItem } from '$lib/content/constants/faq';
+import type { PublicPricingFaqSection } from '$lib/content/constants/faq/pricing/types';
 import type { PublicPricingPageHeroCopy } from '$lib/billing/constants/publicPricingPageSeo';
+import type { PublicPricingCadence } from '$lib/billing/constants/publicPricingCadence';
 import type { PublicPricingProductLine } from '$lib/billing/constants/publicPricingProductLines';
 import type { PublicPricingPageViewModel } from '$lib/billing';
 import type { PublicPricingRouteId } from '$lib/billing/constants/publicPricingPageSeo';
@@ -26,7 +28,9 @@ export const load: PageLoad = async ({ parent, data }) => {
 			pageVmMonthly: PublicPricingPageViewModel;
 			pageVmYearly: PublicPricingPageViewModel;
 			defaultPeriod: SubscriptionPeriod;
+			defaultCadence: PublicPricingCadence;
 			publicFaqConfigPm: Record<string, string>;
+			publicFaqSectionsVm: readonly PublicPricingFaqSection[];
 			publicFaqItemsVm: PublicFaqItem[];
 			schemaData: unknown;
 			pricingRouteId: PublicPricingRouteId;
@@ -45,7 +49,9 @@ export const load: PageLoad = async ({ parent, data }) => {
 			pageVmMonthly: serverData.pageVmMonthly,
 			pageVmYearly: serverData.pageVmYearly,
 			defaultPeriod: serverData.defaultPeriod,
+			defaultCadence: serverData.defaultCadence,
 			publicFaqConfigPm: serverData.publicFaqConfigPm,
+			publicFaqSectionsVm: serverData.publicFaqSectionsVm,
 			publicFaqItemsVm: serverData.publicFaqItemsVm,
 			schemaData: serverData.schemaData,
 			pricingRouteId: serverData.pricingRouteId,

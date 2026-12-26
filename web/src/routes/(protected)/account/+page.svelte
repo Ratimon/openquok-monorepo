@@ -4,6 +4,11 @@
 	import type { SetRowViewModel, SetSnapshotViewModel } from '$lib/sets';
 	import type { PostsLimitContext } from '$lib/ui/components/posts/postsLimitContext';
 	import type { AccountHomeDashboardTab } from '$lib/ui/components/home/AccountHomeDashboardTabs.svelte';
+	import {
+		ACCOUNT_HOME_DASHBOARD_TAB_AUTO_SUBMIT,
+		isLegacyAutoSubmitTabQuery,
+		parseAccountHomeDashboardTab
+	} from '$lib/ui/components/home/accountHomeDashboardTab';
 	import type {
 		AutoLaunchProfileMediaPatch,
 		AutoLaunchProfileSavePayload
@@ -40,12 +45,17 @@
 	import { getSetPresenter } from '$lib/sets';
 	import { integrationOAuthCallbackPath } from '$lib/integrations/utils/oauthCallbackPath';
 	import {
-		firstBillingGatePresenter,
+		ACCOUNT_BILLING_TAB_LAUNCH,
+		ACCOUNT_BILLING_TAB_SOCIAL,
+		accountBillingTabPathSegment,
+		protectedAppBillingPresenter,
 		isSubscriptionSchedulerLocked,
 		ownedAccountBillingPresenter,
 		tierDisplayName
 	} from '$lib/billing';
+	import { schedulerBillingSubscribePathSegment } from '$lib/billing/utils/subscriptionFeatureLocks';
 	import { isUnlimitedTeamMembersPerWorkspace } from 'openquok-common';
+	import { launchShowcaseOwnerPresenter } from '$lib/launch-showcase/index';
 	import { workspaceSettingsPresenter } from '$lib/settings';
 	import { buildAccountSettingsSearchParams } from '$lib/settings/utils/buildAccountSettingsSearch';
 	import { getPublicBrowserExtensionChromeStoreCtaHref } from '$lib/content/constants/landing/browser-extension-chrome-cta';
@@ -85,6 +95,7 @@
 	import AccountGettingStartedSidebarCard from '$lib/ui/components/home/AccountGettingStartedSidebarCard.svelte';
 	import AccountHomeDashboardTabs from '$lib/ui/components/home/AccountHomeDashboardTabs.svelte';
 	import AccountHomeNotificationsFeed from '$lib/ui/components/home/AccountHomeNotificationsFeed.svelte';
+	import AccountLaunchEntitlementsSection from '$lib/ui/components/home/AccountLaunchEntitlementsSection.svelte';
 	import AccountPlanOverviewSection from '$lib/ui/components/home/AccountPlanOverviewSection.svelte';
 	import MyChannelsSection from '$lib/ui/components/channels/MyChannelsSection.svelte';
 	import MyProductsTab from '$lib/ui/components/account/MyProductsTab.svelte';
@@ -166,9 +177,18 @@
 		url(`${accountRoot}/settings?${buildAccountSettingsSearchParams('timezone')}`)
 	);
 	const accountBillingHref = $derived(url(`${accountRoot}/billing`));
+	const schedulerUpgradeHref = $derived(url(route(schedulerBillingSubscribePathSegment())));
+	const accountLaunchBillingHref = $derived(
+		url(route(accountBillingTabPathSegment(ACCOUNT_BILLING_TAB_LAUNCH)))
+	);
+	const accountSchedulerBillingHref = $derived(
+		url(route(accountBillingTabPathSegment(ACCOUNT_BILLING_TAB_SOCIAL)))
+	);
 	const workspaceId = $derived(workspaceSettingsPresenter.currentWorkspaceId);
+	const launchWorkspaceSettings = $derived(launchShowcaseOwnerPresenter.workspaceSettings);
+	const launchWorkspaceEntries = $derived(launchShowcaseOwnerPresenter.entries);
 	const autoSubmitLocked = $derived(
-		isSubscriptionSchedulerLocked(firstBillingGatePresenter.restrictFreeUser)
+		isSubscriptionSchedulerLocked(protectedAppBillingPresenter.subscriptionSchedulerLocked)
 	);
 
 	$effect(() => {
@@ -186,6 +206,14 @@
 		});
 	});
 
+	$effect(() => {
+		const orgId = workspaceId;
+		if (!orgId || !browser) return;
+		scheduleDeferredWork(() => {
+			void launchShowcaseOwnerPresenter.loadWorkspaceSettings(orgId);
+			void launchShowcaseOwnerPresenter.loadEntries(orgId);
+		}, 'soon');
+	});
 
 	const listStatus = $derived(protectedHomePagePresenter.listStatus);
 	const channelGroupSectionsVm = $derived(protectedHomePagePresenter.channelGroupSectionsVm);
@@ -256,8 +284,8 @@
 	const currentWorkspaceCardVm = $derived(myWorkspacesCardsVm.find((c) => c.isCurrent) ?? null);
 	const currentWorkspaceMemberCountVm = $derived(currentWorkspaceCardVm?.memberCount ?? 0);
 	const subscriptionTierVm = $derived(
-		firstBillingGatePresenter.pricingVm?.currentVm?.subscription?.tier ??
-			firstBillingGatePresenter.pricingVm?.currentVm?.tier ??
+		protectedAppBillingPresenter.pricingVm?.currentVm?.subscription?.tier ??
+			protectedAppBillingPresenter.pricingVm?.currentVm?.tier ??
 			null
 	);
 	const ownedAccountTierVm = $derived(
@@ -268,30 +296,30 @@
 	const allowedWorkspaceCountVm = $derived(
 		ownedAccountBillingPresenter.loaded
 			? ownedAccountBillingPresenter.workspaceCap
-			: (firstBillingGatePresenter.pricingVm?.currentVm?.limits?.workspaces ?? null)
+			: (protectedAppBillingPresenter.pricingVm?.currentVm?.limits?.workspaces ?? null)
 	);
 	const allowedMemberCountPerWorkspaceVm = $derived.by(() => {
 		const cap = ownedAccountBillingPresenter.loaded
 			? ownedAccountBillingPresenter.teamMembersPerWorkspace
-			: (firstBillingGatePresenter.pricingVm?.currentVm?.limits?.teamMembersPerWorkspace ??
+			: (protectedAppBillingPresenter.pricingVm?.currentVm?.limits?.teamMembersPerWorkspace ??
 				null);
 		if (cap == null || cap < 1 || isUnlimitedTeamMembersPerWorkspace(cap)) return null;
 		return cap;
 	});
 	const allowedChannelCountVm = $derived(
-		firstBillingGatePresenter.pricingVm?.currentVm?.limits?.channelPerWorkspace ?? null
+		protectedAppBillingPresenter.pricingVm?.currentVm?.limits?.channelPerWorkspace ?? null
 	);
 	const postsUsedThisMonthVm = $derived(
-		firstBillingGatePresenter.pricingVm?.currentVm?.posts?.used ?? 0
+		protectedAppBillingPresenter.pricingVm?.currentVm?.posts?.used ?? 0
 	);
 	const allowedPostsPerMonthVm = $derived(
-		firstBillingGatePresenter.pricingVm?.currentVm?.posts?.limit ?? null
+		protectedAppBillingPresenter.pricingVm?.currentVm?.posts?.limit ?? null
 	);
 	const storageUsedBytesVm = $derived(
-		firstBillingGatePresenter.pricingVm?.currentVm?.drive?.used ?? 0
+		protectedAppBillingPresenter.pricingVm?.currentVm?.drive?.used ?? 0
 	);
 	const storageTotalBytesVm = $derived(
-		firstBillingGatePresenter.pricingVm?.currentVm?.drive?.total ?? 0
+		protectedAppBillingPresenter.pricingVm?.currentVm?.drive?.total ?? 0
 	);
 	const isSoloPlanVm = $derived(
 		(ownedAccountTierVm ?? subscriptionTierVm) === 'SOLO'
@@ -319,9 +347,24 @@
 	let homeDashboardTabWorkspaceId = $state<string | null>(null);
 
 	$effect(() => {
+		if (!browser) return;
 		const tabParam = page.url.searchParams.get('tab');
-		if (tabParam === 'products' || tabParam === 'channels' || tabParam === 'posts' || tabParam === 'feed') {
-			homeDashboardTab = tabParam;
+		if (!isLegacyAutoSubmitTabQuery(tabParam)) return;
+		const next = new URL(page.url);
+		next.searchParams.set('tab', ACCOUNT_HOME_DASHBOARD_TAB_AUTO_SUBMIT);
+		const query = next.searchParams.toString();
+		void goto(`${next.pathname}${query ? `?${query}` : ''}`, {
+			replaceState: true,
+			keepFocus: true,
+			noScroll: true
+		});
+	});
+
+	$effect(() => {
+		const tabParam = page.url.searchParams.get('tab');
+		const parsed = parseAccountHomeDashboardTab(tabParam);
+		if (parsed) {
+			homeDashboardTab = parsed;
 		}
 	});
 
@@ -330,17 +373,13 @@
 		if (!orgId || orgId === homeDashboardTabWorkspaceId) return;
 		homeDashboardTabWorkspaceId = orgId;
 		const tabParam = page.url.searchParams.get('tab');
-		if (
-			tabParam === 'products' ||
-			tabParam === 'channels' ||
-			tabParam === 'posts' ||
-			tabParam === 'feed'
-		) {
-			homeDashboardTab = tabParam;
+		const parsedTab = parseAccountHomeDashboardTab(tabParam);
+		if (parsedTab) {
+			homeDashboardTab = parsedTab;
 			return;
 		}
-		if (page.url.searchParams.get('edit') || page.url.searchParams.get('newProfile') === '1') {
-			homeDashboardTab = 'products';
+		if (page.url.searchParams.get('edit')) {
+			homeDashboardTab = ACCOUNT_HOME_DASHBOARD_TAB_AUTO_SUBMIT;
 			return;
 		}
 		homeDashboardTab = showPostKanbanBoard ? 'posts' : 'channels';
@@ -942,7 +981,7 @@
 		const editId = page.url.searchParams.get('edit');
 		if (!editId) return;
 
-		homeDashboardTab = 'products';
+		homeDashboardTab = ACCOUNT_HOME_DASHBOARD_TAB_AUTO_SUBMIT;
 
 		void autoLaunchProductsPresenter.profilesVm;
 		if (!autoLaunchProductsPresenter.profilesVm.some((profile) => profile.id === editId)) {
@@ -960,23 +999,8 @@
 		next.searchParams.delete('edit');
 		next.searchParams.delete('profileComposerTab');
 		if (!next.searchParams.get('tab')) {
-			next.searchParams.set('tab', 'products');
+			next.searchParams.set('tab', ACCOUNT_HOME_DASHBOARD_TAB_AUTO_SUBMIT);
 		}
-		const query = next.searchParams.toString();
-		void goto(`${next.pathname}${query ? `?${query}` : ''}`, {
-			replaceState: true,
-			keepFocus: true,
-			noScroll: true
-		});
-	});
-
-	$effect(() => {
-		if (!browser) return;
-		if (page.url.searchParams.get('newProfile') !== '1') return;
-		homeDashboardTab = 'products';
-		autoLaunchProductsPresenter.openCreateComposer();
-		const next = new URL(page.url);
-		next.searchParams.delete('newProfile');
 		const query = next.searchParams.toString();
 		void goto(`${next.pathname}${query ? `?${query}` : ''}`, {
 			replaceState: true,
@@ -1182,6 +1206,7 @@
 	<AccountPlanOverviewSection
 		planLabel={currentPlanLabel}
 		billingHref={accountBillingHref}
+		schedulerUpgradeHref={schedulerUpgradeHref}
 		ownedWorkspaceCount={myWorkspacesOwnedCount}
 		allowedWorkspaceCount={allowedWorkspaceCountVm}
 		connectedChannelCount={connectedChannelCountVm}
@@ -1191,6 +1216,17 @@
 		allowedTeamMemberCount={allowedMemberCountPerWorkspaceVm}
 		storageUsedBytes={storageUsedBytesVm}
 		storageTotalBytes={storageTotalBytesVm}
+		postsUsedThisMonth={postsUsedThisMonthVm}
+		allowedPostsPerMonth={allowedPostsPerMonthVm}
+	/>
+
+	<AccountLaunchEntitlementsSection
+		workspaceId={workspaceId}
+		settings={launchWorkspaceSettings}
+		entries={launchWorkspaceEntries}
+		launchesHref={accountLaunchBillingHref}
+		schedulerBillingHref={accountSchedulerBillingHref}
+		marketingOrigin={page.url.origin}
 	/>
 
 	<div

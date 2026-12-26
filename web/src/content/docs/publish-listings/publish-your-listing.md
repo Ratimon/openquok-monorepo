@@ -131,18 +131,18 @@ From <a href="/account/saved">Account → Saved</a> → **Library**:
 
 Your creator profile at <a href="/creators">Creators</a> lists your published building blocks and playbooks once you have at least one approved listing.
 
-## Social chart product pages
+## Launchpad product pages
 
-Chart listings (launch showcase) live on <a href="/account/products">Account → Products</a>, not under Saved. The product page is <code>/products/your-slug</code> on the social chart — separate from Extensions Hub URLs.
+Product listings (launch showcase) live on <a href="/account/products">Account → Products</a>, not under Saved. The product page is <code>/products/your-slug</code> on Launchpad — separate from Extensions Hub URLs.
 
-### Business profiles vs chart listings
+### Business profiles vs product listings
 
 | Concept | Where in the app | What it is |
 | --- | --- | --- |
-| **Business profile** | <a href="/account?tab=products">My Dashboard → Products</a> tab | Brand kit (name, logo, site, discovery fields) used for directory autofill and chart ownership |
-| **Chart listing** | <a href="/account/products">Account → Products</a> | One public product page per listing — <code>/products/your-slug</code> on the chart |
+| **Business profile** | <a href="/account?tab=auto-submit">My Dashboard → Auto-submit</a> tab | Brand kit (name, logo, site, discovery fields) used for directory autofill and listing ownership |
+| **Product listing** | <a href="/account/products">Account → Products</a> | One public product page per listing — <code>/products/your-slug</code> on Launchpad |
 
-Each <strong>main</strong> business profile powers at most <strong>one</strong> chart listing and slug. You can showcase <strong>many social posts</strong> on that single page as separate post groups; you do not need a second profile for another post.
+Each <strong>main</strong> business profile powers at most <strong>one</strong> product listing and slug. You can showcase <strong>many social posts</strong> on that single page as separate post groups; you do not need a second profile for another post.
 
 ### New product page vs list another post
 
@@ -157,7 +157,7 @@ Each <strong>main</strong> business profile powers at most <strong>one</strong> 
 
 <Steps
 	howToName="List another post on an existing product page"
-	howToDescription="Add a showcased social post to a chart listing you already manage."
+	howToDescription="Add a showcased social post to a product listing you already manage."
 >
 
 ### Open the listing
@@ -166,7 +166,7 @@ Go to <a href="/account/products">Account → Products</a>, click <strong>Manage
 
 ### Add the post URL
 
-Paste the public URL of the native post you want on the chart (same networks supported as the launch wizard).
+Paste the public URL of the native post you want on the leaderboard (same networks supported as the launch wizard).
 
 ### Connect or select the channel
 
@@ -198,14 +198,14 @@ After submit, open <code>/account/products/your-slug</code> for overview, histor
 If you see two similar mains in the launch wizard (for example two OpenQuok profiles), you usually created a second main during a second <strong>Launch product</strong> run instead of using <strong>List another post</strong> on the listing you already have.
 
 <Callout type="warning" title="Keep the profile tied to your listing">
-<p>On <a href="/account?tab=products">My Dashboard → Products</a>, keep the main profile connected to your chart listing at <a href="/account/products">Account → Products</a>. Delete only the <strong>extra, unused</strong> duplicate from its profile card (<strong>Delete business profile</strong>). Deleting removes tailored directory variants and launch progress for that profile and cannot be undone. OpenQuok does not merge duplicate profiles automatically.</p>
+<p>On <a href="/account?tab=auto-submit">My Dashboard → Auto-submit</a>, keep the main profile connected to your product listing at <a href="/account/products">Account → Products</a>. Delete only the <strong>extra, unused</strong> duplicate from its profile card (<strong>Delete business profile</strong>). Deleting removes tailored directory variants and launch progress for that profile and cannot be undone. OpenQuok does not merge duplicate profiles automatically.</p>
 </Callout>
 
 | Status | What you click | What opens |
 | --- | --- | --- |
-| **Approved** | **View page** or **View public page** in the owner sidebar | The live, indexable product page on the chart |
+| **Approved** | **View page** or **View public page** in the owner sidebar | The live, indexable product page on Launchpad |
 | **Draft**, **queued**, or **rejected** | **Preview your product** | The same slug with an owner preview banner (`noindex`). Only workspace members (and platform admins in review) can load it. |
-| Any non-unpublished status | **Share a preview** in the listing manager **sidebar** (under the nav) | A copyable link at <code>/products/preview/…</code> you can send to collaborators without sign-in. **Open**, **New link**, and **Turn off** match the Uneed-style flow. Share previews are never chart-listed and are not indexed. |
+| Any non-unpublished status | **Share a preview** in the listing manager **sidebar** (under the nav) | A copyable link at <code>/products/preview/…</code> you can send to collaborators without sign-in. **Open**, **New link**, and **Turn off** match the Uneed-style flow. Share previews are never on the public leaderboard and are not indexed. |
 
 <Callout type="tip" title="Preview vs live">
 <p><strong>Preview your product</strong> is for you and your team before approval. <strong>Share a preview</strong> is for external readers with an unlisted token link. After approval, use <strong>View page</strong> for the public URL people should bookmark and share.</p>

@@ -15,8 +15,8 @@ import {
 
 export type AcquisitionSurveyGateContext = {
 	isPlatformAdmin: boolean;
-	gateResolved: boolean;
-	restrictFreeUser: boolean;
+	billingContextResolved: boolean;
+	subscriptionSchedulerLocked: boolean;
 	workspaceId: string | null;
 	userId: string | null;
 };
@@ -34,7 +34,7 @@ export class AcquisitionSurveyPresenter {
 
 	shouldShowModal(context: AcquisitionSurveyGateContext): boolean {
 		if (context.isPlatformAdmin) return false;
-		if (!context.gateResolved || context.restrictFreeUser) return false;
+		if (!context.billingContextResolved || context.subscriptionSchedulerLocked) return false;
 		if (!context.userId) return false;
 		if (readAcquisitionSurveyDone(context.userId)) return false;
 		if (!this.status) return false;
@@ -47,7 +47,7 @@ export class AcquisitionSurveyPresenter {
 			return;
 		}
 
-		if (!context.gateResolved || context.restrictFreeUser || !context.userId) {
+		if (!context.billingContextResolved || context.subscriptionSchedulerLocked || !context.userId) {
 			this.acquisitionOpen = false;
 			return;
 		}

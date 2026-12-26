@@ -156,7 +156,7 @@
 	<Dialog.Content class="max-w-md">
 		<Dialog.Header>
 			<Dialog.Title>Switch product</Dialog.Title>
-			<Dialog.Description>Open the same manager section for another chart listing.</Dialog.Description>
+			<Dialog.Description>Open the same manager section for another product listing.</Dialog.Description>
 		</Dialog.Header>
 		<ul class="mt-4 flex max-h-72 flex-col gap-2 overflow-y-auto">
 			{#each entries as entry (entry.id)}

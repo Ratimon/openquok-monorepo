@@ -19,7 +19,7 @@ export function isLightDaisyuiTheme(theme: string): boolean {
 	return theme === 'light' || theme === 'lemonade';
 }
 
-/** Account chart listing manager (`/account/products`, …). */
+/** Account product listing manager (`/account/products`, …). */
 export function isLaunchDirectoryAccountProductsPathname(pathname: string): boolean {
 	const base = route(`${getRootPathAccount()}/${getRootPathProducts()}`);
 	const path = pathname.replace(/\/$/, '') || '/';

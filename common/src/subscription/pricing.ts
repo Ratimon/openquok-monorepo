@@ -29,6 +29,26 @@ export const gbToBytes = (gb: number): number => Math.round(gb * GIB);
 /** Default workspace media quota when billing is disabled or tier is unknown. */
 export const DEFAULT_MEDIA_STORAGE_QUOTA_BYTES = gbToBytes(5);
 
+/** Launchpad-friendly media cap on the Free tier (listing screenshots). */
+export const FREE_LAUNCH_MEDIA_STORAGE_BYTES_PER_WORKSPACE = 10 * 1024 * 1024;
+
+/** Social channels a Free workspace may connect for Launchpad import and listing publish. */
+export const FREE_LAUNCH_CHANNELS_PER_WORKSPACE = 3;
+
+/**
+ * Workspace media quota for drive usage, uploads, and billing UI.
+ * Self-host (billing off) keeps the legacy default when the catalog value is unset (0).
+ */
+export function resolveWorkspaceMediaStorageQuotaBytes(
+	limits: PlanLimits,
+	billingEnabled: boolean
+): number {
+	const catalog = limits.media_storage_bytes_per_workspace;
+	if (catalog > 0) return catalog;
+	if (!billingEnabled) return DEFAULT_MEDIA_STORAGE_QUOTA_BYTES;
+	return 0;
+}
+
 /**
  * Plan catalog (amounts in USD). Storage uses binary GiB (5 GiB ≈ 5.37 GB shown in some UIs).
  *
@@ -44,10 +64,10 @@ export const pricing: PricingMap = {
 		month_price: 0,
 		year_price: 0,
 		workspaces: 0,
-		channel_per_workspace: 0,
+		channel_per_workspace: FREE_LAUNCH_CHANNELS_PER_WORKSPACE,
 		posts_per_month: 0,
 		team_members_per_workspace: 1,
-		media_storage_bytes_per_workspace: 0,
+		media_storage_bytes_per_workspace: FREE_LAUNCH_MEDIA_STORAGE_BYTES_PER_WORKSPACE,
 		share_post_preview: false,
 		community_features: true,
 		public_api: false,

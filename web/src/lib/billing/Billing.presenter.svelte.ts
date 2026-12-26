@@ -6,7 +6,12 @@ import type {
 import type { PaidSubscriptionTier, SubscriptionPeriod } from 'openquok-common';
 import type { WorkspaceSettingsPresenter } from '$lib/settings/WorkspaceSettings.presenter.svelte';
 
-import { stripePriceIdForTier, STRIPE_PUBLISHABLE_KEY } from '$lib/billing/constants/config';
+import {
+	launchShowcaseStripePriceId,
+	stripePriceIdForTier,
+	STRIPE_PUBLISHABLE_KEY,
+	type LaunchShowcaseCheckoutProduct
+} from '$lib/billing/constants/config';
 import { ApiError, messageFromApiError } from '$lib/core/HttpGateway';
 import { toast } from '$lib/ui/sonner';
 
@@ -127,6 +132,56 @@ export class BillingPresenter {
 			return { clientSecret: null, errorMessage: message };
 		} finally {
 			this.paymentMethodSetupBusy = false;
+		}
+	}
+
+	async checkoutLaunchShowcase(params: {
+		product: LaunchShowcaseCheckoutProduct;
+		entryId?: string;
+	}): Promise<SubscribeResult> {
+		const organizationId = this.organizationId;
+		if (!organizationId) return { type: 'error' };
+
+		const stripePriceId = launchShowcaseStripePriceId(params.product);
+		if (!stripePriceId) {
+			toast.error(
+				`Stripe price is not configured for ${params.product}. Add VITE_PUBLIC_STRIPE_PRICE_ID_${params.product.toUpperCase()} to your web env.`
+			);
+			return { type: 'error' };
+		}
+
+		const needsEntry =
+			params.product === 'launch_standard' || params.product === 'launch_premium';
+		if (needsEntry && !params.entryId?.trim()) {
+			toast.error('Select a product listing to apply this launch plan.');
+			return { type: 'error' };
+		}
+
+		this.checkoutBusy = true;
+		try {
+			const resultPm = await this.billingRepository.createLaunchShowcaseCheckout({
+				organizationId,
+				product: params.product,
+				stripePriceId,
+				entryId: params.entryId?.trim()
+			});
+			if (resultPm?.url) {
+				window.location.href = resultPm.url;
+				return { type: 'redirect' };
+			}
+			toast.error('Checkout could not be started. Try again or contact support.');
+			return { type: 'error' };
+		} catch (error) {
+			if (error instanceof ApiError) {
+				toast.error(
+					messageFromApiError(error, 'Checkout failed. Check your plan and Stripe configuration.')
+				);
+			} else {
+				toast.error('Checkout failed. Try again.');
+			}
+			return { type: 'error' };
+		} finally {
+			this.checkoutBusy = false;
 		}
 	}
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { LaunchShowcaseProductPostExportContext } from '$lib/launch-showcase/utils/product/launchShowcaseProductPostExport';
 	import type { LaunchShowcaseProductPostViewModel } from '$lib/launch-showcase/launch-showcase.types';
 	import { resolveLaunchShowcaseLeadPostPlatformLabel } from '$lib/launch-showcase/utils/chart/launchShowcaseLeadPostPreview';
 
@@ -6,14 +7,16 @@
 
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
 	import ExternalLink from '$lib/ui/links/ExternalLink.svelte';
+	import LaunchShowcaseProductPostExportMenu from '$lib/ui/components/launch-showcase/LaunchShowcaseProductPostExportMenu.svelte';
 	import { cn } from '$lib/ui/helpers/common';
 
 	type Props = {
 		post: LaunchShowcaseProductPostViewModel;
+		exportContext: LaunchShowcaseProductPostExportContext;
 		class?: string;
 	};
 
-	let { post, class: className = '' }: Props = $props();
+	let { post, exportContext, class: className = '' }: Props = $props();
 
 	const platformLabel = $derived(
 		resolveLaunchShowcaseLeadPostPlatformLabel(post.platform) ?? post.platform
@@ -31,27 +34,32 @@
 	)}
 >
 	<div class="flex items-start justify-between gap-2">
-		<h3 class="line-clamp-2 text-sm font-bold leading-snug text-base-content">{titleText}</h3>
-		<ExternalLink
-			href={post.postUrl}
-			class="shrink-0 text-base-content/45 transition-colors hover:text-primary"
-			aria-label="Open post on {platformLabel}"
-			trusted
-		>
-			<AbstractIcon
-				name={icons.ArrowRight.name}
-				class="size-4 -rotate-45"
-				width="16"
-				height="16"
-				aria-hidden="true"
-			/>
-		</ExternalLink>
+		<h3 class="line-clamp-2 min-w-0 flex-1 text-sm font-bold leading-snug text-base-content">
+			{titleText}
+		</h3>
+		<div class="flex shrink-0 items-center gap-1">
+			<LaunchShowcaseProductPostExportMenu {post} {exportContext} />
+			<ExternalLink
+				href={post.postUrl}
+				class="text-base-content/45 transition-colors hover:text-primary"
+				aria-label="Open post on {platformLabel}"
+				trusted
+			>
+				<AbstractIcon
+					name={icons.ArrowRight.name}
+					class="size-4 -rotate-45"
+					width="16"
+					height="16"
+					aria-hidden="true"
+				/>
+			</ExternalLink>
+		</div>
 	</div>
 
 	<p class="mt-1 text-xs font-medium tracking-wide text-base-content/55 uppercase">{platformLabel}</p>
 
 	{#if captionPlain}
-		<p class="mt-2 line-clamp-4 flex-1 text-xs leading-relaxed text-base-content/70">
+		<p class="mt-2 line-clamp-4 flex-1 text-base leading-relaxed text-base-content/90 sm:text-lg">
 			{captionPlain}
 		</p>
 	{/if}

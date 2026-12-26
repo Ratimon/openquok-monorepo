@@ -1,12 +1,22 @@
-/** Submit wizard step 3 + chart browse: community gate requirements (note on another workspace). */
+/** Submit wizard step 3 + leaderboard browse: community gate requirements (note on another workspace). */
 
 export const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_STEP_TITLE = 'Join the community';
 
 export const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_STEP_INTRO =
-	'Each time you submit a listing for review, do both on someone else’s published chart post since your last submission for review: post a community note (preset or custom question; answers need at least 20 characters) and rate an existing note as Helpful, Somewhat, or Not helpful.';
+	'Each time you submit a listing for review, do both on someone else’s published showcased post since your last submission for review: post a community note (preset or custom question; answers need at least 20 characters) and rate an existing note as Helpful, Somewhat, or Not helpful.';
 
 export const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_CHART_POST_SUBLABEL =
-	'Community note applies to this chart post, not the business profile page.';
+	'Community note applies to this showcased social post, not the business profile page.';
+
+export const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_ROW_TAB_POST = 'Post';
+
+export const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_ROW_TAB_NOTES = 'Notes';
+
+export const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_NOTES_EMPTY =
+	'No community notes on this post yet. Use the Post tab to add one, or pick another launch.';
+
+export const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_NOTES_RATE_HINT =
+	'Rate a note from another workspace member to satisfy the submit gate.';
 
 export const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_RATE_SECTION_TITLE =
 	'Rate a note for the submit gate';
@@ -15,13 +25,13 @@ export const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_RATE_ON_PRODUCT_HINT =
 	'More notes and full context are on the product page.';
 
 export const LAUNCH_SHOWCASE_SUBMIT_GATE_CHECKLIST_NOTE =
-	'Post a community note (choose a question, 20+ characters) on someone else’s published chart post since your last submission for review';
+	'Post a community note (choose a question, 20+ characters) on someone else’s published showcased post since your last submission for review';
 
 export const LAUNCH_SHOWCASE_SUBMIT_GATE_CHECKLIST_RATING =
-	'Rate someone else’s community note (Helpful, Somewhat, or Not helpful) on a published chart post since your last submission for review';
+	'Rate someone else’s community note (Helpful, Somewhat, or Not helpful) on a published showcased post since your last submission for review';
 
 export const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_STEP_VALIDATION_TOAST =
-	'Post a community note and rate someone else’s note on a published chart post before continuing.';
+	'Post a community note and rate someone else’s note on a published showcased post before continuing.';
 
 export const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_STEP_VALIDATION_NOTE_TOAST =
 	'Post a note and rate a note on someone else’s published launch. Actions on your own workspace launches do not count.';

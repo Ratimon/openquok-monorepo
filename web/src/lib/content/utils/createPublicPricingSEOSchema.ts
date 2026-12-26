@@ -2,6 +2,11 @@ import type { Offer, SoftwareApplication, WebPage } from 'schema-dts';
 import type { SubscriptionPeriod } from 'openquok-common';
 
 import { GetPublicPricingPresenter } from '$lib/billing';
+import type { PublicPricingCadence } from '$lib/billing/constants/publicPricingCadence';
+import {
+	isPublicPricingLaunchView,
+	showsPublicPricingLaunchDealsSection
+} from '$lib/billing/constants/publicPricingCadence';
 import type { PublicPricingProductLine } from '$lib/billing/constants/publicPricingProductLines';
 import { PUBLIC_SELF_HOST_PRICING_FOOTNOTE_CONFIG } from '$lib/content/constants/marketing/self-hosting-landing';
 import { publicFaqHref } from '$lib/content/utils/publicFaqLinks';
@@ -10,6 +15,7 @@ export type CreatePublicPricingOffersParams = {
 	pageUrl: string;
 	origin?: string;
 	period?: SubscriptionPeriod;
+	cadence?: PublicPricingCadence;
 	includeSelfHost?: boolean;
 	/** Filters plan card bullets and compare table used for `featureList` (default `all`). */
 	productLine?: PublicPricingProductLine;
@@ -17,7 +23,11 @@ export type CreatePublicPricingOffersParams = {
 	applicationName?: string;
 };
 
-function offerCategoryForProductLine(productLine: PublicPricingProductLine): string {
+function offerCategoryForProductLine(
+	productLine: PublicPricingProductLine,
+	cadence: PublicPricingCadence
+): string {
+	if (isPublicPricingLaunchView(cadence, productLine)) return 'launchpad';
 	if (productLine === 'directory') return 'directory-launch';
 	if (productLine === 'social') return 'social-scheduler';
 	return 'subscription';
@@ -26,8 +36,12 @@ function offerCategoryForProductLine(productLine: PublicPricingProductLine): str
 function softwareApplicationName(
 	planName: string,
 	applicationName: string,
-	productLine: PublicPricingProductLine
+	productLine: PublicPricingProductLine,
+	cadence: PublicPricingCadence
 ): string {
+	if (isPublicPricingLaunchView(cadence, productLine)) {
+		return `${applicationName} Launchpad — ${planName}`;
+	}
 	if (productLine === 'directory') {
 		return `${applicationName} Directory Launch — ${planName}`;
 	}
@@ -77,21 +91,28 @@ export function createPublicSelfHostPricingOffer(params: {
 export function createPublicPaidPlanOffers(params: {
 	pageUrl: string;
 	period?: SubscriptionPeriod;
+	cadence?: PublicPricingCadence;
 	productLine?: PublicPricingProductLine;
 	applicationName?: string;
 }): Offer[] {
 	const presenter = new GetPublicPricingPresenter();
-	const period = params.period ?? 'MONTHLY';
+	const cadence: PublicPricingCadence = params.cadence ?? params.period ?? 'MONTHLY';
 	const productLine = params.productLine ?? 'all';
 	const applicationName = params.applicationName ?? 'OpenQuok';
-	const pageVm = presenter.buildPageVm(period, productLine);
+	const subscriptionPeriod = params.period ?? 'MONTHLY';
+	const pageVm = presenter.buildPageVm(cadence, productLine, subscriptionPeriod);
 	const canonical = resolveCanonicalUrl(params.pageUrl);
 
 	return pageVm.plans.map((plan) => {
-		const price = period === 'YEARLY' ? plan.yearPrice : plan.monthPrice;
+		const price =
+			cadence === 'YEARLY'
+				? plan.yearPrice
+				: cadence === 'MONTHLY'
+					? plan.monthPrice
+					: plan.displayPrice;
 		const itemOffered = {
 			'@type': 'SoftwareApplication',
-			name: softwareApplicationName(plan.name, applicationName, productLine),
+			name: softwareApplicationName(plan.name, applicationName, productLine, cadence),
 			applicationCategory: 'BusinessApplication',
 			operatingSystem: 'Web',
 			...(plan.features.length > 0 ? { featureList: plan.features } : {})
@@ -101,11 +122,20 @@ export function createPublicPaidPlanOffers(params: {
 			'@type': 'Offer',
 			name: plan.name,
 			description: plan.tagline,
-			category: offerCategoryForProductLine(productLine),
+			category: offerCategoryForProductLine(productLine, cadence),
 			priceCurrency: 'USD',
 			price,
 			url: canonical,
 			availability: 'https://schema.org/InStock',
+			...(cadence === 'ONE_TIME'
+				? {
+						priceSpecification: {
+							'@type': 'UnitPriceSpecification',
+							price,
+							priceCurrency: 'USD'
+						}
+					}
+				: {}),
 			itemOffered
 		};
 	});
@@ -113,6 +143,22 @@ export function createPublicPaidPlanOffers(params: {
 
 export function createPublicPricingOffers(params: CreatePublicPricingOffersParams): Offer[] {
 	const { includeSelfHost = true, ...rest } = params;
+	const productLine = rest.productLine ?? 'all';
+
+	if (rest.cadence === 'ALL' && showsPublicPricingLaunchDealsSection(productLine)) {
+		const subscriptionOffers = createPublicPaidPlanOffers({
+			...rest,
+			cadence: rest.period ?? 'MONTHLY'
+		});
+		const launchOffers = createPublicPaidPlanOffers({
+			...rest,
+			cadence: 'ONE_TIME',
+			productLine: 'launchpad'
+		});
+		const selfHost = includeSelfHost ? [createPublicSelfHostPricingOffer(rest)] : [];
+		return [...subscriptionOffers, ...selfHost, ...launchOffers];
+	}
+
 	const paidOffers = createPublicPaidPlanOffers(rest);
 
 	if (!includeSelfHost) {

@@ -33,6 +33,8 @@ export {
 } from './subscription/types.js';
 export {
 	DEFAULT_MEDIA_STORAGE_QUOTA_BYTES,
+	FREE_LAUNCH_CHANNELS_PER_WORKSPACE,
+	FREE_LAUNCH_MEDIA_STORAGE_BYTES_PER_WORKSPACE,
 	UNLIMITED_POSTS_PER_MONTH,
 	UNLIMITED_TEAM_MEMBERS_PER_WORKSPACE,
 	accountTeamMemberSeatTotal,
@@ -41,6 +43,7 @@ export {
 	isUnlimitedTeamMembersPerWorkspace,
 	planLimitsForTier,
 	pricing,
+	resolveWorkspaceMediaStorageQuotaBytes,
 } from './subscription/pricing.js';
 export {
 	AUTO_LAUNCH_MESSAGE_TYPE,

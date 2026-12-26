@@ -11,11 +11,14 @@
 	};
 
 	let { link, active = false }: Props = $props();
+
+	const lockedNavigateHref = $derived(link.lockedHref ?? link.href);
 </script>
 
 {#if link.locked}
-	<span
-		class="flex cursor-not-allowed items-center justify-start gap-2 rounded-lg py-2 text-base-content/45"
+	<a
+		href={lockedNavigateHref}
+		class="flex items-center justify-start gap-2 rounded-lg py-2 text-base-content/55 transition-colors hover:bg-base-content/10 hover:text-base-content/80"
 		title="Upgrade to unlock"
 	>
 		<AbstractIcon
@@ -43,7 +46,7 @@
 				/>
 			</div>
 		{/if}
-	</span>
+	</a>
 {:else}
 	<a
 		href={link.href}

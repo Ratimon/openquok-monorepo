@@ -37,6 +37,7 @@
 					spotlightKind={panelVm.heroKind === 'top' ? 'top' : 'latest'}
 					showRatingActions={handlers.canRateNote(panelVm.hero)}
 					isOwner={handlers.isNoteOwnerForCard(panelVm.hero)}
+					rateBlockedReason={handlers.rateBlockReason(panelVm.hero)}
 					onRate={(rating) => handlers.onRate(panelVm.hero!, rating)}
 				/>
 			</div>
@@ -51,6 +52,7 @@
 							spotlightKind="default"
 							showRatingActions={handlers.canRateNote(note)}
 							isOwner={handlers.isNoteOwnerForCard(note)}
+							rateBlockedReason={handlers.rateBlockReason(note)}
 							onRate={(rating) => handlers.onRate(note, rating)}
 						/>
 					</li>

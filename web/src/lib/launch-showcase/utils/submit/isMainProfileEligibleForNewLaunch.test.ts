@@ -10,6 +10,7 @@ function entry(status: LaunchShowcaseWorkspaceEntryViewModel['status']): LaunchS
 		slug: 'acme',
 		status,
 		launchSku: 'free',
+		targetLaunchSku: 'standard',
 		productProfileId: 'profile-1',
 		productName: 'Acme',
 		approvedAt: status === 'approved' ? '2026-01-02T00:00:00.000Z' : null

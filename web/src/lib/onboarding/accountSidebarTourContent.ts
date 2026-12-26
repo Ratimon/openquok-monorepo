@@ -134,42 +134,42 @@ export const ACCOUNT_SIDEBAR_TOUR_CONTENT: Record<
 		id: 'products',
 		steps: [
 			{
-				title: 'Chart listings',
-				subtitle: 'Social chart pages for products you launch in the showcase.',
+				title: 'Product listings',
+				subtitle: 'Public Launchpad pages for products you showcase.',
 				iconName: icons.Rocket.name,
 				image: {
 					src: '/docs/_assets/directory-submission/profile-main-card.webp',
-					alt: 'Products page with chart listing rows and Launch product'
+					alt: 'Products page with product listing rows and Launch product'
 				},
 				paragraphs: [
 					[
 						'Click ',
 						{ highlight: 'Products' },
 						' in the account sidebar (under My Dashboard). This page lists ',
-						{ highlight: 'chart listings' },
-						' — public launch showcase pages tied to your workspace.'
+						{ highlight: 'product listings' },
+						' — public Launchpad pages tied to your workspace.'
 					],
 					[
 						'Use ',
 						{ highlight: 'Launch product' },
-						' to submit a new listing. Open an approved row for badges, edits, and the live chart URL.'
+						' to submit a new listing. Open an approved row for badges, edits, and the live product URL.'
 					]
 				]
 			},
 			{
 				title: 'Business profiles',
 				subtitle: 'Directory launches and directory channels live on My Dashboard.',
-				iconName: icons.Rocket.name,
+				iconName: icons.Globe.name,
 				image: {
 					src: '/docs/_assets/directory-submission/profile-directory-channels.webp',
-					alt: 'My Dashboard Products tab with business profile cards and directory channels'
+					alt: 'My Dashboard Auto-submit tab with business profile cards and directory channels'
 				},
 				paragraphs: [
 					[
 						'On ',
 						{ highlight: 'My Dashboard' },
 						', open the ',
-						{ highlight: 'Products' },
+						{ highlight: 'Auto-submit' },
 						' tab to create ',
 						{ highlight: 'business profiles' },
 						', connect ',
@@ -177,7 +177,7 @@ export const ACCOUNT_SIDEBAR_TOUR_CONTENT: Record<
 						', and track directory submissions with the browser extension.'
 					],
 					[
-						'Chart listings and directory launches share the same profiles. See ',
+						'Product listings and directory launches share the same profiles. See ',
 						{ link: { label: 'Directory submission', href: GUIDE.directorySubmission } },
 						' in the Guide.'
 					]
@@ -396,9 +396,9 @@ export const ACCOUNT_SIDEBAR_TOUR_CONTENT: Record<
 						{ highlight: 'Directory channels' },
 						' on a product card live under sidebar ',
 						{ highlight: 'Products' },
-						' (chart listings) and the ',
-						{ highlight: 'Products' },
-						' tab on My Dashboard (business profiles). The Directory tab tracks your site DR over time (paid plans). See ',
+						' (Launchpad listings) and ',
+						{ highlight: 'Auto-submit' },
+						' on My Dashboard (business profiles). The Directory tab tracks your site DR over time (paid plans). See ',
 						{ link: { label: 'Directory analytics', href: GUIDE.directoryAnalytics } },
 						' and ',
 						{ link: { label: 'Directory submission', href: GUIDE.directorySubmission } },

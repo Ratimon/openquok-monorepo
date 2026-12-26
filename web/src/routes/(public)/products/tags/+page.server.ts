@@ -26,7 +26,7 @@ export async function load({ url, fetch, cookies, parent }) {
 
 	const customTitle = 'Product chart tags';
 	const customDescription =
-		'Browse live chart listings by profile tag — each tag page lists approved products that use that label.';
+		'Browse live product listings by profile tag — each tag page lists approved products that use that label.';
 	const customSlug = getRootPathPublicProductsTags();
 
 	const metaTags = await createMetaData({

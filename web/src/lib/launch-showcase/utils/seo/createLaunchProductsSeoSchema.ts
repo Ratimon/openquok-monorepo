@@ -233,7 +233,7 @@ export function resolveLaunchProductSeoDescription(
 		}
 	}
 
-	return `Social chart listing for ${profile.name}.`;
+	return `Launchpad product listing for ${profile.name}.`;
 }
 
 export type LaunchProductDetailReviewsInput = {

@@ -79,6 +79,9 @@ export const PUBLIC_PRICING_COMPARE_ROW_SECTION: Record<
 	directory_submission_tracking: 'list',
 	directory_profile_variants: 'list',
 	directory_catalog_dr: 'list',
+	subscription_bundled_launch: 'list',
+	launchpad_posts_listed_per_week: 'list',
+	launchpad_community_note_insights: 'list',
 
 	// Curate
 	skill_builder: 'curate',

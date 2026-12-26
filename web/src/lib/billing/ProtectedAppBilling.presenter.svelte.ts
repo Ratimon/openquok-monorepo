@@ -9,34 +9,34 @@ import {
 import { authenticationRepository } from '$lib/user-auth/index';
 
 /**
- * Evaluates whether a free-tier workspace should see the first-billing gate
- * instead of the normal protected app shell.
- * Platform admins bypass the gate in `(protected)/+layout.svelte` (`isPlatformAdmin`).
+ * Workspace billing context for the protected app shell: pricing VM cache, scheduler/auto-submit
+ * lock for free tiers, and checkout-return bypass state. Loaded from `(protected)/+layout.svelte`;
+ * shared with `/account/billing` via {@link applyPricingVm}.
  *
  * `evaluate()` options:
  * - `force` — refetch billing even when this workspace is already cached (checkout, workspace switch).
- * - `blocking` — kept for call-site compatibility; the layout uses {@link hasResolvedGate} so the
- *   free dashboard never flashes before the first result.
+ * - `blocking` — kept for call-site compatibility; the layout uses {@link hasResolvedBillingContext}.
  */
-export type FirstBillingGateEvaluateOptions = {
-	/** Kept for call-site compatibility; resolution UI keys off {@link hasResolvedGate}. */
+export type ProtectedAppBillingEvaluateOptions = {
+	/** Kept for call-site compatibility; resolution UI keys off {@link hasResolvedBillingContext}. */
 	blocking?: boolean;
 	/** Skip workspace cache and refetch (checkout return, workspace switch, plan change). */
 	force?: boolean;
 };
 
-export class FirstBillingGatePresenter {
+export class ProtectedAppBillingPresenter {
 	loading = $state(true);
-	restrictFreeUser = $state(false);
+	/** True when billing is on, tier is FREE, and there is no active subscription — locks scheduler and auto-submit. */
+	subscriptionSchedulerLocked = $state(false);
 	pricingVm = $state<BillingPricingViewModel | null>(null);
 	/** Checkout id already handled this session — avoids `replaceState` (conflicts with PostHog rrweb). */
 	resolvedCheckoutId = $state<string | null>(null);
 	checkoutReturnInFlightFor = $state<string | null>(null);
-	/** Workspace list failed while the gate needed an org — UI should offer retry, not auto-create. */
+	/** Workspace list failed while billing needed an org — UI should offer retry, not auto-create. */
 	workspaceListError = $state(false);
 
 	private evaluateInflight: Promise<void> | null = null;
-	/** Workspace key last passed through {@link evaluate}; drives {@link hasResolvedGate}. */
+	/** Workspace key last passed through {@link evaluate}; drives {@link hasResolvedBillingContext}. */
 	private lastEvaluatedOrganizationKey = $state<string | null>(null);
 
 	constructor(
@@ -44,7 +44,7 @@ export class FirstBillingGatePresenter {
 		private readonly workspaceSettingsPresenter: WorkspaceSettingsPresenter
 	) {}
 
-	/** True when gate billing context is already loaded for this workspace. */
+	/** True when billing context is already loaded for this workspace. */
 	hasPricingVmForOrganization(organizationId: string): boolean {
 		const orgKey = organizationId.trim();
 		if (!orgKey) return false;
@@ -53,15 +53,14 @@ export class FirstBillingGatePresenter {
 
 	/**
 	 * True after billing has been evaluated for the active workspace (or `__none__`).
-	 * Until then the protected layout must not render the free-tier dashboard.
-	 * Intentionally ignores in-flight refetches for the same org so FirstBilling is not unmounted.
+	 * Until then the protected layout shows a spinner instead of the app shell.
 	 */
-	hasResolvedGate(organizationId: string | null | undefined): boolean {
+	hasResolvedBillingContext(organizationId: string | null | undefined): boolean {
 		const orgKey = organizationId?.trim() || '__none__';
 		return this.lastEvaluatedOrganizationKey === orgKey;
 	}
 
-	/** Sync gate + posts-limit state from billing page loads without another HTTP round-trip. */
+	/** Sync billing context from `/account/billing` loads without another HTTP round-trip. */
 	applyPricingVm(pricingVm: BillingPricingViewModel, organizationId?: string): void {
 		const orgKey = organizationId?.trim() || '__none__';
 		this.lastEvaluatedOrganizationKey = orgKey;
@@ -69,7 +68,7 @@ export class FirstBillingGatePresenter {
 		this.loading = false;
 	}
 
-	async evaluate(options?: FirstBillingGateEvaluateOptions): Promise<void> {
+	async evaluate(options?: ProtectedAppBillingEvaluateOptions): Promise<void> {
 		const organizationId = this.workspaceSettingsPresenter.currentWorkspaceId ?? undefined;
 		const orgKey = organizationId?.trim() || '__none__';
 
@@ -110,7 +109,6 @@ export class FirstBillingGatePresenter {
 			const listOutcome = this.workspaceSettingsPresenter.workspaceListOutcome;
 			const ownedWorkspaceCount = this.workspaceSettingsPresenter.workspacesVm.length;
 
-			// Recover users who signed in via Google (or similar) before default-org creation existed.
 			if (
 				!resolvedOrganizationId &&
 				shouldAutoProvisionDefaultWorkspace(
@@ -141,7 +139,6 @@ export class FirstBillingGatePresenter {
 			this.lastEvaluatedOrganizationKey = resolvedOrgKey;
 			this.updateFromPricingVm(pricingVm);
 		} catch (error) {
-			// Still bind this org key so the layout does not spin forever on a failed fetch.
 			this.lastEvaluatedOrganizationKey = orgKey;
 			throw error;
 		} finally {
@@ -157,11 +154,11 @@ export class FirstBillingGatePresenter {
 			Boolean(pricingVm.currentVm?.subscription?.id) ||
 			(tier !== 'FREE' && tier !== null);
 
-		this.restrictFreeUser =
+		this.subscriptionSchedulerLocked =
 			pricingVm.billingEnabled && !hasActiveSubscription && tier === 'FREE';
 	}
 
-	/** True while `?checkout=` should bypass the first-billing gate (until marked resolved). */
+	/** True while `?checkout=` should bypass the layout spinner (until marked resolved). */
 	isCheckoutBypassed(checkoutId: string | null): boolean {
 		if (!checkoutId) return false;
 		if (checkoutId === this.resolvedCheckoutId) return false;
@@ -169,7 +166,6 @@ export class FirstBillingGatePresenter {
 		return true;
 	}
 
-	/** Returns false when this checkout return is already running or finished. */
 	tryBeginCheckoutReturn(checkoutId: string): boolean {
 		const id = checkoutId.trim();
 		if (!id || !this.isCheckoutBypassed(id)) return false;

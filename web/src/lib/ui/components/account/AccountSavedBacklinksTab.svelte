@@ -63,7 +63,7 @@
 	let launchableSiteSlugs = $state<Set<string>>(new Set());
 
 	const accountProductsHref = $derived(
-		url(`${route(getRootPathAccount())}?tab=products`)
+		url(`${route(getRootPathAccount())}?tab=auto-submit`)
 	);
 
 	const catalogSitesForLookup = $derived(

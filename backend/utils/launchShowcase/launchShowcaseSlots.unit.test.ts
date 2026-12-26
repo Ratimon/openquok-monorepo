@@ -1,19 +1,15 @@
 import {
     FREE_WEEKLY_NEW_POST_GROUP_LIMIT,
-    concurrentListingCapForSku,
-    resolveConcurrentListingCap,
+    PREMIUM_WEEKLY_NEW_POST_GROUP_LIMIT,
+    STANDARD_WEEKLY_NEW_POST_GROUP_LIMIT,
+    weeklyNewPostGroupLimitForSku,
 } from "./launchShowcaseSlots";
 
 describe("launchShowcaseSlots", () => {
-    it("maps launch SKU to concurrent chart caps", () => {
-        expect(concurrentListingCapForSku("free")).toBe(5);
-        expect(concurrentListingCapForSku("standard")).toBe(10);
-        expect(concurrentListingCapForSku("premium")).toBe(20);
-    });
-
-    it("adds one slot while extra_slot_expires_at is in the future", () => {
-        const future = new Date(Date.now() + 60_000).toISOString();
-        expect(resolveConcurrentListingCap("free", future)).toBe(6);
+    it("weekly cap per one-time launch SKU", () => {
+        expect(weeklyNewPostGroupLimitForSku("free")).toBe(FREE_WEEKLY_NEW_POST_GROUP_LIMIT);
+        expect(weeklyNewPostGroupLimitForSku("standard")).toBe(STANDARD_WEEKLY_NEW_POST_GROUP_LIMIT);
+        expect(weeklyNewPostGroupLimitForSku("premium")).toBe(PREMIUM_WEEKLY_NEW_POST_GROUP_LIMIT);
     });
 
     it("documents the free weekly new-group cap", () => {

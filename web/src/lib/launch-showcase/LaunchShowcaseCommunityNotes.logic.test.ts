@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { LaunchShowcaseNoteViewModel } from '$lib/launch-showcase/launch-showcase.types';
 import {
 	launchShowcaseViewerCanRateNote,
+	launchShowcaseViewerRateBlockReason,
 	pickChartTopCommunityNote,
 	qualifiesAsChartTopCommunityNote,
 	sortNotesForRatingPriority,
@@ -57,6 +58,24 @@ describe('LaunchShowcaseCommunityNotes.logic', () => {
 		const split = splitCommunityNotesHeroAndFeed([older, newer]);
 		expect(split.hero?.id).toBe('new');
 		expect(split.heroKind).toBe('latest');
+	});
+
+	it('explains why the viewer cannot rate their own note', () => {
+		const own = note('x', { authorUserId: 'viewer-1' });
+		expect(
+			launchShowcaseViewerRateBlockReason(own, {
+				viewerUserId: 'viewer-1',
+				viewerOwnsListing: false,
+				viewerWorkspaceOwnsListing: false
+			})
+		).toMatch(/cannot rate your own note/i);
+		expect(
+			launchShowcaseViewerCanRateNote(own, {
+				viewerUserId: 'viewer-1',
+				viewerOwnsListing: false,
+				viewerWorkspaceOwnsListing: false
+			})
+		).toBe(false);
 	});
 
 	it('blocks rating when viewer already rated', () => {

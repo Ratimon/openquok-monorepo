@@ -1694,6 +1694,8 @@ CREATE TABLE IF NOT EXISTS public.launch_showcase_entries (
         CHECK (status IN ('draft', 'queued', 'approved', 'rejected', 'unpublished')),
     launch_sku TEXT NOT NULL DEFAULT 'free'
         CHECK (launch_sku IN ('free', 'standard', 'premium')),
+    target_launch_sku TEXT NOT NULL DEFAULT 'free'
+        CHECK (target_launch_sku IN ('free', 'standard', 'premium')),
     approved_at TIMESTAMPTZ,
     review_queued_at TIMESTAMPTZ,
     dofollow_override TEXT
@@ -1712,6 +1714,10 @@ CREATE TABLE IF NOT EXISTS public.launch_showcase_entries (
 
 COMMENT ON TABLE public.launch_showcase_entries IS
     'One public product page per business profile: slug, review status, launch SKU, and optional dofollow override.';
+COMMENT ON COLUMN public.launch_showcase_entries.launch_sku IS
+    'Paid tier entitled on this listing (set by checkout, bundled grant at queue, or free). Drives limits and billing.';
+COMMENT ON COLUMN public.launch_showcase_entries.target_launch_sku IS
+    'Launch plan the maker selected for this listing; may differ from launch_sku until checkout or grant applies.';
 COMMENT ON COLUMN public.launch_showcase_entries.submit_gate_waived IS
     'When true, admin waives the community-note submit gate for queue (seed listings only).';
 COMMENT ON COLUMN public.launch_showcase_entries.review_queued_at IS
@@ -10692,11 +10698,11 @@ GRANT EXECUTE ON FUNCTION public.list_launch_showcase_public_products(TEXT, TEXT
 GRANT EXECUTE ON FUNCTION public.list_launch_showcase_public_product_tags(INTEGER) TO service_role;
 
 
--- Module: launch-showcase, File: 404_20261216_functions_dev_chart_demo.sql
+-- Module: launch-showcase, File: 404_20261225_functions_dev_chart_demo.sql
 -- ---------------------------
 -- MODULE NAME: Launch Showcase
--- MODULE DATE: 20261216
--- MODULE SCOPE: Functions (local dev — chart demo listing for submit gate)
+-- MODULE DATE: 20261225
+-- MODULE SCOPE: Functions (local dev — chart demo listing, notes, product update for submit gate)
 -- ---------------------------
 
 BEGIN;
@@ -10904,20 +10910,84 @@ $fn$;
 COMMENT ON FUNCTION public.launch_showcase_ensure_dev_chart_demo_listing(uuid) IS
     'Idempotently seeds an approved /products/openquok-chart-demo row with one showcased post when local chart demo seeding is enabled.';
 
-REVOKE ALL ON FUNCTION public.launch_showcase_dev_chart_demo_seed_enabled() FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.launch_showcase_ensure_dev_chart_demo_listing(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.launch_showcase_dev_chart_demo_seed_enabled() TO service_role;
-GRANT EXECUTE ON FUNCTION public.launch_showcase_ensure_dev_chart_demo_listing(uuid) TO service_role;
+CREATE OR REPLACE FUNCTION public.launch_showcase_ensure_dev_chart_demo_owner_note(p_author_user_id uuid)
+RETURNS uuid
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $fn$
+DECLARE
+    v_group_id uuid;
+    v_note_id uuid;
+    v_body text :=
+        'Local dev seed note from the primary dev account. Sign in as member@openquok.local (test member workspace) and rate this note on /submit/new or /products/openquok-chart-demo to satisfy the submit gate.';
+BEGIN
+    IF NOT public.launch_showcase_dev_chart_demo_seed_enabled() THEN
+        RETURN NULL;
+    END IF;
 
+    IF p_author_user_id IS NULL THEN
+        RETURN NULL;
+    END IF;
 
--- Module: launch-showcase, File: 405_20261219_functions_dev_chart_demo_peer_note.sql
--- ---------------------------
--- MODULE NAME: Launch Showcase
--- MODULE DATE: 20261219
--- MODULE SCOPE: Functions (local dev — rateable peer community note on chart demo post)
--- ---------------------------
+    IF NOT EXISTS (SELECT 1 FROM public.users AS u WHERE u.id = p_author_user_id) THEN
+        RETURN NULL;
+    END IF;
 
-BEGIN;
+    SELECT g.id
+    INTO v_group_id
+    FROM public.launch_showcase_entries AS e
+    INNER JOIN public.launch_showcase_post_groups AS g ON g.entry_id = e.id
+    WHERE e.slug = 'openquok-chart-demo'
+      AND e.status = 'approved'
+    ORDER BY g.created_at ASC
+    LIMIT 1;
+
+    IF v_group_id IS NULL THEN
+        RETURN NULL;
+    END IF;
+
+    SELECT n.id
+    INTO v_note_id
+    FROM public.launch_showcase_notes AS n
+    WHERE n.post_group_id = v_group_id
+      AND n.author_user_id = p_author_user_id
+      AND n.prompt_key = 'why_viral';
+
+    IF v_note_id IS NOT NULL THEN
+        UPDATE public.launch_showcase_notes AS n
+        SET
+            body = v_body,
+            question_text = 'Why did this go viral or stall?',
+            updated_at = NOW()
+        WHERE n.id = v_note_id;
+        RETURN v_note_id;
+    END IF;
+
+    INSERT INTO public.launch_showcase_notes (
+        post_group_id,
+        author_user_id,
+        author_product_profile_id,
+        prompt_key,
+        question_text,
+        body
+    )
+    VALUES (
+        v_group_id,
+        p_author_user_id,
+        NULL,
+        'why_viral',
+        'Why did this go viral or stall?',
+        v_body
+    )
+    RETURNING id INTO v_note_id;
+
+    RETURN v_note_id;
+END;
+$fn$;
+
+COMMENT ON FUNCTION public.launch_showcase_ensure_dev_chart_demo_owner_note(uuid) IS
+    'Idempotently seeds a dev-authored community note on /products/openquok-chart-demo so the test member can rate a peer note for local submit-gate smoke tests.';
 
 CREATE OR REPLACE FUNCTION public.launch_showcase_ensure_dev_chart_demo_peer_note(p_author_user_id uuid)
 RETURNS uuid
@@ -10929,7 +10999,7 @@ DECLARE
     v_group_id uuid;
     v_note_id uuid;
     v_body text :=
-        'Local dev seed note from the test member account. The primary dev (listing owner) can rate this on /products/openquok-chart-demo after posting their own note for the submit gate.';
+        'Local dev seed note from the test member account. Authors cannot rate their own notes; post qualifying notes on other org launches for submit-gate credit.';
 BEGIN
     IF NOT public.launch_showcase_dev_chart_demo_seed_enabled() THEN
         RETURN NULL;
@@ -10964,6 +11034,9 @@ BEGIN
     LIMIT 1;
 
     IF v_note_id IS NOT NULL THEN
+        UPDATE public.launch_showcase_notes AS n
+        SET body = v_body, updated_at = NOW()
+        WHERE n.id = v_note_id;
         RETURN v_note_id;
     END IF;
 
@@ -10990,79 +11063,7 @@ END;
 $fn$;
 
 COMMENT ON FUNCTION public.launch_showcase_ensure_dev_chart_demo_peer_note(uuid) IS
-    'Idempotently seeds a community note on /products/openquok-chart-demo for local submit-gate smoke tests (author is p_author_user_id; bootstrap uses member@openquok.local so the listing owner dev can rate a peer note).';
-
-REVOKE ALL ON FUNCTION public.launch_showcase_ensure_dev_chart_demo_peer_note(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.launch_showcase_ensure_dev_chart_demo_peer_note(uuid) TO service_role;
-
-
--- Module: launch-showcase, File: 406_20261222_functions_product_updates.sql
--- ---------------------------
--- MODULE NAME: Launch Showcase
--- MODULE DATE: 20261222
--- MODULE SCOPE: Functions
--- ---------------------------
-
-BEGIN;
-
-CREATE OR REPLACE FUNCTION public.validate_launch_showcase_product_update_comment_parent()
-RETURNS TRIGGER
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public
-AS $$
-BEGIN
-    IF NEW.parent_comment_id IS NOT NULL THEN
-        IF NOT EXISTS (
-            SELECT 1
-            FROM public.launch_showcase_product_update_comments p
-            WHERE p.id = NEW.parent_comment_id
-              AND p.update_id = NEW.update_id
-              AND p.parent_comment_id IS NULL
-              AND p.deleted_at IS NULL
-        ) THEN
-            RAISE EXCEPTION
-                'parent_comment_id must reference a top-level comment on the same product update';
-        END IF;
-    END IF;
-    RETURN NEW;
-END;
-$$;
-
-REVOKE ALL ON FUNCTION public.validate_launch_showcase_product_update_comment_parent() FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.validate_launch_showcase_product_update_comment_parent() FROM anon, authenticated;
-
-DROP TRIGGER IF EXISTS validate_launch_showcase_product_update_comment_parent
-    ON public.launch_showcase_product_update_comments;
-CREATE TRIGGER validate_launch_showcase_product_update_comment_parent
-    BEFORE INSERT OR UPDATE OF parent_comment_id, update_id
-    ON public.launch_showcase_product_update_comments
-    FOR EACH ROW
-    EXECUTE FUNCTION public.validate_launch_showcase_product_update_comment_parent();
-
-DROP TRIGGER IF EXISTS update_launch_showcase_product_updates_updated_at
-    ON public.launch_showcase_product_updates;
-CREATE TRIGGER update_launch_showcase_product_updates_updated_at
-    BEFORE UPDATE ON public.launch_showcase_product_updates
-    FOR EACH ROW
-    EXECUTE FUNCTION public.update_launch_showcase_updated_at_column();
-
-DROP TRIGGER IF EXISTS update_launch_showcase_product_update_comments_updated_at
-    ON public.launch_showcase_product_update_comments;
-CREATE TRIGGER update_launch_showcase_product_update_comments_updated_at
-    BEFORE UPDATE ON public.launch_showcase_product_update_comments
-    FOR EACH ROW
-    EXECUTE FUNCTION public.update_launch_showcase_updated_at_column();
-
-
--- Module: launch-showcase, File: 407_20261222_functions_dev_chart_demo_product_update.sql
--- ---------------------------
--- MODULE NAME: Launch Showcase
--- MODULE DATE: 20261222
--- MODULE SCOPE: Functions (local dev — sample product update on chart demo listing)
--- ---------------------------
-
-BEGIN;
+    'Idempotently seeds a member-authored community note on /products/openquok-chart-demo for local visibility smoke tests (bootstrap uses member@openquok.local).';
 
 CREATE OR REPLACE FUNCTION public.launch_showcase_ensure_dev_chart_demo_product_update(p_author_user_id uuid)
 RETURNS uuid
@@ -11140,8 +11141,75 @@ $fn$;
 COMMENT ON FUNCTION public.launch_showcase_ensure_dev_chart_demo_product_update(uuid) IS
     'Idempotently seeds one product update on /products/openquok-chart-demo when local chart demo seeding is enabled (author is p_author_user_id; bootstrap uses the primary dev listing owner).';
 
+REVOKE ALL ON FUNCTION public.launch_showcase_dev_chart_demo_seed_enabled() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.launch_showcase_ensure_dev_chart_demo_listing(uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.launch_showcase_ensure_dev_chart_demo_owner_note(uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.launch_showcase_ensure_dev_chart_demo_peer_note(uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.launch_showcase_ensure_dev_chart_demo_product_update(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.launch_showcase_dev_chart_demo_seed_enabled() TO service_role;
+GRANT EXECUTE ON FUNCTION public.launch_showcase_ensure_dev_chart_demo_listing(uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.launch_showcase_ensure_dev_chart_demo_owner_note(uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.launch_showcase_ensure_dev_chart_demo_peer_note(uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.launch_showcase_ensure_dev_chart_demo_product_update(uuid) TO service_role;
+
+
+-- Module: launch-showcase, File: 406_20261222_functions_product_updates.sql
+-- ---------------------------
+-- MODULE NAME: Launch Showcase
+-- MODULE DATE: 20261222
+-- MODULE SCOPE: Functions
+-- ---------------------------
+
+BEGIN;
+
+CREATE OR REPLACE FUNCTION public.validate_launch_showcase_product_update_comment_parent()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+    IF NEW.parent_comment_id IS NOT NULL THEN
+        IF NOT EXISTS (
+            SELECT 1
+            FROM public.launch_showcase_product_update_comments p
+            WHERE p.id = NEW.parent_comment_id
+              AND p.update_id = NEW.update_id
+              AND p.parent_comment_id IS NULL
+              AND p.deleted_at IS NULL
+        ) THEN
+            RAISE EXCEPTION
+                'parent_comment_id must reference a top-level comment on the same product update';
+        END IF;
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.validate_launch_showcase_product_update_comment_parent() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.validate_launch_showcase_product_update_comment_parent() FROM anon, authenticated;
+
+DROP TRIGGER IF EXISTS validate_launch_showcase_product_update_comment_parent
+    ON public.launch_showcase_product_update_comments;
+CREATE TRIGGER validate_launch_showcase_product_update_comment_parent
+    BEFORE INSERT OR UPDATE OF parent_comment_id, update_id
+    ON public.launch_showcase_product_update_comments
+    FOR EACH ROW
+    EXECUTE FUNCTION public.validate_launch_showcase_product_update_comment_parent();
+
+DROP TRIGGER IF EXISTS update_launch_showcase_product_updates_updated_at
+    ON public.launch_showcase_product_updates;
+CREATE TRIGGER update_launch_showcase_product_updates_updated_at
+    BEFORE UPDATE ON public.launch_showcase_product_updates
+    FOR EACH ROW
+    EXECUTE FUNCTION public.update_launch_showcase_updated_at_column();
+
+DROP TRIGGER IF EXISTS update_launch_showcase_product_update_comments_updated_at
+    ON public.launch_showcase_product_update_comments;
+CREATE TRIGGER update_launch_showcase_product_update_comments_updated_at
+    BEFORE UPDATE ON public.launch_showcase_product_update_comments
+    FOR EACH ROW
+    EXECUTE FUNCTION public.update_launch_showcase_updated_at_column();
 
 
 -- Module: user-management, File: 500_20260227_seed.sql

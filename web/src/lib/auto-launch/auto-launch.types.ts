@@ -315,31 +315,35 @@ export const businessProfileDataFormSchema = z
 				source_url: optionalHttpUrlField,
 				verified_at: nullableTrimmedString(40),
 				plans: z
-					.array(
-						z.object({
-							name: z.string().trim().min(1).max(BUSINESS_PROFILE_PRICING_PLAN_NAME_MAX),
-							price_amount: optionalUsdFormField,
-							price_currency: nullableTrimmedString(8),
-							price_period: z
-								.union([z.enum(BUSINESS_PROFILE_PRICE_PERIODS), z.null(), z.literal('')])
-								.optional()
-								.transform((value) =>
-									value === null || value === '' ? null : value
-								),
-							price_display: nullableTrimmedString(80),
-							description: nullableTrimmedString(500),
-							features: z
-								.array(z.string().trim().min(1).max(200))
-								.max(BUSINESS_PROFILE_PRICING_PLAN_MAX_FEATURES)
-								.optional()
-								.default([]),
-							highlighted: z.boolean().optional().default(false),
-							sort_order: z.number().int().optional()
-						})
-					)
-					.max(BUSINESS_PROFILE_PRICING_PLAN_MAX_COUNT)
+					.union([
+						z
+							.array(
+								z.object({
+									name: z.string().trim().min(1).max(BUSINESS_PROFILE_PRICING_PLAN_NAME_MAX),
+									price_amount: optionalUsdFormField,
+									price_currency: nullableTrimmedString(8),
+									price_period: z
+										.union([z.enum(BUSINESS_PROFILE_PRICE_PERIODS), z.null(), z.literal('')])
+										.optional()
+										.transform((value) =>
+											value === null || value === '' ? null : value
+										),
+									price_display: nullableTrimmedString(80),
+									description: nullableTrimmedString(500),
+									features: z
+										.array(z.string().trim().min(1).max(200))
+										.max(BUSINESS_PROFILE_PRICING_PLAN_MAX_FEATURES)
+										.optional()
+										.default([]),
+									highlighted: z.boolean().optional().default(false),
+									sort_order: z.number().int().optional()
+								})
+							)
+							.max(BUSINESS_PROFILE_PRICING_PLAN_MAX_COUNT),
+						z.null()
+					])
 					.optional()
-					.default([])
+					.transform((value) => value ?? [])
 			})
 			.optional()
 	})

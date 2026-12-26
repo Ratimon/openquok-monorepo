@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import {
-    DEFAULT_MEDIA_STORAGE_QUOTA_BYTES,
     pricing,
+    resolveWorkspaceMediaStorageQuotaBytes,
     UNLIMITED_POSTS_PER_MONTH,
     UNLIMITED_TEAM_MEMBERS_PER_WORKSPACE,
     type PaidSubscriptionTier,
@@ -588,14 +588,18 @@ export class BillingController {
                 organizationId,
                 error: error instanceof Error ? error.message : String(error),
             });
-            const total =
-                limits.media_storage_bytes_per_workspace || DEFAULT_MEDIA_STORAGE_QUOTA_BYTES;
+            const total = resolveWorkspaceMediaStorageQuotaBytes(
+                limits,
+                this.subscriptionService.billingEnabled()
+            );
             drive = { used: 0, total, tier: billingBypass ? tier : baseTier };
         }
 
         if (billingBypass) {
-            const teamStorage =
-                limits.media_storage_bytes_per_workspace || DEFAULT_MEDIA_STORAGE_QUOTA_BYTES;
+            const teamStorage = resolveWorkspaceMediaStorageQuotaBytes(
+                limits,
+                this.subscriptionService.billingEnabled()
+            );
             drive = {
                 used: drive.used,
                 total: Math.max(drive.used, teamStorage),

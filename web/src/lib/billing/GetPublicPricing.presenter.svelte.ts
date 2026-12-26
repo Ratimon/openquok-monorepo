@@ -1,5 +1,21 @@
 import type { IconName } from '$data/icons';
 import type { PaidSubscriptionTier, PlanLimits, SubscriptionPeriod } from 'openquok-common';
+
+import type { PublicPricingCadence } from '$lib/billing/constants/publicPricingCadence';
+import {
+	isPublicPricingLaunchView,
+	subscriptionPeriodFromCadence
+} from '$lib/billing/constants/publicPricingCadence';
+import {
+	launchpadCompareCellsForRow,
+	PUBLIC_LAUNCHPAD_COMPARE_ROWS,
+	PUBLIC_LAUNCHPAD_CREDIT_PLAN_META,
+	PUBLIC_LAUNCHPAD_CREDIT_SKU_ORDER,
+	PUBLIC_LAUNCHPAD_FEATURED_SKU,
+	PUBLIC_LAUNCHPAD_PLAN_META,
+	PUBLIC_LAUNCHPAD_SKU_ORDER,
+	type PublicPricingLaunchSku
+} from '$lib/billing/constants/publicLaunchpadPricingCatalog';
 import type { BillingPlanProgrammerModel } from '$lib/billing/Billing.repository.svelte';
 
 import { formatPostsPerMonthLimit } from '$lib/billing/Billing.repository.svelte';
@@ -50,11 +66,13 @@ export type PublicPricingCompareRowViewModel = {
 	label: string;
 	tooltip?: string;
 	labelIcons?: readonly IconName[];
-	cells: Record<PaidSubscriptionTier, PublicPricingCompareCellViewModel>;
+	cells: Record<string, PublicPricingCompareCellViewModel>;
 };
 
 export type PublicPricingPlanCardViewModel = {
-	tier: PaidSubscriptionTier;
+	planKey: string;
+	tier?: PaidSubscriptionTier;
+	sku?: PublicPricingLaunchSku;
 	name: string;
 	tagline: string;
 	monthPrice: number;
@@ -75,11 +93,15 @@ export type PublicPricingCompareSectionViewModel = {
 };
 
 export type PublicPricingPageViewModel = {
+	pricingKind: 'subscription' | 'launch';
 	plans: PublicPricingPlanCardViewModel[];
+	/** One-time credit SKUs ($1 / $100) shown below launch listing cards. */
+	creditPlans?: PublicPricingPlanCardViewModel[];
 	compareSections: PublicPricingCompareSectionViewModel[];
 	/** Flattened rows (section order → card-feature order within each section). */
 	compareRows: PublicPricingCompareRowViewModel[];
 	featuredTier: PaidSubscriptionTier;
+	featuredPlanKey: string;
 };
 
 function planLimitsToBillingPm(tier: PaidSubscriptionTier, limits: PlanLimits): BillingPlanProgrammerModel {
@@ -161,6 +183,7 @@ function directorySeoFeatureCell(limits: PlanLimits): PublicPricingCompareCellVi
 
 function compareCellForRow(
 	rowId: (typeof PUBLIC_PRICING_COMPARE_ROWS)[number]['id'],
+	tier: PaidSubscriptionTier,
 	limits: PlanLimits
 ): PublicPricingCompareCellViewModel {
 	switch (rowId) {
@@ -169,7 +192,10 @@ function compareCellForRow(
 		case 'channels':
 			return formatChannelsCell(limits);
 		case 'posts_per_month':
-			return { kind: 'text', text: formatPostsPerMonthLimit(limits.posts_per_month) };
+			return {
+				kind: 'text',
+				text: formatPublicSchedulingPerMonthLabel(limits.posts_per_month)
+			};
 		case 'team_members':
 			return formatTeamMembersCell(limits);
 		case 'share_post_preview':
@@ -223,6 +249,18 @@ function compareCellForRow(
 			return directorySeoFeatureCell(limits);
 		case 'directory_competitor_domains':
 			return formatDirectoryCompetitorDomainsCell(limits);
+		case 'launchpad_posts_listed_per_week':
+			return { kind: 'text', text: 'Unlimited' };
+		case 'launchpad_community_note_insights':
+			return { kind: 'included' };
+		case 'subscription_bundled_launch':
+			if (STANDARD_BUNDLED_SUBSCRIPTION_TIERS.has(tier)) {
+				return { kind: 'text', text: 'Standard' };
+			}
+			if (PREMIUM_BUNDLED_SUBSCRIPTION_TIERS.has(tier)) {
+				return { kind: 'text', text: 'Premium' };
+			}
+			return { kind: 'excluded' };
 		default:
 			return { kind: 'excluded' };
 	}
@@ -233,6 +271,7 @@ function isSocialPlanLimitLabel(label: string): boolean {
 	return (
 		/channel/.test(lower) ||
 		/posts per month/.test(lower) ||
+		/scheduling per month/.test(lower) ||
 		/shareable post preview/.test(lower) ||
 		/public api/.test(lower) ||
 		/oauth/.test(lower) ||
@@ -251,11 +290,113 @@ function isSharedPlanLimitLabel(label: string): boolean {
 	);
 }
 
+const STANDARD_BUNDLED_SUBSCRIPTION_TIERS = new Set<PaidSubscriptionTier>(['SOLO', 'TEAM']);
+const PREMIUM_BUNDLED_SUBSCRIPTION_TIERS = new Set<PaidSubscriptionTier>(['ULTIMATE', 'MAX']);
+
+const PUBLIC_LAUNCHPAD_POST_LISTS_LINE = 'Unlimited post lists per week on Launchpad';
+
+function formatPublicSchedulingPerMonthLabel(postsPerMonth: number): string {
+	if (postsPerMonth >= UNLIMITED_POSTS_PER_MONTH) {
+		return 'Unlimited scheduling per month';
+	}
+	return `${formatPostsPerMonthLimit(postsPerMonth)} scheduling per month`;
+}
+
+function mapPublicSchedulingFeatureLabel(label: string, postsPerMonth: number): string {
+	if (/posts per month/i.test(label)) {
+		return formatPublicSchedulingPerMonthLabel(postsPerMonth);
+	}
+	return label;
+}
+
+function injectLaunchpadPostListFeature(
+	features: string[],
+	productLine: PublicPricingProductLine
+): string[] {
+	if (productLine === 'directory') return features;
+	if (features.some((feature) => /post lists per week on launchpad/i.test(feature))) {
+		return features;
+	}
+	const schedulingIdx = features.findIndex((feature) => /scheduling per month/i.test(feature));
+	const insertAt = schedulingIdx >= 0 ? schedulingIdx + 1 : features.length;
+	return [
+		...features.slice(0, insertAt),
+		PUBLIC_LAUNCHPAD_POST_LISTS_LINE,
+		...features.slice(insertAt)
+	];
+}
+
+function subscriptionBundledLaunchCardLabel(tier: PaidSubscriptionTier): string | null {
+	if (STANDARD_BUNDLED_SUBSCRIPTION_TIERS.has(tier)) {
+		return '1 Standard Launch included (after first paid invoice)';
+	}
+	if (PREMIUM_BUNDLED_SUBSCRIPTION_TIERS.has(tier)) {
+		return '1 Premium Launch included (after first paid invoice)';
+	}
+	return null;
+}
+
 function shouldIncludePlanLimitLabel(label: string, productLine: PublicPricingProductLine): boolean {
 	if (productLine === 'all') return true;
 	if (isSharedPlanLimitLabel(label)) return true;
+	if (productLine === 'launchpad') {
+		return false;
+	}
 	if (productLine === 'social') return isSocialPlanLimitLabel(label);
 	return false;
+}
+
+function buildLaunchpadSubscriptionCardFeatures(
+	tier: PaidSubscriptionTier,
+	limits: PlanLimits
+): string[] {
+	const lines: string[] = [];
+	if (limits.workspaces === 1) {
+		lines.push('1 agent workspace');
+	} else {
+		lines.push(`${limits.workspaces} Agent workspaces`);
+	}
+
+	const bundledLaunchLabel = subscriptionBundledLaunchCardLabel(tier);
+	if (bundledLaunchLabel) {
+		lines.push(bundledLaunchLabel);
+	}
+
+	lines.push(PUBLIC_LAUNCHPAD_POST_LISTS_LINE);
+
+	const unlimitedPosts = limits.posts_per_month >= UNLIMITED_POSTS_PER_MONTH;
+	if (unlimitedPosts) {
+		lines.push('Unlimited scheduling per month');
+	} else {
+		lines.push(formatPublicSchedulingPerMonthLabel(limits.posts_per_month));
+	}
+
+	const channelTotal = totalChannels(limits);
+	if (limits.workspaces > 1) {
+		lines.push(`${channelTotal} channels (${limits.channel_per_workspace}/ Agent workspace)`);
+	} else {
+		lines.push(channelTotal === 1 ? '1 channel' : `Total ${channelTotal} channels`);
+	}
+
+	if (isUnlimitedTeamMembersPerWorkspace(limits.team_members_per_workspace)) {
+		lines.push('Unlimited team members');
+	}
+
+	lines.push(
+		...publicPricingCardFeatureLabels(PUBLIC_PRICING_CARD_FEATURE_DEFINITIONS, 'launchpad')
+	);
+
+	if (limits.community_features) {
+		lines.push('Community features');
+	}
+
+	const seen = new Set<string>();
+	return lines.filter((label) => {
+		const key = label.toLowerCase();
+		if (seen.has(key)) return false;
+		seen.add(key);
+		return true;
+	});
 }
 
 function directoryPlanLimitLabels(limits: PlanLimits): string[] {
@@ -275,19 +416,24 @@ function buildCardFeatures(
 	limits: PlanLimits,
 	productLine: PublicPricingProductLine = 'all'
 ): string[] {
+	if (productLine === 'launchpad') {
+		return buildLaunchpadSubscriptionCardFeatures(tier, limits);
+	}
+
 	const pm = planLimitsToBillingPm(tier, limits);
 	const limitLines = buildPlanFeatureLinesVm(pm)
 		.filter((line) => shouldIncludePlanLimitLabel(line.label, productLine))
 		.map((line) => {
+			const mapped = mapPublicSchedulingFeatureLabel(line.label, limits.posts_per_month);
 			// Channels are capped per workspace; cards should match compare-table formatting.
-			if (limits.workspaces > 1 && /^Total \d+ channels$/.test(line.label)) {
+			if (limits.workspaces > 1 && /^Total \d+ channels$/.test(mapped)) {
 				const perWorkspace = limits.channel_per_workspace;
 				const total = totalChannels(limits);
 				return `${total} channels (${perWorkspace}/ Agent workspace)`;
 			}
 
 			// Cloud storage is capped per workspace; show total plus per-workspace allocation.
-			if (limits.workspaces > 1 && /^Total .* cloud storage$/.test(line.label)) {
+			if (limits.workspaces > 1 && /^Total .* cloud storage$/.test(mapped)) {
 				const perWorkspaceBytes = limits.media_storage_bytes_per_workspace;
 				const totalBytes = perWorkspaceBytes * limits.workspaces;
 				return `${formatBytes(totalBytes)} cloud storage (${formatBytes(perWorkspaceBytes)}/ Agent workspace)`;
@@ -296,15 +442,15 @@ function buildCardFeatures(
 			if (
 				limits.workspaces > 1 &&
 				!isUnlimitedTeamMembersPerWorkspace(limits.team_members_per_workspace) &&
-				line.label === teamMembersPerWorkspaceLabel(limits.team_members_per_workspace)
+				mapped === teamMembersPerWorkspaceLabel(limits.team_members_per_workspace)
 			) {
 				const total = accountTeamMemberSeatTotal(
 					limits.workspaces,
 					limits.team_members_per_workspace
 				);
-				return `${line.label} (total of ${total})`;
+				return `${mapped} (total of ${total})`;
 			}
-			return line.label;
+			return mapped;
 		});
 
 	const directoryLimits =
@@ -323,21 +469,45 @@ function buildCardFeatures(
 					]
 				: [...directoryLimits, ...limitLines];
 
-	// Keep on-device AI bullets directly under the team-members line (or posts when seats are omitted).
-	const teamMembersIdx = withDirectoryLimits.findIndex((label) => /team members/i.test(label));
-	const postsIdx = withDirectoryLimits.findIndex((label) => /posts per month/i.test(label));
-	const insertAt =
-		teamMembersIdx >= 0 ? teamMembersIdx + 1 : postsIdx >= 0 ? postsIdx + 1 : withDirectoryLimits.length;
+	const bundledLaunchLabel = subscriptionBundledLaunchCardLabel(tier);
+	const withBundledLaunch =
+		bundledLaunchLabel && (productLine === 'all' || productLine === 'launchpad')
+			? (() => {
+					const workspaceIdxLaunch = withDirectoryLimits.findIndex((label) =>
+						/agent workspace/i.test(label)
+					);
+					if (workspaceIdxLaunch < 0) {
+						return [bundledLaunchLabel, ...withDirectoryLimits];
+					}
+					return [
+						...withDirectoryLimits.slice(0, workspaceIdxLaunch + 1),
+						bundledLaunchLabel,
+						...withDirectoryLimits.slice(workspaceIdxLaunch + 1)
+					];
+				})()
+			: withDirectoryLimits;
+
+	const teamMembersIdxBundled = withBundledLaunch.findIndex((label) => /team members/i.test(label));
+	const postsIdxBundled = withBundledLaunch.findIndex(
+		(label) => /posts per month/i.test(label) || /scheduling per month/i.test(label)
+	);
+	const insertAtBundled =
+		teamMembersIdxBundled >= 0
+			? teamMembersIdxBundled + 1
+			: postsIdxBundled >= 0
+				? postsIdxBundled + 1
+				: withBundledLaunch.length;
 	const aiBullets = productLine === 'directory' ? [] : PUBLIC_PRICING_AI_CARD_FEATURES;
 	const withAi = [
-		...withDirectoryLimits.slice(0, insertAt),
+		...withBundledLaunch.slice(0, insertAtBundled),
 		...aiBullets,
-		...withDirectoryLimits.slice(insertAt)
+		...withBundledLaunch.slice(insertAtBundled)
 	];
 
 	const marketingFeatures = (
 		productLine === 'all'
 			? [
+					...publicPricingCardFeatureLabels(PUBLIC_PRICING_CARD_FEATURE_DEFINITIONS, 'launchpad'),
 					...publicPricingCardFeatureLabels(PUBLIC_PRICING_CARD_FEATURE_DEFINITIONS, 'directory'),
 					...publicPricingCardFeatureLabels(PUBLIC_PRICING_CARD_FEATURE_DEFINITIONS, 'social')
 				]
@@ -354,7 +524,7 @@ function buildCardFeatures(
 		seen.add(key);
 		merged.push(label);
 	}
-	return merged;
+	return injectLaunchpadPostListFeature(merged, productLine);
 }
 
 function buildCompareFootnote(tier: PaidSubscriptionTier, limits: PlanLimits): string | undefined {
@@ -366,7 +536,7 @@ function buildCompareFootnote(tier: PaidSubscriptionTier, limits: PlanLimits): s
 	}
 
 	if (unlimitedPosts && unlimitedTeam) {
-		return `${formatPostsPerMonthLimit(limits.posts_per_month)} posts & Unlimited team members`;
+		return `Unlimited scheduling & team members`;
 	}
 
 	if (limits.workspaces === 1 && limits.team_members_per_workspace <= 1) {
@@ -393,7 +563,8 @@ const COMPARE_ROW_CARD_FEATURE_MATCHERS: Partial<
 	directory_competitor_domains: (feature) => /competitor domains/i.test(feature),
 	team_members: (feature) => /team member/i.test(feature),
 	channels: (feature) => /\bchannel/i.test(feature) && !/multi-channel/i.test(feature),
-	posts_per_month: (feature) => /posts per month/i.test(feature),
+	posts_per_month: (feature) =>
+		/posts per month/i.test(feature) || /scheduling per month/i.test(feature),
 	cloud_storage: (feature) => /cloud storage/i.test(feature),
 	share_post_preview: (feature) => /shareable post preview/i.test(feature),
 	public_api: (feature) => /public api/i.test(feature),
@@ -408,6 +579,9 @@ const COMPARE_ROW_CARD_FEATURE_MATCHERS: Partial<
 	directory_submission_tracking: (feature) => /directory submission tracking/i.test(feature),
 	directory_analytics: (feature) => /domain rating analytics/i.test(feature),
 	directory_profile_variants: (feature) => /profile variants/i.test(feature),
+	subscription_bundled_launch: (feature) => /(Standard|Premium) Launch included/i.test(feature),
+	launchpad_community_note_insights: (feature) =>
+		/^curated viral idea$/i.test(feature.trim()),
 	community: (feature) => /^community features$/i.test(feature.trim()),
 	dark_light_mode: (feature) => /^dark \/ light mode$/i.test(feature.trim()),
 	help_articles: (feature) => /^help articles$/i.test(feature.trim()),
@@ -453,9 +627,9 @@ function sortCompareRowsByCardFeatures(
 function mapCompareRowDefinitionToViewModel(
 	row: PublicPricingCompareRowDefinition
 ): PublicPricingCompareRowViewModel {
-	const cells = {} as Record<PaidSubscriptionTier, PublicPricingCompareCellViewModel>;
+	const cells: Record<string, PublicPricingCompareCellViewModel> = {};
 	for (const tier of PUBLIC_PRICING_TIER_ORDER) {
-		cells[tier] = compareCellForRow(row.id, planLimitsForTier(tier));
+		cells[tier] = compareCellForRow(row.id, tier, planLimitsForTier(tier));
 	}
 	return {
 		id: row.id,
@@ -463,6 +637,66 @@ function mapCompareRowDefinitionToViewModel(
 		tooltip: row.tooltip,
 		labelIcons: publicPricingCompareRowLabelIcons(row.id),
 		cells
+	};
+}
+
+function buildPublicLaunchCreditPlanCards(): PublicPricingPlanCardViewModel[] {
+	return PUBLIC_LAUNCHPAD_CREDIT_SKU_ORDER.map((sku) => {
+		const meta = PUBLIC_LAUNCHPAD_CREDIT_PLAN_META[sku];
+		return {
+			planKey: sku,
+			name: meta.name,
+			tagline: meta.tagline,
+			monthPrice: meta.priceUsd,
+			yearPrice: meta.priceUsd,
+			displayPrice: meta.priceUsd,
+			periodLabel: 'one-time',
+			isFeatured: false,
+			features: [...meta.features],
+			compareFootnote: meta.compareFootnote
+		} satisfies PublicPricingPlanCardViewModel;
+	});
+}
+
+export function buildPublicLaunchPricingPageVm(): PublicPricingPageViewModel {
+	const plans = PUBLIC_LAUNCHPAD_SKU_ORDER.map((sku) => {
+		const meta = PUBLIC_LAUNCHPAD_PLAN_META[sku];
+		return {
+			planKey: sku,
+			sku,
+			name: meta.name,
+			tagline: meta.tagline,
+			monthPrice: meta.priceUsd,
+			yearPrice: meta.priceUsd,
+			displayPrice: meta.priceUsd,
+			periodLabel: 'one-time',
+			isFeatured: sku === PUBLIC_LAUNCHPAD_FEATURED_SKU,
+			features: [...meta.features],
+			compareFootnote: meta.compareFootnote
+		} satisfies PublicPricingPlanCardViewModel;
+	});
+
+	const launchRows: PublicPricingCompareRowViewModel[] = PUBLIC_LAUNCHPAD_COMPARE_ROWS.map((row) => ({
+		id: row.id,
+		label: row.label,
+		tooltip: row.tooltip,
+		cells: launchpadCompareCellsForRow(row.id)
+	}));
+
+	const compareSection: PublicPricingCompareSectionViewModel = {
+		id: 'list',
+		title: 'Launch',
+		rows: launchRows
+	};
+
+	return {
+		pricingKind: 'launch',
+		plans,
+		creditPlans: buildPublicLaunchCreditPlanCards(),
+		compareSections: [compareSection],
+		compareRows: launchRows,
+		featuredTier: PUBLIC_PRICING_FEATURED_TIER,
+		featuredPlanKey: PUBLIC_LAUNCHPAD_FEATURED_SKU
 	};
 }
 
@@ -489,16 +723,27 @@ function buildCompareSectionsViewModel(
 }
 
 export class GetPublicPricingPresenter {
+	public buildLaunchSectionVm(): PublicPricingPageViewModel {
+		return buildPublicLaunchPricingPageVm();
+	}
+
 	public buildPageVm(
-		period: SubscriptionPeriod,
-		productLine: PublicPricingProductLine = 'all'
+		cadence: PublicPricingCadence = 'MONTHLY',
+		productLine: PublicPricingProductLine = 'all',
+		subscriptionPeriod: SubscriptionPeriod = 'MONTHLY'
 	): PublicPricingPageViewModel {
+		if (isPublicPricingLaunchView(cadence, productLine)) {
+			return buildPublicLaunchPricingPageVm();
+		}
+
+		const period = subscriptionPeriodFromCadence(cadence, subscriptionPeriod);
 		const plans = PUBLIC_PRICING_TIER_ORDER.map((tier) => {
 			const limits = planLimitsForTier(tier);
 			const meta = PUBLIC_PRICING_PLAN_META[tier];
 			const displayPrice = period === 'YEARLY' ? limits.year_price : limits.month_price;
 			const periodLabel = period === 'YEARLY' ? '/ year' : '/ mo';
 			return {
+				planKey: tier,
 				tier,
 				name: tierDisplayName(tier),
 				tagline: meta.tagline,
@@ -525,10 +770,12 @@ export class GetPublicPricingPresenter {
 		const compareRows = compareSections.flatMap((section) => section.rows);
 
 		return {
+			pricingKind: 'subscription',
 			plans,
 			compareSections,
 			compareRows,
-			featuredTier: PUBLIC_PRICING_FEATURED_TIER
+			featuredTier: PUBLIC_PRICING_FEATURED_TIER,
+			featuredPlanKey: PUBLIC_PRICING_FEATURED_TIER
 		};
 	}
 

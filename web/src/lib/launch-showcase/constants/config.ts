@@ -9,6 +9,7 @@ export type LaunchShowcaseConfig = {
 		entries: string;
 		submitGate: string;
 		queueEntry: (entryId: string) => string;
+		deleteWorkspaceEntry: (entryId: string) => string;
 		importPostToEntry: (entryId: string) => string;
 		adminEntries: string;
 		adminReviewEntry: (entryId: string) => string;
@@ -50,6 +51,8 @@ export const launchShowcaseConfig: LaunchShowcaseConfig = {
 		entries: '/api/v1/launch-showcase/entries',
 		submitGate: '/api/v1/launch-showcase/entries/submit-gate',
 		queueEntry: (entryId) => `/api/v1/launch-showcase/entries/${encodeURIComponent(entryId)}/queue`,
+		deleteWorkspaceEntry: (entryId) =>
+			`/api/v1/launch-showcase/entries/${encodeURIComponent(entryId)}`,
 		importPostToEntry: (entryId) =>
 			`/api/v1/launch-showcase/entries/${encodeURIComponent(entryId)}/import-post`,
 		adminEntries: '/api/v1/launch-showcase/admin/entries',

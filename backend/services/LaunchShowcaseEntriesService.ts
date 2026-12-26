@@ -56,11 +56,30 @@ export type LaunchShowcaseWorkspaceEntryDto = {
     id: string;
     slug: string;
     status: LaunchShowcaseEntryRow["status"];
+    /** Entitled tier on the listing (checkout / grant). */
     launchSku: LaunchShowcaseSku;
+    /** Maker-selected launch plan. */
+    targetLaunchSku: LaunchShowcaseSku;
     productProfileId: string;
     productName: string | null;
     approvedAt: string | null;
 };
+
+function toWorkspaceEntryDto(
+    entry: LaunchShowcaseEntryRow,
+    profile: { name?: string | null } | null
+): LaunchShowcaseWorkspaceEntryDto {
+    return {
+        id: entry.id,
+        slug: entry.slug,
+        status: entry.status,
+        launchSku: entry.launch_sku,
+        targetLaunchSku: entry.target_launch_sku ?? entry.launch_sku,
+        productProfileId: entry.product_profile_id,
+        productName: profile?.name ?? null,
+        approvedAt: entry.approved_at,
+    };
+}
 
 export type LaunchShowcaseImportPostResultDto = {
     showcasePostId: string;
@@ -136,7 +155,9 @@ export class LaunchShowcaseEntriesService {
         >,
         private readonly launchShowcaseBillingService: Pick<
             LaunchShowcaseBillingService,
-            "resolvePaidLaunchSkuForQueue"
+            | "resolvePaidLaunchSkuForQueue"
+            | "assertCanUseFreeLaunchSku"
+            | "resolveLaunchSkuForWorkspaceUpsert"
         >,
         private readonly launchShowcaseCommunityService: Pick<
             LaunchShowcaseCommunityService,
@@ -168,17 +189,20 @@ export class LaunchShowcaseEntriesService {
         const out: LaunchShowcaseWorkspaceEntryDto[] = [];
         for (const row of rows) {
             const profile = await this.launchShowcaseRepository.getProductProfileForEntry(row.product_profile_id);
-            out.push({
-                id: row.id,
-                slug: row.slug,
-                status: row.status,
-                launchSku: row.launch_sku,
-                productProfileId: row.product_profile_id,
-                productName: profile?.name ?? null,
-                approvedAt: row.approved_at,
-            });
+            out.push(toWorkspaceEntryDto(row, profile));
         }
         return out;
+    }
+
+    async deleteWorkspaceEntry(organizationId: string, entryId: string): Promise<void> {
+        const entry = await this.requireEntryInOrganization(entryId, organizationId);
+        if (entry.status === "approved") {
+            throw new AppError(
+                "Published listings cannot be deleted. Unpublish the listing first, or contact support.",
+                400
+            );
+        }
+        await this.launchShowcaseRepository.deleteEntry(entryId);
     }
 
     async getSubmitGate(userId: string, organizationId: string, entryId?: string): Promise<LaunchShowcaseSubmitGateDto> {
@@ -425,7 +449,7 @@ export class LaunchShowcaseEntriesService {
         userId: string;
         productProfileId: string;
         slug: string;
-        launchSku: LaunchShowcaseSku;
+        targetLaunchSku: LaunchShowcaseSku;
         integrationIds: string[];
         postUrls: string[];
     }): Promise<LaunchShowcaseWorkspaceEntryDto> {
@@ -446,6 +470,11 @@ export class LaunchShowcaseEntriesService {
             throw new AppError("This listing slug is already taken", 409);
         }
 
+        const launchSku = this.launchShowcaseBillingService.resolveLaunchSkuForWorkspaceUpsert({
+            requestedSku: params.targetLaunchSku,
+            existingLaunchSku: existingForProfile?.launch_sku,
+        });
+
         let entry: LaunchShowcaseEntryRow;
         if (existingForProfile) {
             if (!["draft", "rejected", "queued"].includes(existingForProfile.status)) {
@@ -456,7 +485,8 @@ export class LaunchShowcaseEntriesService {
                 organizationId: params.organizationId,
                 productProfileId: params.productProfileId,
                 slug: params.slug,
-                launchSku: params.launchSku,
+                launchSku,
+                targetLaunchSku: params.targetLaunchSku,
                 createdByUserId: params.userId,
             });
         } else if (slugTaken) {
@@ -466,7 +496,8 @@ export class LaunchShowcaseEntriesService {
                 organizationId: params.organizationId,
                 productProfileId: params.productProfileId,
                 slug: params.slug,
-                launchSku: params.launchSku,
+                launchSku,
+                targetLaunchSku: params.targetLaunchSku,
                 createdByUserId: params.userId,
             });
         }
@@ -490,15 +521,7 @@ export class LaunchShowcaseEntriesService {
             }
         }
 
-        return {
-            id: entry.id,
-            slug: entry.slug,
-            status: entry.status,
-            launchSku: entry.launch_sku,
-            productProfileId: entry.product_profile_id,
-            productName: profile.name,
-            approvedAt: entry.approved_at,
-        };
+        return toWorkspaceEntryDto(entry, profile);
     }
 
     async importPostToWorkspaceEntry(params: {
@@ -546,34 +569,33 @@ export class LaunchShowcaseEntriesService {
             );
         }
 
-        const requestedSku = params.launchSku ?? entry.launch_sku;
+        const requestedSku =
+            params.launchSku ?? entry.target_launch_sku ?? entry.launch_sku;
         const launchSku = await this.launchShowcaseBillingService.resolvePaidLaunchSkuForQueue({
             organizationId: params.organizationId,
             entry,
             requestedSku,
         });
         const updated = await this.launchShowcaseRepository.setEntryStatus(entry.id, "queued");
-        if (launchSku !== entry.launch_sku) {
+        if (launchSku !== entry.launch_sku || launchSku !== entry.target_launch_sku) {
             await this.launchShowcaseRepository.upsertEntry({
                 id: entry.id,
                 organizationId: params.organizationId,
                 productProfileId: entry.product_profile_id,
                 slug: entry.slug,
                 launchSku,
+                targetLaunchSku: launchSku,
                 createdByUserId: entry.created_by_user_id,
             });
         }
 
         const profile = await this.launchShowcaseRepository.getProductProfileForEntry(updated.product_profile_id);
-        return {
-            id: updated.id,
-            slug: updated.slug,
-            status: "queued",
-            launchSku,
-            productProfileId: updated.product_profile_id,
-            productName: profile?.name ?? null,
-            approvedAt: updated.approved_at,
+        const queuedEntry: LaunchShowcaseEntryRow = {
+            ...updated,
+            launch_sku: launchSku,
+            target_launch_sku: launchSku,
         };
+        return { ...toWorkspaceEntryDto(queuedEntry, profile), status: "queued" };
     }
 
     async listAdminQueue(): Promise<LaunchShowcaseAdminQueueRowDto[]> {

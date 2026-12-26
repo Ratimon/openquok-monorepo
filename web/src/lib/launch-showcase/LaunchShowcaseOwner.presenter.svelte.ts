@@ -9,7 +9,10 @@ export type LaunchShowcaseWorkspaceEntryViewModel = {
 	id: string;
 	slug: string;
 	status: LaunchShowcaseEntryStatus;
+	/** Entitled tier (checkout / grant). */
 	launchSku: LaunchShowcaseSku;
+	/** Maker-selected launch plan. */
+	targetLaunchSku: LaunchShowcaseSku;
 	productProfileId: string;
 	productName: string | null;
 	approvedAt: string | null;
@@ -27,10 +30,15 @@ export type LaunchShowcaseWorkspaceSettingsViewModel = {
 	bundledLaunchGrantConsumed: boolean;
 	primaryListingSlug: string | null;
 	primaryLaunchSku: LaunchShowcaseSku | null;
-	chartSlotsUsed: number;
-	chartSlotsCap: number;
+	freeLaunchAvailable: boolean;
+	freeLaunchListingSlug: string | null;
+	weeklyNewListingsUsed: number;
+	weeklyNewListingsLimit: number | null;
+	onChartPostGroups: number;
 	websiteDofollow: boolean;
 	nextQualifyingNoteBy: string | null;
+	chartAutoListIncluded: boolean;
+	schedulerTrialBlocksLaunch: boolean;
 };
 
 export type LaunchShowcaseEntryPreviewShareStatusViewModel = {
@@ -55,8 +63,9 @@ export type LaunchShowcaseOwnerOverviewViewModel = {
 		approvedAt: string | null;
 		websiteFollow: boolean;
 	};
-	chartSlotsUsed: number;
-	chartSlotsCap: number;
+	weeklyNewListingsUsed: number;
+	weeklyNewListingsLimit: number | null;
+	onChartPostGroups: number;
 	totalPostGroups: number;
 	changelog: string | null;
 };
@@ -281,6 +290,17 @@ export class LaunchShowcaseOwnerPresenter {
 		} finally {
 			this.importingPost = false;
 		}
+	}
+
+	async deleteWorkspaceEntry(
+		organizationId: string,
+		entryId: string
+	): Promise<{ ok: true } | { ok: false; error: string }> {
+		const result = await this.launchShowcaseRepository.deleteWorkspaceEntry(organizationId, entryId);
+		if (result.ok) {
+			this.entries = this.entries.filter((e) => e.id !== entryId);
+		}
+		return result;
 	}
 
 	async saveDefaultImportProfile(

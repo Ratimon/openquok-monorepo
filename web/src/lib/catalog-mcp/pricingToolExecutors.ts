@@ -11,7 +11,7 @@ function parseSubscriptionPeriod(value: string | undefined): SubscriptionPeriod 
 
 function parseProductLine(value: string | undefined): PublicPricingProductLine {
 	const key = value?.trim().toLowerCase();
-	if (key === 'social' || key === 'directory' || key === 'all') return key;
+	if (key === 'social' || key === 'directory' || key === 'all' || key === 'launchpad') return key;
 	return 'all';
 }
 

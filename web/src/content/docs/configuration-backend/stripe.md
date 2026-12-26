@@ -2,7 +2,7 @@
 title: Stripe billing
 description: Set up paid plans or run without billing.
 order: 10
-lastUpdated: 2026-10-27
+lastUpdated: 2026-12-24
 ---
 
 <script>
@@ -24,7 +24,7 @@ Plan enforcement (limits + feature gates) lives in the backend guards module:
 | Surface | Role |
 | --- | --- |
 | **Backend** | Checkout, customer portal, webhooks, subscription rows in Postgres |
-| **Web** | <Badge text="/account/billing" variant="path" /> — current plan, usage, upgrade |
+| **Web** | <Badge text="/account/billing" variant="path" /> — unified billing hub (subscription, launch one-time, credits) |
 | **Database** | <Badge text="organization_subscriptions" variant="param" />, <Badge text="organizations.stripe_customer_id" variant="param"/>, <Badge text="organizations.allow_trial" variant="param"/>, <Badge text="organizations.is_trialing" variant="param"/> (organization + billing migrations) |
 
 
@@ -64,7 +64,7 @@ Leave <Badge text="STRIPE_PUBLISHABLE_KEY" variant="envBackend" /> **unset** (yo
 | Effective tier (no <Badge text="organization_subscriptions" variant="param" /> row) | **SOLO** — see <Badge text="SubscriptionService.resolveTier" variant="path" /> |
 | Plan limits | SOLO limits from <Badge text="pricing.ts" variant="path" /> (used for display/quota math when a value is needed) |
 | <Badge text="SubscriptionGuardService.assert" variant="path" /> | **Skipped** — subscription policy checks do not run |
-| First Billing paywall | **Does not show** — <Badge text="FirstBillingGate" variant="path" /> only runs when billing is enabled and the tier is FREE |
+| Scheduler / auto-submit lock | **Off** — <Badge text="ProtectedAppBillingPresenter" variant="path" /> only sets <code>subscriptionSchedulerLocked</code> when billing is enabled and the tier is FREE (no full-app paywall) |
 | <Badge text="/account/billing" variant="path" /> | Shows an info alert: billing is not configured; no upgrade cards |
 
 Use this for contributors, Docker self-host, or internal instances where Stripe is intentionally disabled. Empty publishable key is the self-host / local default: no paywall, guards off.
@@ -86,6 +86,7 @@ Checkout and webhooks still require <Badge text="STRIPE_SECRET_KEY" variant="env
 <Callout type="note" title="Two checkout paths">
 <p><strong>Embedded</strong> (first-billing paywall and update card on Billing): Stripe.js with <Badge text="VITE_PUBLIC_STRIPE_PUBLISHABLE_KEY" variant="envWeb" />.</p>
 <p><strong>Redirect</strong> (plan upgrades on Billing): hosted Checkout from <Badge text="POST /api/v1/billing/subscribe" variant="path" />.</p>
+<p><strong>Redirect</strong> (launch Standard / Premium and credit packs): hosted Checkout from <Badge text="POST /api/v1/billing/launch-showcase/checkout" variant="path" /> → <Badge text="/account/billing?tab=launch" variant="path" /> or <Badge text="/account/billing?tab=credits" variant="path" /> (success includes <Badge text="checkout" variant="param" /> for polling).</p>
 </Callout>
 
 <Callout type="tip" title="Backend vs web publishable key">
@@ -109,11 +110,12 @@ This key also gates PostHog product analytics when empty — see <a href="/docs/
 
 ### Price IDs
 
-Create recurring prices in the Stripe Dashboard for each paid tier (**SOLO**, **TEAM**, **ULTIMATE**, **10x Max**) and cadence (**monthly** / **yearly**). Put the same `price_…` ids on **web** and **backend**.
+In the Stripe Dashboard (Test mode first), create **recurring** prices for **SOLO**, **TEAM**, **ULTIMATE**, and **10x Max** (monthly and yearly), plus **one-time** prices for launch **Standard**, **Premium**, and credit packs. Each `price_…` must match on web and backend — same id, different env var prefix (see <Badge text="web/src/lib/billing/constants/config.ts" variant="path" /> and <Badge text="backend/.env.development.example" variant="envBackend" />).
 
-**Web** (<Badge text="web/.env.development.local" variant="envWeb" />, resolved by <Badge text="web/src/lib/billing/constants/config.ts" variant="path" />):
+**Web** — <Badge text="web/.env.development.local" variant="envWeb" /> (embedded subscribe + billing UI):
 
 ```bash
+# Subscriptions (recurring)
 VITE_PUBLIC_STRIPE_PRICE_ID_SOLO_MONTHLY=price_...
 VITE_PUBLIC_STRIPE_PRICE_ID_SOLO_YEARLY=price_...
 VITE_PUBLIC_STRIPE_PRICE_ID_TEAM_MONTHLY=price_...
@@ -122,11 +124,17 @@ VITE_PUBLIC_STRIPE_PRICE_ID_ULTIMATE_MONTHLY=price_...
 VITE_PUBLIC_STRIPE_PRICE_ID_ULTIMATE_YEARLY=price_...
 VITE_PUBLIC_STRIPE_PRICE_ID_MAX_MONTHLY=price_...
 VITE_PUBLIC_STRIPE_PRICE_ID_MAX_YEARLY=price_...
+# Launchpad one-time (Standard / Premium / credits)
+VITE_PUBLIC_STRIPE_PRICE_ID_LAUNCH_STANDARD=price_...
+VITE_PUBLIC_STRIPE_PRICE_ID_LAUNCH_PREMIUM=price_...
+VITE_PUBLIC_STRIPE_PRICE_ID_CREDIT_1=price_...
+VITE_PUBLIC_STRIPE_PRICE_ID_CREDIT_200=price_...
 ```
 
-**Backend** (<Badge text="backend/.env.development.local" variant="envBackend" />) — used by <Badge text="POST /api/v1/billing/prorate" variant="path" />:
+**Backend** — <Badge text="backend/.env.development.local" variant="envBackend" /> (proration preview; <Badge text="POST /api/v1/billing/launch-showcase/checkout" variant="path" />):
 
 ```bash
+# Subscriptions (recurring) — pair with VITE_PUBLIC_STRIPE_PRICE_ID_* above
 STRIPE_PRICE_ID_SOLO_MONTHLY=price_...
 STRIPE_PRICE_ID_SOLO_YEARLY=price_...
 STRIPE_PRICE_ID_TEAM_MONTHLY=price_...
@@ -135,7 +143,14 @@ STRIPE_PRICE_ID_ULTIMATE_MONTHLY=price_...
 STRIPE_PRICE_ID_ULTIMATE_YEARLY=price_...
 STRIPE_PRICE_ID_MAX_MONTHLY=price_...
 STRIPE_PRICE_ID_MAX_YEARLY=price_...
+# Launchpad one-time — pair with VITE_PUBLIC_STRIPE_PRICE_ID_LAUNCH_* / CREDIT_*
+STRIPE_PRICE_ID_LAUNCH_STANDARD=price_...
+STRIPE_PRICE_ID_LAUNCH_PREMIUM=price_...
+STRIPE_PRICE_ID_CREDIT_1=price_...
+STRIPE_PRICE_ID_CREDIT_200=price_...
 ```
+
+Launch checkout is **hosted** Stripe Checkout (redirect). Success and cancel URLs return to <Badge text="/account/billing" variant="path" /> on the matching tab (<Badge text="launch" variant="param" /> or <Badge text="credits" variant="param" />). Bookmarked <Badge text="/account/launches" variant="path" /> URLs **308 redirect** to the launch tab (preserving <Badge text="checkout" variant="param" /> and <Badge text="entryId" variant="param" />).
 
 Plan limits are edited in <Badge text="pricing.ts" variant="path" />, not in Stripe metadata.
 
@@ -196,7 +211,11 @@ Subscribe at least these events:
 customer.subscription.created
 customer.subscription.updated
 customer.subscription.deleted
+checkout.session.completed
+invoice.payment_succeeded
 ```
+
+<p><Badge text="checkout.session.completed" variant="param" /> applies launch one-time purchases and credit packs. <Badge text="invoice.payment_succeeded" variant="param" /> covers paid subscription invoices (including bundled launch entitlements on the first paid invoice).</p>
 
 <Callout type="warning">
 After creating the endpoint, open it and reveal the <Badge text="Signing secret" variant="param" /> (starts with <code>whsec_</code>). Copy that value to <Badge text="STRIPE_WEBHOOK_SECRET" variant="envBackend" />. Do NOT paste the webhook id (<code>we_...</code>).
@@ -230,8 +249,10 @@ stripe login
 With the backend running on port 3000:
 
 ```bash
-stripe listen --forward-to localhost:3000/api/v1/billing/webhooks/stripe
+pnpm --filter ./backend test:webhook:stripe
 ```
+
+That runs <Badge text="stripe listen" variant="default" /> with <Badge text="--forward-to localhost:3000/api/v1/billing/webhooks/stripe" variant="param" /> and the subscription + launch events from **Create a webhook endpoint** above. Stripe CLI v1.57+ requires explicit <Badge text="--events" variant="param" /> (or <Badge text="--all-thin" variant="param" />).
 
 The CLI prints a **webhook signing secret** for this session. Put that value in <Badge text="STRIPE_WEBHOOK_SECRET" variant="envBackend" /> in <Badge text="backend/.env.development.local" variant="envBackend" /> and restart the API.
 
@@ -270,6 +291,7 @@ Tiers: <Badge text="FREE" variant="param" />(authenticated, no paid row), <Badge
 | `POST` | `/api/v1/billing/embedded` | Embedded subscription checkout (client secret) |
 | `POST` | `/api/v1/billing/payment-method/embedded` | Embedded form to update card on Billing |
 | `POST` | `/api/v1/billing/subscribe` | Hosted Checkout redirect or upgrade existing sub |
+| `POST` | `/api/v1/billing/launch-showcase/checkout` | Hosted Checkout for launch Standard / Premium and credit packs |
 | `POST` | `/api/v1/billing/finish-trial` | End trial now and return payment result |
 | `POST` | `/api/v1/billing/retry-open-invoice` | Retry an unpaid invoice after a new card is saved |
 | `GET` | `/api/v1/billing/portal?organizationId=` | Stripe Customer Portal URL |

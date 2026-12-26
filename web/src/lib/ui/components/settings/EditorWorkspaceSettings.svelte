@@ -12,7 +12,7 @@
 	import { toast } from '$lib/ui/sonner';
 
 	import { getRootPathAccount } from '$lib/area-protected';
-	import { firstBillingGatePresenter } from '$lib/billing';
+	import { protectedAppBillingPresenter } from '$lib/billing';
 	import { route, url } from '$lib/utils/path';
 
 	import { icons } from '$data/icons';
@@ -97,10 +97,10 @@
 	const accountBillingHref = $derived(url(`${route(getRootPathAccount())}/billing`));
 
 	const teamMembersUsed = $derived(
-		firstBillingGatePresenter.pricingVm?.currentVm?.teamMembers?.used ?? 0
+		protectedAppBillingPresenter.pricingVm?.currentVm?.teamMembers?.used ?? 0
 	);
 	const teamMembersLimit = $derived(
-		firstBillingGatePresenter.pricingVm?.currentVm?.teamMembers?.limit ?? null
+		protectedAppBillingPresenter.pricingVm?.currentVm?.teamMembers?.limit ?? null
 	);
 	const teamSeatsUsageLabel = $derived(
 		teamMembersLimit != null ? `${teamMembersUsed}/${teamMembersLimit}` : null
@@ -113,7 +113,7 @@
 
 	const workspaceCountUsed = $derived(workspacesVm.length);
 	const workspaceCountLimit = $derived.by(() => {
-		const cap = firstBillingGatePresenter.pricingVm?.currentVm?.limits?.workspaces ?? null;
+		const cap = protectedAppBillingPresenter.pricingVm?.currentVm?.limits?.workspaces ?? null;
 		return cap != null && cap >= 1 ? cap : null;
 	});
 	const workspacesUsageLabel = $derived(
@@ -144,11 +144,11 @@
 
 	function adjustTeamMembersUsed(delta: number) {
 		if (!delta) return;
-		const pricingVm = firstBillingGatePresenter.pricingVm;
+		const pricingVm = protectedAppBillingPresenter.pricingVm;
 		if (!pricingVm?.currentVm?.teamMembers || pricingVm.currentVm.teamMembers.limit == null) return;
 
 		const nextUsed = Math.max(0, pricingVm.currentVm.teamMembers.used + delta);
-		firstBillingGatePresenter.pricingVm = {
+		protectedAppBillingPresenter.pricingVm = {
 			plansVm: pricingVm.plansVm,
 			billingEnabled: pricingVm.billingEnabled,
 			currentVm: {

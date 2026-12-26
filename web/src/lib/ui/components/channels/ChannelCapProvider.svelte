@@ -4,7 +4,7 @@
 	import { setContext } from 'svelte';
 
 	import { protectedHomePagePresenter, getRootPathAccount } from '$lib/area-protected';
-	import { firstBillingGatePresenter } from '$lib/billing';
+	import { protectedAppBillingPresenter } from '$lib/billing';
 	import { route, url } from '$lib/utils/path';
 
 	import ChannelLimitUpgradeModal from '$lib/ui/components/channels/ChannelLimitUpgradeModal.svelte';
@@ -36,7 +36,7 @@
 
 	function readChannelLimit(): number | null {
 		return resolveChannelLimit(
-			firstBillingGatePresenter.pricingVm?.currentVm?.limits?.channelPerWorkspace ?? null
+			protectedAppBillingPresenter.pricingVm?.currentVm?.limits?.channelPerWorkspace ?? null
 		);
 	}
 

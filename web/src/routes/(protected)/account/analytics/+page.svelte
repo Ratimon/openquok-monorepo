@@ -12,6 +12,8 @@
 		protectedAnalyticsPagePresenter,
 		protectedHomePagePresenter
 	} from '$lib/area-protected';
+	import { protectedAppBillingPresenter, isSubscriptionSchedulerLocked } from '$lib/billing';
+	import SubscriptionSchedulerLockPanel from '$lib/ui/components/billing/SubscriptionSchedulerLockPanel.svelte';
 	import { workspaceSettingsPresenter } from '$lib/settings';
 
 	// --- Feedback ---
@@ -47,6 +49,9 @@
 
 	const pagePresenter = protectedAnalyticsPagePresenter;
 	const channelCapCtx = getContext<ChannelCapContext | undefined>(channelCapKey);
+	const schedulerLocked = $derived(
+		isSubscriptionSchedulerLocked(protectedAppBillingPresenter.subscriptionSchedulerLocked)
+	);
 
 	// --- Routes (static, base-aware via `route`) ---
 	const accountRoot = accountPath;
@@ -173,6 +178,12 @@
 	description="Track performance across your connected channels."
 />
 
+{#if schedulerLocked}
+	<SubscriptionSchedulerLockPanel
+		title="Analytics require a plan"
+		description="Subscribe to view performance across your connected social channels. Product listings and directory submit stay available on the free plan."
+	/>
+{:else}
 <div class="rounded-lg border border-base-300 bg-base-100 p-6 shadow-sm space-y-6">
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<div class="inline-flex rounded-lg border border-base-300 p-0.5">
@@ -354,3 +365,4 @@
 		</section>
 	{/if}
 </div>
+{/if}

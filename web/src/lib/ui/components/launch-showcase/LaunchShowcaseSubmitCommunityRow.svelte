@@ -3,16 +3,24 @@
 	import {
 		LAUNCH_SHOWCASE_COMMUNITY_NOTE_POSTED_NOTE_NOT_QUALIFYING_TOAST,
 		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_CHART_POST_SUBLABEL,
+		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_NOTES_EMPTY,
+		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_NOTES_RATE_HINT,
 		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_RATE_ON_PRODUCT_HINT,
-		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_RATE_SECTION_TITLE
+		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_ROW_TAB_NOTES,
+		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_ROW_TAB_POST
 	} from '$lib/launch-showcase/constants/launchShowcaseSubmitCommunityGateCopy';
-	import { sortNotesForRatingPriority } from '$lib/launch-showcase/LaunchShowcaseCommunityNotes.logic';
+	import {
+		compareNotesByNewest,
+		launchShowcaseViewerCanRateNote,
+		launchShowcaseViewerRateBlockReason,
+		sortNotesForRatingPriority
+	} from '$lib/launch-showcase/LaunchShowcaseCommunityNotes.logic';
 	import { buildLaunchShowcaseLeadPostPreview } from '$lib/launch-showcase/utils/chart/launchShowcaseLeadPostPreview';
 	import {
 		launchShowcaseCommunityPresenter,
+		launchShowcaseRepository,
 		launchShowcaseSubmitPresenter
 	} from '$lib/launch-showcase/index';
-	import { launchShowcaseViewerCanRateNote } from '$lib/launch-showcase/LaunchShowcaseCommunityNotes.logic';
 	import { authenticationRepository } from '$lib/user-auth/index';
 	import type {
 		LaunchShowcaseChartRowViewModel,
@@ -20,6 +28,7 @@
 		LaunchShowcaseSubmitGateViewModel
 	} from '$lib/launch-showcase/launch-showcase.types';
 	import { getRootPathPublicProducts } from '$lib/area-public/constants/getRootPathPublicProducts';
+	import { cn } from '$lib/ui/helpers/common';
 	import { route } from '$lib/utils/path';
 
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
@@ -28,6 +37,8 @@
 	import LaunchShowcaseCommunityNoteComposer from '$lib/ui/components/launch-showcase/LaunchShowcaseCommunityNoteComposer.svelte';
 	import InternalLink from '$lib/ui/links/InternalLink.svelte';
 	import { toast } from '$lib/ui/sonner';
+
+	type RowPanelTab = 'post' | 'notes';
 
 	type Props = {
 		row: LaunchShowcaseChartRowViewModel;
@@ -41,6 +52,11 @@
 
 	let followBusy = $state(false);
 	let followed = $state(false);
+	let rowPanelTab = $state<RowPanelTab>('post');
+	let panelTabInitialized = $state(false);
+	let notesLoading = $state(false);
+	let communityNotesLocal = $state<LaunchShowcaseNoteViewModel[]>([]);
+	let notesLoadedForGroup = $state<string | null>(null);
 
 	const isOwner = $derived(row.viewerIsOwner === true);
 	const viewerUserId = $derived(authenticationRepository.currentUser?.id ?? null);
@@ -54,26 +70,31 @@
 		viewerOwnsListing: isOwner,
 		viewerWorkspaceOwnsListing
 	});
-	const SUBMIT_RATE_NOTE_CARD_LIMIT = 2;
+	const SUBMIT_NOTES_LIST_LIMIT = 12;
 
 	const gateComplete = $derived(Boolean(submitGate?.waived || submitGate?.canQueue));
 	const needsGateRating = $derived(
 		Boolean(submitGate && !submitGate.waived && !submitGate.ratingSatisfied && !gateComplete)
 	);
-	const rateableNotes = $derived(
-		isOwner
-			? []
-			: sortNotesForRatingPriority(
-					(row.communityNotes ?? []).filter(
-						(note) =>
-							!note.viewerRating && launchShowcaseViewerCanRateNote(note, rateNoteContext)
-					)
-				).slice(0, SUBMIT_RATE_NOTE_CARD_LIMIT)
-	);
-	const showTopNotePreview = $derived(
-		needsGateRating &&
-			row.topNote != null &&
-			!rateableNotes.some((note) => note.id === row.topNote?.id)
+	const displayNotes = $derived.by(() => {
+		const source =
+			communityNotesLocal.length > 0 ? communityNotesLocal : [...(row.communityNotes ?? [])];
+		if (needsGateRating && !isOwner) {
+			const rateable = sortNotesForRatingPriority(
+				source.filter(
+					(note) => !note.viewerRating && launchShowcaseViewerCanRateNote(note, rateNoteContext)
+				)
+			);
+			const rateableIds = new Set(rateable.map((note) => note.id));
+			const rest = [...source]
+				.filter((note) => !rateableIds.has(note.id))
+				.sort(compareNotesByNewest);
+			return [...rateable, ...rest].slice(0, SUBMIT_NOTES_LIST_LIMIT);
+		}
+		return [...source].sort(compareNotesByNewest).slice(0, SUBMIT_NOTES_LIST_LIMIT);
+	});
+	const noteCountBadge = $derived(
+		Math.max(row.weekCommunityNoteCount, displayNotes.length, communityNotesLocal.length)
 	);
 	const productPageHref = $derived(route(`${getRootPathPublicProducts()}/${row.listingSlug}`));
 	const showNoNotesBadge = $derived(row.weekCommunityNoteCount === 0);
@@ -89,7 +110,59 @@
 		followed = row.viewerIsFollowing === true;
 	});
 
+	$effect(() => {
+		row.postGroupId;
+		communityNotesLocal = [...(row.communityNotes ?? [])];
+		notesLoadedForGroup = null;
+		panelTabInitialized = false;
+		rowPanelTab = 'post';
+	});
+
+	$effect(() => {
+		if (panelTabInitialized) return;
+		if (needsGateRating && row.weekCommunityNoteCount > 0) {
+			rowPanelTab = 'notes';
+		}
+		panelTabInitialized = true;
+	});
+
+	$effect(() => {
+		if (rowPanelTab !== 'notes') return;
+		const groupId = row.postGroupId;
+		if (notesLoadedForGroup === groupId || notesLoading) return;
+		void refreshNotes();
+	});
+
+	function canRateNote(note: LaunchShowcaseNoteViewModel): boolean {
+		return launchShowcaseViewerCanRateNote(note, rateNoteContext);
+	}
+
+	function rateBlockedReason(note: LaunchShowcaseNoteViewModel): string | null {
+		return launchShowcaseViewerRateBlockReason(note, rateNoteContext);
+	}
+
+	function rateCardSpotlight(note: LaunchShowcaseNoteViewModel): 'top' | 'default' {
+		return row.topNote?.id === note.id ? 'top' : 'default';
+	}
+
+	function setRowPanelTab(tab: RowPanelTab): void {
+		if (rowPanelTab === tab) return;
+		rowPanelTab = tab;
+	}
+
+	async function refreshNotes(): Promise<void> {
+		const groupId = row.postGroupId;
+		notesLoading = true;
+		try {
+			communityNotesLocal = await launchShowcaseRepository.listPostGroupNotes(groupId);
+			notesLoadedForGroup = groupId;
+		} finally {
+			notesLoading = false;
+		}
+	}
+
 	async function onNotePosted(): Promise<void> {
+		await refreshNotes();
 		await onRefreshGate();
 		const gate = launchShowcaseSubmitPresenter.submitGate;
 		if (gate?.waived || gate?.canQueue) return;
@@ -104,12 +177,9 @@
 	) {
 		const result = await launchShowcaseCommunityPresenter.rateTopNote(note.id, rating);
 		if (result === 'ok') {
+			await refreshNotes();
 			await onRefreshGate();
 		}
-	}
-
-	function rateCardSpotlight(note: LaunchShowcaseNoteViewModel): 'top' | 'default' {
-		return row.topNote?.id === note.id ? 'top' : 'default';
 	}
 
 	async function onFollowToggle() {
@@ -127,7 +197,6 @@
 			followBusy = false;
 		}
 	}
-
 </script>
 
 <div class={compact ? 'space-y-3 pt-1' : 'rounded-xl border border-base-300/80 bg-base-200/25 p-4'}>
@@ -144,12 +213,16 @@
 					{leadPostPreview.titleText}
 				</p>
 				{#if leadPostPreview.captionText}
-					<p class="line-clamp-2 text-sm text-base-content/65">{leadPostPreview.captionText}</p>
+					<p class="line-clamp-3 text-base leading-relaxed text-base-content/85 sm:text-lg">
+						{leadPostPreview.captionText}
+					</p>
 				{/if}
 				{#if leadPostPreview.platformLabel}
 					<p class="mt-1 text-xs text-base-content/55">{leadPostPreview.platformLabel}</p>
 				{/if}
-				<p class="mt-1 text-xs text-base-content/55">{LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_CHART_POST_SUBLABEL}</p>
+				<p class="mt-1 text-xs text-base-content/55">
+					{LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_CHART_POST_SUBLABEL}
+				</p>
 			</div>
 			<InternalLink href={productPageHref} class="text-primary shrink-0 text-xs font-medium">
 				View product page
@@ -175,59 +248,107 @@
 		</Button>
 	</div>
 
-	{#if showTopNotePreview && row.topNote}
-		<div class="border-t border-base-300/60 pt-3 {compact ? 'mt-3' : 'mt-4'}">
-			<p class="text-xs font-semibold uppercase tracking-wide text-primary/80">Top community note</p>
-			{#if row.topNote.questionText}
-				<p class="mt-1 text-sm font-medium text-base-content">{row.topNote.questionText}</p>
+	<div
+		class="mt-3 flex gap-1 border-b border-base-300/60"
+		role="tablist"
+		aria-label="Post and community notes"
+	>
+		<button
+			type="button"
+			role="tab"
+			class={cn(
+				'btn btn-ghost btn-sm rounded-b-none border-b-2',
+				rowPanelTab === 'post'
+					? 'border-primary text-base-content'
+					: 'border-transparent text-base-content/60'
+			)}
+			aria-selected={rowPanelTab === 'post'}
+			onclick={() => setRowPanelTab('post')}
+		>
+			{LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_ROW_TAB_POST}
+		</button>
+		<button
+			type="button"
+			role="tab"
+			class={cn(
+				'btn btn-ghost btn-sm gap-1.5 rounded-b-none border-b-2',
+				rowPanelTab === 'notes'
+					? 'border-primary text-base-content'
+					: 'border-transparent text-base-content/60'
+			)}
+			aria-selected={rowPanelTab === 'notes'}
+			onclick={() => setRowPanelTab('notes')}
+		>
+			{LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_ROW_TAB_NOTES}
+			{#if noteCountBadge > 0}
+				<span class="badge badge-sm badge-ghost tabular-nums">{noteCountBadge}</span>
 			{/if}
-			<p class="mt-1 text-sm leading-relaxed text-base-content/85">{row.topNote.excerpt}</p>
-			<p class="mt-1 text-xs text-base-content/55">
-				Score {row.topNote.score} · {row.topNote.ratingCount} ratings
-			</p>
-			<p class="mt-2 text-xs text-base-content/55">
-				{LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_RATE_ON_PRODUCT_HINT}
-				<InternalLink href={productPageHref} class="text-primary font-medium">
-					View product page
-				</InternalLink>
-			</p>
-		</div>
-	{/if}
-
-	{#if rateableNotes.length > 0}
-		<div class="border-t border-base-300/60 pt-3 {compact ? 'mt-3' : 'mt-4'}">
-			<p class="text-xs font-semibold uppercase tracking-wide text-base-content/55">
-				{LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_RATE_SECTION_TITLE}
-			</p>
-			<ul class="mt-2 flex flex-col gap-2">
-				{#each rateableNotes as note (note.id)}
-					<li>
-						<LaunchShowcaseCommunityNoteCard
-							{note}
-							spotlightKind={rateCardSpotlight(note)}
-							showRatingActions
-							isOwner={note.authorUserId === viewerUserId}
-							onRate={(rating) => void onRateNote(note, rating)}
-						/>
-					</li>
-				{/each}
-			</ul>
-			<p class="mt-2 text-xs text-base-content/55">
-				{LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_RATE_ON_PRODUCT_HINT}
-				<InternalLink href={productPageHref} class="text-primary font-medium">
-					View product page
-				</InternalLink>
-			</p>
-		</div>
-	{/if}
-
-	<div class="border-t border-base-300/60 pt-3 {compact ? 'mt-3' : 'mt-4'}">
-		<LaunchShowcaseCommunityNoteComposer
-			postGroupId={row.postGroupId}
-			workspaceId={workspaceId}
-			disabled={submitGate?.waived === true}
-			{compact}
-			onPosted={onNotePosted}
-		/>
+		</button>
 	</div>
+
+	{#if rowPanelTab === 'post'}
+		<div class="pt-3" role="tabpanel">
+			{#if !compact}
+				<div class="mb-3 space-y-1">
+					<p class="text-sm font-medium text-base-content">{leadPostPreview.titleText}</p>
+					{#if leadPostPreview.captionText}
+						<p class="text-base leading-relaxed text-base-content/90 sm:text-lg">
+							{leadPostPreview.captionText}
+						</p>
+					{/if}
+					{#if leadPostPreview.platformLabel}
+						<p class="text-xs text-base-content/55">{leadPostPreview.platformLabel}</p>
+					{/if}
+				</div>
+			{/if}
+			<LaunchShowcaseCommunityNoteComposer
+				postGroupId={row.postGroupId}
+				workspaceId={workspaceId}
+				disabled={submitGate?.waived === true}
+				{compact}
+				onPosted={onNotePosted}
+			/>
+		</div>
+	{:else}
+		<div class="pt-3" role="tabpanel">
+			{#if needsGateRating && !isOwner}
+				<p class="text-xs text-base-content/70">{LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_NOTES_RATE_HINT}</p>
+			{/if}
+			{#if notesLoading && displayNotes.length === 0}
+				<p class="mt-3 flex items-center gap-2 text-sm text-base-content/70">
+					<AbstractIcon
+						name={icons.LoaderCircle.name}
+						class="size-4 animate-spin"
+						width="16"
+						height="16"
+						aria-hidden="true"
+					/>
+					Loading notes…
+				</p>
+			{:else if displayNotes.length === 0}
+				<p class="mt-3 text-sm text-base-content/75">{LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_NOTES_EMPTY}</p>
+			{:else}
+				<ul class="mt-3 flex flex-col gap-2">
+					{#each displayNotes as note (note.id)}
+						<li>
+							<LaunchShowcaseCommunityNoteCard
+								{note}
+								spotlightKind={rateCardSpotlight(note)}
+								showRatingActions={canRateNote(note)}
+								isOwner={note.authorUserId === viewerUserId}
+								rateBlockedReason={canRateNote(note) ? null : rateBlockedReason(note)}
+								onRate={(rating) => void onRateNote(note, rating)}
+							/>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+			<p class="mt-3 text-xs text-base-content/55">
+				{LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_RATE_ON_PRODUCT_HINT}
+				<InternalLink href={productPageHref} class="text-primary font-medium">
+					View product page
+				</InternalLink>
+			</p>
+		</div>
+	{/if}
 </div>

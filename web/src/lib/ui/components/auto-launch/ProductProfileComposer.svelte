@@ -64,7 +64,7 @@
 		initial?: Partial<AutoLaunchProductProfileDto> | null;
 		/** Opens the composer on this tab when the dialog opens (e.g. Discovery readiness CTA). */
 		initialTab?: ComposerTab | null;
-		/** Chart listing slug for `openquok.com/products/…` preview (account core-details). */
+		/** Product listing slug for `openquok.com/products/…` preview (account core-details). */
 		publicListingSlug?: string | null;
 		submitting?: boolean;
 		title?: string;
@@ -202,6 +202,11 @@
 		const emptyToUndefined = (value: string) => (value.trim() ? value.trim() : undefined);
 		const syncedCategories = [...categories];
 		const primaryCategory = syncedCategories[0] ?? undefined;
+		const pricing_page = pricingPageFromEditorState({
+			summary: pricingPageSummary,
+			sourceUrl: pricingPageSourceUrl,
+			plans: pricingPagePlans,
+		});
 		return {
 			slug: directorySlug ? directorySlug : undefined,
 			category: primaryCategory,
@@ -233,11 +238,7 @@
 			monthly_profit_usd: monthlyProfitUsd,
 			selling_reason: emptyToUndefined(sellingReason),
 			included_assets: includedAssets as BusinessProfileDataFormValues['included_assets'],
-			pricing_page: pricingPageFromEditorState({
-				summary: pricingPageSummary,
-				sourceUrl: pricingPageSourceUrl,
-				plans: pricingPagePlans,
-			}),
+			...(pricing_page !== undefined ? { pricing_page } : {})
 		};
 	}
 

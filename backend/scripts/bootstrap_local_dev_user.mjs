@@ -189,11 +189,30 @@ async function ensureChartDemoRateableCommunityNote(admin, peerNoteAuthorUserId,
     }
     if (noteId) {
         logLine(
-            `Chart demo peer community note ready on OpenQuok launch video (note ${noteId}). ${peerNoteAuthorEmail} is the author — rate it while signed in as the primary dev (listing owner).`
+            `Chart demo peer community note ready (note ${noteId}, author ${peerNoteAuthorEmail}). Visible on /submit/new Notes; not rateable by the author.`
         );
     } else {
         logLine(
             "Chart demo peer community note skipped (listing missing or SEED_CHART_DEMO_LISTING_ON_LOCAL off)."
+        );
+    }
+}
+
+async function ensureChartDemoOwnerCommunityNote(admin, listingOwnerUserId, listingOwnerEmail) {
+    const { data: noteId, error: rpcErr } = await admin.rpc(
+        "launch_showcase_ensure_dev_chart_demo_owner_note",
+        { p_author_user_id: listingOwnerUserId }
+    );
+    if (rpcErr) {
+        throw new Error(`Failed to seed chart demo owner community note: ${rpcErr.message}`);
+    }
+    if (noteId) {
+        logLine(
+            `Chart demo owner community note ready (note ${noteId}, author ${listingOwnerEmail}). ${DEFAULT_TEST_MEMBER_EMAIL} can rate it on /submit/new → Notes (test member workspace).`
+        );
+    } else {
+        logLine(
+            "Chart demo owner community note skipped (listing missing, owner user missing, or SEED_CHART_DEMO_LISTING_ON_LOCAL off)."
         );
     }
 }
@@ -344,7 +363,10 @@ function printBootstrapSummary(args, chartDemo, testMember) {
         console.log(`  Owner:     ${args.email} (product reviews maker reply, submit gate as listing workspace)`);
         if (chartDemo.peerNoteAuthorEmail) {
             console.log(
-                `  Peer note: ${chartDemo.peerNoteAuthorEmail} authored the rateable note — post your own note as ${args.email}, then rate the peer note.`
+                `  Submit gate smoke: ${chartDemo.peerNoteAuthorEmail} → post a note on chart demo; ${args.email} → dev-authored note on chart demo for member to rate.`
+            );
+            console.log(
+                `  Listing-org members cannot rate on chart demo posts — ${args.email} posts notes on outside launches for gate credit; member rates dev note on /submit/new.`
             );
         }
         console.log(
@@ -362,7 +384,7 @@ function printBootstrapSummary(args, chartDemo, testMember) {
         console.log(`  email:    ${testMember.email}`);
         console.log(`  password: ${testMember.password}`);
         console.log(
-            `  Use for product reviews on /products/${CHART_DEMO_LISTING_SLUG} and other member-only flows.`
+            `  Use for product reviews on /products/${CHART_DEMO_LISTING_SLUG}, submit gate (rate dev note on /submit/new → Notes), and other member flows.`
         );
     } else {
         console.log(`  Not seeded — run pnpm backend:db:bootstrap-local-test-member-user`);
@@ -566,7 +588,8 @@ try {
     }
 
     if (chartDemoResult.listingEntryId && testMemberResult?.authUserId) {
-        logSection("Chart demo peer note (submit gate)");
+        logSection("Chart demo community notes (submit gate)");
+        await ensureChartDemoOwnerCommunityNote(admin, authUserId, args.email);
         await ensureChartDemoRateableCommunityNote(
             admin,
             testMemberResult.authUserId,

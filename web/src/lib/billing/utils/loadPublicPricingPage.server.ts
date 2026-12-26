@@ -1,6 +1,9 @@
 import type { MetaTagsProps } from 'svelte-meta-tags';
 import type { SubscriptionPeriod } from 'openquok-common';
 
+import type { PublicPricingCadence } from '$lib/billing/constants/publicPricingCadence';
+import { isPublicPricingLaunchView } from '$lib/billing/constants/publicPricingCadence';
+
 import { redirect } from '@sveltejs/kit';
 
 import { GetPublicPricingPresenter } from '$lib/billing';
@@ -14,7 +17,10 @@ import { configRepository } from '$lib/config/Config.repository.svelte';
 import { createPublicFaqSEOSchema } from '$lib/content/utils/createPublicFaqSEOSchema';
 import { createPublicPricingCompareTableSeoSchema } from '$lib/content/utils/createPublicPricingCompareTableSeoSchema';
 import { createPublicPricingOffers } from '$lib/content/utils/createPublicPricingSEOSchema';
-import { getPublicPricingFaqItems } from '$lib/content/constants/faq';
+import {
+	getPublicPricingFaqItems,
+	getPublicPricingFaqSections
+} from '$lib/content/constants/faq/pricing/pricingFaq';
 import { parsePublicFaqConfigModule } from '$lib/content/utils/parsePublicFaqConfig';
 import { buildPricingLandingBreadcrumbItems } from '$lib/content/utils/buildPublicLandingBreadcrumbItems';
 import { createMetaData } from '$lib/seo/createMetaData';
@@ -29,6 +35,7 @@ type LoadPublicPricingPageParams = {
 	routeId: PublicPricingRouteId;
 	/** When true, redirect legacy `?line=social|directory` to dedicated routes (hub only). */
 	redirectLegacyLineQuery?: boolean;
+	defaultCadence?: PublicPricingCadence;
 };
 
 export async function loadPublicPricingPage({
@@ -36,7 +43,8 @@ export async function loadPublicPricingPage({
 	cookies,
 	parent,
 	routeId,
-	redirectLegacyLineQuery = false
+	redirectLegacyLineQuery = false,
+	defaultCadence
 }: LoadPublicPricingPageParams) {
 	if (redirectLegacyLineQuery) {
 		const legacyTarget = publicPricingRedirectPathForLineQuery(url.searchParams.get('line'));
@@ -66,7 +74,8 @@ export async function loadPublicPricingPage({
 	}
 
 	const { configVm: publicFaqConfigPm } = parsePublicFaqConfigModule(publicFaqRaw);
-	const publicFaqItemsVm = getPublicPricingFaqItems();
+	const publicFaqSectionsVm = getPublicPricingFaqSections(routeId);
+	const publicFaqItemsVm = getPublicPricingFaqItems(routeId);
 
 	const customSlug = seo.pathSegment ? `pricing/${seo.pathSegment}` : 'pricing';
 
@@ -97,14 +106,26 @@ export async function loadPublicPricingPage({
 
 	const monthlyPeriod: SubscriptionPeriod = 'MONTHLY';
 	const yearlyPeriod: SubscriptionPeriod = 'YEARLY';
+	const resolvedDefaultCadence: PublicPricingCadence =
+		defaultCadence ??
+		(productLine === 'launchpad' || productLine === 'all'
+				? 'ALL'
+				: monthlyPeriod);
 	const pageVmMonthly = presenter.buildPageVm(monthlyPeriod, productLine);
 	const pageVmYearly = presenter.buildPageVm(yearlyPeriod, productLine);
+	const schemaCadence: PublicPricingCadence = isPublicPricingLaunchView(
+		resolvedDefaultCadence,
+		productLine
+	)
+		? 'ONE_TIME'
+		: resolvedDefaultCadence;
 	const pricingOffers = createPublicPricingOffers({
 		pageUrl: canonical,
 		origin: url.origin,
-		period: monthlyPeriod,
+		cadence: schemaCadence,
 		productLine: seo.productLine,
-		applicationName: companyName
+		applicationName: companyName,
+		includeSelfHost: !isPublicPricingLaunchView(schemaCadence, productLine)
 	});
 
 	const webPageId = `${canonical}#webpage`;
@@ -118,7 +139,7 @@ export async function loadPublicPricingPage({
 		canonical,
 		webPageId,
 		productLine: seo.productLine,
-		period: monthlyPeriod
+		cadence: schemaCadence
 	});
 
 	const webPageHasPart = [
@@ -156,8 +177,10 @@ export async function loadPublicPricingPage({
 		pageVmMonthly,
 		pageVmYearly,
 		defaultPeriod: monthlyPeriod,
+		defaultCadence: resolvedDefaultCadence,
 		schemaData,
 		publicFaqConfigPm,
+		publicFaqSectionsVm,
 		publicFaqItemsVm,
 		pricingRouteId: routeId,
 		productLine,

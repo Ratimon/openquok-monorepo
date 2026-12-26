@@ -100,7 +100,7 @@
 {:else if previewUnavailable}
 	<div class="flex min-h-[50vh] items-center justify-center bg-base-100 px-4 text-center">
 		<p class="text-sm text-base-content/70">
-			Could not load this listing preview. Open it from Chart listings while signed in.
+			Could not load this listing preview. Open it from Account → Products while signed in.
 		</p>
 	</div>
 {:else}

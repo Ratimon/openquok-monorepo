@@ -124,8 +124,8 @@ describe('GetPublicPricingPresenter.buildLandingTabPlans', () => {
 
 		expect(socialFeatures.length).toBeLessThan(allFeatures.length);
 		expect(directoryFeatures.length).toBeLessThan(allFeatures.length);
-		expect(socialFeatures.some((line) => /posts per month/i.test(line))).toBe(true);
+		expect(socialFeatures.some((line) => /scheduling per month/i.test(line))).toBe(true);
 		expect(directoryFeatures.some((line) => /competitor domains/i.test(line))).toBe(true);
-		expect(directoryFeatures.some((line) => /posts per month/i.test(line))).toBe(false);
+		expect(directoryFeatures.some((line) => /scheduling per month/i.test(line))).toBe(false);
 	});
 });

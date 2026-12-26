@@ -14,6 +14,8 @@ import type { RbacRepository } from "../../repositories/RbacRepository";
 import type { SubscriptionService } from "../../services/SubscriptionService";
 import type { DirectorySeoRepository } from "../../repositories/DirectorySeoRepository";
 import type { OrganizationSubscriptionRow } from "../../repositories/SubscriptionRepository";
+import type { LaunchShowcaseRepository } from "../../repositories/LaunchShowcaseRepository";
+import type { SubscriptionRepository } from "../../repositories/SubscriptionRepository";
 import { computePostsBillingMonthStart } from "./postsBilling";
 import { SubscriptionGuardService } from "./SubscriptionGuardService";
 
@@ -55,6 +57,20 @@ function mockRbacRepository(isPlatformAdmin = false): RbacRepository {
     } as unknown as RbacRepository;
 }
 
+function mockLaunchShowcaseRepository(
+    tryConsumeCredits: jest.Mock = jest.fn().mockResolvedValue(false)
+): LaunchShowcaseRepository {
+    return {
+        tryConsumeCredits,
+    } as unknown as LaunchShowcaseRepository;
+}
+
+function mockSubscriptionRepositoryForGuard(isTrialing = false): SubscriptionRepository {
+    return {
+        getOrganizationBilling: jest.fn().mockResolvedValue({ is_trialing: isTrialing }),
+    } as unknown as SubscriptionRepository;
+}
+
 function createGuardHarness(params: {
     ownedCount?: number;
     invitedCount?: number;
@@ -64,6 +80,8 @@ function createGuardHarness(params: {
     postsCount?: number;
     competitorCount?: number;
     isPlatformAdmin?: boolean;
+    tryConsumeCredits?: jest.Mock;
+    isTrialing?: boolean;
 }): SubscriptionGuardService {
     const ownedCount = params.ownedCount ?? 0;
     const invitedCount = params.invitedCount ?? 0;
@@ -131,13 +149,18 @@ function createGuardHarness(params: {
             .mockResolvedValue(params.competitorCount ?? 0),
     } as unknown as DirectorySeoRepository;
 
+    const tryConsumeCredits =
+        params.tryConsumeCredits ?? jest.fn().mockResolvedValue(false);
+
     const guard = new SubscriptionGuardService(
         subscriptionService,
         {} as IntegrationService,
         organizationRepository,
         postsRepository,
         mockRbacRepository(params.isPlatformAdmin ?? false),
-        directorySeoRepository
+        directorySeoRepository,
+        mockLaunchShowcaseRepository(tryConsumeCredits),
+        mockSubscriptionRepositoryForGuard(params.isTrialing ?? false)
     );
 
     jest.spyOn(guard, "getTierAndLimits").mockImplementation(async (orgId: string) => {
@@ -299,7 +322,9 @@ describe("SubscriptionGuardService WORKSPACES", () => {
             mockRbacRepository(false),
             {
                 countCompetitorsForOrganization: jest.fn().mockResolvedValue(0),
-            } as unknown as DirectorySeoRepository
+            } as unknown as DirectorySeoRepository,
+            mockLaunchShowcaseRepository(),
+            mockSubscriptionRepositoryForGuard()
         );
 
         await expect(
@@ -376,9 +401,14 @@ describe("SubscriptionGuardService POSTS_PER_MONTH", () => {
         ).resolves.toBeUndefined();
     });
 
-    it("blocks when usage plus delta would exceed the SOLO cap", async () => {
+    it("blocks when usage plus delta would exceed the SOLO cap with no credits", async () => {
         const cap = pricing.SOLO.posts_per_month;
-        const guard = createGuardHarness({ workspaceTier: "SOLO", postsCount: cap });
+        const tryConsumeCredits = jest.fn().mockResolvedValue(false);
+        const guard = createGuardHarness({
+            workspaceTier: "SOLO",
+            postsCount: cap,
+            tryConsumeCredits,
+        });
         await expect(
             guard.assert(SubscriptionSection.POSTS_PER_MONTH, {
                 scope: "workspaceWithDelta",
@@ -388,6 +418,97 @@ describe("SubscriptionGuardService POSTS_PER_MONTH", () => {
         ).rejects.toMatchObject({
             section: SubscriptionSection.POSTS_PER_MONTH,
         });
+        expect(tryConsumeCredits).toHaveBeenCalledWith(organizationId, 1);
+    });
+
+    it("consumes one launch credit and allows when SOLO is at monthly cap", async () => {
+        const cap = pricing.SOLO.posts_per_month;
+        const tryConsumeCredits = jest.fn().mockResolvedValue(true);
+        const guard = createGuardHarness({
+            workspaceTier: "SOLO",
+            postsCount: cap,
+            tryConsumeCredits,
+        });
+        await expect(
+            guard.assert(SubscriptionSection.POSTS_PER_MONTH, {
+                scope: "workspaceWithDelta",
+                organizationId,
+                delta: 1,
+            })
+        ).resolves.toBeUndefined();
+        expect(tryConsumeCredits).toHaveBeenCalledWith(organizationId, 1);
+    });
+
+    it("consumes only the overflow credits when partial delta fits in plan cap", async () => {
+        const cap = pricing.SOLO.posts_per_month;
+        const tryConsumeCredits = jest.fn().mockResolvedValue(true);
+        const guard = createGuardHarness({
+            workspaceTier: "SOLO",
+            postsCount: cap - 1,
+            tryConsumeCredits,
+        });
+        await expect(
+            guard.assert(SubscriptionSection.POSTS_PER_MONTH, {
+                scope: "workspaceWithDelta",
+                organizationId,
+                delta: 3,
+            })
+        ).resolves.toBeUndefined();
+        expect(tryConsumeCredits).toHaveBeenCalledWith(organizationId, 2);
+    });
+
+    it("allows FREE scheduling when launch credits cover the full delta", async () => {
+        const tryConsumeCredits = jest.fn().mockResolvedValue(true);
+        const guard = createGuardHarness({
+            workspaceTier: "FREE",
+            tryConsumeCredits,
+        });
+        await expect(
+            guard.assert(SubscriptionSection.POSTS_PER_MONTH, {
+                scope: "workspaceWithDelta",
+                organizationId,
+                delta: 1,
+            })
+        ).resolves.toBeUndefined();
+        expect(tryConsumeCredits).toHaveBeenCalledWith(organizationId, 1);
+    });
+
+    it("does not consume credits on unlimited posts tier", async () => {
+        const tryConsumeCredits = jest.fn();
+        const guard = createGuardHarness({
+            workspaceTier: "TEAM",
+            postsCount: 99_999,
+            tryConsumeCredits,
+        });
+        await expect(
+            guard.assert(SubscriptionSection.POSTS_PER_MONTH, {
+                scope: "workspaceWithDelta",
+                organizationId,
+                delta: 100,
+            })
+        ).resolves.toBeUndefined();
+        expect(tryConsumeCredits).not.toHaveBeenCalled();
+    });
+
+    it("blocks trial workspaces at cap without consuming launch credits", async () => {
+        const cap = pricing.SOLO.posts_per_month;
+        const tryConsumeCredits = jest.fn();
+        const guard = createGuardHarness({
+            workspaceTier: "SOLO",
+            postsCount: cap,
+            isTrialing: true,
+            tryConsumeCredits,
+        });
+        await expect(
+            guard.assert(SubscriptionSection.POSTS_PER_MONTH, {
+                scope: "workspaceWithDelta",
+                organizationId,
+                delta: 1,
+            })
+        ).rejects.toMatchObject({
+            section: SubscriptionSection.POSTS_PER_MONTH,
+        });
+        expect(tryConsumeCredits).not.toHaveBeenCalled();
     });
 });
 
@@ -568,7 +689,9 @@ function createEnableChannelGuardHarness(params: {
         mockRbacRepository(params.isPlatformAdmin ?? false),
         {
             countCompetitorsForOrganization: jest.fn().mockResolvedValue(0),
-        } as unknown as DirectorySeoRepository
+        } as unknown as DirectorySeoRepository,
+        mockLaunchShowcaseRepository(),
+        mockSubscriptionRepositoryForGuard()
     );
 
     jest.spyOn(guard, "getTierAndLimits").mockResolvedValue({

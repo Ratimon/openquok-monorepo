@@ -112,5 +112,5 @@ Return to OpenQuok. Mark the launch complete and paste the live <strong>listing 
 <LinkCard title="Fazier integration" description="Company page and product listing" href="/docs/directory-integration/fazier" />
 <LinkCard title="Directory integration overview" description="Social vs directory channels" href="/docs/directory-integration" />
 <LinkCard title="Directory launch CLI" description="Profiles, variants, and readiness before extension handoff" href="/docs/cli-usages/directory-launch" />
-<LinkCard title="Business profiles" description="Products tab and channel grouping" href="/docs/channels/channel-groups" />
+<LinkCard title="Business profiles" description="Auto-submit tab and channel grouping" href="/docs/channels/channel-groups" />
 </CardGrid>

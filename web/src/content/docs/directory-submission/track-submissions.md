@@ -11,7 +11,7 @@ import { Callout, CardGrid, LinkCard, Steps } from '$lib/ui/components/docs/mdx/
 
 ## Submission status on My Products
 
-<p>On <a href="/account/products">My Dashboard</a> → <strong>Products</strong> tab, each product profile shows <strong>directory destination</strong> cards grouped by site.</p>
+<p>On <a href="/account?tab=auto-submit">My Dashboard</a> → <strong>Auto-submit</strong> tab, each product profile shows <strong>directory destination</strong> cards grouped by site.</p>
 
 ![Directory card group by site for each directory](/docs/_assets/directory-submission/profile-directory-channels.webp)
 
@@ -25,7 +25,7 @@ import { Callout, CardGrid, LinkCard, Steps } from '$lib/ui/components/docs/mdx/
 
 ## After you publish on the directory
 
-<p>When the directory shows your live listing (or confirms queue placement), return to <a href="/account/products">My Dashboard</a> → <strong>Products</strong> tab.</p>
+<p>When the directory shows your live listing (or confirms queue placement), return to <a href="/account?tab=auto-submit">My Dashboard</a> → <strong>Auto-submit</strong> tab.</p>
 
 <Steps
 	howToName="Mark a directory launch complete"
@@ -61,10 +61,10 @@ import { Callout, CardGrid, LinkCard, Steps } from '$lib/ui/components/docs/mdx/
 | Surface | Purpose |
 | --- | --- |
 | <a href="/build-backlinks">Build Backlinks</a> | Editorial catalog — cost, dofollow, and outreach notes. Bookmark sites from the public catalog. |
-| <a href="/account/products">My Dashboard</a> → <strong>Products</strong> tab | Executable launches — profile, extension autofill, and submission status for wired destinations |
+| <a href="/account?tab=auto-submit">My Dashboard</a> → <strong>Auto-submit</strong> tab | Executable launches — profile, extension autofill, and submission status for wired destinations |
 
 <Callout type="note">
-<p>A site can appear in both places. Use the public <a href="/build-backlinks">Build Backlinks</a> catalog to compare sites. Use <a href="/account/products">My Dashboard</a> → <strong>Products</strong> tab to run the launch workflow. See <a href="/docs/directory-submission/build-backlinks">Build Backlinks</a> and <a href="/docs/saved/backlinks">Backlinks management</a>.</p>
+<p>A site can appear in both places. Use the public <a href="/build-backlinks">Build Backlinks</a> catalog to compare sites. Use <a href="/account?tab=auto-submit">My Dashboard</a> → <strong>Auto-submit</strong> tab to run the launch workflow. See <a href="/docs/directory-submission/build-backlinks">Build Backlinks</a> and <a href="/docs/saved/backlinks">Backlinks management</a>.</p>
 </Callout>
 
 

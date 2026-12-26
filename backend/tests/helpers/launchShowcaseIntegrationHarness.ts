@@ -117,6 +117,28 @@ export class LaunchShowcaseIntegrationHarness {
             });
     }
 
+    async upsertWorkspaceEntry(
+        accessToken: string,
+        organizationId: string,
+        body: {
+            productProfileId: string;
+            slug: string;
+            launchSku?: "free" | "standard" | "premium";
+            integrationIds?: string[];
+            postUrls?: string[];
+        }
+    ): Promise<supertest.Response> {
+        return supertest(app)
+            .put(`${launchShowcaseIntegrationPaths.launchShowcase}/entries`)
+            .query({ organizationId })
+            .set("Authorization", `Bearer ${accessToken}`)
+            .send({
+                integrationIds: [],
+                postUrls: [],
+                ...body,
+            });
+    }
+
     async queueEntry(
         accessToken: string,
         organizationId: string,

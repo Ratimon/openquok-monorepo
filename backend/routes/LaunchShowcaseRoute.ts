@@ -198,6 +198,16 @@ launchShowcaseRouter.get(
     launchShowcaseController.listWorkspaceEntries
 );
 
+launchShowcaseRouter.delete(
+    "/entries/:entryId",
+    auth,
+    validateRequest({
+        params: launchShowcaseEntryIdParamSchema,
+        query: organizationIdQuerySchema,
+    }),
+    launchShowcaseController.deleteWorkspaceEntry
+);
+
 launchShowcaseRouter.get(
     "/entitlements",
     auth,

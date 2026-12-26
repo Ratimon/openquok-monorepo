@@ -25,7 +25,11 @@
 	import { suggestBusinessProfileSlug } from '$lib/auto-launch/utils/suggestBusinessProfileSlug';
 	import { integrationsRepository } from '$lib/integrations';
 	import { integrationOAuthCallbackPath } from '$lib/integrations/utils/oauthCallbackPath';
-	import { launchShowcaseRepository, launchShowcaseSubmitPresenter } from '$lib/launch-showcase/index';
+	import {
+		launchShowcaseOwnerPresenter,
+		launchShowcaseRepository,
+		launchShowcaseSubmitPresenter
+	} from '$lib/launch-showcase/index';
 	import {
 		rankSubmitCommunityChartRows,
 		takeTopSubmitCommunityRows,
@@ -43,7 +47,31 @@
 		providerIdentifierToShowcasePlatform,
 		showcasePlatformLabel
 	} from '$lib/launch-showcase/utils/chart/parseSocialPostUrl';
+	import { billingPresenter, type LaunchShowcaseCheckoutProduct } from '$lib/billing/index';
+	import {
+		accountLaunchesHref,
+		FREE_LAUNCH_LIMIT_ERROR_CODE,
+		LAUNCH_BLOCKED_DURING_TRIAL_ERROR_CODE,
+		LAUNCH_CHECKOUT_REQUIRED_ERROR_CODE,
+		isFreeLaunchSkuSelectable
+	} from '$lib/launch-showcase/utils/submit/freeLaunchSkuGating';
+	import { workspaceEntryForLaunchCheckoutCta } from '$lib/launch-showcase/utils/submit/submitLaunchListingSku';
+	import {
+		SUBMIT_WIZARD_BROWSER_PROGRESS_HINT,
+		SUBMIT_WIZARD_SAVE_DRAFT_BUTTON_LABEL,
+		SUBMIT_WIZARD_SAVE_DRAFT_CHECKPOINT_TOAST,
+		SUBMIT_WIZARD_WORKSPACE_DRAFT_HINT,
+		submitLaunchPrimaryActionLabel,
+		submitLaunchStep4ListingActionHint
+	} from '$lib/launch-showcase/utils/submit/submitLaunchWizardCopy';
+	import {
+		clearSubmitWizardDraftCheckpoint,
+		readSubmitWizardDraftCheckpoint,
+		writeSubmitWizardDraftCheckpoint,
+		type SubmitWizardDraftCheckpoint
+	} from '$lib/launch-showcase/utils/submit/submitWizardDraftStorage';
 	import { isMainProfileEligibleForNewLaunch } from '$lib/launch-showcase/utils/submit/isMainProfileEligibleForNewLaunch';
+	import { isLaunchListingResumable } from '$lib/launch-showcase/utils/product/accountProductsLaunchActions';
 	import {
 		clearSubmitWizardOAuthResume,
 		peekSubmitWizardOAuthResume,
@@ -62,7 +90,7 @@
 	import CircularProgressBar from '$lib/ui/circular-progress-bar/CircularProgressBar.svelte';
 	import InternalLink from '$lib/ui/links/InternalLink.svelte';
 	import { toast } from '$lib/ui/sonner';
-	import { absoluteUrl, route } from '$lib/utils/path';
+	import { absoluteUrl, route, url } from '$lib/utils/path';
 
 	type ProfileSourceMode = 'existing' | 'new' | null;
 
@@ -97,6 +125,8 @@
 		null
 	);
 	let bootstrapOrgId = $state<string | null>(null);
+	/** Ensures entry resume from `?entryId=` / `?slug=` runs once per first workspace bootstrap. */
+	let resumeEntryQueryHandled = $state(false);
 	/** Ensures OAuth return runs once after {@link workspaceId} is bound (not in onMount). */
 	let oauthReturnResumeScheduled = $state(false);
 
@@ -121,7 +151,21 @@
 
 	const communityOwnEntryIds = $derived(new Set(workspaceEntries.map((entry) => entry.id)));
 
+	function submitCommunityChartRankOptions():
+		| { preferRowsWithNotes: boolean }
+		| undefined {
+		const gate = launchShowcaseSubmitPresenter.submitGate;
+		if (gate && !gate.waived && gate.noteSatisfied && !gate.ratingSatisfied) {
+			return { preferRowsWithNotes: true };
+		}
+		return undefined;
+	}
+
 	const accountProductsHref = $derived(route(`${getRootPathAccount()}/${getRootPathProducts()}`));
+	const workspaceLaunchSettings = $derived(launchShowcaseOwnerPresenter.workspaceSettings);
+	const launchesManageHref = $derived(url(accountLaunchesHref()));
+	const billingLaunchHrefForEntry = (entryId: string) =>
+		url(accountLaunchesHref({ entryId }));
 
 	function startSubmitProgressAnimation(): void {
 		stopSubmitProgressAnimation();
@@ -193,19 +237,51 @@
 			: 'Select profile'
 	);
 
-	const profileReady = $derived(
-		profileSourceMode === 'new' ||
-			(profileSourceMode === 'existing' && Boolean(selectedProfileId) && !listingBlocked)
+	/** Saved business profile selected for this listing (create flow sets this after Save profile). */
+	const profileReady = $derived(Boolean(selectedProfileId) && !listingBlocked);
+
+	const canSaveOrSubmitListing = $derived(
+		profileReady || (composerOpen && profileSourceMode === 'new' && !selectedProfileId)
 	);
 
 	const formDisabled = $derived(
 		Boolean(listingBlocked) || composerSubmitting || saving || submitFlowLoading
 	);
 
+	const listingEntryForCheckoutCta = $derived(
+		workspaceEntryForLaunchCheckoutCta({
+			listingSlug,
+			lastSavedEntry: launchShowcaseSubmitPresenter.lastSavedEntry,
+			profileEntry: selectedProfileId ? entryForProfile(selectedProfileId) : undefined,
+			workspaceEntries
+		})
+	);
+
+	const submitPrimaryActionLabel = $derived(
+		submitLaunchPrimaryActionLabel(launchSku, listingEntryForCheckoutCta, workspaceLaunchSettings)
+	);
+
+	const submitStep4ListingActionHint = $derived(
+		submitLaunchStep4ListingActionHint(launchSku, listingEntryForCheckoutCta, workspaceLaunchSettings)
+	);
+
 	const submitForReviewDisabled = $derived(
 		formDisabled ||
 			submitFlowLoading ||
+			!canSaveOrSubmitListing ||
 			(submitGate != null && !submitGate.canQueue && !submitGate.waived)
+	);
+
+	const saveDraftDisabled = $derived(
+		formDisabled || Boolean(listingBlocked) || (step === TOTAL_STEPS && !canSaveOrSubmitListing)
+	);
+
+	const saveDraftDisabledTitle = $derived(
+		step === TOTAL_STEPS && !canSaveOrSubmitListing
+			? 'Create or select a business profile and save it in the editor first.'
+			: listingBlocked
+				? 'This profile already has a live or in-review listing.'
+				: undefined
 	);
 
 	const listingManageHref = $derived(
@@ -225,6 +301,14 @@
 	function entryForProfile(profileId: string): LaunchShowcaseWorkspaceEntryViewModel | undefined {
 		return workspaceEntries.find((entry) => entry.productProfileId === profileId);
 	}
+
+	const freeLaunchEntryContext = $derived(
+		launchShowcaseSubmitPresenter.lastSavedEntry ??
+			(selectedProfileId ? entryForProfile(selectedProfileId) : undefined)
+	);
+	const freeLaunchSkuSelectable = $derived(
+		isFreeLaunchSkuSelectable(workspaceLaunchSettings, freeLaunchEntryContext ?? null)
+	);
 
 	const eligibleMainProfiles = $derived(
 		mainProfiles.filter((profile) =>
@@ -263,7 +347,12 @@
 				offset: 0,
 				fetch: { forwardSessionCredentials: true }
 			});
-			const ranked = rankSubmitCommunityChartRows(chart.rows, communityOwnEntryIds, communitySort);
+			const ranked = rankSubmitCommunityChartRows(
+				chart.rows,
+				communityOwnEntryIds,
+				communitySort,
+				submitCommunityChartRankOptions()
+			);
 			communityTopRows = takeTopSubmitCommunityRows(ranked, 5);
 			if (workspaceId) {
 				await launchShowcaseSubmitPresenter.refreshSubmitGate(
@@ -306,7 +395,8 @@
 			communityBrowseRows = rankSubmitCommunityChartRows(
 				chart.rows,
 				communityOwnEntryIds,
-				params.sort
+				params.sort,
+				submitCommunityChartRankOptions()
 			);
 			communityBrowseTotal = chart.totalCount;
 		} finally {
@@ -437,6 +527,118 @@
 		}
 	}
 
+	function firstShowcasePostUrlFromProduct(
+		productVm: Awaited<ReturnType<typeof launchShowcaseRepository.getProductBySlug>>
+	): string {
+		if (!productVm?.postGroups?.length) return '';
+		for (const group of productVm.postGroups) {
+			for (const post of group.posts) {
+				const url = post.postUrl?.trim();
+				if (url) return url;
+			}
+		}
+		return '';
+	}
+
+	async function tryResumeWorkspaceEntryFromQuery(
+		organizationId: string,
+		entryId: string | null,
+		slug: string | null
+	): Promise<boolean> {
+		if (!entryId && !slug) return false;
+
+		workspaceEntries = await launchShowcaseRepository.listWorkspaceEntries(organizationId);
+
+		const entry =
+			(entryId ? workspaceEntries.find((row) => row.id === entryId) : undefined) ??
+			(slug ? workspaceEntries.find((row) => row.slug === slug) : undefined);
+
+		if (!entry || !isLaunchListingResumable(entry.status)) {
+			toast.error('Could not resume that listing. Open it from Account → Products.');
+			return false;
+		}
+
+		launchShowcaseSubmitPresenter.applyWorkspaceEntry(entry);
+
+		const profileInList = mainProfiles.find((row) => row.id === entry.productProfileId);
+		if (profileInList) {
+			applyExistingProfile(entry.productProfileId);
+		} else {
+			toast.error('Link or finish your business profile from step 4 to continue this launch.');
+			step = TOTAL_STEPS;
+			return true;
+		}
+
+		const productVm = await launchShowcaseRepository.getProductBySlug(entry.slug, {
+			organizationId
+		});
+		const showcasePostUrl = firstShowcasePostUrlFromProduct(productVm);
+		if (showcasePostUrl) {
+			postUrlInput = showcasePostUrl;
+			parsedPost = parseSocialPostUrl(showcasePostUrl);
+			syncPostUrlToPresenter();
+		}
+
+		step = TOTAL_STEPS;
+		await loadChannelContext();
+		autoSelectMatchingIntegration({ silent: true });
+		workspaceEntries = await launchShowcaseRepository.listWorkspaceEntries(organizationId);
+		await launchShowcaseSubmitPresenter.refreshSubmitGate(organizationId, entry.id);
+		return true;
+	}
+
+	function buildSubmitWizardDraftCheckpoint(): SubmitWizardDraftCheckpoint | null {
+		if (!workspaceId) return null;
+		return {
+			organizationId: workspaceId,
+			step,
+			postUrlInput,
+			selectedIntegrationId,
+			...(listingSlug.trim() ? { listingSlug: listingSlug.trim() } : {}),
+			launchSku,
+			...(selectedProfileId ? { selectedProfileId } : {}),
+			profileSourceMode,
+			savedAt: new Date().toISOString()
+		};
+	}
+
+	/** Session checkpoint only — no workspace API save (steps 1–3 auto-save on Next). */
+	function persistSubmitWizardDraftCheckpointSilent(): void {
+		if (listingBlocked) return;
+		const checkpoint = buildSubmitWizardDraftCheckpoint();
+		if (!checkpoint) return;
+		if (checkpoint.step < 2 && !checkpoint.postUrlInput.trim()) return;
+		writeSubmitWizardDraftCheckpoint(checkpoint);
+	}
+
+	function restoreSubmitWizardDraftCheckpoint(organizationId: string): void {
+		if (launchShowcaseSubmitPresenter.lastSavedEntry) return;
+		const checkpoint = readSubmitWizardDraftCheckpoint(organizationId);
+		if (!checkpoint) return;
+
+		postUrlInput = checkpoint.postUrlInput;
+		parsedPost = parseSocialPostUrl(checkpoint.postUrlInput);
+		if (checkpoint.listingSlug) {
+			launchShowcaseSubmitPresenter.listingSlug = checkpoint.listingSlug;
+		}
+		if (checkpoint.launchSku) {
+			launchShowcaseSubmitPresenter.launchSku = checkpoint.launchSku;
+		}
+		step = checkpoint.step;
+		syncPostUrlToPresenter();
+
+		if (checkpoint.selectedProfileId) {
+			applyExistingProfile(checkpoint.selectedProfileId);
+		} else if (checkpoint.profileSourceMode === 'new') {
+			profileSourceMode = 'new';
+		}
+
+		if (checkpoint.selectedIntegrationId) {
+			selectedIntegrationId = checkpoint.selectedIntegrationId;
+			launchShowcaseSubmitPresenter.integrationIds = [checkpoint.selectedIntegrationId];
+		}
+	}
+
 	function applyExistingProfile(profileId: string) {
 		profileSourceMode = 'existing';
 		selectedProfileId = profileId;
@@ -470,6 +672,27 @@
 		launchShowcaseSubmitPresenter.resetListingDraftFields();
 		syncPostUrlToPresenter();
 		composerOpen = true;
+	}
+
+	function openEditSelectedProfile() {
+		if (!selectedProfileId) return;
+		autoLaunchProductsPresenter.selectProfileForEditing(selectedProfileId);
+		composerOpen = true;
+	}
+
+	function promptSaveBusinessProfileFirst() {
+		toast.error('Save your business profile in the editor first (product name is required).');
+		if (selectedProfileId) {
+			openEditSelectedProfile();
+			return;
+		}
+		if (profileSourceMode === 'new' || profileSourceMode === null) {
+			if (profileSourceMode !== 'new') {
+				profileSourceMode = 'new';
+			}
+			autoLaunchProductsPresenter.openCreateComposer();
+			composerOpen = true;
+		}
 	}
 
 	function validateStep1(): boolean {
@@ -523,12 +746,52 @@
 		return true;
 	}
 
-	async function validateStep4(): Promise<boolean> {
-		if (!profileReady) {
+	function validateProfileComposerSave(): boolean {
+		if (!selectedProfileId && profileSourceMode !== 'new') {
 			toast.error('Create a new business profile or select an existing one.');
 			return false;
 		}
+		if (listingBlocked) {
+			toast.error('This listing is already live. Manage it from Account → Products.');
+			return false;
+		}
+		return true;
+	}
+
+	async function validateStep4ForListing(): Promise<boolean> {
+		if (!validateProfileComposerSave()) return false;
 		return ensureListingSlugAvailable();
+	}
+
+	async function persistBusinessProfileOnly(
+		values: AutoLaunchProfileSavePayload
+	): Promise<boolean> {
+		if (!workspaceId) {
+			toast.error('Select a workspace first.');
+			return false;
+		}
+		if (!validateProfileComposerSave()) return false;
+
+		const uploadFn = async (profileId: string) => {
+			await tick();
+			return (await composerRef?.uploadMediaForProfile(profileId)) ?? {};
+		};
+
+		if (profileSourceMode === 'existing' && selectedProfileId) {
+			autoLaunchProductsPresenter.selectProfileForEditing(selectedProfileId);
+			const result = await autoLaunchProductsPresenter.saveProfile(values, uploadFn);
+			if (!result.ok) {
+				toast.error(result.error);
+				return false;
+			}
+			await autoLaunchProductsPresenter.loadProfiles();
+		} else {
+			const profileId = await resolveSaveProfile(values, uploadFn);
+			if (!profileId) return false;
+		}
+
+		toast.success('Business profile saved.');
+		return true;
 	}
 
 	async function goNext() {
@@ -541,18 +804,24 @@
 			step = 2;
 			await loadChannelContext();
 			autoSelectMatchingIntegration();
+			persistSubmitWizardDraftCheckpointSilent();
 			return;
 		}
 		if (step === 2) {
 			if (!validateStep2()) return;
 			step = 3;
 			await loadCommunityStep();
+			persistSubmitWizardDraftCheckpointSilent();
 			return;
 		}
 		if (step === 3) {
 			if (!(await validateCommunityStep())) return;
 			step = 4;
 			initializeStep4ProfileSelection();
+			if (workspaceId) {
+				workspaceEntries = await launchShowcaseRepository.listWorkspaceEntries(workspaceId);
+			}
+			persistSubmitWizardDraftCheckpointSilent();
 			return;
 		}
 	}
@@ -672,6 +941,17 @@
 	$effect(() => {
 		const orgId = workspaceId;
 		if (!orgId) return;
+		void launchShowcaseOwnerPresenter.loadWorkspaceSettings(orgId);
+	});
+
+	$effect(() => {
+		if (freeLaunchSkuSelectable || launchSku !== 'free') return;
+		launchShowcaseSubmitPresenter.launchSku = 'standard';
+	});
+
+	$effect(() => {
+		const orgId = workspaceId;
+		if (!orgId) return;
 		void launchShowcaseSubmitPresenter.refreshSubmitGate(
 			orgId,
 			launchShowcaseSubmitPresenter.lastSavedEntry?.id
@@ -708,9 +988,31 @@
 				const channelConnected = page.url.searchParams.get('channelConnected');
 				const hasOAuthResume =
 					typeof window !== 'undefined' && peekSubmitWizardOAuthResume() !== null;
-				if ((channelConnected || hasOAuthResume) && step === 2) {
+				if (channelConnected || hasOAuthResume) {
+					if (step === 2) {
+						await loadChannelContext();
+						autoSelectMatchingIntegration({ toastOnMismatch: true });
+					}
+					return;
+				}
+
+				const resumeEntryId = page.url.searchParams.get('entryId')?.trim() || null;
+				const resumeSlug = page.url.searchParams.get('slug')?.trim() || null;
+				if ((resumeEntryId || resumeSlug) && !resumeEntryQueryHandled) {
+					resumeEntryQueryHandled = true;
+					const resumed = await tryResumeWorkspaceEntryFromQuery(
+						orgId,
+						resumeEntryId,
+						resumeSlug
+					);
+					if (resumed) return;
+				}
+
+				launchShowcaseSubmitPresenter.resetListingDraftFields();
+				restoreSubmitWizardDraftCheckpoint(orgId);
+				if (step >= 2 && parsedPost) {
 					await loadChannelContext();
-					autoSelectMatchingIntegration({ toastOnMismatch: true });
+					autoSelectMatchingIntegration({ silent: true });
 				}
 				return;
 			}
@@ -738,15 +1040,31 @@
 		if (profileSourceMode === 'new') {
 			profileSourceMode = 'existing';
 			selectedProfileId = result.profileId;
-			autoLaunchProductsPresenter.openEditComposer(result.profileId);
+			autoLaunchProductsPresenter.selectProfileForEditing(result.profileId);
 		}
 		return result.profileId;
+	}
+
+	async function startPaidLaunchCheckout(
+		entryId: string,
+		product: LaunchShowcaseCheckoutProduct
+	): Promise<boolean> {
+		const result = await billingPresenter.checkoutLaunchShowcase({
+			product,
+			entryId
+		});
+		if (result.type === 'redirect') {
+			return true;
+		}
+		toast.error('Checkout could not be started. Complete payment from Account billing.');
+		void goto(absoluteUrl(billingLaunchHrefForEntry(entryId)));
+		return false;
 	}
 
 	async function persistListing(values: AutoLaunchProfileSavePayload, queueAfterSave: boolean) {
 		if (!validateStep2()) return;
 		if (listingBlocked) {
-			toast.error('This listing is already live. Manage it from Chart listings.');
+			toast.error('This listing is already live. Manage it from Account → Products.');
 			return;
 		}
 		if (!workspaceId) {
@@ -759,6 +1077,7 @@
 		openSubmitFlowModal();
 		const result = await launchShowcaseSubmitPresenter.saveDraftAndQueue({
 			organizationId: workspaceId,
+			workspaceSettings: workspaceLaunchSettings,
 			profilePayload: values,
 			queueAfterSave,
 			onSaveProfile: resolveSaveProfile,
@@ -774,14 +1093,43 @@
 		if (!result.ok) {
 			showSubmitFlowError(result.message);
 			toast.error(result.message);
+			if (
+				result.errorCode === FREE_LAUNCH_LIMIT_ERROR_CODE ||
+				result.errorCode === LAUNCH_BLOCKED_DURING_TRIAL_ERROR_CODE ||
+				result.errorCode === LAUNCH_CHECKOUT_REQUIRED_ERROR_CODE
+			) {
+				closeSubmitFlowModal();
+				const entryId = result.entry?.id;
+				void goto(
+					absoluteUrl(
+						entryId ? billingLaunchHrefForEntry(entryId) : launchesManageHref
+					)
+				);
+			} else if (result.entry?.id) {
+				closeSubmitFlowModal();
+				toast.message('Draft saved. Complete checkout to submit for review.');
+				void goto(absoluteUrl(billingLaunchHrefForEntry(result.entry.id)));
+			}
 			return;
 		}
 
 		closeSubmitFlowModal();
+		clearSubmitWizardDraftCheckpoint();
 
 		const productHref = route(
 			`${getRootPathAccount()}/${getRootPathProducts()}/${result.entry.slug}`
 		);
+
+		if (workspaceId) {
+			workspaceEntries = await launchShowcaseRepository.listWorkspaceEntries(workspaceId);
+		}
+
+		if (result.mode === 'checkout' && result.checkoutProduct) {
+			toast.success('Draft saved.');
+			toast.message('Complete checkout, then return here and submit for review.');
+			await startPaidLaunchCheckout(result.entry.id, result.checkoutProduct);
+			return;
+		}
 
 		if (result.mode === 'queued') {
 			toast.success(launchShowcaseSubmittedToastMessage(launchSku));
@@ -801,34 +1149,81 @@
 	}
 
 	async function handleComposerSubmit(values: AutoLaunchProfileSavePayload) {
-		composerOpen = false;
-		if (!(await validateStep4())) return;
 		const queue = queueOnNextSave;
 		queueOnNextSave = false;
-		await persistListing(values, queue);
+		try {
+			if (queue) {
+				if (!(await validateStep4ForListing())) return;
+				composerOpen = false;
+				await persistListing(values, true);
+				return;
+			}
+			const saved = await persistBusinessProfileOnly(values);
+			if (saved) composerOpen = false;
+		} catch (error) {
+			console.error(error);
+			toast.error(error instanceof Error ? error.message : 'Could not save business profile.');
+		}
+	}
+
+	async function requestSaveDraft() {
+		if (!workspaceId) {
+			toast.error('Select a workspace first.');
+			return;
+		}
+		if (listingBlocked) {
+			toast.error('This listing is already live. Manage it from Account → Products.');
+			return;
+		}
+		if (!validateStep1()) return;
+		if (step >= 2 && !validateStep2()) return;
+
+		if (step === TOTAL_STEPS) {
+			await requestSave(false);
+			return;
+		}
+
+		const workspaceEntry =
+			launchShowcaseSubmitPresenter.lastSavedEntry ??
+			(selectedProfile ? entryForProfile(selectedProfile.id) : undefined);
+		const profile =
+			selectedProfile ??
+			(workspaceEntry
+				? (mainProfiles.find((row) => row.id === workspaceEntry.productProfileId) ?? null)
+				: null);
+
+		if (
+			workspaceEntry &&
+			profile &&
+			isMainProfileEligibleForNewLaunch(workspaceEntry)
+		) {
+			if (!launchShowcaseSubmitPresenter.lastSavedEntry) {
+				launchShowcaseSubmitPresenter.applyWorkspaceEntry(workspaceEntry);
+			}
+			await persistListing(savePayloadFromProfile(profile), false);
+			return;
+		}
+
+		const checkpoint = buildSubmitWizardDraftCheckpoint();
+		if (!checkpoint) return;
+		writeSubmitWizardDraftCheckpoint(checkpoint);
+		toast.success(SUBMIT_WIZARD_SAVE_DRAFT_CHECKPOINT_TOAST);
 	}
 
 	async function requestSave(queueAfterSave: boolean) {
 		if (!validateStep2()) return;
 		if (!(await ensureListingSlugAvailable())) return;
-		if (!profileReady) {
-			toast.error('Create a new business profile or select an existing one.');
-			return;
-		}
-		queueOnNextSave = queueAfterSave;
-		if (profileSourceMode === 'new') {
-			if (!composerOpen) {
-				openCreateProfile();
-				toast.message('Finish your business profile in the editor, then save the listing.');
-				return;
-			}
+		if (composerOpen && !selectedProfileId) {
+			queueOnNextSave = queueAfterSave;
 			await tick();
 			composerRef?.requestComposerSubmit();
 			return;
 		}
-		if (profileSourceMode === 'existing' && selectedProfile) {
-			await persistListing(savePayloadFromProfile(selectedProfile), queueAfterSave);
+		if (!profileReady || !selectedProfile) {
+			promptSaveBusinessProfileFirst();
+			return;
 		}
+		await persistListing(savePayloadFromProfile(selectedProfile), queueAfterSave);
 	}
 
 	async function deleteBusinessProfileForModal(
@@ -877,6 +1272,11 @@
 				</li>
 			{/each}
 		</ul>
+		{#if step < TOTAL_STEPS}
+			<p class="mt-3 text-xs text-base-content/55">{SUBMIT_WIZARD_BROWSER_PROGRESS_HINT}</p>
+		{:else if !launchShowcaseSubmitPresenter.lastSavedEntry}
+			<p class="mt-3 text-xs text-base-content/55">{SUBMIT_WIZARD_WORKSPACE_DRAFT_HINT}</p>
+		{/if}
 	</div>
 
 	{#if step === 1}
@@ -995,12 +1395,82 @@
 		/>
 	{:else if step === 4}
 		<section class="space-y-4">
+			<div class="grid gap-4 rounded-xl border border-base-300 bg-base-100 p-4 sm:p-6">
+				<div>
+					<h2 class="text-lg font-semibold text-base-content">Product page & launch plan</h2>
+					<p class="mt-1 text-sm text-base-content/70">
+						{submitStep4ListingActionHint}
+					</p>
+				</div>
+				<label class="form-control w-full">
+					<span class="label-text font-medium">Listing slug</span>
+					<input
+						class="input input-bordered w-full"
+						placeholder="acme-analytics"
+						value={listingSlug}
+						disabled={formDisabled}
+						oninput={(e) => {
+							launchShowcaseSubmitPresenter.listingSlug = e.currentTarget.value
+								.toLowerCase()
+								.replace(/[^a-z0-9-]/g, '');
+						}}
+					/>
+					<span class="label-text-alt text-base-content/60">
+						Public page: <code class="text-xs">/products/{listingSlug || 'your-slug'}</code>
+					</span>
+					{#if slugCheckStatus === 'checking'}
+						<span class="label-text-alt text-base-content/50">Checking slug…</span>
+					{:else if slugCheckStatus === 'taken'}
+						<span class="label-text-alt text-error">This slug is already taken. Pick another.</span>
+					{:else if slugCheckStatus === 'available' && listingSlug.trim()}
+						<span class="label-text-alt text-success">
+							This URL is available.
+						</span>
+					{/if}
+				</label>
+				<label class="form-control w-full">
+					<span class="label-text font-medium">Selected launch plan</span>
+					<select
+						class="select select-bordered w-full"
+						value={launchSku}
+						disabled={formDisabled}
+						onchange={(e) => {
+							launchShowcaseSubmitPresenter.launchSku = e.currentTarget.value as typeof launchSku;
+						}}
+					>
+						<option value="free" disabled={!freeLaunchSkuSelectable}>
+							Free queue{freeLaunchSkuSelectable ? '' : ' (used in this workspace)'}
+						</option>
+						<option value="standard">Standard ($19)</option>
+						<option value="premium">Premium ($59)</option>
+					</select>
+					{#if listingEntryForCheckoutCta}
+						<span class="label-text-alt text-base-content/65">
+							Listing tier on file:
+							<span class="capitalize font-medium text-base-content">{listingEntryForCheckoutCta.launchSku}</span>
+							{#if listingEntryForCheckoutCta.launchSku !== launchSku && (launchSku === 'standard' || launchSku === 'premium')}
+								— checkout applies <span class="capitalize">{launchSku}</span> when you continue.
+							{/if}
+						</span>
+					{/if}
+					{#if !freeLaunchSkuSelectable}
+						<span class="label-text-alt text-base-content/65">
+							Your workspace already used its one free listing. Pick Standard or Premium, or
+							<InternalLink href={launchesManageHref} class="link link-primary">
+								manage launches
+							</InternalLink>
+							to buy credits.
+						</span>
+					{/if}
+				</label>
+			</div>
+
 			<div class="rounded-xl border border-base-300 bg-base-100 p-4 sm:p-6">
 				<h2 class="text-lg font-semibold text-base-content">Link business profile</h2>
 				<p class="mt-1 text-sm text-base-content/70">
 					Each main business profile powers one public product page at
-					<code class="text-xs">/products/your-slug</code>. This wizard opens that page—not another post on an
-					existing listing.
+					<code class="text-xs">/products/{listingSlug.trim() || 'your-slug'}</code>. This wizard opens that
+					page—not another post on an existing listing.
 				</p>
 				<p class="mt-2 text-sm text-base-content/65">
 					Already listed? Open your product in
@@ -1096,13 +1566,13 @@
 								<h3 class="text-base font-semibold text-base-content">Use existing profile</h3>
 							</div>
 							<p class="mt-2 text-sm text-base-content/70">
-								Pick a main profile that does not already have a live or in-review chart listing.
+								Pick a main profile that does not already have a live or in-review product listing.
 							</p>
 							{#if mainProfiles.length === 0}
 								<p class="mt-3 text-sm text-base-content/60">No profiles yet — create one first.</p>
 							{:else if eligibleMainProfiles.length === 0}
 								<p class="mt-3 text-sm text-base-content/60">
-									Every saved profile is already tied to a chart listing. Add posts from Account → Products or
+									Every saved profile is already tied to a product listing. Add posts from Account → Products or
 									create a profile for another brand.
 								</p>
 							{:else}
@@ -1165,64 +1635,55 @@
 						profiles={eligibleMainProfiles}
 						selectedProfileId={selectedProfileId}
 						title="Choose profile for this product page"
-						description="Only profiles without a queued or live chart listing appear here. Resume drafts from Account → Products if needed."
+						description="Only profiles without a queued or live product listing appear here. Resume drafts from Account → Products if needed."
 						emptyMessage="No eligible profiles. Manage existing listings below or create another product brand."
 						onSelect={applyExistingProfile}
 					/>
+
+					{#if selectedProfile && !listingBlocked}
+						<div
+							class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/35 bg-primary/5 p-4"
+						>
+							<div class="min-w-0">
+								<p class="text-xs font-semibold uppercase tracking-wide text-primary/90">
+									Saved profile for this launch
+								</p>
+								<p class="mt-1 truncate text-sm font-medium text-base-content">
+									{selectedProfileCompactLabel}
+								</p>
+								<p class="mt-1 text-xs text-base-content/65">
+									Edit to change copy, then save the listing or {submitPrimaryActionLabel.toLowerCase()}.
+								</p>
+							</div>
+							<Button
+								type="button"
+								variant="outline"
+								size="sm"
+								class="shrink-0"
+								disabled={formDisabled}
+								onclick={openEditSelectedProfile}
+							>
+								Edit business profile
+							</Button>
+						</div>
+					{:else if profileSourceMode === 'new' && !selectedProfileId}
+						<p class="mt-6 text-sm text-base-content/65">
+							Open <strong class="font-medium text-base-content">Create new profile</strong>, fill the form,
+							and click <strong class="font-medium text-base-content">Save profile</strong> (slug not required).
+							Then use <strong class="font-medium text-base-content">{SUBMIT_WIZARD_SAVE_DRAFT_BUTTON_LABEL}</strong> or
+							<strong class="font-medium text-base-content">{submitPrimaryActionLabel}</strong> below. Closing the
+							editor without saving does not keep your answers.
+						</p>
+					{/if}
 				{/if}
 			</div>
 
-			<div class="grid gap-4 rounded-xl border border-base-300 bg-base-100 p-4 sm:p-6">
-				<label class="form-control w-full">
-					<span class="label-text font-medium">Listing slug</span>
-					<input
-						class="input input-bordered w-full"
-						placeholder="acme-analytics"
-						value={listingSlug}
-						disabled={formDisabled}
-						oninput={(e) => {
-							launchShowcaseSubmitPresenter.listingSlug = e.currentTarget.value
-								.toLowerCase()
-								.replace(/[^a-z0-9-]/g, '');
-						}}
-					/>
-					<span class="label-text-alt text-base-content/60">
-						Public page: <code class="text-xs">/products/{listingSlug || 'your-slug'}</code>
-					</span>
-					{#if slugCheckStatus === 'checking'}
-						<span class="label-text-alt text-base-content/50">Checking slug…</span>
-					{:else if slugCheckStatus === 'taken'}
-						<span class="label-text-alt text-error">This slug is already taken. Pick another.</span>
-					{:else if slugCheckStatus === 'available' && listingSlug.trim()}
-						<span class="label-text-alt text-success">
-							This URL is available.
-						</span>
-					{/if}
-				</label>
-				<label class="form-control w-full">
-					<span class="label-text font-medium">Launch plan</span>
-					<select
-						class="select select-bordered w-full"
-						value={launchSku}
-						disabled={formDisabled}
-						onchange={(e) => {
-							launchShowcaseSubmitPresenter.launchSku = e.currentTarget.value as typeof launchSku;
-						}}
-					>
-						<option value="free">Free queue</option>
-						<option value="standard">Standard ($19)</option>
-						<option value="premium">Premium ($59)</option>
-					</select>
-				</label>
-			</div>
-
-			{#if profileSourceMode === 'existing' && selectedProfile && !listingBlocked}
+			{#if selectedProfile && !listingBlocked}
 				<p class="text-sm text-base-content/65">
-					Profile fields are loaded from your saved profile. Open
-					<InternalLink href={route(`${getRootPathAccount()}?tab=products`)} class="text-primary">
-						Account → Products
-					</InternalLink>
-					to edit discovery details before saving.
+					Listing draft uses your saved business profile. You can also manage profiles under
+					<InternalLink href={route(`${getRootPathAccount()}?tab=auto-submit`)} class="text-primary">
+						My Dashboard → Auto-submit
+					</InternalLink>.
 				</p>
 			{/if}
 		</section>
@@ -1231,22 +1692,30 @@
 	<div class="flex flex-wrap items-center justify-between gap-2 border-t border-base-300 pt-4">
 		<Button type="button" variant="ghost" disabled={step <= 1} onclick={goBack}>Back</Button>
 		<div class="flex flex-wrap gap-2">
+			<Button
+				type="button"
+				variant="outline"
+				disabled={saveDraftDisabled}
+				title={saveDraftDisabledTitle}
+				onclick={() => void requestSaveDraft()}
+			>
+				{SUBMIT_WIZARD_SAVE_DRAFT_BUTTON_LABEL}
+			</Button>
 			{#if step < TOTAL_STEPS}
 				<Button type="button" variant="primary" onclick={() => void goNext()}>Next</Button>
 			{:else}
-				<Button type="button" variant="outline" disabled={formDisabled} onclick={() => void requestSave(false)}>
-					Save draft listing
-				</Button>
 				<Button
 					type="button"
 					variant="primary"
 					disabled={submitForReviewDisabled}
-					title={submitForReviewDisabled && submitGate && !submitGate.canQueue && !submitGate.waived
-						? LAUNCH_SHOWCASE_SUBMIT_FOR_REVIEW_GATE_TOOLTIP
-						: undefined}
+					title={!canSaveOrSubmitListing
+						? 'Create or select a business profile and save it in the editor first.'
+						: submitForReviewDisabled && submitGate && !submitGate.canQueue && !submitGate.waived
+							? LAUNCH_SHOWCASE_SUBMIT_FOR_REVIEW_GATE_TOOLTIP
+							: undefined}
 					onclick={() => void requestSave(true)}
 				>
-					Submit for review
+					{submitPrimaryActionLabel}
 				</Button>
 			{/if}
 		</div>

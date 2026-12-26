@@ -5,12 +5,15 @@
 	import LaunchShowcasePublicProductPostGroupCard from '$lib/ui/components/launch-showcase/LaunchShowcasePublicProductPostGroupCard.svelte';
 
 	type Props = {
+		listingSlug: string;
+		productName: string;
 		postGroups: LaunchShowcaseProductPageViewModel['postGroups'];
 		postGroupCommunityById: Record<string, PublicLaunchProductPostGroupCommunityBindingViewModel>;
 		showPostGroupCommunity: boolean;
 	};
 
-	let { postGroups, postGroupCommunityById, showPostGroupCommunity }: Props = $props();
+	let { listingSlug, productName, postGroups, postGroupCommunityById, showPostGroupCommunity }: Props =
+		$props();
 </script>
 
 {#if postGroups.length === 0}
@@ -20,6 +23,8 @@
 		{#each postGroups as group, index (group.id)}
 			<LaunchShowcasePublicProductPostGroupCard
 				{group}
+				{listingSlug}
+				{productName}
 				defaultOpen={index === 0}
 				communityBinding={postGroupCommunityById[group.id] ?? null}
 				{showPostGroupCommunity}

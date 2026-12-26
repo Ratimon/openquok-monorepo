@@ -15,7 +15,7 @@
 		protectedCalendarPagePresenter,
 		protectedHomePagePresenter
 	} from '$lib/area-protected';
-	import { firstBillingGatePresenter, isSubscriptionSchedulerLocked } from '$lib/billing';
+	import { protectedAppBillingPresenter, isSubscriptionSchedulerLocked } from '$lib/billing';
 	import SubscriptionSchedulerLockPanel from '$lib/ui/components/billing/SubscriptionSchedulerLockPanel.svelte';
 	import { getSetPresenter } from '$lib/sets';
 	import { workspaceSettingsPresenter } from '$lib/settings';
@@ -59,10 +59,10 @@
 	const isPostsLimitFull = $derived(postsLimitCtx.isPostsLimitFull());
 
 	const postsUsedThisMonth = $derived(
-		firstBillingGatePresenter.pricingVm?.currentVm?.posts?.used ?? 0
+		protectedAppBillingPresenter.pricingVm?.currentVm?.posts?.used ?? 0
 	);
 	const allowedPostsPerMonth = $derived(
-		firstBillingGatePresenter.pricingVm?.currentVm?.posts?.limit ?? null
+		protectedAppBillingPresenter.pricingVm?.currentVm?.posts?.limit ?? null
 	);
 	const postsLimit = $derived(
 		allowedPostsPerMonth != null && allowedPostsPerMonth >= 1 ? allowedPostsPerMonth : null
@@ -107,7 +107,7 @@
 	// --- Routes & workspace ---
 	const accountRoot = accountPath;
 	const schedulerLocked = $derived(
-		isSubscriptionSchedulerLocked(firstBillingGatePresenter.restrictFreeUser)
+		isSubscriptionSchedulerLocked(protectedAppBillingPresenter.subscriptionSchedulerLocked)
 	);
 	const workspaceId = $derived(workspaceSettingsPresenter.currentWorkspaceId);
 	const connectedChannelsVm = $derived(protectedHomePagePresenter.connectedChannelsVm);

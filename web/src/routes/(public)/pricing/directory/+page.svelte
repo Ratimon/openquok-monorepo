@@ -20,6 +20,6 @@
 	pricingHero={data.pricingHero}
 	pricingBreadcrumbLabel={data.pricingBreadcrumbLabel}
 	defaultPeriod={data.defaultPeriod}
-	publicFaqConfigPm={data.publicFaqConfigPm}
-	publicFaqItemsVm={data.publicFaqItemsVm}
+	defaultCadence={data.defaultCadence}
+	publicFaqSectionsVm={data.publicFaqSectionsVm}
 />

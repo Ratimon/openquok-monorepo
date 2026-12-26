@@ -94,6 +94,18 @@ export class AutoLaunchService {
         });
     }
 
+    /** Product/business profiles for chart pages and `/products/*` (included with community features on Free). */
+    private async assertBusinessProfileManageEnabled(
+        organizationId: string,
+        authUserId: string
+    ): Promise<void> {
+        await this.subscriptionGuard.assert(SubscriptionSection.COMMUNITY_FEATURES, {
+            scope: "workspace",
+            organizationId,
+            authUserId,
+        });
+    }
+
     /** Programmatic API / MCP — membership is enforced by the caller. */
     async assertDirectoryLaunchEnabledForProgrammatic(
         organizationId: string,
@@ -199,7 +211,7 @@ export class AutoLaunchService {
         integrationCustomerId?: string
     ): Promise<AutoLaunchProductProfileDto[]> {
         await this.integrationConnectionService.assertOrganizationMember(authUserId, organizationId);
-        await this.assertDirectoryLaunchEnabled(organizationId, authUserId);
+        await this.assertBusinessProfileManageEnabled(organizationId, authUserId);
         const rows = await this.autoLaunchRepository.listProfilesByOrganization(
             organizationId,
             integrationCustomerId
@@ -211,7 +223,7 @@ export class AutoLaunchService {
         const row = await this.autoLaunchRepository.findProfileById(profileId);
         if (!row) return null;
         await this.integrationConnectionService.assertOrganizationMember(authUserId, row.organization_id);
-        await this.assertDirectoryLaunchEnabled(row.organization_id, authUserId);
+        await this.assertBusinessProfileManageEnabled(row.organization_id, authUserId);
         const [dto] = await this.enrichProfileDtos(row.organization_id, [row]);
         return dto ?? null;
     }
@@ -267,7 +279,7 @@ export class AutoLaunchService {
         }
     ): Promise<AutoLaunchProductProfileDto> {
         await this.integrationConnectionService.assertOrganizationMember(authUserId, input.organizationId);
-        await this.assertDirectoryLaunchEnabled(input.organizationId, authUserId);
+        await this.assertBusinessProfileManageEnabled(input.organizationId, authUserId);
         const integrationCustomerId = await this.resolveIntegrationCustomerIdForNewProfile(
             authUserId,
             input.organizationId,
@@ -360,7 +372,7 @@ export class AutoLaunchService {
             throw new AutoLaunchProfileNotFoundError(profileId);
         }
         await this.integrationConnectionService.assertOrganizationMember(authUserId, existing.organization_id);
-        await this.assertDirectoryLaunchEnabled(existing.organization_id, authUserId);
+        await this.assertBusinessProfileManageEnabled(existing.organization_id, authUserId);
 
         if (
             patch.integrationCustomerId === null &&
@@ -438,7 +450,7 @@ export class AutoLaunchService {
             throw new AutoLaunchProfileNotFoundError(profileId);
         }
         await this.integrationConnectionService.assertOrganizationMember(authUserId, existing.organization_id);
-        await this.assertDirectoryLaunchEnabled(existing.organization_id, authUserId);
+        await this.assertBusinessProfileManageEnabled(existing.organization_id, authUserId);
         const ok = await this.autoLaunchRepository.softDeleteProfile(profileId, existing.organization_id);
         if (!ok) {
             throw new AutoLaunchProfileNotFoundError(profileId);

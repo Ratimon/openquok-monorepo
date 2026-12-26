@@ -1,7 +1,7 @@
 import type { ItemList, SiteNavigationElement, TableOfContents, WebPageElement } from 'schema-dts';
-import type { SubscriptionPeriod } from 'openquok-common';
 
 import { GetPublicPricingPresenter } from '$lib/billing';
+import type { PublicPricingCadence } from '$lib/billing/constants/publicPricingCadence';
 import {
 	PUBLIC_PRICING_COMPARE_SCHEMA_FRAGMENT_SUFFIX,
 	PUBLIC_PRICING_COMPARE_TABLE_FRAGMENT_ID,
@@ -14,7 +14,7 @@ export type CreatePublicPricingCompareTableSeoSchemaParams = {
 	canonical: string;
 	webPageId: string;
 	productLine: PublicPricingProductLine;
-	period?: SubscriptionPeriod;
+	cadence?: PublicPricingCadence;
 };
 
 export type PublicPricingCompareTableSeoSchemaResult = {
@@ -43,7 +43,8 @@ export function createPublicPricingCompareTableSeoSchema(
 ): PublicPricingCompareTableSeoSchemaResult | Record<string, never> {
 	const { canonical, webPageId, productLine } = params;
 	const presenter = new GetPublicPricingPresenter();
-	const pageVm = presenter.buildPageVm(params.period ?? 'MONTHLY', productLine);
+	const cadence = params.cadence ?? 'MONTHLY';
+	const pageVm = presenter.buildPageVm(cadence, productLine, 'MONTHLY');
 	const sections = pageVm.compareSections;
 
 	if (sections.length === 0) {

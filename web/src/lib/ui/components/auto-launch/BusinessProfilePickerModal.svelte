@@ -25,7 +25,7 @@
 		profiles,
 		selectedProfileId = '',
 		title = 'Choose business profile',
-		description = 'Pick a saved profile to attach this chart listing.',
+		description = 'Pick a saved profile to attach this product listing.',
 		emptyMessage = 'No profiles available to choose.',
 		onSelect
 	}: Props = $props();

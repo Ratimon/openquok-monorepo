@@ -92,10 +92,16 @@ describeIfSupabase("Launch showcase community notes (integration)", () => {
             )
             .set("Authorization", `Bearer ${author.accessToken}`);
         expect(listRes.status).toBe(200);
-        const notes = listRes.body.data as { body: string; authorUserId: string }[];
-        expect(notes.some((n) => n.authorUserId === author.userId && n.body.includes("helpful"))).toBe(
-            true
+        const notes = listRes.body.data as {
+            body: string;
+            authorUserId: string;
+            author: { userId: string };
+        }[];
+        const match = notes.find(
+            (n) => n.authorUserId === author.userId && n.body.includes("helpful")
         );
+        expect(match).toBeDefined();
+        expect(match?.author.userId).toBe(author.userId);
     });
 
     it("rejects notes posted under the listed business profile identity", async () => {

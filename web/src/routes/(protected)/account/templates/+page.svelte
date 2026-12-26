@@ -13,6 +13,8 @@
 		getRootPathCalendar,
 		protectedTemplatesPagePresenter
 	} from '$lib/area-protected';
+	import { protectedAppBillingPresenter, isSubscriptionSchedulerLocked } from '$lib/billing';
+	import SubscriptionSchedulerLockPanel from '$lib/ui/components/billing/SubscriptionSchedulerLockPanel.svelte';
 	import { createSetGridTableFilter } from '$lib/sets';
 	import { workspaceSettingsPresenter } from '$lib/settings';
 	import { setsGridActionsKey } from '$lib/ui/components/sets/setsGridContext';
@@ -38,6 +40,9 @@
 	const pagePresenter = protectedTemplatesPagePresenter;
 	const gridPresenter = pagePresenter.setGridTable;
 	const filterPresenter = pagePresenter.setGridFilterBuilder;
+	const schedulerLocked = $derived(
+		isSubscriptionSchedulerLocked(protectedAppBillingPresenter.subscriptionSchedulerLocked)
+	);
 
 	/** Stable ref for composer `bind:` chain (`pagePresenter.createSocialPostPresenter`). */
 	let createSocialPostModalPresenter = $state.raw(pagePresenter.createSocialPostPresenter);
@@ -243,6 +248,12 @@
 	description="Manage reusable combinations of social channels and draft content for faster scheduling."
 />
 
+{#if schedulerLocked}
+	<SubscriptionSchedulerLockPanel
+		title="Templates require a plan"
+		description="Subscribe to save and reuse channel sets for faster scheduling. Product listings and directory submit stay available on the free plan."
+	/>
+{:else}
 <div class="mx-auto max-w-6xl min-w-0 px-4 py-8">
 	<div class="mb-6 flex flex-wrap items-start justify-end gap-4">
 		{#if workspaceId}
@@ -396,6 +407,7 @@
 		</Button>
 	{/if}
 </div>
+{/if}
 
 <CreateSocialPostModal
 	bind:open={composeOpen}

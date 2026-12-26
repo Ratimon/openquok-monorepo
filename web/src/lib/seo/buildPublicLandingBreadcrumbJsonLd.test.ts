@@ -184,6 +184,14 @@ describe('buildPricingLandingBreadcrumbItems', () => {
 			{ label: 'Directory launch pricing' }
 		]);
 	});
+
+	it('builds a three-level trail for launchpad pricing', () => {
+		expect(buildPricingLandingBreadcrumbItems('launchpad')).toEqual([
+			{ label: 'Home', href: '/' },
+			{ label: 'Pricing', href: '/pricing' },
+			{ label: 'Launchpad pricing' }
+		]);
+	});
 });
 
 describe('buildRoadmapLandingBreadcrumbItems', () => {

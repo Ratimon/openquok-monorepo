@@ -23,7 +23,7 @@ export async function load({ params, url, fetch, setHeaders }) {
 
 	const title = `Claim your listing — ${claimVm.businessName}`;
 	const description =
-		'Private outreach link to reserve a free social chart listing spot. This page is not indexed.';
+		'Private outreach link to reserve a free Launchpad listing spot. This page is not indexed.';
 
 	const pageMetaTags = Object.freeze({
 		robots: 'noindex, nofollow',

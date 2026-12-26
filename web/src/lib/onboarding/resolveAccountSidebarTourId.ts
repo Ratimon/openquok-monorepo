@@ -40,8 +40,9 @@ export function resolveAccountSidebarTourId(
 	const p = route(pathname);
 	const account = route(getRootPathAccount());
 
-	if (searchParams?.get('tab') === 'products') {
-		if (p === account || p === `${account}/`) return 'products';
+	const tab = searchParams?.get('tab');
+	if (tab === 'auto-submit' || tab === 'products') {
+		if (p === account || p === `${account}/`) return 'home';
 	}
 
 	const rules = buildTourPathRules();

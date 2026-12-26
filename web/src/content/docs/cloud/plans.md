@@ -72,9 +72,15 @@ Yearly billing gives a 20% discount compared to paying monthly for the same year
 
 **Scheduling, analytics, agents, plugs** covers calendar, kanban, multi-channel publish, templates, signatures, agent skills, social channel analytics, and plug rules. Every paid tier includes these.
 
-## There is no free plan
+## Free workspace (no paid subscription)
 
-A Cloud organisation without a subscription cannot schedule. The app shows the plan picker until you subscribe or start a <a href="/docs/cloud/trial">7-day trial</a>.
+Without a paid subscription or active scheduler trial, Cloud workspaces stay on the **Free** tier:
+
+- **3 connected channels** per workspace — enough to link accounts for Launchpad listing import
+- **10 MB** cloud media per workspace — listing screenshots and small assets
+- **No** calendar scheduling, team invites beyond the owner, directory analytics, or paid-tier directory launch APIs
+
+Subscribe or start a <a href="/docs/cloud/trial">7-day trial</a> to unlock the scheduler and paid limits. The billing hub shows the plan picker until you do.
 
 Self-hosting does not require Cloud billing. Leave Stripe unset and the hosted paywall stays off — <a href="/docs/configuration-backend/stripe">Stripe billing</a>.
 

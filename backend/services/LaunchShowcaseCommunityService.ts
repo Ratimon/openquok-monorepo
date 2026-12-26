@@ -2,10 +2,18 @@ import type { LaunchShowcaseRepository } from "../repositories/LaunchShowcaseRep
 import type {
     LaunchShowcaseNoteDetailRow,
     LaunchShowcaseNoteRating,
+    LaunchShowcasePublicUserBriefRow,
 } from "../data/types/launchShowcaseTypes";
 import { AppError } from "../errors/AppError";
 import type { LaunchShowcaseCommunityNotePromptKey } from "../utils/launchShowcase/launchShowcaseCommunityNotePrompts";
 import { resolveCommunityNotePrompt } from "../utils/launchShowcase/launchShowcaseCommunityNotePrompts";
+
+export type LaunchShowcaseCommunityNoteAuthorDto = {
+    userId: string;
+    username: string | null;
+    fullName: string | null;
+    avatarUrl: string | null;
+};
 
 export type LaunchShowcaseNotePublicDto = {
     id: string;
@@ -13,12 +21,25 @@ export type LaunchShowcaseNotePublicDto = {
     questionText: string;
     body: string;
     authorUserId: string;
+    author: LaunchShowcaseCommunityNoteAuthorDto;
     authorProductProfileId: string | null;
     createdAt: string;
     score: number;
     ratingCount: number;
     viewerRating: LaunchShowcaseNoteRating | null;
 };
+
+function authorFromUserBrief(
+    user: LaunchShowcasePublicUserBriefRow | undefined,
+    userId: string
+): LaunchShowcaseCommunityNoteAuthorDto {
+    return {
+        userId,
+        username: user?.username ?? null,
+        fullName: user?.full_name ?? null,
+        avatarUrl: user?.avatar_url ?? null,
+    };
+}
 
 function ratingToScore(rating: LaunchShowcaseNoteRating): number {
     if (rating === "helpful") return 1;
@@ -90,12 +111,15 @@ export class LaunchShowcaseCommunityService {
             body,
         });
 
+        const [authorBrief] = await this.launchShowcaseRepository.listPublicUserBriefs([params.userId]);
+
         return {
             id: note.id,
             promptKey: prompt.promptKey,
             questionText: prompt.questionText,
             body: note.body,
             authorUserId: note.author_user_id,
+            author: authorFromUserBrief(authorBrief, note.author_user_id),
             authorProductProfileId: note.author_product_profile_id,
             createdAt: note.created_at,
             score: 0,
@@ -163,6 +187,10 @@ export class LaunchShowcaseCommunityService {
             }
         }
 
+        const authorIds = [...new Set(notes.map((note) => note.author_user_id))];
+        const authorBriefs = await this.launchShowcaseRepository.listPublicUserBriefs(authorIds);
+        const authorById = new Map(authorBriefs.map((user) => [user.id, user]));
+
         return notes.map((note) => {
             const agg = scoreByNote.get(note.id) ?? { score: 0, ratingCount: 0 };
             return {
@@ -171,6 +199,7 @@ export class LaunchShowcaseCommunityService {
                 questionText: note.question_text,
                 body: note.body,
                 authorUserId: note.author_user_id,
+                author: authorFromUserBrief(authorById.get(note.author_user_id), note.author_user_id),
                 authorProductProfileId: note.author_product_profile_id,
                 createdAt: note.created_at,
                 score: agg.score,

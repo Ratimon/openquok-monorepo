@@ -25,6 +25,7 @@ import type { SocialPlatformFilterVm } from '$lib/posts';
 import type { WorkspaceSettingsPresenter } from '$lib/settings/WorkspaceSettings.presenter.svelte';
 import type { IconName } from '$data/icons';
 
+import { accountAutoSubmitTabHref } from '$lib/ui/components/home/accountHomeDashboardTab';
 import { url } from '$lib/utils/path';
 import { toast } from '$lib/ui/sonner';
 import { socialProviderIcon, SUPPORTED_ANALYTICS_PROVIDER_IDENTIFIERS } from '$data/social-providers';
@@ -225,14 +226,14 @@ export class ProtectedAnalyticsPagePresenter {
 	}
 
 	getDirectoryCreateProfileHref(accountPath: string): string {
-		return `${accountPath}/products?newProfile=1`;
+		return accountAutoSubmitTabHref(accountPath);
 	}
 
 	getDirectoryEditProfileWebsiteHref(accountPath: string): string | null {
 		const profileId = this.selectedDirectoryProfileId;
 		if (!profileId) return null;
 		const params = new URLSearchParams({
-			tab: 'products',
+			tab: 'auto-submit',
 			edit: profileId,
 			profileComposerTab: 'general'
 		});

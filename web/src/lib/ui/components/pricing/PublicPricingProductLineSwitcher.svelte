@@ -17,6 +17,7 @@
 
 	const PRODUCT_LINE_OPTIONS: ProductLineOption[] = [
 		{ value: 'all', title: 'All Features', subtitle: 'For all channels' },
+		{ value: 'launchpad', title: 'Launchpad', subtitle: 'Social Listing Directory' },
 		{ value: 'social', title: 'Social Scheduler', subtitle: 'For social channels' },
 		{ value: 'directory', title: 'Auto Submit', subtitle: 'For directory channels' }
 	];

@@ -11,7 +11,10 @@
 	import { onDestroy, onMount, tick } from 'svelte';
 
 	import { icons } from '$data/icons';
-	import { STRIPE_PUBLISHABLE_KEY } from '$lib/billing/constants/config';
+	import {
+		STRIPE_CHECKOUT_INTEGRATION_CURRENCY,
+		STRIPE_PUBLISHABLE_KEY
+	} from '$lib/billing/constants/config';
 	import {
 		embeddedCheckoutAppearance,
 		isDarkCheckoutTheme
@@ -61,6 +64,8 @@
 	let submitting = $state(false);
 	let mountedSecret = $state<string | null>(null);
 	let mountError = $state<string | null>(null);
+	let alive = true;
+	let mountInFlight: Promise<void> | null = null;
 	let couponCode = $state('');
 	let couponApplying = $state(false);
 	let showCouponInput = $state(false);
@@ -115,10 +120,22 @@
 		!isSetupMode && Boolean(displaySession) && showSummary
 	);
 
+	function isConnectedMountTarget(element: HTMLElement | null): element is HTMLElement {
+		return element != null && element.isConnected;
+	}
+
 	async function teardownCheckout(keepSummary = false): Promise<void> {
-		currencySelectorElement?.unmount();
+		try {
+			currencySelectorElement?.unmount();
+		} catch {
+			/* element may already be detached when switching billing tabs */
+		}
 		currencySelectorElement = null;
-		paymentElement?.unmount();
+		try {
+			paymentElement?.unmount();
+		} catch {
+			/* element may already be detached when switching billing tabs */
+		}
 		paymentElement = null;
 		actions = null;
 		if (!keepSummary) {
@@ -131,9 +148,10 @@
 	}
 
 	async function mountCheckout(secret: string): Promise<void> {
-		if (!stripe || !secret) return;
+		if (!alive || !stripe || !secret) return;
 		const keepSummary = mountedSecret !== null;
 		await teardownCheckout(keepSummary);
+		if (!alive) return;
 		if (keepSummary) {
 			appliedCoupon = null;
 			showCouponInput = false;
@@ -142,8 +160,7 @@
 		mountError = null;
 
 		await tick();
-		if (!paymentMountEl) {
-			mountError = 'Payment form could not be mounted. Refresh the page and try again.';
+		if (!alive || !isConnectedMountTarget(paymentMountEl)) {
 			return;
 		}
 
@@ -171,10 +188,14 @@
 			session = loadResult.actions.getSession();
 			summarySession = session;
 
-			if (currencySelectorMountEl) {
+			if (isConnectedMountTarget(currencySelectorMountEl)) {
 				const currencyElement = sdk.createCurrencySelectorElement();
 				currencyElement.mount(currencySelectorMountEl);
 				currencySelectorElement = currencyElement;
+			}
+
+			if (!isConnectedMountTarget(paymentMountEl)) {
+				return;
 			}
 
 			const element = sdk.createPaymentElement({
@@ -251,9 +272,22 @@
 	}
 
 	$effect(() => {
-		if (!clientSecret || !stripe || !paymentMountEl || !currencySelectorMountEl) return;
-		if (mountedSecret === clientSecret) return;
-		void mountCheckout(clientSecret);
+		if (!alive) return;
+		const secret = clientSecret?.trim();
+		if (!secret || !stripe) {
+			if (mountedSecret) {
+				void teardownCheckout();
+			}
+			return;
+		}
+		if (!isConnectedMountTarget(paymentMountEl) || !isConnectedMountTarget(currencySelectorMountEl)) {
+			return;
+		}
+		if (mountedSecret === secret) return;
+
+		mountInFlight = mountCheckout(secret).finally(() => {
+			mountInFlight = null;
+		});
 	});
 
 	onMount(async () => {
@@ -261,12 +295,18 @@
 			toast.error('Stripe publishable key is not configured.');
 			return;
 		}
-		// Reuses any in-flight preload started by FirstBilling / protected layout.
+		// Reuses any in-flight preload started by the protected layout or billing hub.
 		stripe = await preloadStripe();
 	});
 
 	onDestroy(() => {
-		void teardownCheckout();
+		alive = false;
+		void (async () => {
+			if (mountInFlight) {
+				await mountInFlight;
+			}
+			await teardownCheckout();
+		})();
 	});
 </script>
 
@@ -283,6 +323,13 @@
 				<div class="alert alert-error text-sm" role="alert">
 					<span>{mountError}</span>
 				</div>
+			{/if}
+			{#if !isSetupMode}
+				<p class="mb-3 text-sm text-base-content/70">
+					List prices are in {STRIPE_CHECKOUT_INTEGRATION_CURRENCY.toUpperCase()}. Choose{' '}
+					{STRIPE_CHECKOUT_INTEGRATION_CURRENCY.toUpperCase()} or your local currency below — paying
+					in local currency can reduce card declines.
+				</p>
 			{/if}
 			<div bind:this={currencySelectorMountEl} class="mb-4 empty:hidden"></div>
 			<div

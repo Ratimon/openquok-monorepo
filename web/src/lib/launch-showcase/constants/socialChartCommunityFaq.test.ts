@@ -56,7 +56,7 @@ describe('social chart community FAQ (/charts)', () => {
 		expect(gateAnswer).toMatch(/20 characters/i);
 		expect(gateAnswer).toMatch(/each time you submit/i);
 		expect(gateAnswer).toMatch(/last submission for review/i);
-		expect(gateAnswer).toMatch(/chart post/i);
+		expect(gateAnswer).toMatch(/showcased post/i);
 		expect(gateAnswer).not.toMatch(/follow one business/i);
 		expect(followAnswer).toMatch(/optional/i);
 		expect(followAnswer).toMatch(/not required/i);

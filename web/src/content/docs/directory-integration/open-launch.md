@@ -98,5 +98,5 @@ Return to OpenQuok. Mark the launch complete and paste the live <strong>listing 
 <LinkCard title="TinyLaunch integration" description="Premium and Standard create-startup autofill" href="/docs/directory-integration/tinylaunch" />
 <LinkCard title="Directory integration overview" description="Social vs directory channels" href="/docs/directory-integration" />
 <LinkCard title="Open Launch CLI examples" description="directory:* recipes before you hand off to the extension" href="/docs/cli-examples/open-launch" />
-<LinkCard title="Business profiles" description="Products tab and channel grouping" href="/docs/channels/channel-groups" />
+<LinkCard title="Business profiles" description="Auto-submit tab and channel grouping" href="/docs/channels/channel-groups" />
 </CardGrid>

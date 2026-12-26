@@ -4,7 +4,7 @@
 	import { setContext } from 'svelte';
 
 	import { getRootPathAccount } from '$lib/area-protected';
-	import { firstBillingGatePresenter } from '$lib/billing';
+	import { protectedAppBillingPresenter } from '$lib/billing';
 	import { route, url } from '$lib/utils/path';
 
 	import PostsLimitUpgradeModal from '$lib/ui/components/posts/PostsLimitUpgradeModal.svelte';
@@ -18,9 +18,9 @@
 
 	let postsUpgradeDialogOpen = $state(false);
 
-	const postsUsed = $derived(firstBillingGatePresenter.pricingVm?.currentVm?.posts?.used ?? 0);
+	const postsUsed = $derived(protectedAppBillingPresenter.pricingVm?.currentVm?.posts?.used ?? 0);
 	const allowedPostsPerMonth = $derived(
-		firstBillingGatePresenter.pricingVm?.currentVm?.posts?.limit ?? null
+		protectedAppBillingPresenter.pricingVm?.currentVm?.posts?.limit ?? null
 	);
 	const postsLimit = $derived(
 		allowedPostsPerMonth != null && allowedPostsPerMonth >= 1 ? allowedPostsPerMonth : null
@@ -28,7 +28,7 @@
 	const billingHref = $derived(url(`${route(getRootPathAccount())}/billing`));
 
 	function readIsPostsLimitFull(): boolean {
-		const pricingVm = firstBillingGatePresenter.pricingVm;
+		const pricingVm = protectedAppBillingPresenter.pricingVm;
 		const posts = pricingVm?.currentVm?.posts;
 		const limit = posts?.limit;
 		if (limit == null || limit < 1) return false;
@@ -49,13 +49,13 @@
 
 	function adjustPostsUsedThisMonth(delta: number) {
 		if (!delta) return;
-		const pricingVm = firstBillingGatePresenter.pricingVm;
+		const pricingVm = protectedAppBillingPresenter.pricingVm;
 		if (!pricingVm) return;
 		const currentVm = pricingVm.currentVm;
 		if (!currentVm?.posts || currentVm.posts.limit == null) return;
 
 		const nextUsed = Math.max(0, currentVm.posts.used + delta);
-		firstBillingGatePresenter.pricingVm = {
+		protectedAppBillingPresenter.pricingVm = {
 			plansVm: pricingVm.plansVm,
 			billingEnabled: pricingVm.billingEnabled,
 			currentVm: {

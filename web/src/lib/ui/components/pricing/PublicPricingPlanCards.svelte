@@ -14,10 +14,18 @@
 	};
 
 	let { plans, ctaHref, ctaLabel }: Props = $props();
+
+	let gridClass = $derived(
+		plans.length === 2
+			? 'mt-8 mx-auto grid max-w-3xl grid-cols-1 gap-4 sm:grid-cols-2'
+			: plans.length === 3
+				? 'mt-12 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3'
+				: 'mt-12 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4'
+	);
 </script>
 
-<div class="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-	{#each plans as plan (plan.tier)}
+<div class={gridClass}>
+	{#each plans as plan (plan.planKey)}
 		<article
 			class={cn(
 				'relative flex flex-col rounded-3xl border p-6',

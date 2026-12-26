@@ -13,15 +13,29 @@ function compareChartOrder(
 	return b.groupPublishedAt.localeCompare(a.groupPublishedAt);
 }
 
+type RankSubmitCommunityChartRowsOptions = {
+	/** When the gate still needs a rating, surface posts that already have notes first. */
+	preferRowsWithNotes?: boolean;
+};
+
 function compareSubmitCommunityPriority(
 	a: LaunchShowcaseChartRowViewModel,
 	b: LaunchShowcaseChartRowViewModel,
-	sort: SubmitCommunityChartSort
+	sort: SubmitCommunityChartSort,
+	options?: RankSubmitCommunityChartRowsOptions
 ): number {
-	const aNeedsNote = a.weekCommunityNoteCount === 0 ? 0 : 1;
-	const bNeedsNote = b.weekCommunityNoteCount === 0 ? 0 : 1;
-	if (aNeedsNote !== bNeedsNote) {
-		return aNeedsNote - bNeedsNote;
+	if (options?.preferRowsWithNotes) {
+		const aHasNotes = a.weekCommunityNoteCount > 0 ? 1 : 0;
+		const bHasNotes = b.weekCommunityNoteCount > 0 ? 1 : 0;
+		if (aHasNotes !== bHasNotes) {
+			return bHasNotes - aHasNotes;
+		}
+	} else {
+		const aNeedsNote = a.weekCommunityNoteCount === 0 ? 0 : 1;
+		const bNeedsNote = b.weekCommunityNoteCount === 0 ? 0 : 1;
+		if (aNeedsNote !== bNeedsNote) {
+			return aNeedsNote - bNeedsNote;
+		}
 	}
 	return compareChartOrder(a, b, sort);
 }
@@ -37,10 +51,11 @@ function isOwnSubmitCommunityRow(
 export function rankSubmitCommunityChartRows(
 	rows: LaunchShowcaseChartRowViewModel[],
 	ownEntryIds: ReadonlySet<string>,
-	sort: SubmitCommunityChartSort
+	sort: SubmitCommunityChartSort,
+	options?: RankSubmitCommunityChartRowsOptions
 ): LaunchShowcaseChartRowViewModel[] {
 	const eligible = rows.filter((row) => !isOwnSubmitCommunityRow(row, ownEntryIds));
-	return [...eligible].sort((a, b) => compareSubmitCommunityPriority(a, b, sort));
+	return [...eligible].sort((a, b) => compareSubmitCommunityPriority(a, b, sort, options));
 }
 
 /** First `n` rows from an already-ranked list (default top 5 for the step accordion). */

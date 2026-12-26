@@ -6,6 +6,7 @@ import type {
 } from '$lib/launch-showcase/LaunchShowcaseCommunity.presenter.svelte';
 import {
 	launchShowcaseViewerCanRateNote,
+	launchShowcaseViewerRateBlockReason,
 	splitCommunityNotesHeroAndFeed,
 	type LaunchShowcaseCommunityNoteHeroKind
 } from '$lib/launch-showcase/LaunchShowcaseCommunityNotes.logic';
@@ -29,6 +30,7 @@ function communityContextKey(ctx: LaunchShowcasePostGroupCommunityContext): stri
 
 export type LaunchShowcasePostGroupCommunityHandlers = {
 	canRateNote: (note: LaunchShowcaseNoteViewModel) => boolean;
+	rateBlockReason: (note: LaunchShowcaseNoteViewModel) => string | null;
 	isNoteOwnerForCard: (note: LaunchShowcaseNoteViewModel) => boolean;
 	onRate: (note: LaunchShowcaseNoteViewModel, rating: LaunchShowcaseNoteRating) => void;
 	onRefreshNotes: () => void;
@@ -84,6 +86,7 @@ export class LaunchShowcasePostGroupCommunityPresenter {
 
 	readonly handlers: LaunchShowcasePostGroupCommunityHandlers = {
 		canRateNote: (note) => this.canRateNote(note),
+		rateBlockReason: (note) => this.rateBlockReason(note),
 		isNoteOwnerForCard: (note) => this.isNoteOwnerForCard(note),
 		onRate: (note, rating) => {
 			void this.rateNote(note, rating);
@@ -140,6 +143,11 @@ export class LaunchShowcasePostGroupCommunityPresenter {
 	canRateNote(note: LaunchShowcaseNoteViewModel): boolean {
 		if (this.ratingBusyNoteId === note.id) return false;
 		return launchShowcaseViewerCanRateNote(note, this.rateNoteContext);
+	}
+
+	rateBlockReason(note: LaunchShowcaseNoteViewModel): string | null {
+		if (this.canRateNote(note) || note.viewerRating) return null;
+		return launchShowcaseViewerRateBlockReason(note, this.rateNoteContext);
 	}
 
 	panelVm = $derived.by((): LaunchShowcasePostGroupCommunityPanelViewModel | null => {

@@ -21,7 +21,7 @@
 <div class="p-4 md:p-6">
 	<h1 class="text-xl font-semibold text-base-content">Launch showcase review</h1>
 	<p class="mt-1 text-sm text-base-content/70">
-		Queued chart listings awaiting approval. Rejections keep the page in owner preview with
+		Queued product listings awaiting approval. Rejections keep the page in owner preview with
 		<code class="text-xs">noindex</code>.
 	</p>
 

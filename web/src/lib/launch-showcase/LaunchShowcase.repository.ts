@@ -252,9 +252,18 @@ export class LaunchShowcaseRepository {
 			ApiResponseDto<LaunchShowcaseWorkspaceEntryViewModel[]>
 		>(this.config.endpoints.entries, { organizationId }, { withCredentials: true });
 		if (ok && listDto?.data) {
-			return listDto.data;
+			return listDto.data.map((row) => this.normalizeWorkspaceEntry(row));
 		}
 		return [];
+	}
+
+	private normalizeWorkspaceEntry(
+		row: LaunchShowcaseWorkspaceEntryViewModel
+	): LaunchShowcaseWorkspaceEntryViewModel {
+		return {
+			...row,
+			targetLaunchSku: row.targetLaunchSku ?? row.launchSku ?? 'standard'
+		};
 	}
 
 	async getSubmitGate(organizationId: string, entryId?: string): Promise<LaunchShowcaseSubmitGateViewModel | null> {
@@ -276,7 +285,7 @@ export class LaunchShowcaseRepository {
 		organizationId: string;
 		productProfileId: string;
 		slug: string;
-		launchSku: LaunchShowcaseSku;
+		targetLaunchSku: LaunchShowcaseSku;
 		integrationIds: string[];
 		postUrls: string[];
 	}): Promise<LaunchShowcaseWorkspaceEntryViewModel | null> {
@@ -288,14 +297,14 @@ export class LaunchShowcaseRepository {
 			data: {
 				productProfileId: params.productProfileId,
 				slug: params.slug,
-				launchSku: params.launchSku,
+				targetLaunchSku: params.targetLaunchSku,
 				integrationIds: params.integrationIds,
 				postUrls: params.postUrls
 			},
 			withCredentials: true
 		});
 		if (ok && upsertDto?.success && upsertDto.data) {
-			return upsertDto.data;
+			return this.normalizeWorkspaceEntry(upsertDto.data);
 		}
 		return null;
 	}
@@ -321,6 +330,28 @@ export class LaunchShowcaseRepository {
 			return importDto.data;
 		}
 		return null;
+	}
+
+	async deleteWorkspaceEntry(
+		organizationId: string,
+		entryId: string
+	): Promise<{ ok: true } | { ok: false; error: string }> {
+		try {
+			const { data: deleteDto, ok, message } = await this.httpGateway.request<ApiResponseDto<unknown>>({
+				method: HttpMethod.DELETE,
+				url: `${this.config.endpoints.deleteWorkspaceEntry(entryId)}?organizationId=${encodeURIComponent(organizationId)}`,
+				withCredentials: true
+			});
+			if (ok && deleteDto?.success) {
+				return { ok: true };
+			}
+			return {
+				ok: false,
+				error: deleteDto?.message ?? message ?? 'Could not delete product listing.'
+			};
+		} catch (error) {
+			return { ok: false, error: messageFromApiError(error, 'Could not delete product listing.') };
+		}
 	}
 
 	async queueWorkspaceEntry(

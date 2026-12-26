@@ -32,6 +32,7 @@ export type LaunchShowcaseEntryRow = {
     slug: string;
     status: LaunchShowcaseEntryStatus;
     launch_sku: LaunchShowcaseSku;
+    target_launch_sku: LaunchShowcaseSku;
     approved_at: string | null;
     review_queued_at: string | null;
     dofollow_override: "follow" | "nofollow" | null;

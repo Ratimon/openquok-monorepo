@@ -6,12 +6,20 @@ import type {
 
 export type LaunchShowcaseNoteRating = 'not_helpful' | 'somewhat_helpful' | 'helpful';
 
+export type LaunchShowcaseNoteAuthorViewModel = {
+	userId: string;
+	username: string | null;
+	fullName: string | null;
+	avatarUrl: string | null;
+};
+
 export type LaunchShowcaseNoteViewModel = {
 	id: string;
 	promptKey?: string;
 	questionText?: string;
 	body: string;
 	authorUserId: string;
+	author?: LaunchShowcaseNoteAuthorViewModel;
 	authorProductProfileId: string | null;
 	createdAt: string;
 	score: number;

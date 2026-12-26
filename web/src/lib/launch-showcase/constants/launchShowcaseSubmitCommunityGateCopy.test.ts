@@ -18,15 +18,15 @@ describe('launch showcase submit community gate copy', () => {
 		}
 	});
 
-	it('describes per-launch gate and chart post context', () => {
+	it('describes per-launch gate and showcased post context', () => {
 		for (const copy of [
 			LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_STEP_INTRO,
 			LAUNCH_SHOWCASE_SUBMIT_GATE_CHECKLIST_NOTE
 		]) {
 			expect(copy).toMatch(/each time you submit|since your last submission/i);
-			expect(copy).toMatch(/chart post/i);
+			expect(copy).toMatch(/showcased post/i);
 		}
-		expect(LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_CHART_POST_SUBLABEL).toMatch(/chart post/i);
+		expect(LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_CHART_POST_SUBLABEL).toMatch(/showcased social post/i);
 		expect(LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_CHART_POST_SUBLABEL).toMatch(/not the business profile/i);
 	});
 

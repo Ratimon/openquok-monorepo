@@ -105,7 +105,7 @@
 		</article>
 
 		<p class="mt-8 max-w-sm text-center text-xs text-neutral-600/80">
-			Private outreach link — not listed in search or the public chart until your listing is approved.
+			Private outreach link — not listed in search or the leaderboard until your listing is approved.
 		</p>
 	</div>
 </div>

@@ -161,7 +161,9 @@ export const subscriptionGuard = new SubscriptionGuardService(
     organizationRepository,
     postsRepository,
     rbacRepository,
-    directorySeoRepository
+    directorySeoRepository,
+    launchShowcaseRepository,
+    subscriptionRepository
 );
 subscriptionService.setSubscriptionGuard(subscriptionGuard);
 subscriptionService.setIntegrationService(integrationService);
@@ -240,6 +242,7 @@ export const launchShowcaseIngestService = new LaunchShowcaseIngestService({
     integrationRepository,
     integrationManager,
     refreshIntegrationService,
+    notificationService,
 });
 
 export const launchShowcaseCommunityService = new LaunchShowcaseCommunityService(launchShowcaseRepository);

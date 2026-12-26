@@ -50,6 +50,9 @@ export const STRIPE_PUBLISHABLE_KEY = String(
 	import.meta.env.VITE_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ''
 ).trim();
 
+/** Price and checkout integration currency (USD-primary catalog; local currency is opt-in at checkout). */
+export const STRIPE_CHECKOUT_INTEGRATION_CURRENCY = 'usd';
+
 /** Resolve Dashboard `price_…` id for a tier and billing cadence. */
 export function stripePriceIdForTier(
 	tier: PaidSubscriptionTier,

@@ -18,7 +18,7 @@ import {
 
 const BASE_PROFILE: LaunchShowcaseProductPublicProfileViewModel = {
 	name: 'Chart Demo',
-	tagline: 'A chart listing example',
+	tagline: 'A product listing example',
 	description: '<p>Demo <strong>description</strong> for readers.</p>',
 	websiteUrl: 'https://example.com',
 	logoUrl: null,
@@ -79,7 +79,7 @@ describe('buildLaunchProductBasicFaq', () => {
 			productName: 'OpenQuok',
 			profile: BASE_PROFILE
 		});
-		expect(intro).toContain('OpenQuok — A chart listing example.');
+		expect(intro).toContain('OpenQuok — A product listing example.');
 		expect(intro).toContain('Expand a question');
 		expect(intro).not.toMatch(/public chart page|profile lists|grouped with/i);
 	});

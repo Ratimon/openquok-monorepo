@@ -147,6 +147,16 @@ export class LaunchShowcaseTestHelper {
         return { entryId, productProfileId, slug };
     }
 
+    async setEntryLaunchSku(entryId: string, launchSku: "free" | "standard" | "premium"): Promise<void> {
+        const { error } = await this.adminSupabase
+            .from("launch_showcase_entries")
+            .update({ launch_sku: launchSku })
+            .eq("id", entryId);
+        if (error) {
+            throw new Error(`setEntryLaunchSku failed: ${error.message}`);
+        }
+    }
+
     async insertNote(params: {
         postGroupId: string;
         authorUserId: string;

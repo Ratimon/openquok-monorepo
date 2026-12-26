@@ -33,7 +33,7 @@
 
 <h2 class="text-lg font-semibold">Badge</h2>
 <p class="mt-1 text-sm text-base-content/70">
-	Copy this HTML snippet to your site or launch materials. It links to your public chart listing.
+	Copy this HTML snippet to your site or launch materials. It links to your leaderboard listing.
 </p>
 
 <textarea

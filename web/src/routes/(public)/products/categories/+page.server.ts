@@ -28,7 +28,7 @@ export async function load({ url, fetch, cookies, parent }) {
 
 	const customTitle = 'Product chart categories';
 	const customDescription =
-		'Browse approved chart listings by curated category — SaaS, developer tools, AI, marketing, and productivity.';
+		'Browse approved product listings by curated category — SaaS, developer tools, AI, marketing, and productivity.';
 	const customSlug = getRootPathPublicProductsCategories();
 
 	const metaTags = await createMetaData({

@@ -12,7 +12,7 @@ Source migrations aggregate into `backend/supabase/migrations/*_core_structure.s
 | 4xx | `401_*_functions.sql` | `update_launch_showcase_updated_at_column()` and `updated_at` triggers. |
 | 4xx | `402_*_functions_chart.sql` | Chart / vitality RPCs. |
 | 4xx | `403_*_functions_public_catalog.sql` | Public catalog RPCs. |
-| 4xx | `404–405_*_functions_*.sql` | Local dev chart demo helpers. |
+| 4xx | `404_*_functions_dev_chart_demo.sql` | Local dev chart demo seed RPCs (listing, notes, product update). |
 
 ## Conventions
 

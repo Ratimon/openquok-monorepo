@@ -35,7 +35,7 @@ import { launchShowcaseOwnerPresenter } from '$lib/launch-showcase/index';
 import { HumanizePresenter } from '$lib/ai-humanize';
 import { SummarizerPresenter } from '$lib/ai-summarizer';
 import { WriterPresenter } from '$lib/ai-writer';
-import { billingPresenter, firstBillingGatePresenter, getBillingPresenter } from '$lib/billing';
+import { billingPresenter, protectedAppBillingPresenter, getBillingPresenter } from '$lib/billing';
 import { getListingPresenter, listingRepository } from '$lib/listings';
 import { GenerateMediaModalPresenter } from '$lib/canvas';
 import { editorAccountSettingsPresenter } from '$lib/account';
@@ -209,7 +209,8 @@ const protectedBillingPagePresenter = new ProtectedBillingPagePresenter(
 	getBillingPresenter,
 	workspaceSettingsPresenter,
 	billingPresenter,
-	firstBillingGatePresenter
+	protectedAppBillingPresenter,
+	launchShowcaseOwnerPresenter
 );
 
 const protectedTemplatesPagePresenter = new ProtectedTemplatesPagePresenter(

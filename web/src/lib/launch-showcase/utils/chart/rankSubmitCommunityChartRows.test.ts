@@ -81,6 +81,33 @@ describe('rankSubmitCommunityChartRows', () => {
 		expect(ranked.map((r) => r.entryId)).toEqual(['b', 'a', 'd', 'c']);
 	});
 
+	it('prefers rows with notes when preferRowsWithNotes is set', () => {
+		const rows = [
+			row({
+				entryId: 'a',
+				postGroupId: 'g-a',
+				rank: 1,
+				weekCommunityNoteCount: 0
+			}),
+			row({
+				entryId: 'b',
+				postGroupId: 'g-b',
+				rank: 2,
+				weekCommunityNoteCount: 4
+			}),
+			row({
+				entryId: 'c',
+				postGroupId: 'g-c',
+				rank: 3,
+				weekCommunityNoteCount: 1
+			})
+		];
+		const ranked = rankSubmitCommunityChartRows(rows, new Set(), 'top', {
+			preferRowsWithNotes: true
+		});
+		expect(ranked.map((r) => r.entryId)).toEqual(['b', 'c', 'a']);
+	});
+
 	it('preserves newest groupPublishedAt within each note-priority group for new sort', () => {
 		const rows = [
 			row({

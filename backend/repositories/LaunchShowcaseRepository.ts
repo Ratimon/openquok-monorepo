@@ -58,7 +58,14 @@ const PRODUCT_UPDATE_COMMENT_COLS =
     "id, update_id, author_user_id, parent_comment_id, body, deleted_at, created_at, updated_at";
 
 const ENTRY_COLS =
-    "id, organization_id, product_profile_id, slug, status, launch_sku, approved_at, review_queued_at, dofollow_override, submit_gate_waived, top3_dofollow_grace_until, created_by_user_id";
+    "id, organization_id, product_profile_id, slug, status, launch_sku, target_launch_sku, approved_at, review_queued_at, dofollow_override, submit_gate_waived, top3_dofollow_grace_until, created_by_user_id";
+
+/** Free launch SKU counts against the org limit once the listing leaves draft/rejected. */
+const FREE_LAUNCH_SLOT_STATUSES: LaunchShowcaseEntryRow["status"][] = [
+    "queued",
+    "approved",
+    "unpublished",
+];
 const PREVIEW_SHARE_COLS =
     "preview_share_enabled, preview_share_token_hash, preview_share_rotated_at";
 const NOTE_COLS =
@@ -263,6 +270,45 @@ export class LaunchShowcaseRepository {
             });
         }
         return (count ?? 0) > 0;
+    }
+
+    async countFreeLaunchEntriesForOrganization(organizationId: string): Promise<number> {
+        const { count, error } = await this.supabase
+            .from(ENTRIES)
+            .select("id", { count: "exact", head: true })
+            .eq("organization_id", organizationId)
+            .eq("launch_sku", "free")
+            .in("status", FREE_LAUNCH_SLOT_STATUSES);
+        if (error) {
+            throw new DatabaseError("Failed to count free launch showcase entries", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: ENTRIES },
+            });
+        }
+        return count ?? 0;
+    }
+
+    async findFreeLaunchConsumingEntry(
+        organizationId: string
+    ): Promise<Pick<LaunchShowcaseEntryRow, "id" | "slug"> | null> {
+        const { data, error } = await this.supabase
+            .from(ENTRIES)
+            .select("id, slug")
+            .eq("organization_id", organizationId)
+            .eq("launch_sku", "free")
+            .in("status", FREE_LAUNCH_SLOT_STATUSES)
+            .order("review_queued_at", { ascending: true, nullsFirst: false })
+            .limit(1)
+            .maybeSingle();
+        if (error) {
+            throw new DatabaseError("Failed to load free launch showcase entry", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: ENTRIES },
+            });
+        }
+        return (data as Pick<LaunchShowcaseEntryRow, "id" | "slug"> | null) ?? null;
     }
 
     async listApprovedEntriesForIntegration(integrationId: string): Promise<LaunchShowcaseEntryRow[]> {
@@ -782,12 +828,47 @@ export class LaunchShowcaseRepository {
         return (data as LaunchShowcaseProductProfileJoin | null) ?? null;
     }
 
+    async updateEntryLaunchSku(input: {
+        entryId: string;
+        organizationId: string;
+        launchSku: LaunchShowcaseEntryRow["launch_sku"];
+    }): Promise<LaunchShowcaseEntryRow> {
+        const { data, error } = await this.supabase
+            .from(ENTRIES)
+            .update({
+                launch_sku: input.launchSku,
+                target_launch_sku: input.launchSku,
+                updated_at: new Date().toISOString(),
+            })
+            .eq("id", input.entryId)
+            .eq("organization_id", input.organizationId)
+            .select(ENTRY_COLS)
+            .maybeSingle();
+        if (error) {
+            throw new DatabaseError("Failed to update showcase entry launch SKU", {
+                cause: error as unknown as Error,
+                operation: "update",
+                resource: { type: "table", name: ENTRIES },
+            });
+        }
+        if (!data) {
+            throw new DatabaseError("Showcase entry not found for launch SKU update", {
+                statusCode: 404,
+                operation: "update",
+                resource: { type: "table", name: ENTRIES },
+                metadata: { entryId: input.entryId, organizationId: input.organizationId },
+            });
+        }
+        return data as LaunchShowcaseEntryRow;
+    }
+
     async upsertEntry(input: {
         id?: string;
         organizationId: string;
         productProfileId: string;
         slug: string;
         launchSku: LaunchShowcaseEntryRow["launch_sku"];
+        targetLaunchSku: LaunchShowcaseEntryRow["target_launch_sku"];
         createdByUserId: string | null;
     }): Promise<LaunchShowcaseEntryRow> {
         const payload = {
@@ -795,6 +876,7 @@ export class LaunchShowcaseRepository {
             product_profile_id: input.productProfileId,
             slug: input.slug,
             launch_sku: input.launchSku,
+            target_launch_sku: input.targetLaunchSku,
             created_by_user_id: input.createdByUserId,
             updated_at: new Date().toISOString(),
         };
@@ -813,6 +895,17 @@ export class LaunchShowcaseRepository {
             });
         }
         return data as LaunchShowcaseEntryRow;
+    }
+
+    async deleteEntry(entryId: string): Promise<void> {
+        const { error } = await this.supabase.from(ENTRIES).delete().eq("id", entryId);
+        if (error) {
+            throw new DatabaseError("Failed to delete showcase entry", {
+                cause: error as unknown as Error,
+                operation: "delete",
+                resource: { type: "table", name: ENTRIES },
+            });
+        }
     }
 
     async setEntryStatus(

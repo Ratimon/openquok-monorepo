@@ -13,7 +13,7 @@ import { Callout, CardGrid, LinkCard, Steps } from '$lib/ui/components/docs/mdx/
 
 ## What you see on the product card
 
-<p>On <a href="/account/products">My Dashboard</a> → <strong>Products</strong> tab, each product card includes actions for the <strong>main</strong> profile and for directory launches.</p>
+<p>On <a href="/account?tab=auto-submit">My Dashboard</a> → <strong>Auto-submit</strong> tab, each product card includes actions for the <strong>main</strong> profile and for directory launches.</p>
 
 ![OpenQuok Main Profile Card](/docs/_assets/directory-submission/profile-main-card.webp)
 

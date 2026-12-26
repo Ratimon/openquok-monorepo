@@ -16,6 +16,9 @@
 
 	import { icons } from '$data/icons';
 
+	import { getRootPathAccount, getRootPathProducts } from '$lib/area-protected';
+	import { route, url } from '$lib/utils/path';
+
 	import { tick } from 'svelte';
 
 	import ProductProfileComposer from '$lib/ui/components/auto-launch/ProductProfileComposer.svelte';
@@ -81,6 +84,8 @@
 
 	let composerRef: ProductProfileComposer | undefined = $state();
 
+	const productListingsHref = $derived(url(route(`${getRootPathAccount()}/${getRootPathProducts()}`)));
+
 	const composerTitle = $derived.by(() => {
 		if (!editingProfile) return 'New business profile';
 		if (editingProfile.profileKind === 'directory_variant') {
@@ -98,6 +103,7 @@
 		Channels tab.
 	</p>
 	<div class="flex flex-wrap gap-2">
+		<Button type="button" variant="outline" href={productListingsHref}>Product listings</Button>
 		<Button type="button" variant="outline" onclick={onOpenCreate}>New business profile</Button>
 	</div>
 </div>

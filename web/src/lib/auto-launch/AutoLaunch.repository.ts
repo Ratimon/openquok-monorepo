@@ -1,5 +1,5 @@
 import type { HttpGateway } from '$lib/core/HttpGateway';
-import { HttpMethod, messageFromApiError } from '$lib/core/HttpGateway';
+import { HttpMethod, userFacingApiErrorMessage } from '$lib/core/HttpGateway';
 
 import type { AutoLaunchConfig } from '$lib/auto-launch/constants/config';
 import type {
@@ -89,15 +89,22 @@ export class AutoLaunchRepository {
 		integrationCustomerId?: string | null;
 		profileData?: BusinessProfileData;
 	}): Promise<{ ok: true; profile: AutoLaunchProductProfileDto } | { ok: false; error: string }> {
-		const { data: createDto, ok } = await this.httpGateway.post<ProfileMutationResponseDto>(
-			this.config.endpoints.profiles,
-			payload,
-			{ withCredentials: true }
-		);
-		if (ok && createDto?.data) {
-			return { ok: true, profile: createDto.data };
+		try {
+			const { data: createDto, ok } = await this.httpGateway.post<ProfileMutationResponseDto>(
+				this.config.endpoints.profiles,
+				payload,
+				{ withCredentials: true }
+			);
+			if (ok && createDto?.data) {
+				return { ok: true, profile: createDto.data };
+			}
+			return { ok: false, error: 'Could not create product profile.' };
+		} catch (error) {
+			return {
+				ok: false,
+				error: userFacingApiErrorMessage(error, 'Could not create product profile.')
+			};
 		}
-		return { ok: false, error: 'Could not create product profile.' };
 	}
 
 	async updateProfile(
@@ -126,7 +133,7 @@ export class AutoLaunchRepository {
 		} catch (error) {
 			return {
 				ok: false,
-				error: messageFromApiError(error, 'Could not update product profile.')
+				error: userFacingApiErrorMessage(error, 'Could not update product profile.')
 			};
 		}
 	}

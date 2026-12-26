@@ -10,9 +10,10 @@
 	import ChannelCapProvider from '$lib/ui/components/channels/ChannelCapProvider.svelte';
 	import AcquisitionSurveyModal from '$lib/ui/components/onboarding/AcquisitionSurveyModal.svelte';
 	import { getRootPathAccount, protectedBillingPagePresenter } from '$lib/area-protected';
+	import { isAccountBillingLaunchCheckoutReturn } from '$lib/billing/constants/accountBillingTabs';
 	import { route } from '$lib/utils/path';
 	import { acquisitionSurveyPresenter } from '$lib/acquisition';
-	import { firstBillingGatePresenter, ownedAccountBillingPresenter, preloadStripe } from '$lib/billing';
+	import { protectedAppBillingPresenter, ownedAccountBillingPresenter, preloadStripe } from '$lib/billing';
 	import { workspaceSettingsPresenter } from '$lib/settings';
 	import { authenticationRepository } from '$lib/user-auth/index';
 
@@ -29,36 +30,45 @@
 	const isPlatformAdmin = $derived(
 		(currentUser as { isPlatformAdmin?: boolean } | null)?.isPlatformAdmin === true
 	);
-	// /account/settings/password — allow password change without the first-billing paywall (recovery / settings email).
+	// /account/settings/password — allow password change without waiting on billing context (recovery / settings email).
 	const accountPasswordSettingsPath = route(`${getRootPathAccount()}/settings/password`);
 	const isAccountPasswordSettings = $derived(page.url.pathname === accountPasswordSettingsPath);
 
+	const accountBillingPath = route(`${getRootPathAccount()}/billing`);
+
 	const checkoutId = $derived(page.url.searchParams.get('checkout'));
-	const checkoutBypass = $derived(firstBillingGatePresenter.isCheckoutBypassed(checkoutId));
+	const isLaunchCheckoutReturn = $derived(
+		isAccountBillingLaunchCheckoutReturn({
+			pathname: page.url.pathname,
+			searchParams: page.url.searchParams,
+			accountBillingPath
+		})
+	);
+	const checkoutBypass = $derived(protectedAppBillingPresenter.isCheckoutBypassed(checkoutId));
 	const checkoutReturnInFlight = $derived(
 		Boolean(checkoutId) &&
-			firstBillingGatePresenter.checkoutReturnInFlightFor === checkoutId
+			protectedAppBillingPresenter.checkoutReturnInFlightFor === checkoutId
 	);
 	const currentWorkspaceId = $derived(workspaceSettingsPresenter.currentWorkspaceId);
 	const acquisitionUserId = $derived(currentUser?.id ?? null);
 	const acquisitionGateResolved = $derived(
-		firstBillingGatePresenter.hasResolvedGate(currentWorkspaceId)
+		protectedAppBillingPresenter.hasResolvedBillingContext(currentWorkspaceId)
 	);
 	const acquisitionGateContext = $derived({
 		isPlatformAdmin,
-		gateResolved: acquisitionGateResolved,
-		restrictFreeUser: firstBillingGatePresenter.restrictFreeUser,
+		billingContextResolved: acquisitionGateResolved,
+		subscriptionSchedulerLocked: protectedAppBillingPresenter.subscriptionSchedulerLocked,
 		workspaceId: currentWorkspaceId,
 		userId: acquisitionUserId
 	});
 
-	/** Hold the shell until billing gate is known — avoids flashing the free dashboard. */
+	/** Hold the shell until workspace billing context is loaded — avoids flashing limits before tier is known. */
 	const gatePending = $derived(
 		!isPlatformAdmin &&
 			!isAccountPasswordSettings &&
 			!checkoutBypass &&
 			!checkoutReturnInFlight &&
-			!firstBillingGatePresenter.hasResolvedGate(currentWorkspaceId)
+			!protectedAppBillingPresenter.hasResolvedBillingContext(currentWorkspaceId)
 	);
 
 	/** Listing and chart submit routes stay in the app shell; scheduler is locked per-nav instead of a full-page gate. */
@@ -66,7 +76,7 @@
 
 	$effect(() => {
 		workspaceSettingsPresenter.currentWorkspaceId;
-		void firstBillingGatePresenter.evaluate();
+		void protectedAppBillingPresenter.evaluate();
 	});
 
 	$effect(() => {
@@ -75,24 +85,24 @@
 	});
 
 	$effect(() => {
-		if (!browser || !checkoutId) return;
-		if (!firstBillingGatePresenter.tryBeginCheckoutReturn(checkoutId)) return;
+		if (!browser || !checkoutId || isLaunchCheckoutReturn) return;
+		if (!protectedAppBillingPresenter.tryBeginCheckoutReturn(checkoutId)) return;
 
 		void (async () => {
 			try {
 				const result =
 					await protectedBillingPagePresenter.completeHostedCheckoutReturn(checkoutId);
-				await firstBillingGatePresenter.evaluate({ force: true });
+				await protectedAppBillingPresenter.evaluate({ force: true });
 				void ownedAccountBillingPresenter.load();
-				const subscriptionReady = !firstBillingGatePresenter.restrictFreeUser;
+				const subscriptionReady = !protectedAppBillingPresenter.subscriptionSchedulerLocked;
 				if (result !== 'pending_confirmation' && subscriptionReady) {
-					firstBillingGatePresenter.markCheckoutResolved(checkoutId);
+					protectedAppBillingPresenter.markCheckoutResolved(checkoutId);
 				}
 				if (subscriptionReady) {
 					await acquisitionSurveyPresenter.evaluateEligibility(acquisitionGateContext, { force: true });
 				}
 			} finally {
-				firstBillingGatePresenter.endCheckoutReturn();
+				protectedAppBillingPresenter.endCheckoutReturn();
 			}
 		})();
 	});

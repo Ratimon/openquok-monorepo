@@ -330,11 +330,6 @@ export function appendPublicGeneralFaqItems(
 	return mergePublicGeneralFaqItems(tailoredItems, generalIds, options);
 }
 
-/** Curated `/pricing` FAQ — same copy as {@link PUBLIC_FAQ_ITEMS}, billing and plan features only. */
-export function getPublicPricingFaqItems(): PublicFaqItem[] {
-	return resolvePublicFaqItemsByIds(PUBLIC_PRICING_FAQ_ITEM_IDS);
-}
-
 /** `/agents` hub — MCP primer, trial, scheduling (billing stays on tailored hub copy). */
 export const PUBLIC_AGENTS_HUB_FAQ_ITEM_IDS: readonly PublicFaqItemId[] = [
 	'what-is-mcp',
