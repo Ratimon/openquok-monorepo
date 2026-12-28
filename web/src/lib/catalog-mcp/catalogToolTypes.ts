@@ -1,4 +1,4 @@
-import type { GetListingPresenter } from '$lib/listings/GetListing.presenter.svelte';
+import type { ExtensionsHubPresenter } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
 import type { GetPublicPricingPresenter } from '$lib/billing/GetPublicPricing.presenter.svelte';
 import type { LinkDirectoryRepository } from '$lib/link-directory/LinkDirectory.repository';
 
@@ -10,7 +10,7 @@ export type CatalogToolResult<T extends Record<string, unknown>> =
 
 export type CatalogMcpServerDeps = {
 	siteUrl: string;
-	listings: GetListingPresenter;
+	listings: ExtensionsHubPresenter;
 	linkDirectory: LinkDirectoryRepository;
 	pricing: GetPublicPricingPresenter;
 	fetch?: typeof globalThis.fetch;

@@ -5,11 +5,11 @@
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 
-	import type { ExtensionCategoryViewModel } from '$lib/listings/index';
+	import type { ExtensionCategoryViewModel } from '$lib/extensions-hub/index';
 	import { getRootPathPublicPlaybooksCategories } from '$lib/area-public/constants/getRootPathPublicPlaybooks';
 	import { getRootPathSignup } from '$lib/user-auth/constants/getRootpathUserAuth';
-	import { publicListingBookmarksPresenter } from '$lib/listings';
-	import { hydratePublicListingBookmarksForHub } from '$lib/listings/utils/hydratePublicListingBookmarks';
+	import { publicExtensionsHubBookmarksPresenter } from '$lib/extensions-hub';
+	import { hydratePublicListingBookmarksForHub } from '$lib/extensions-hub/utils/hydratePublicExtensionsHubBookmarks';
 	import { authenticationRepository } from '$lib/user-auth';
 	import { route, url } from '$lib/utils/path';
 
@@ -58,7 +58,7 @@
 
 	const isLoggedIn = $derived(authenticationRepository.isAuthenticated() || data.isLoggedIn === true);
 
-	const bookmarkedIds = $derived(publicListingBookmarksPresenter.bookmarkedIdsMap());
+	const bookmarkedIds = $derived(publicExtensionsHubBookmarksPresenter.bookmarkedIdsMap());
 
 	onMount(() => {
 		if (!browser) return;
@@ -77,7 +77,7 @@
 	});
 
 	async function handleToggleBookmark(listingId: string, _nextBookmarked: boolean) {
-		return publicListingBookmarksPresenter.toggleBookmark({ listingId, listingKind: 'stack' });
+		return publicExtensionsHubBookmarksPresenter.toggleBookmark({ listingId, listingKind: 'stack' });
 	}
 </script>
 

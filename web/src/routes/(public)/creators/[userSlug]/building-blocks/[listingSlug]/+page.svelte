@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { PageData } from './$types';
-	import type { ListingCommentViewModel } from '$lib/listings/GetListing.presenter.svelte';
+	import type { ListingCommentViewModel } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
 
 	import { onMount } from 'svelte';
 	import { browser } from '$app/environment';
@@ -14,18 +14,18 @@
 
 	import { publicBuildingBlockBySlugPagePresenter } from '$lib/area-public/index';
 	import { getRootPathPublicBuildingBlocks } from '$lib/area-public/constants/getRootPathPublicBuildingBlocks';
-	import { showListingBookmarkToast } from '$lib/listings';
-	import { buildBuildingBlockCreatorListingHeroVm } from '$lib/listings/utils/buildCreatorListingHeroVm';
-	import { loadBuildingBlockDetailComponent } from '$lib/listings/utils/loadBuildingBlockDetailComponent';
+	import { showExtensionsHubBookmarkToast } from '$lib/extensions-hub';
+	import { buildBuildingBlockCreatorListingHeroVm } from '$lib/extensions-hub/utils/buildCreatorExtensionsHubHeroVm';
+	import { loadBuildingBlockDetailComponent } from '$lib/extensions-hub/utils/loadBuildingBlockDetailComponent';
 
 	import JsonLdHead from '$lib/ui/components/seo/JsonLdHead.svelte';
-	import ListingHubBreadcrumb from '$lib/ui/components/listings/ListingHubBreadcrumb.svelte';
+	import ListingHubBreadcrumb from '$lib/ui/components/extensions-hub/ListingHubBreadcrumb.svelte';
 	import CommunityFeaturesLimitUpgradeModal from '$lib/ui/components/blog-post/CommunityFeaturesLimitUpgradeModal.svelte';
 	import SubjectComments from '$lib/ui/components/community/SubjectComments.svelte';
 	import SectionOuterContainer from '$lib/ui/layouts/SectionOuterContainer.svelte';
 	import BuildingBlockCard from '$lib/ui/templates/building-blocks/BuildingBlockCard.svelte';
 	import BuildingBlockDetailSidebar from '$lib/ui/templates/building-blocks/BuildingBlockDetailSidebar.svelte';
-	import PublicCreatorListingDetailGrid from '$lib/ui/templates/listings/PublicCreatorListingDetailGrid.svelte';
+	import PublicCreatorListingDetailGrid from '$lib/ui/templates/extensions-hub/creator-detail/PublicCreatorListingDetailGrid.svelte';
 
 	type Props = { data: PageData };
 
@@ -103,7 +103,7 @@
 			isBookmarked = nextBookmarked;
 			bookmarkCountDelta += nextBookmarked ? 1 : -1;
 		}
-		showListingBookmarkToast(nextBookmarked, 'extension');
+		showExtensionsHubBookmarkToast(nextBookmarked, 'extension');
 		return { ok: true as const, bookmarked: nextBookmarked };
 	}
 

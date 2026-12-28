@@ -11,7 +11,7 @@ import {
 	toLaunchProductsHubStatsViewModel,
 	type LaunchProductsHubStatsViewModel
 } from '$lib/launch-showcase/utils/hub/buildLaunchProductsHubStats';
-import type { HubListPagination } from '$lib/listings/utils/hubListPagination';
+import type { HubListPagination } from '$lib/extensions-hub/utils/hubListPagination';
 
 export type ResolveLaunchProductsHubCatalogResult = {
 	productsVm: LaunchShowcaseProductCatalogItemViewModel[];

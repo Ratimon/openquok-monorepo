@@ -1,4 +1,4 @@
-import type { ListingProgrammerModel } from '$lib/listings/Listing.repository.svelte';
+import type { ListingProgrammerModel } from '$lib/extensions-hub/ExtensionsHub.repository.svelte';
 
 /** Minimal bookmark rows for `getMyBookmarks` presenter tests. */
 export function GetSuccessfulBookmarkListingsStub(): Pick<ListingProgrammerModel, 'id'>[] {

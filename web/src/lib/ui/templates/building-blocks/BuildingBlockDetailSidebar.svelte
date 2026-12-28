@@ -1,12 +1,12 @@
 <script lang="ts">
-	import type { ExtensionDetailViewModel } from '$lib/listings/index';
+	import type { ExtensionDetailViewModel } from '$lib/extensions-hub/index';
 
 	import { browser } from '$app/environment';
 
 	import { getRootPathPublicBuildingBlocksCategory } from '$lib/area-public/constants/getRootPathPublicBuildingBlocks';
 	import { resolvePublicBuildingBlockPath } from '$lib/area-public/utils/resolvePublicListingPaths';
-	import { buildExtensionSidebarMetrics } from '$lib/listings/utils/buildCreatorListingDetailSidebarMetrics';
-	import { resolveListingHeaderSummary } from '$lib/listings/utils/resolveListingHeaderSummary';
+	import { buildExtensionSidebarMetrics } from '$lib/extensions-hub/utils/buildCreatorExtensionsHubDetailSidebarMetrics';
+	import { resolveListingHeaderSummary } from '$lib/extensions-hub/utils/resolveCatalogListingHeaderSummary';
 	import { copyToClipboard } from '$lib/utils/clipboard';
 	import { route, url } from '$lib/utils/path';
 	import { toast } from '$lib/ui/sonner';
@@ -18,7 +18,7 @@
 	import BuildingBlockBookmarkButton from '$lib/ui/components/building-blocks/BuildingBlockBookmarkButton.svelte';
 	import SubjectRating from '$lib/ui/components/community/SubjectRating.svelte';
 	import BuildingBlockExternalLinkButton from '$lib/ui/templates/building-blocks/BuildingBlockExternalLinkButton.svelte';
-	import PublicCreatorListingDetailSidebarShell from '$lib/ui/templates/listings/PublicCreatorListingDetailSidebarShell.svelte';
+	import PublicCreatorListingDetailSidebarShell from '$lib/ui/templates/extensions-hub/creator-detail/PublicCreatorListingDetailSidebarShell.svelte';
 
 	type Props = {
 		extensionVm: ExtensionDetailViewModel;

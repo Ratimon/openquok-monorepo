@@ -2,10 +2,10 @@ import {
 	getRootPathPublicPlaybooksCategoryTag
 } from '$lib/area-public/constants/getRootPathPublicPlaybooks';
 import { publicPlaybooksPagePresenter } from '$lib/area-public/index';
-import { getListingPresenter, listingRepository } from '$lib/listings/index';
+import { extensionsHubPresenter, extensionsHubRepository } from '$lib/extensions-hub/index';
 import { loadPlaybooksHubPage } from '$lib/area-public/server/loadPlaybooksHubPage.server';
-import { resolvePlaybooksTagPathFilter } from '$lib/listings/utils/resolvePlaybooksTagPathFilter';
-import { formatPlaybooksFilterHeroTitle } from '$lib/listings/utils/formatPlaybooksFilterHeroTitle';
+import { resolvePlaybooksTagPathFilter } from '$lib/extensions-hub/utils/resolvePlaybooksTagPathFilter';
+import { formatPlaybooksFilterHeroTitle } from '$lib/extensions-hub/utils/formatPlaybooksFilterHeroTitle';
 
 export const ssr = true;
 
@@ -18,11 +18,11 @@ export async function load(event) {
 			fetch: event.fetch,
 			limit: 50
 		}),
-		listingRepository.getActiveCategories(event.fetch),
-		getListingPresenter.loadAllTagsVm(event.fetch)
+		extensionsHubRepository.getActiveCategories(event.fetch),
+		extensionsHubPresenter.loadAllTagsVm(event.fetch)
 	]);
 
-	const tagFilterVm = getListingPresenter.buildStacksTagFilterVm({
+	const tagFilterVm = extensionsHubPresenter.buildStacksTagFilterVm({
 		tagsCatalog,
 		stacks: hub.stacks
 	});

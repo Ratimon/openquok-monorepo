@@ -4,8 +4,8 @@
 	import { browser } from '$app/environment';
 
 	import { getRootPathSignup } from '$lib/user-auth/constants/getRootpathUserAuth';
-	import { publicListingBookmarksPresenter } from '$lib/listings';
-	import { hydratePublicListingBookmarksForHub } from '$lib/listings/utils/hydratePublicListingBookmarks';
+	import { publicExtensionsHubBookmarksPresenter } from '$lib/extensions-hub';
+	import { hydratePublicListingBookmarksForHub } from '$lib/extensions-hub/utils/hydratePublicExtensionsHubBookmarks';
 	import { authenticationRepository } from '$lib/user-auth';
 	import { route } from '$lib/utils/path';
 
@@ -16,7 +16,7 @@
 		PUBLIC_HUB_DOCS_BANNERS
 	} from '$lib/config/constants/config';
 
-	import { PUBLIC_PLAYBOOKS_HUB } from '$lib/listings/constants/publicListingsHubConfig';
+	import { PUBLIC_PLAYBOOKS_HUB } from '$lib/extensions-hub/constants/publicExtensionsHubCopy';
 	import { landingHeroTheme } from '$lib/ui/templates/landing-page/landingHeroTheme';
 
 	import PlaybooksHubCatalog from '$lib/ui/templates/playbooks/PlaybooksHubCatalog.svelte';
@@ -56,7 +56,7 @@
 
 	const isLoggedIn = $derived(authenticationRepository.isAuthenticated() || data.isLoggedIn === true);
 
-	const bookmarkedIds = $derived(publicListingBookmarksPresenter.bookmarkedIdsMap());
+	const bookmarkedIds = $derived(publicExtensionsHubBookmarksPresenter.bookmarkedIdsMap());
 
 	$effect(() => {
 		if (!browser) return;
@@ -65,7 +65,7 @@
 	});
 
 	async function handleToggleBookmark(listingId: string, _nextBookmarked: boolean) {
-		return publicListingBookmarksPresenter.toggleBookmark({ listingId, listingKind: 'stack' });
+		return publicExtensionsHubBookmarksPresenter.toggleBookmark({ listingId, listingKind: 'stack' });
 	}
 </script>
 

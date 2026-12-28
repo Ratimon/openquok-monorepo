@@ -18,7 +18,7 @@ import { AdminListingCommentsManagerPagePresenter } from '$lib/area-admin/AdminL
 import { AdminListingActivitiesManagerPagePresenter } from '$lib/area-admin/AdminListingActivitiesManagerPage.presenter.svelte';
 import { getRolePresenter, rbacRepository } from '$lib/rbac';
 import { blogRepository, getBlogPresenter } from '$lib/blogs';
-import { listingRepository, getListingPresenter } from '$lib/listings';
+import { extensionsHubRepository, extensionsHubPresenter } from '$lib/extensions-hub';
 import { linkDirectoryRepository } from '$lib/link-directory/index';
 import { AdminLinkDirectoryCategoriesManagerPagePresenter } from '$lib/area-admin/AdminLinkDirectoryCategoriesManagerPage.presenter.svelte';
 import { AdminLinkDirectoryTagsManagerPagePresenter } from '$lib/area-admin/AdminLinkDirectoryTagsManagerPage.presenter.svelte';
@@ -56,33 +56,33 @@ const adminBlogCommentsManagerPagePresenter = new AdminBlogCommentsManagerPagePr
 const adminBlogActivitiesManagerPagePresenter = new AdminBlogActivitiesManagerPagePresenter(getBlogPresenter);
 
 /** Edit playbook: `/catalog-manager/playbooks/[id]` */
-const adminListingStackEditorPagePresenter = new AdminListingEditorPagePresenter(listingRepository);
+const adminListingStackEditorPagePresenter = new AdminListingEditorPagePresenter(extensionsHubRepository);
 /** New playbook: `/catalog-manager/playbooks/new` */
-const adminListingNewStackPagePresenter = new AdminListingEditorPagePresenter(listingRepository);
+const adminListingNewStackPagePresenter = new AdminListingEditorPagePresenter(extensionsHubRepository);
 /** Edit building block: `/catalog-manager/building-blocks/[id]` */
-const adminListingExtensionEditorPagePresenter = new AdminListingEditorPagePresenter(listingRepository);
+const adminListingExtensionEditorPagePresenter = new AdminListingEditorPagePresenter(extensionsHubRepository);
 /** New building block: `/catalog-manager/building-blocks/new` */
-const adminListingNewExtensionPagePresenter = new AdminListingEditorPagePresenter(listingRepository);
+const adminListingNewExtensionPagePresenter = new AdminListingEditorPagePresenter(extensionsHubRepository);
 
 const adminListingExtensionsManagerPagePresenter = new AdminListingExtensionsManagerPagePresenter(
-	getListingPresenter
+	extensionsHubPresenter
 );
 
-const adminListingStacksManagerPagePresenter = new AdminListingStacksManagerPagePresenter(getListingPresenter);
+const adminListingStacksManagerPagePresenter = new AdminListingStacksManagerPagePresenter(extensionsHubPresenter);
 
 const adminListingCategoriesManagerPagePresenter = new AdminListingCategoriesManagerPagePresenter(
-	listingRepository
+	extensionsHubRepository
 );
 
-const adminListingTagsManagerPagePresenter = new AdminListingTagsManagerPagePresenter(listingRepository);
+const adminListingTagsManagerPagePresenter = new AdminListingTagsManagerPagePresenter(extensionsHubRepository);
 
 const adminListingCommentsManagerPagePresenter = new AdminListingCommentsManagerPagePresenter(
-	getListingPresenter,
-	listingRepository
+	extensionsHubPresenter,
+	extensionsHubRepository
 );
 
 const adminListingActivitiesManagerPagePresenter = new AdminListingActivitiesManagerPagePresenter(
-	getListingPresenter
+	extensionsHubPresenter
 );
 
 const adminLinkDirectoryCategoriesManagerPagePresenter =
@@ -167,4 +167,4 @@ export type { FeedbackViewModel } from '$lib/feedbacks';
 export type { AppRole, AppPermission } from '$lib/rbac/rbac.types';
 export type { ExtendedFullUserViewModel } from '$lib/user-management';
 export type { BlogPostViewModel } from '$lib/blogs';
-export type { ListingViewModel } from '$lib/listings';
+export type { ListingViewModel } from '$lib/extensions-hub';

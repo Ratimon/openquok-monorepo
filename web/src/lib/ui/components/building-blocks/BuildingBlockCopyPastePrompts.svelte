@@ -6,7 +6,7 @@
 	 * - SkillBuildingBlockDetail.svelte (skills-only extensions)
 	 * - BothBuildingBlockDetail.svelte (Skills tab)
 	 */
-	import type { ListingCopyPastePrompt } from '$lib/listings/utils/listingCopyPastePrompts';
+	import type { ListingCopyPastePrompt } from '$lib/extensions-hub/utils/extensionsHubCopyPastePrompts';
 
 	import TerminalCommandMock from '$lib/ui/templates/device-mocks/terminal/TerminalCommandMock.svelte';
 

@@ -12,7 +12,7 @@
 	import { PUBLIC_BUILD_BACKLINKS_HUB } from '$lib/content/constants/hubs/build-backlinks';
 	import { publicBuildBacklinksBookmarksPresenter } from '$lib/link-directory/index';
 	import { resolveBuildBacklinksHubCatalog } from '$lib/link-directory/utils/hub/resolveBuildBacklinksHubCatalog';
-	import { parseHubListPagination } from '$lib/listings/utils/hubListPagination';
+	import { parseHubListPagination } from '$lib/extensions-hub/utils/hubListPagination';
 	import { landingHeroTheme } from '$lib/ui/templates/landing-page/landingHeroTheme';
 
 	import BuildBacklinksHubCatalog from '$lib/ui/templates/build-backlinks/BuildBacklinksHubCatalog.svelte';

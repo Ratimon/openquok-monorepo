@@ -5,7 +5,7 @@ import type {
 	ListingsHubBreadcrumbKind,
 	ListingsHubBreadcrumbVariant
 } from '$lib/content/utils/buildPublicLandingBreadcrumbItems';
-import type { ExtensionsTagFilterViewModel } from '$lib/listings/listing.types';
+import type { ExtensionsTagFilterViewModel } from '$lib/extensions-hub/extensions-hub.types';
 
 import type { PageLoad } from './$types';
 

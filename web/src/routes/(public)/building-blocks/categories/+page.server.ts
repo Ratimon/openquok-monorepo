@@ -9,12 +9,12 @@ import {
 	CONFIG_SCHEMA_COMPANY,
 	CONFIG_SCHEMA_MARKETING
 } from '$lib/config/constants/config';
-import { getListingPresenter, listingRepository } from '$lib/listings/index';
+import { extensionsHubPresenter, extensionsHubRepository } from '$lib/extensions-hub/index';
 import {
 	createCategoryTermSetSchema,
 	createCollectionPageSchema
-} from '$lib/listings/utils/createBuildingBlocksSeoSchema';
-import { PUBLIC_BUILDING_BLOCKS_HUB } from '$lib/listings/constants/publicListingsHubConfig';
+} from '$lib/extensions-hub/utils/createBuildingBlocksSeoSchema';
+import { PUBLIC_BUILDING_BLOCKS_HUB } from '$lib/extensions-hub/constants/publicExtensionsHubCopy';
 import { createMetaData } from '$lib/seo/createMetaData';
 import { buildCanonicalUrl, withCanonicalMetaTags } from '$lib/seo/buildCanonicalUrl';
 import { buildListingsHubBreadcrumbItems } from '$lib/content/utils/buildPublicLandingBreadcrumbItems';
@@ -55,8 +55,8 @@ export async function load({ url, fetch, cookies, parent }) {
 
 	const hub = await publicBuildingBlocksPagePresenter.loadBuildingBlocksHubStateless({ fetch, limit: 50 });
 	const catalogHubNavCounts = await loadCatalogHubNavCountsPeerPlaybooks(fetch, hub.extensions.length);
-	const categoryDetails = await listingRepository.getActiveCategories(fetch);
-	const categories = getListingPresenter.buildExtensionCategoriesOverviewVm(
+	const categoryDetails = await extensionsHubRepository.getActiveCategories(fetch);
+	const categories = extensionsHubPresenter.buildExtensionCategoriesOverviewVm(
 		hub.extensions,
 		hub.categories,
 		categoryDetails

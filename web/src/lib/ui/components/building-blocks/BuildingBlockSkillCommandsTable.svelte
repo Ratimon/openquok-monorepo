@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { SkillCommandViewModel } from '$lib/listings/index';
+	import type { SkillCommandViewModel } from '$lib/extensions-hub/index';
 
 	import {
 		buildingBlockCatalogCommandTemplateClass,

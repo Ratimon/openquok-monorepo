@@ -1,4 +1,4 @@
-import type { ExtensionDetailViewModel } from '$lib/listings/GetListing.presenter.svelte';
+import type { ExtensionDetailViewModel } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
 
 import { OPENQUOK_CORE_EXTENSION_SLUG } from '$lib/skill-builder/constants/defaults';
 import { resolveOpenquokCommandTemplate } from '$lib/skill-builder/constants/openquokCliCommandSnippets';

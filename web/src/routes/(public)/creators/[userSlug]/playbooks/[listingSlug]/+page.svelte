@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { PageData } from './$types';
-	import type { StackDetailViewModel } from '$lib/listings/GetListing.presenter.svelte';
+	import type { StackDetailViewModel } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
 
 	import { browser } from '$app/environment';
 	import { onMount } from 'svelte';
@@ -15,17 +15,17 @@
 	import { resolveBlueprintWorkflowStepTitle } from '$lib/skill-builder/utils/resolveBlueprintWorkflowStepTitle';
 	import { getRootPathAccount } from '$lib/area-protected';
 	import { getBillingPresenter } from '$lib/billing';
-	import { showListingBookmarkToast } from '$lib/listings';
+	import { showExtensionsHubBookmarkToast } from '$lib/extensions-hub';
 	import { authenticationRepository } from '$lib/user-auth';
 	import { route, url } from '$lib/utils/path';
 	import { toast } from '$lib/ui/sonner';
 
-	import { buildPlaybookCreatorListingHeroVm } from '$lib/listings/utils/buildCreatorListingHeroVm';
+	import { buildPlaybookCreatorListingHeroVm } from '$lib/extensions-hub/utils/buildCreatorExtensionsHubHeroVm';
 
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import CommunityFeaturesLimitUpgradeModal from '$lib/ui/components/blog-post/CommunityFeaturesLimitUpgradeModal.svelte';
 	import SubjectComments from '$lib/ui/components/community/SubjectComments.svelte';
-	import ListingHubBreadcrumb from '$lib/ui/components/listings/ListingHubBreadcrumb.svelte';
+	import ListingHubBreadcrumb from '$lib/ui/components/extensions-hub/ListingHubBreadcrumb.svelte';
 	import JsonLdHead from '$lib/ui/components/seo/JsonLdHead.svelte';
 	import SectionOuterContainer from '$lib/ui/layouts/SectionOuterContainer.svelte';
 	import TerminalCommandMock from '$lib/ui/templates/device-mocks/terminal/TerminalCommandMock.svelte';
@@ -33,7 +33,7 @@
 	import PlaybookDetailHeader from '$lib/ui/templates/playbooks/PlaybookDetailHeader.svelte';
 	import PlaybookDetailSidebar from '$lib/ui/templates/playbooks/PlaybookDetailSidebar.svelte';
 	import PlaybookModelBindingsSection from '$lib/ui/templates/playbooks/PlaybookModelBindingsSection.svelte';
-	import PublicCreatorListingDetailGrid from '$lib/ui/templates/listings/PublicCreatorListingDetailGrid.svelte';
+	import PublicCreatorListingDetailGrid from '$lib/ui/templates/extensions-hub/creator-detail/PublicCreatorListingDetailGrid.svelte';
 
 	type Props = { data: PageData };
 
@@ -103,7 +103,7 @@
 		if (listingId === playbookVm?.id) {
 			isBookmarked = nextBookmarked;
 		}
-		showListingBookmarkToast(nextBookmarked, 'stack');
+		showExtensionsHubBookmarkToast(nextBookmarked, 'stack');
 		return { ok: true as const, bookmarked: nextBookmarked };
 	}
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { StackMemberFormSchemaType } from '$lib/listings/listing.types';
+	import type { StackMemberFormSchemaType } from '$lib/extensions-hub/extensions-hub.types';
 
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import * as Select from '$lib/ui/select';

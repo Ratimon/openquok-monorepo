@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { AccountListingCollectionItemViewModel } from '$lib/area-protected/ProtectedAccountBuildingBlocksPage.presenter.svelte';
 	import type { AccountExploreFilters } from '$lib/area-protected/ProtectedAccountBuildingBlocksPage.presenter.svelte';
-	import type { ExtensionSort, ExtensionTypeFilter } from '$lib/listings/listing.types';
-	import type { ExtensionsTagFilterViewModel } from '$lib/listings/listing.types';
-	import type { ExtensionCategoryViewModel } from '$lib/listings/GetListing.presenter.svelte';
+	import type { ExtensionSort, ExtensionTypeFilter } from '$lib/extensions-hub/extensions-hub.types';
+	import type { ExtensionsTagFilterViewModel } from '$lib/extensions-hub/extensions-hub.types';
+	import type { ExtensionCategoryViewModel } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
 
 	import { cn } from '$lib/ui/helpers/common';
 	import AccountViralFormatsKindChips from '$lib/ui/components/extensions/AccountViralFormatsKindChips.svelte';

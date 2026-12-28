@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { AdminListingCommentVm } from '$lib/listings/listing.types';
+	import type { AdminListingCommentVm } from '$lib/extensions-hub/extensions-hub.types';
 
-	import { deleteListingCommentVerificationPresenter } from '$lib/listings';
+	import { deleteListingCommentVerificationPresenter } from '$lib/extensions-hub';
 	import { icons } from '$data/icons';
 	import ActionVerificationModal from '$lib/ui/modals/ActionVerificationModal.svelte';
 	import Button from '$lib/ui/buttons/Button.svelte';

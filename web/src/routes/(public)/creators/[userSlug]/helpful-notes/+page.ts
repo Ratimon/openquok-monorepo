@@ -1,7 +1,7 @@
 import { browser } from '$app/environment';
 import type { MetaTagsProps } from 'svelte-meta-tags';
 
-import type { ListingCreatorViewModel } from '$lib/listings/index';
+import type { ListingCreatorViewModel } from '$lib/extensions-hub/index';
 import type { LaunchShowcaseCreatorHelpfulNoteViewModel } from '$lib/launch-showcase/launch-showcase.types';
 
 import type { PageLoad } from './$types';

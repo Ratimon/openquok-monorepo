@@ -1,21 +1,21 @@
 import type {
 	ExtensionDetailViewModel,
 	ExtensionsTagFilterViewModel,
-	GetListingPresenter,
+	ExtensionsHubPresenter,
 	ListingBookmarkKind,
 	ListingBookmarkToggleResultViewModel,
 	ListingCommentViewModel,
 	StackCardViewModel,
 	StackDetailViewModel,
 	StacksHubViewModel
-} from '$lib/listings/GetListing.presenter.svelte';
-import type { ListingRepository, ListingUpsertProgrammerModel } from '$lib/listings/Listing.repository.svelte';
-import type { StacksHubFilters } from '$lib/listings/listing.types';
+} from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
+import type { ListingRepository, ListingUpsertProgrammerModel } from '$lib/extensions-hub/ExtensionsHub.repository.svelte';
+import type { StacksHubFilters } from '$lib/extensions-hub/extensions-hub.types';
 
 import {
 	buildPlaybooksHubNavigationUrl,
 	parsePlaybooksHubQueryFiltersFromUrl
-} from '$lib/listings/utils/buildPlaybooksHubNavigationUrl';
+} from '$lib/extensions-hub/utils/buildPlaybooksHubNavigationUrl';
 
 import type { PublicListingDetailMutationResultViewModel } from '$lib/area-public/PublicBuildingBlockBySlugPage.presenter.svelte';
 
@@ -28,8 +28,8 @@ function mutationPmToVm(pm: ListingUpsertProgrammerModel): PublicListingDetailMu
 
 export class PublicPlaybooksPagePresenter {
 	constructor(
-		private readonly getListingPresenter: GetListingPresenter,
-		private readonly listingRepository: ListingRepository
+		private readonly extensionsHubPresenter: ExtensionsHubPresenter,
+		private readonly extensionsHubRepository: ListingRepository
 	) {}
 
 	parseFiltersFromUrl(searchParams: URLSearchParams): StacksHubFilters {
@@ -45,14 +45,14 @@ export class PublicPlaybooksPagePresenter {
 		filters: StacksHubFilters,
 		tagFilterVm?: ExtensionsTagFilterViewModel
 	): StackCardViewModel[] {
-		return this.getListingPresenter.filterAndSortStacks(playbooks, filters, tagFilterVm);
+		return this.extensionsHubPresenter.filterAndSortStacks(playbooks, filters, tagFilterVm);
 	}
 
 	async loadPlaybooksHubStateless(params: {
 		fetch?: typeof globalThis.fetch;
 		limit?: number;
 	}): Promise<StacksHubViewModel> {
-		return this.getListingPresenter.loadStacksHubStateless(params);
+		return this.extensionsHubPresenter.loadStacksHubStateless(params);
 	}
 
 	async loadPublishedPlaybooksStateless(params: {
@@ -60,7 +60,7 @@ export class PublicPlaybooksPagePresenter {
 		limit?: number;
 		searchTerm?: string | null;
 	}): Promise<{ playbooks: StackCardViewModel[]; count: number }> {
-		const result = await this.getListingPresenter.loadPublishedStacksVm({
+		const result = await this.extensionsHubPresenter.loadPublishedStacksVm({
 			limit: params.limit ?? 50,
 			fetch: params.fetch,
 			searchTerm: params.searchTerm
@@ -69,7 +69,7 @@ export class PublicPlaybooksPagePresenter {
 	}
 
 	async loadBookmarkedIdsMap(fetch?: typeof globalThis.fetch): Promise<Record<string, boolean>> {
-		const listings = await this.listingRepository.getMyBookmarks(fetch);
+		const listings = await this.extensionsHubRepository.getMyBookmarks(fetch);
 		return Object.fromEntries(listings.map((listing) => [listing.id, true]));
 	}
 
@@ -79,8 +79,8 @@ export class PublicPlaybooksPagePresenter {
 		_listingKind: ListingBookmarkKind = 'stack'
 	): Promise<ListingBookmarkToggleResultViewModel> {
 		const resultPm = nextBookmarked
-			? await this.listingRepository.addBookmark(listingId)
-			: await this.listingRepository.removeBookmark(listingId);
+			? await this.extensionsHubRepository.addBookmark(listingId)
+			: await this.extensionsHubRepository.removeBookmark(listingId);
 		if (!resultPm.ok) return { ok: false, error: resultPm.error };
 		return { ok: true, bookmarked: nextBookmarked };
 	}
@@ -93,8 +93,8 @@ export class PublicPlaybookBySlugPagePresenter {
 	public submittingBookmark = $state(false);
 
 	constructor(
-		private readonly getListingPresenter: GetListingPresenter,
-		private readonly listingRepository: ListingRepository
+		private readonly extensionsHubPresenter: ExtensionsHubPresenter,
+		private readonly extensionsHubRepository: ListingRepository
 	) {}
 
 	async loadPlaybookBySlugStateless(params: {
@@ -102,7 +102,7 @@ export class PublicPlaybookBySlugPagePresenter {
 		userSlug?: string;
 		fetch?: typeof globalThis.fetch;
 	}): Promise<StackDetailViewModel | null> {
-		const playbookVm = await this.getListingPresenter.loadPublishedStackBySlugVm(params.slug, params.fetch);
+		const playbookVm = await this.extensionsHubPresenter.loadPublishedStackBySlugVm(params.slug, params.fetch);
 		if (!playbookVm) return null;
 
 		const ownerUsername = playbookVm.owner?.username?.trim() ?? '';
@@ -117,14 +117,14 @@ export class PublicPlaybookBySlugPagePresenter {
 	}
 
 	async trackPlaybookView(listingId: string): Promise<PublicListingDetailMutationResultViewModel> {
-		const resultPm = await this.listingRepository.trackView(listingId);
+		const resultPm = await this.extensionsHubRepository.trackView(listingId);
 		return mutationPmToVm(resultPm);
 	}
 
 	async trackPlaybookLike(listingId: string): Promise<PublicListingDetailMutationResultViewModel> {
 		this.submittingLike = true;
 		try {
-			const resultPm = await this.listingRepository.incrementLikes(listingId);
+			const resultPm = await this.extensionsHubRepository.incrementLikes(listingId);
 			return mutationPmToVm(resultPm);
 		} finally {
 			this.submittingLike = false;
@@ -135,7 +135,7 @@ export class PublicPlaybookBySlugPagePresenter {
 		listingId: string;
 		fetch?: typeof globalThis.fetch;
 	}): Promise<ListingCommentViewModel[]> {
-		return this.getListingPresenter.loadListingCommentsVm(params.listingId, params.fetch);
+		return this.extensionsHubPresenter.loadListingCommentsVm(params.listingId, params.fetch);
 	}
 
 	async submitListingComment(params: {
@@ -145,7 +145,7 @@ export class PublicPlaybookBySlugPagePresenter {
 	}): Promise<PublicListingDetailMutationResultViewModel> {
 		this.submittingComment = true;
 		try {
-			const resultPm = await this.listingRepository.createListingComment({
+			const resultPm = await this.extensionsHubRepository.createListingComment({
 				listingId: params.listingId,
 				content: params.content,
 				parentId: params.parentId
@@ -162,7 +162,7 @@ export class PublicPlaybookBySlugPagePresenter {
 	): Promise<PublicListingDetailMutationResultViewModel> {
 		this.submittingRating = true;
 		try {
-			const resultPm = await this.listingRepository.upsertListingRating(listingId, rating);
+			const resultPm = await this.extensionsHubRepository.upsertListingRating(listingId, rating);
 			return mutationPmToVm(resultPm);
 		} finally {
 			this.submittingRating = false;
@@ -176,8 +176,8 @@ export class PublicPlaybookBySlugPagePresenter {
 		this.submittingBookmark = true;
 		try {
 			const resultPm = nextBookmarked
-				? await this.listingRepository.addBookmark(listingId)
-				: await this.listingRepository.removeBookmark(listingId);
+				? await this.extensionsHubRepository.addBookmark(listingId)
+				: await this.extensionsHubRepository.removeBookmark(listingId);
 			const resultVm = mutationPmToVm(resultPm);
 			if (resultVm.ok) {
 				return { ...resultVm, bookmarked: nextBookmarked };

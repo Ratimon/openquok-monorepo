@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ListingFaqItemProgrammerModel } from '$lib/listings/listing.types';
+	import type { ListingFaqItemProgrammerModel } from '$lib/extensions-hub/extensions-hub.types';
 
 	type Props = {
 		items: ListingFaqItemProgrammerModel[];

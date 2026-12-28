@@ -4,7 +4,7 @@ import { icons } from '$data/icons';
 import type {
 	ExtensionCardViewModel,
 	StackCardViewModel
-} from '$lib/listings/GetListing.presenter.svelte';
+} from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
 import { getRootPathPublicBuildBacklinksSite } from '$lib/area-public/constants/getRootPathPublicBuildBacklinks';
 import type {
 	LinkDirectoryOpportunityDto,

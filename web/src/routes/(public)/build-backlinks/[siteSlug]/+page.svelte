@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte';
 
 	import type { PageData } from './$types';
-	import type { ListingCommentViewModel } from '$lib/listings/GetListing.presenter.svelte';
+	import type { ListingCommentViewModel } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
 
 	import { planLimitsForTier } from 'openquok-common';
 

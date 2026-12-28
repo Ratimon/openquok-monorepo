@@ -1,21 +1,21 @@
-import type { ListingRepository } from '$lib/listings/Listing.repository.svelte';
+import type { ListingRepository } from '$lib/extensions-hub/ExtensionsHub.repository.svelte';
 
 import type {
 	ListingEditorViewModel,
 	ListingCategoryViewModel,
 	ListingTagViewModel
-} from '$lib/listings/GetListing.presenter.svelte';
-import type { ListingGithubImportPreviewProgrammerModel } from '$lib/listings/Listing.repository.svelte';
+} from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
+import type { ListingGithubImportPreviewProgrammerModel } from '$lib/extensions-hub/ExtensionsHub.repository.svelte';
 import type {
 	ListingFormSchemaType,
 	ListingExtensionFormSchemaType,
 	ListingStackFormSchemaType
-} from '$lib/listings/listing.types';
-import { listingExtensionFormSchema, listingStackFormSchema } from '$lib/listings/listing.types';
+} from '$lib/extensions-hub/extensions-hub.types';
+import { listingExtensionFormSchema, listingStackFormSchema } from '$lib/extensions-hub/extensions-hub.types';
 import {
 	getDefaultSchemaTypeForListingKind,
 	getSchemaTypeForExtensionCategory
-} from '$lib/listings/constants/listingSchemaTypes';
+} from '$lib/extensions-hub/constants/catalogListingSchemaTypes';
 
 export class AdminListingEditorPagePresenter {
 	public listing: ListingEditorViewModel | null = $state(null);
@@ -37,12 +37,12 @@ export class AdminListingEditorPagePresenter {
 		extensionType: string | null;
 	}> = $state([]);
 
-	constructor(private readonly listingRepository: ListingRepository) {}
+	constructor(private readonly extensionsHubRepository: ListingRepository) {}
 
 	async loadListingById(listingId: string, fetch?: typeof globalThis.fetch): Promise<boolean> {
 		this.loadingListing = true;
 		try {
-			const listing = await this.listingRepository.getListingById(listingId, fetch);
+			const listing = await this.extensionsHubRepository.getListingById(listingId, fetch);
 			this.listing = listing;
 			if (listing?.listingKind === 'stack' || listing?.listingKind === 'extension') {
 				this.listingKind = listing.listingKind;
@@ -57,8 +57,8 @@ export class AdminListingEditorPagePresenter {
 		this.loadingTaxonomy = true;
 		try {
 			const [categories, tags] = await Promise.all([
-				this.listingRepository.getAllCategories(fetch),
-				this.listingRepository.getAllTags(fetch)
+				this.extensionsHubRepository.getAllCategories(fetch),
+				this.extensionsHubRepository.getAllTags(fetch)
 			]);
 			this.categoryChoices = categories;
 			this.tagChoices = tags;
@@ -108,8 +108,8 @@ export class AdminListingEditorPagePresenter {
 				return;
 			}
 			const resultPm = isUpdate
-				? await this.listingRepository.updateListing(id, parsed.data, listingTagsData, fetch)
-				: await this.listingRepository.createListing(parsed.data, listingTagsData, fetch);
+				? await this.extensionsHubRepository.updateListing(id, parsed.data, listingTagsData, fetch)
+				: await this.extensionsHubRepository.createListing(parsed.data, listingTagsData, fetch);
 
 			if (resultPm.ok) {
 				this.toastMessage = isUpdate ? 'Listing updated.' : 'Listing created.';
@@ -125,7 +125,7 @@ export class AdminListingEditorPagePresenter {
 	}
 
 	async loadExtensionChoices(fetch?: typeof globalThis.fetch): Promise<void> {
-		const listings = await this.listingRepository.getAdminListings(
+		const listings = await this.extensionsHubRepository.getAdminListings(
 			{ listingKind: 'extension', limit: 500 },
 			fetch
 		);
@@ -239,7 +239,7 @@ export class AdminListingEditorPagePresenter {
 	): Promise<{ ok: true; preview: ListingGithubImportPreviewProgrammerModel } | { ok: false; error: string }> {
 		this.importingGithub = true;
 		try {
-			return await this.listingRepository.importFromGithub(githubUrl, extensionType, fetch);
+			return await this.extensionsHubRepository.importFromGithub(githubUrl, extensionType, fetch);
 		} finally {
 			this.importingGithub = false;
 		}
@@ -251,7 +251,7 @@ export class AdminListingEditorPagePresenter {
 	): Promise<{ ok: true; message: string } | { ok: false; error: string }> {
 		this.syncingGithub = true;
 		try {
-			const resultPm = await this.listingRepository.syncFromGithub(listingId, fetch);
+			const resultPm = await this.extensionsHubRepository.syncFromGithub(listingId, fetch);
 			if (resultPm.ok) {
 				await this.loadListingById(listingId, fetch);
 				return {

@@ -103,7 +103,7 @@ Indexable listing hubs must expose **crawlable page URLs**, not client-only infi
 
 | Layer | Pattern |
 | --- | --- |
-| **Server load** | `parseHubListPagination` / `paginateHubList` (`$lib/listings/utils/hubListPagination.ts`) in `+page.server.ts`; return only the current page slice |
+| **Server load** | `parseHubListPagination` / `paginateHubList` (`$lib/extensions-hub/utils/hubListPagination.ts`) in `+page.server.ts`; return only the current page slice |
 | **UI** | `Pagination.svelte` with real `<a href>` links and `rel="prev"` / `rel="next"` on adjacent pages |
 | **JSON-LD** | `numberOfItems` and `ListItem.position` reflect the **full filtered set** (`totalCount`, `listOffset`) — see **web-seo-jsonld** |
 | **Canonical** | Path-only (hub path with category/tag in path when set); `?page=` stripped — see **web-seo-canonical** |

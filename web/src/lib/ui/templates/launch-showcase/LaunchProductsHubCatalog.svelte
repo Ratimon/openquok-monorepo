@@ -9,7 +9,7 @@
 		LaunchShowcaseProductTagViewModel
 	} from '$lib/launch-showcase/launch-showcase.types';
 	import { buildLaunchProductsHubNavigationUrl } from '$lib/launch-showcase/utils/hub/buildLaunchProductsHubNavigationUrl';
-	import { buildHubListUrl, HUB_LIST_PAGE_SIZE_OPTIONS } from '$lib/listings/utils/hubListPagination';
+	import { buildHubListUrl, HUB_LIST_PAGE_SIZE_OPTIONS } from '$lib/extensions-hub/utils/hubListPagination';
 
 	import LaunchProductsHubListItem from '$lib/ui/templates/launch-showcase/LaunchProductsHubListItem.svelte';
 	import LaunchProductsHubListToolbar from '$lib/ui/templates/launch-showcase/LaunchProductsHubListToolbar.svelte';

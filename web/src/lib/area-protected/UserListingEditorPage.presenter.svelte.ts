@@ -1,4 +1,4 @@
-import type { ListingRepository } from '$lib/listings/Listing.repository.svelte';
+import type { ListingRepository } from '$lib/extensions-hub/ExtensionsHub.repository.svelte';
 import { getProfilePresenter } from '$lib/account';
 import { hasPublicUsername } from '$lib/account/utils/hasPublicUsername';
 
@@ -6,10 +6,10 @@ import type {
 	ListingEditorViewModel,
 	ListingCategoryViewModel,
 	ListingTagViewModel
-} from '$lib/listings/GetListing.presenter.svelte';
-import type { ListingFormSchemaType, ListingStackFormSchemaType } from '$lib/listings/listing.types';
-import { listingExtensionFormSchema, listingStackFormSchema } from '$lib/listings/listing.types';
-import { DEFAULT_LISTING_SCHEMA_TYPE } from '$lib/listings/constants/listingSchemaTypes';
+} from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
+import type { ListingFormSchemaType, ListingStackFormSchemaType } from '$lib/extensions-hub/extensions-hub.types';
+import { listingExtensionFormSchema, listingStackFormSchema } from '$lib/extensions-hub/extensions-hub.types';
+import { DEFAULT_LISTING_SCHEMA_TYPE } from '$lib/extensions-hub/constants/catalogListingSchemaTypes';
 import type { SkillBuilderStackDraft } from '$lib/skill-builder/constants/skillBuilderDraftStorage';
 import { buildStackMembersFromSlugs } from '$lib/skill-builder/utils/buildStackMembersFromSlugs';
 import { workflowStepsToBlueprint } from '$lib/skill-builder/utils/workflowStepsToBlueprint';
@@ -19,7 +19,7 @@ import {
 	resolveStackSkillName,
 	resolveStackVersion,
 	stackListingExcerptFromSummary
-} from '$lib/listings/utils/resolveStackListingHeaderSummary';
+} from '$lib/extensions-hub/utils/resolveStackCatalogListingHeaderSummary';
 
 export class UserListingEditorPagePresenter {
 	public listing: ListingEditorViewModel | null = $state(null);
@@ -40,12 +40,12 @@ export class UserListingEditorPagePresenter {
 	}> = $state([]);
 	public skillBuilderDraft: SkillBuilderStackDraft | null = $state(null);
 
-	constructor(private readonly listingRepository: ListingRepository) {}
+	constructor(private readonly extensionsHubRepository: ListingRepository) {}
 
 	async loadListingById(listingId: string, fetch?: typeof globalThis.fetch): Promise<boolean> {
 		this.loadingListing = true;
 		try {
-			const listing = await this.listingRepository.getMyListingById(listingId, fetch);
+			const listing = await this.extensionsHubRepository.getMyListingById(listingId, fetch);
 			this.listing = listing;
 			if (listing?.listingKind === 'stack' || listing?.listingKind === 'extension') {
 				this.listingKind = listing.listingKind;
@@ -60,8 +60,8 @@ export class UserListingEditorPagePresenter {
 		this.loadingTaxonomy = true;
 		try {
 			const [categories, tags] = await Promise.all([
-				this.listingRepository.getActiveCategories(fetch),
-				this.listingRepository.getAllTags(fetch)
+				this.extensionsHubRepository.getActiveCategories(fetch),
+				this.extensionsHubRepository.getAllTags(fetch)
 			]);
 			this.categoryChoices = categories;
 			this.tagChoices = tags;
@@ -143,8 +143,8 @@ export class UserListingEditorPagePresenter {
 			}
 
 			const resultPm = isUpdate
-				? await this.listingRepository.updateMyListing(id, listingPayload, listingTagsData, fetch)
-				: await this.listingRepository.createMyListing(listingPayload, listingTagsData, fetch);
+				? await this.extensionsHubRepository.updateMyListing(id, listingPayload, listingTagsData, fetch)
+				: await this.extensionsHubRepository.createMyListing(listingPayload, listingTagsData, fetch);
 
 			if (resultPm.ok) {
 				this.toastMessage = isUpdate ? 'Listing updated.' : 'Listing created.';
@@ -160,7 +160,7 @@ export class UserListingEditorPagePresenter {
 	}
 
 	async loadExtensionChoices(fetch?: typeof globalThis.fetch): Promise<void> {
-		const { listings } = await this.listingRepository.getPublishedListings({
+		const { listings } = await this.extensionsHubRepository.getPublishedListings({
 			listingKind: 'extension',
 			limit: 500,
 			skip: 0,

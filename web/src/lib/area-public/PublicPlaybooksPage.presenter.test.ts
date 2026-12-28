@@ -1,5 +1,5 @@
-import type { GetListingPresenter } from '$lib/listings/GetListing.presenter.svelte';
-import type { ListingRepository } from '$lib/listings/Listing.repository.svelte';
+import type { ExtensionsHubPresenter } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
+import type { ListingRepository } from '$lib/extensions-hub/ExtensionsHub.repository.svelte';
 
 import { describe, it, expect, vi, beforeAll } from 'vitest';
 
@@ -16,24 +16,24 @@ import { GetSuccessfulStackDetailStub } from '$tests/utils/GetSuccessfulStackDet
 import { GetSuccessfulStacksHubStub } from '$tests/utils/GetSuccessfulStacksHubStub';
 
 describe('PublicPlaybooksPagePresenter', () => {
-	let getListingPresenter: GetListingPresenter;
-	let listingRepository: ListingRepository;
+	let extensionsHubPresenter: ExtensionsHubPresenter;
+	let extensionsHubRepository: ListingRepository;
 	let presenter: PublicPlaybooksPagePresenter;
 
 	beforeAll(() => {
-		getListingPresenter = {
+		extensionsHubPresenter = {
 			filterAndSortStacks: vi.fn(),
 			loadStacksHubStateless: vi.fn(),
 			loadPublishedStacksVm: vi.fn()
-		} as unknown as GetListingPresenter;
+		} as unknown as ExtensionsHubPresenter;
 
-		listingRepository = {
+		extensionsHubRepository = {
 			getMyBookmarks: vi.fn(),
 			addBookmark: vi.fn(),
 			removeBookmark: vi.fn()
 		} as unknown as ListingRepository;
 
-		presenter = new PublicPlaybooksPagePresenter(getListingPresenter, listingRepository);
+		presenter = new PublicPlaybooksPagePresenter(extensionsHubPresenter, extensionsHubRepository);
 	});
 
 	describe('parseFiltersFromUrl', () => {
@@ -64,18 +64,18 @@ describe('PublicPlaybooksPagePresenter', () => {
 	});
 
 	describe('applyClientFilters', () => {
-		it('should delegate stack filtering to GetListingPresenter', () => {
+		it('should delegate stack filtering to ExtensionsHubPresenter', () => {
 			const hubStub = GetSuccessfulStacksHubStub();
 			const filteredStacks = [hubStub.stacks[0]];
 
-			(getListingPresenter.filterAndSortStacks as ReturnType<typeof vi.fn>).mockReturnValue(
+			(extensionsHubPresenter.filterAndSortStacks as ReturnType<typeof vi.fn>).mockReturnValue(
 				filteredStacks
 			);
 
 			const filters = { sort: 'newest' as const, category: 'automation' };
 			const result = presenter.applyClientFilters(hubStub.stacks, filters);
 
-			expect(getListingPresenter.filterAndSortStacks).toHaveBeenCalledWith(
+			expect(extensionsHubPresenter.filterAndSortStacks).toHaveBeenCalledWith(
 				hubStub.stacks,
 				filters,
 				undefined
@@ -88,13 +88,13 @@ describe('PublicPlaybooksPagePresenter', () => {
 		it('should load playbooks hub data without mutating presenter state', async () => {
 			const hubStub = GetSuccessfulStacksHubStub();
 
-			(getListingPresenter.loadStacksHubStateless as ReturnType<typeof vi.fn>).mockResolvedValue(
+			(extensionsHubPresenter.loadStacksHubStateless as ReturnType<typeof vi.fn>).mockResolvedValue(
 				hubStub
 			);
 
 			const result = await presenter.loadPlaybooksHubStateless({ limit: 25 });
 
-			expect(getListingPresenter.loadStacksHubStateless).toHaveBeenCalledWith({ limit: 25 });
+			expect(extensionsHubPresenter.loadStacksHubStateless).toHaveBeenCalledWith({ limit: 25 });
 			expect(result).toEqual(hubStub);
 			expect(result.stacks).toHaveLength(2);
 			expect(result.totalCount).toBe(2);
@@ -105,7 +105,7 @@ describe('PublicPlaybooksPagePresenter', () => {
 		it('should map published stacks to playbooks payload', async () => {
 			const hubStub = GetSuccessfulStacksHubStub();
 
-			(getListingPresenter.loadPublishedStacksVm as ReturnType<typeof vi.fn>).mockResolvedValue({
+			(extensionsHubPresenter.loadPublishedStacksVm as ReturnType<typeof vi.fn>).mockResolvedValue({
 				stacks: hubStub.stacks,
 				count: hubStub.totalCount
 			});
@@ -115,7 +115,7 @@ describe('PublicPlaybooksPagePresenter', () => {
 				searchTerm: 'workflow'
 			});
 
-			expect(getListingPresenter.loadPublishedStacksVm).toHaveBeenCalledWith({
+			expect(extensionsHubPresenter.loadPublishedStacksVm).toHaveBeenCalledWith({
 				limit: 10,
 				fetch: undefined,
 				searchTerm: 'workflow'
@@ -125,14 +125,14 @@ describe('PublicPlaybooksPagePresenter', () => {
 		});
 
 		it('should default limit to 50 when not provided', async () => {
-			(getListingPresenter.loadPublishedStacksVm as ReturnType<typeof vi.fn>).mockResolvedValue({
+			(extensionsHubPresenter.loadPublishedStacksVm as ReturnType<typeof vi.fn>).mockResolvedValue({
 				stacks: [],
 				count: 0
 			});
 
 			await presenter.loadPublishedPlaybooksStateless({});
 
-			expect(getListingPresenter.loadPublishedStacksVm).toHaveBeenCalledWith({
+			expect(extensionsHubPresenter.loadPublishedStacksVm).toHaveBeenCalledWith({
 				limit: 50,
 				fetch: undefined,
 				searchTerm: undefined
@@ -142,13 +142,13 @@ describe('PublicPlaybooksPagePresenter', () => {
 
 	describe('loadBookmarkedIdsMap', () => {
 		it('should return bookmark id map from repository listings', async () => {
-			(listingRepository.getMyBookmarks as ReturnType<typeof vi.fn>).mockResolvedValue(
+			(extensionsHubRepository.getMyBookmarks as ReturnType<typeof vi.fn>).mockResolvedValue(
 				GetSuccessfulBookmarkListingsStub()
 			);
 
 			const result = await presenter.loadBookmarkedIdsMap();
 
-			expect(listingRepository.getMyBookmarks).toHaveBeenCalledWith(undefined);
+			expect(extensionsHubRepository.getMyBookmarks).toHaveBeenCalledWith(undefined);
 			expect(result).toEqual({
 				'stack-1': true,
 				'stack-2': true
@@ -158,29 +158,29 @@ describe('PublicPlaybooksPagePresenter', () => {
 
 	describe('toggleBookmark', () => {
 		it('should add bookmark and return success view model', async () => {
-			(listingRepository.addBookmark as ReturnType<typeof vi.fn>).mockResolvedValue(
+			(extensionsHubRepository.addBookmark as ReturnType<typeof vi.fn>).mockResolvedValue(
 				GetSuccessfulListingMutationPmStub()
 			);
 
 			const result = await presenter.toggleBookmark('stack-1', true);
 
-			expect(listingRepository.addBookmark).toHaveBeenCalledWith('stack-1');
+			expect(extensionsHubRepository.addBookmark).toHaveBeenCalledWith('stack-1');
 			expect(result).toEqual({ ok: true, bookmarked: true });
 		});
 
 		it('should remove bookmark and return success view model', async () => {
-			(listingRepository.removeBookmark as ReturnType<typeof vi.fn>).mockResolvedValue(
+			(extensionsHubRepository.removeBookmark as ReturnType<typeof vi.fn>).mockResolvedValue(
 				GetSuccessfulListingMutationPmStub()
 			);
 
 			const result = await presenter.toggleBookmark('stack-1', false);
 
-			expect(listingRepository.removeBookmark).toHaveBeenCalledWith('stack-1');
+			expect(extensionsHubRepository.removeBookmark).toHaveBeenCalledWith('stack-1');
 			expect(result).toEqual({ ok: true, bookmarked: false });
 		});
 
 		it('should map repository failure to error view model', async () => {
-			(listingRepository.addBookmark as ReturnType<typeof vi.fn>).mockResolvedValue(
+			(extensionsHubRepository.addBookmark as ReturnType<typeof vi.fn>).mockResolvedValue(
 				GetFailedListingMutationPmStub('Failed to bookmark extension.')
 			);
 
@@ -192,17 +192,17 @@ describe('PublicPlaybooksPagePresenter', () => {
 });
 
 describe('PublicPlaybookBySlugPagePresenter', () => {
-	let getListingPresenter: GetListingPresenter;
-	let listingRepository: ListingRepository;
+	let extensionsHubPresenter: ExtensionsHubPresenter;
+	let extensionsHubRepository: ListingRepository;
 	let presenter: PublicPlaybookBySlugPagePresenter;
 
 	beforeAll(() => {
-		getListingPresenter = {
+		extensionsHubPresenter = {
 			loadPublishedStackBySlugVm: vi.fn(),
 			loadListingCommentsVm: vi.fn()
-		} as unknown as GetListingPresenter;
+		} as unknown as ExtensionsHubPresenter;
 
-		listingRepository = {
+		extensionsHubRepository = {
 			trackView: vi.fn(),
 			incrementLikes: vi.fn(),
 			createListingComment: vi.fn(),
@@ -211,20 +211,20 @@ describe('PublicPlaybookBySlugPagePresenter', () => {
 			removeBookmark: vi.fn()
 		} as unknown as ListingRepository;
 
-		presenter = new PublicPlaybookBySlugPagePresenter(getListingPresenter, listingRepository);
+		presenter = new PublicPlaybookBySlugPagePresenter(extensionsHubPresenter, extensionsHubRepository);
 	});
 
 	describe('loadPlaybookBySlugStateless', () => {
 		it('should load playbook detail by slug', async () => {
 			const playbookVm = GetSuccessfulStackDetailStub();
 
-			(getListingPresenter.loadPublishedStackBySlugVm as ReturnType<typeof vi.fn>).mockResolvedValue(
+			(extensionsHubPresenter.loadPublishedStackBySlugVm as ReturnType<typeof vi.fn>).mockResolvedValue(
 				playbookVm
 			);
 
 			const result = await presenter.loadPlaybookBySlugStateless({ slug: 'test-playbook' });
 
-			expect(getListingPresenter.loadPublishedStackBySlugVm).toHaveBeenCalledWith(
+			expect(extensionsHubPresenter.loadPublishedStackBySlugVm).toHaveBeenCalledWith(
 				'test-playbook',
 				undefined
 			);
@@ -232,7 +232,7 @@ describe('PublicPlaybookBySlugPagePresenter', () => {
 		});
 
 		it('should return null when slug is not found', async () => {
-			(getListingPresenter.loadPublishedStackBySlugVm as ReturnType<typeof vi.fn>).mockResolvedValue(
+			(extensionsHubPresenter.loadPublishedStackBySlugVm as ReturnType<typeof vi.fn>).mockResolvedValue(
 				null
 			);
 
@@ -244,7 +244,7 @@ describe('PublicPlaybookBySlugPagePresenter', () => {
 		it('should return null when user slug does not match owner username', async () => {
 			const playbookVm = GetSuccessfulStackDetailStub();
 
-			(getListingPresenter.loadPublishedStackBySlugVm as ReturnType<typeof vi.fn>).mockResolvedValue(
+			(extensionsHubPresenter.loadPublishedStackBySlugVm as ReturnType<typeof vi.fn>).mockResolvedValue(
 				playbookVm
 			);
 
@@ -259,7 +259,7 @@ describe('PublicPlaybookBySlugPagePresenter', () => {
 		it('should return playbook when user slug matches owner username', async () => {
 			const playbookVm = GetSuccessfulStackDetailStub();
 
-			(getListingPresenter.loadPublishedStackBySlugVm as ReturnType<typeof vi.fn>).mockResolvedValue(
+			(extensionsHubPresenter.loadPublishedStackBySlugVm as ReturnType<typeof vi.fn>).mockResolvedValue(
 				playbookVm
 			);
 
@@ -274,18 +274,18 @@ describe('PublicPlaybookBySlugPagePresenter', () => {
 
 	describe('trackPlaybookView', () => {
 		it('should map successful view tracking to ok view model', async () => {
-			(listingRepository.trackView as ReturnType<typeof vi.fn>).mockResolvedValue(
+			(extensionsHubRepository.trackView as ReturnType<typeof vi.fn>).mockResolvedValue(
 				GetSuccessfulListingMutationPmStub()
 			);
 
 			const result = await presenter.trackPlaybookView('stack-1');
 
-			expect(listingRepository.trackView).toHaveBeenCalledWith('stack-1');
+			expect(extensionsHubRepository.trackView).toHaveBeenCalledWith('stack-1');
 			expect(result).toEqual({ ok: true });
 		});
 
 		it('should map failed view tracking to error view model', async () => {
-			(listingRepository.trackView as ReturnType<typeof vi.fn>).mockResolvedValue(
+			(extensionsHubRepository.trackView as ReturnType<typeof vi.fn>).mockResolvedValue(
 				GetFailedListingMutationPmStub('Failed to record view.')
 			);
 
@@ -297,7 +297,7 @@ describe('PublicPlaybookBySlugPagePresenter', () => {
 
 	describe('trackPlaybookLike', () => {
 		it('should toggle submittingLike while liking and return success view model', async () => {
-			(listingRepository.incrementLikes as ReturnType<typeof vi.fn>).mockResolvedValue(
+			(extensionsHubRepository.incrementLikes as ReturnType<typeof vi.fn>).mockResolvedValue(
 				GetSuccessfulListingMutationPmStub()
 			);
 
@@ -307,7 +307,7 @@ describe('PublicPlaybookBySlugPagePresenter', () => {
 			const result = await pending;
 
 			expect(presenter.submittingLike).toBe(false);
-			expect(listingRepository.incrementLikes).toHaveBeenCalledWith('stack-1');
+			expect(extensionsHubRepository.incrementLikes).toHaveBeenCalledWith('stack-1');
 			expect(result).toEqual({ ok: true });
 		});
 	});
@@ -316,13 +316,13 @@ describe('PublicPlaybookBySlugPagePresenter', () => {
 		it('should load listing comments for a playbook', async () => {
 			const commentsVm = GetSuccessfulListingCommentsStub();
 
-			(getListingPresenter.loadListingCommentsVm as ReturnType<typeof vi.fn>).mockResolvedValue(
+			(extensionsHubPresenter.loadListingCommentsVm as ReturnType<typeof vi.fn>).mockResolvedValue(
 				commentsVm
 			);
 
 			const result = await presenter.loadListingCommentsStateless({ listingId: 'stack-1' });
 
-			expect(getListingPresenter.loadListingCommentsVm).toHaveBeenCalledWith('stack-1', undefined);
+			expect(extensionsHubPresenter.loadListingCommentsVm).toHaveBeenCalledWith('stack-1', undefined);
 			expect(result).toEqual(commentsVm);
 			expect(result).toHaveLength(2);
 		});
@@ -330,7 +330,7 @@ describe('PublicPlaybookBySlugPagePresenter', () => {
 
 	describe('submitListingComment', () => {
 		it('should submit comment and return success view model', async () => {
-			(listingRepository.createListingComment as ReturnType<typeof vi.fn>).mockResolvedValue(
+			(extensionsHubRepository.createListingComment as ReturnType<typeof vi.fn>).mockResolvedValue(
 				GetSuccessfulListingMutationPmStub()
 			);
 
@@ -344,7 +344,7 @@ describe('PublicPlaybookBySlugPagePresenter', () => {
 			const result = await pending;
 
 			expect(presenter.submittingComment).toBe(false);
-			expect(listingRepository.createListingComment).toHaveBeenCalledWith({
+			expect(extensionsHubRepository.createListingComment).toHaveBeenCalledWith({
 				listingId: 'stack-1',
 				content: 'Nice playbook',
 				parentId: null
@@ -355,7 +355,7 @@ describe('PublicPlaybookBySlugPagePresenter', () => {
 
 	describe('submitListingRating', () => {
 		it('should submit rating and return success view model', async () => {
-			(listingRepository.upsertListingRating as ReturnType<typeof vi.fn>).mockResolvedValue(
+			(extensionsHubRepository.upsertListingRating as ReturnType<typeof vi.fn>).mockResolvedValue(
 				GetSuccessfulListingMutationPmStub()
 			);
 
@@ -365,14 +365,14 @@ describe('PublicPlaybookBySlugPagePresenter', () => {
 			const result = await pending;
 
 			expect(presenter.submittingRating).toBe(false);
-			expect(listingRepository.upsertListingRating).toHaveBeenCalledWith('stack-1', 5);
+			expect(extensionsHubRepository.upsertListingRating).toHaveBeenCalledWith('stack-1', 5);
 			expect(result).toEqual({ ok: true });
 		});
 	});
 
 	describe('toggleBookmark', () => {
 		it('should add bookmark and include bookmarked flag on success', async () => {
-			(listingRepository.addBookmark as ReturnType<typeof vi.fn>).mockResolvedValue(
+			(extensionsHubRepository.addBookmark as ReturnType<typeof vi.fn>).mockResolvedValue(
 				GetSuccessfulListingMutationPmStub()
 			);
 
@@ -382,23 +382,23 @@ describe('PublicPlaybookBySlugPagePresenter', () => {
 			const result = await pending;
 
 			expect(presenter.submittingBookmark).toBe(false);
-			expect(listingRepository.addBookmark).toHaveBeenCalledWith('stack-1');
+			expect(extensionsHubRepository.addBookmark).toHaveBeenCalledWith('stack-1');
 			expect(result).toEqual({ ok: true, bookmarked: true });
 		});
 
 		it('should remove bookmark and include bookmarked flag on success', async () => {
-			(listingRepository.removeBookmark as ReturnType<typeof vi.fn>).mockResolvedValue(
+			(extensionsHubRepository.removeBookmark as ReturnType<typeof vi.fn>).mockResolvedValue(
 				GetSuccessfulListingMutationPmStub()
 			);
 
 			const result = await presenter.toggleBookmark('stack-1', false);
 
-			expect(listingRepository.removeBookmark).toHaveBeenCalledWith('stack-1');
+			expect(extensionsHubRepository.removeBookmark).toHaveBeenCalledWith('stack-1');
 			expect(result).toEqual({ ok: true, bookmarked: false });
 		});
 
 		it('should return error view model without bookmarked flag on failure', async () => {
-			(listingRepository.addBookmark as ReturnType<typeof vi.fn>).mockResolvedValue(
+			(extensionsHubRepository.addBookmark as ReturnType<typeof vi.fn>).mockResolvedValue(
 				GetFailedListingMutationPmStub('Failed to bookmark extension.')
 			);
 

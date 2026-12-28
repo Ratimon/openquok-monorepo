@@ -1,12 +1,12 @@
 <script lang="ts">
-	import type { ExtensionDetailViewModel } from '$lib/listings/index';
-	import type { CreatorListingHeroVm } from '$lib/listings/utils/buildCreatorListingHeroVm';
+	import type { ExtensionDetailViewModel } from '$lib/extensions-hub/index';
+	import type { CreatorListingHeroVm } from '$lib/extensions-hub/utils/buildCreatorExtensionsHubHeroVm';
 	import type { Snippet } from 'svelte';
 
 	import { browser } from '$app/environment';
 
 	import { resolvePublicBuildingBlockPath } from '$lib/area-public/utils/resolvePublicListingPaths';
-	import { resolveListingHeaderSummary } from '$lib/listings/utils/resolveListingHeaderSummary';
+	import { resolveListingHeaderSummary } from '$lib/extensions-hub/utils/resolveCatalogListingHeaderSummary';
 	import { copyToClipboard } from '$lib/utils/clipboard';
 	import { url } from '$lib/utils/path';
 	import { parseGithubRepoFromUrl } from '$lib/utils/github';
@@ -22,13 +22,13 @@
 	import TerminalCommandMock from '$lib/ui/templates/device-mocks/terminal/TerminalCommandMock.svelte';
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import * as Tabs from '$lib/ui/tabs';
-	import ListingCreatorAttribution from '$lib/ui/templates/listings/ListingCreatorAttribution.svelte';
-	import PublicCreatorListingHero from '$lib/ui/templates/listings/PublicCreatorListingHero.svelte';
+	import ListingCreatorAttribution from '$lib/ui/templates/extensions-hub/creator-detail/ListingCreatorAttribution.svelte';
+	import PublicCreatorListingHero from '$lib/ui/templates/extensions-hub/creator-detail/PublicCreatorListingHero.svelte';
 	import PublicListingDetailHeroTitle from '$lib/ui/templates/titles/PublicListingDetailHeroTitle.svelte';
 	import BuildingBlockExternalLinkButton from '$lib/ui/templates/building-blocks/BuildingBlockExternalLinkButton.svelte';
 	import BuildingBlockBookmarkButton from '$lib/ui/components/building-blocks/BuildingBlockBookmarkButton.svelte';
-	import ListingDetailTagBadges from '$lib/ui/components/listings/ListingDetailTagBadges.svelte';
-	import ListingDetailTypeBadges from '$lib/ui/components/listings/ListingDetailTypeBadges.svelte';
+	import ListingDetailTagBadges from '$lib/ui/components/extensions-hub/ListingDetailTagBadges.svelte';
+	import ListingDetailTypeBadges from '$lib/ui/components/extensions-hub/ListingDetailTypeBadges.svelte';
 	import SubjectRating from '$lib/ui/components/community/SubjectRating.svelte';
 	import BuildingBlockCopyPastePrompts from '$lib/ui/components/building-blocks/BuildingBlockCopyPastePrompts.svelte';
 	import BuildingBlockSkillCommandsTable from '$lib/ui/components/building-blocks/BuildingBlockSkillCommandsTable.svelte';

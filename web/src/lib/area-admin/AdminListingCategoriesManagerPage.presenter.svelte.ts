@@ -1,17 +1,17 @@
-import type { ListingRepository } from '$lib/listings/Listing.repository.svelte';
-import type { ListingCategoryViewModel } from '$lib/listings/GetListing.presenter.svelte';
-import { sortCategories } from '$lib/listings/utils/listingCategories';
+import type { ListingRepository } from '$lib/extensions-hub/ExtensionsHub.repository.svelte';
+import type { ListingCategoryViewModel } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
+import { sortCategories } from '$lib/extensions-hub/utils/catalogListingCategories';
 
 export class AdminListingCategoriesManagerPagePresenter {
 	public allCategoriesToManageVm: ListingCategoryViewModel[] = $state([]);
 	public loading = $state(false);
 
-	constructor(private readonly listingRepository: ListingRepository) {}
+	constructor(private readonly extensionsHubRepository: ListingRepository) {}
 
 	public async loadAllCategories(fetch?: typeof globalThis.fetch): Promise<ListingCategoryViewModel[]> {
 		this.loading = true;
 		try {
-			const categories = await this.listingRepository.getAllCategories(fetch);
+			const categories = await this.extensionsHubRepository.getAllCategories(fetch);
 			this.allCategoriesToManageVm = sortCategories(categories);
 			return this.allCategoriesToManageVm;
 		} finally {

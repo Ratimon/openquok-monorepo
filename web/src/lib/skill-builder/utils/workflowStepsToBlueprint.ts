@@ -1,4 +1,4 @@
-import type { StackBlueprintProgrammerModel } from '$lib/listings/listing.types';
+import type { StackBlueprintProgrammerModel } from '$lib/extensions-hub/extensions-hub.types';
 import type { SkillBuilderWorkflowStepViewModel } from '$lib/skill-builder/skillBuilder.types';
 
 export function workflowStepsToBlueprint(

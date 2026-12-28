@@ -14,7 +14,7 @@ import { DEFAULT_BUILD_BACKLINKS_SORT } from '$lib/link-directory/constants/buil
 import {
 	appendHubBookmarkedOnlyQueryParam,
 	parseHubBookmarkedOnlyFromUrl
-} from '$lib/listings/utils/hubBookmarkedFilter';
+} from '$lib/extensions-hub/utils/hubBookmarkedFilter';
 import { route } from '$lib/utils/path';
 
 const COST_TIERS: LinkDirectoryCostTier[] = ['free', 'freemium', 'paid'];

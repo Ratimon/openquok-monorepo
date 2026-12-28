@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ListingCommentViewModel } from '$lib/listings/GetListing.presenter.svelte';
+	import type { ListingCommentViewModel } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
 
 	import { icons } from '$data/icons';
 

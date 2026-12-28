@@ -36,7 +36,7 @@ import { HumanizePresenter } from '$lib/ai-humanize';
 import { SummarizerPresenter } from '$lib/ai-summarizer';
 import { WriterPresenter } from '$lib/ai-writer';
 import { billingPresenter, protectedAppBillingPresenter, getBillingPresenter } from '$lib/billing';
-import { getListingPresenter, listingRepository } from '$lib/listings';
+import { extensionsHubPresenter, extensionsHubRepository } from '$lib/extensions-hub';
 import { GenerateMediaModalPresenter } from '$lib/canvas';
 import { editorAccountSettingsPresenter } from '$lib/account';
 import { integrationsRepository } from '$lib/integrations';
@@ -223,27 +223,27 @@ const protectedTemplatesPagePresenter = new ProtectedTemplatesPagePresenter(
 );
 
 const protectedAccountBuildingBlocksPagePresenter = new ProtectedAccountBuildingBlocksPagePresenter(
-	getListingPresenter,
-	listingRepository
+	extensionsHubPresenter,
+	extensionsHubRepository
 );
 
 /** Edit playbook: `/account/saved/playbook/[id]` */
-const userListingStackEditorPagePresenter = new UserListingEditorPagePresenter(listingRepository);
+const userListingStackEditorPagePresenter = new UserListingEditorPagePresenter(extensionsHubRepository);
 /** New playbook: `/account/saved/playbook/new` */
-const userListingNewStackPagePresenter = new UserListingEditorPagePresenter(listingRepository);
+const userListingNewStackPagePresenter = new UserListingEditorPagePresenter(extensionsHubRepository);
 /** Edit building block: `/account/saved/building-block/[id]` */
-const userListingExtensionEditorPagePresenter = new UserListingEditorPagePresenter(listingRepository);
+const userListingExtensionEditorPagePresenter = new UserListingEditorPagePresenter(extensionsHubRepository);
 /** New building block: `/account/saved/building-block/new` */
-const userListingNewExtensionPagePresenter = new UserListingEditorPagePresenter(listingRepository);
+const userListingNewExtensionPagePresenter = new UserListingEditorPagePresenter(extensionsHubRepository);
 
 const userListingStacksManagerPagePresenter = new UserListingsManagerPagePresenter(
-	getListingPresenter,
-	listingRepository
+	extensionsHubPresenter,
+	extensionsHubRepository
 );
 
 const userListingExtensionsManagerPagePresenter = new UserListingsManagerPagePresenter(
-	getListingPresenter,
-	listingRepository
+	extensionsHubPresenter,
+	extensionsHubRepository
 );
 
 export type { ProtectedMediaPagePresenterMediaSettingsVmPublic } from './ProtectedMediaPage.presenter.svelte';

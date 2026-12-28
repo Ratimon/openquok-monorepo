@@ -5,7 +5,7 @@ import type {
 	ExtensionCardViewModel,
 	ListingCreatorViewModel,
 	StackCardViewModel
-} from '$lib/listings/index';
+} from '$lib/extensions-hub/index';
 
 import type { PageLoad } from './$types';
 

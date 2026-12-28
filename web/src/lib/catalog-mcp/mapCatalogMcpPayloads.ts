@@ -3,7 +3,7 @@ import type {
 	ListingPublicViewModel,
 	StackCardViewModel,
 	StackDetailViewModel
-} from '$lib/listings/GetListing.presenter.svelte';
+} from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
 import type { LinkDirectorySiteDto } from '$lib/link-directory/link-directory.types';
 
 export type CatalogListingSearchHit = {

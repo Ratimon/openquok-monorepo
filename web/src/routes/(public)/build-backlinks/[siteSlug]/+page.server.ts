@@ -9,7 +9,7 @@ import {
 	linkDirectoryRepository,
 	publicBuildBacklinksSiteBySlugPagePresenter
 } from '$lib/link-directory/index';
-import type { ListingCommentViewModel } from '$lib/listings/GetListing.presenter.svelte';
+import type { ListingCommentViewModel } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
 import { createMetaData, type MetaDataImage } from '$lib/seo/createMetaData';
 import { buildCanonicalUrl, withCanonicalMetaTags } from '$lib/seo/buildCanonicalUrl';
 import { buildPublicFeaturesOrderedHowToSchemas } from '$lib/seo/featuresOrderedHowToSchema';

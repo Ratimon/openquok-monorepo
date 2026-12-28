@@ -9,7 +9,7 @@
 		getAccountSavedHubPath,
 		userListingStackEditorPagePresenter
 	} from '$lib/area-protected';
-	import { createSortedCategoryChoices } from '$lib/listings';
+	import { createSortedCategoryChoices } from '$lib/extensions-hub';
 	import { route, url } from '$lib/utils/path';
 
 	import { toast } from '$lib/ui/sonner';

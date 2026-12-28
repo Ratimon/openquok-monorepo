@@ -1,12 +1,12 @@
 import { DEFAULT_BUILD_BACKLINKS_SORT } from '$lib/link-directory/constants/buildBacklinksSortOptions';
 import type { BuildBacklinksHubFilters } from '$lib/link-directory/link-directory.types';
 import { parseBuildBacklinksHubQueryFiltersFromUrl } from '$lib/link-directory/utils/hub/buildBuildBacklinksHubNavigationUrl';
-import type { ExtensionSort, ExtensionTypeFilter } from '$lib/listings/listing.types';
+import type { ExtensionSort, ExtensionTypeFilter } from '$lib/extensions-hub/extensions-hub.types';
 import {
 	HUB_LIST_DEFAULT_PAGE_SIZE,
 	parseHubListPagination
-} from '$lib/listings/utils/hubListPagination';
-import { parseExtensionsHubQueryFiltersFromUrl } from '$lib/listings/utils/buildExtensionsHubNavigationUrl';
+} from '$lib/extensions-hub/utils/hubListPagination';
+import { parseExtensionsHubQueryFiltersFromUrl } from '$lib/extensions-hub/utils/buildExtensionsHubNavigationUrl';
 
 export type SavedHubTabId = 'libs' | 'backlinks';
 export type SavedLibsSegmentId = 'browse' | 'library';

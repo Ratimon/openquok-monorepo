@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ExtensionCardViewModel } from '$lib/listings/index';
+	import type { ExtensionCardViewModel } from '$lib/extensions-hub/index';
 
 	import TerminalCommandMock from '$lib/ui/templates/device-mocks/terminal/TerminalCommandMock.svelte';
 	import BuildingBlockSkillCommandsTable from '$lib/ui/components/building-blocks/BuildingBlockSkillCommandsTable.svelte';

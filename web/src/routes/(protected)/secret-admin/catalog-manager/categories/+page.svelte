@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ListingCategoryViewModel } from '$lib/listings/GetListing.presenter.svelte';
+	import type { ListingCategoryViewModel } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
 	import { onMount } from 'svelte';
 
 	import { adminListingCategoriesManagerPagePresenter } from '$lib/area-admin';

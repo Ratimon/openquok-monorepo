@@ -7,13 +7,13 @@ import {
 	CONFIG_SCHEMA_MARKETING
 } from '$lib/config/constants/config';
 import { loadCatalogHubNavCountsPeerBuildingBlocks } from '$lib/area-public/server/loadCatalogHubNavCounts.server';
-import { getListingPresenter } from '$lib/listings/index';
+import { extensionsHubPresenter } from '$lib/extensions-hub/index';
 import {
 	createCollectionPageSchema,
 	createTagGroupTermSetSchema,
 	createTagTermSetSchema
-} from '$lib/listings/utils/createPlaybooksSeoSchema';
-import { PUBLIC_PLAYBOOKS_HUB } from '$lib/listings/constants/publicListingsHubConfig';
+} from '$lib/extensions-hub/utils/createPlaybooksSeoSchema';
+import { PUBLIC_PLAYBOOKS_HUB } from '$lib/extensions-hub/constants/publicExtensionsHubCopy';
 import { createMetaData } from '$lib/seo/createMetaData';
 import { buildCanonicalUrl, withCanonicalMetaTags } from '$lib/seo/buildCanonicalUrl';
 import { buildListingsHubBreadcrumbItems } from '$lib/content/utils/buildPublicLandingBreadcrumbItems';
@@ -54,8 +54,8 @@ export async function load({ url, fetch, cookies, parent }) {
 
 	const hub = await publicPlaybooksPagePresenter.loadPlaybooksHubStateless({ fetch, limit: 50 });
 	const catalogHubNavCounts = await loadCatalogHubNavCountsPeerBuildingBlocks(fetch, hub.stacks.length);
-	const tagsCatalog = await getListingPresenter.loadAllTagsVm(fetch);
-	const tagFilterVm = getListingPresenter.buildStacksTagFilterVm({
+	const tagsCatalog = await extensionsHubPresenter.loadAllTagsVm(fetch);
+	const tagFilterVm = extensionsHubPresenter.buildStacksTagFilterVm({
 		tagsCatalog,
 		stacks: hub.stacks
 	}	);

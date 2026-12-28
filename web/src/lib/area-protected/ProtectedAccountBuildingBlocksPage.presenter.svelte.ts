@@ -3,20 +3,20 @@ import type {
 	ExtensionCategoryViewModel,
 	ListingViewModel,
 	StackCardViewModel
-} from '$lib/listings/GetListing.presenter.svelte';
-import type { GetListingPresenter } from '$lib/listings/GetListing.presenter.svelte';
+} from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
+import type { ExtensionsHubPresenter } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
 import type {
 	ListingProgrammerModel,
 	ListingRepository,
 	ListingUpsertProgrammerModel,
 	OwnedListingStatsProgrammerModel
-} from '$lib/listings/Listing.repository.svelte';
+} from '$lib/extensions-hub/ExtensionsHub.repository.svelte';
 import type {
 	ExtensionSort,
 	ExtensionTypeFilter,
 	ExtensionsTagFilterViewModel
-} from '$lib/listings/listing.types';
-import { publicListingBookmarksPresenter } from '$lib/listings/index';
+} from '$lib/extensions-hub/extensions-hub.types';
+import { publicExtensionsHubBookmarksPresenter } from '$lib/extensions-hub/index';
 
 export type AccountBuildingBlocksBookmarkMutationViewModel =
 	| { ok: true; bookmarked: boolean }
@@ -226,8 +226,8 @@ export class ProtectedAccountBuildingBlocksPagePresenter {
 	public selectedBuildingBlockIds = $state<string[]>([]);
 
 	constructor(
-		private readonly getListingPresenter: GetListingPresenter,
-		private readonly listingRepository: ListingRepository
+		private readonly extensionsHubPresenter: ExtensionsHubPresenter,
+		private readonly extensionsHubRepository: ListingRepository
 	) {}
 
 	get bookmarkCount(): number {
@@ -276,7 +276,7 @@ export class ProtectedAccountBuildingBlocksPagePresenter {
 
 	isBookmarked(listingId: string): boolean {
 		return (
-			publicListingBookmarksPresenter.isBookmarked(listingId) ||
+			publicExtensionsHubBookmarksPresenter.isBookmarked(listingId) ||
 			this.bookmarkedBuildingBlocksVm.some((row) => row.id === listingId) ||
 			this.bookmarkedStacksVm.some((row) => row.id === listingId)
 		);
@@ -337,39 +337,39 @@ export class ProtectedAccountBuildingBlocksPagePresenter {
 	}
 
 	async hydrateListingBookmarks(isLoggedIn: boolean): Promise<void> {
-		await publicListingBookmarksPresenter.hydrate(isLoggedIn);
+		await publicExtensionsHubBookmarksPresenter.hydrate(isLoggedIn);
 	}
 
 	async loadExploreCatalog(): Promise<void> {
 		this.loadingExplore = true;
 		try {
 			const [extensionsResult, stacksResult, categories, tagsCatalog] = await Promise.all([
-				this.listingRepository.getPublishedListings({
+				this.extensionsHubRepository.getPublishedListings({
 					limit: 500,
 					skip: 0,
 					listingKind: 'extension'
 				}),
-				this.listingRepository.getPublishedListings({
+				this.extensionsHubRepository.getPublishedListings({
 					limit: 500,
 					skip: 0,
 					listingKind: 'stack'
 				}),
-				this.listingRepository.getActiveCategories(),
-				this.listingRepository.getAllTags()
+				this.extensionsHubRepository.getActiveCategories(),
+				this.extensionsHubRepository.getAllTags()
 			]);
 
 			this.exploreBuildingBlockCardsVm = extensionsResult.listings.map((listing) =>
-				this.getListingPresenter.toExtensionCardVmStateless(listing)
+				this.extensionsHubPresenter.toExtensionCardVmStateless(listing)
 			);
 			this.exploreStackCardsVm = stacksResult.listings.map((listing) =>
-				this.getListingPresenter.toStackCardVmStateless(listing)
+				this.extensionsHubPresenter.toStackCardVmStateless(listing)
 			);
 			this.exploreCategoriesVm = categories.map((category) => ({
 				id: category.id,
 				name: category.name,
 				slug: category.slug
 			}));
-			this.exploreTagFilterVm = this.getListingPresenter.buildExtensionsTagFilterVm({
+			this.exploreTagFilterVm = this.extensionsHubPresenter.buildExtensionsTagFilterVm({
 				tagsCatalog,
 				extensions: [
 					...this.exploreBuildingBlockCardsVm,
@@ -384,18 +384,18 @@ export class ProtectedAccountBuildingBlocksPagePresenter {
 	async loadBookmarks(): Promise<void> {
 		this.loadingBookmarks = true;
 		try {
-			const listings = await this.listingRepository.getMyBookmarks();
+			const listings = await this.extensionsHubRepository.getMyBookmarks();
 			const buildingBlocks: AccountListingCollectionItemViewModel[] = [];
 			const stacks: AccountListingCollectionItemViewModel[] = [];
 
 			for (const listing of listings) {
 				if (listing.listingKind === 'stack') {
-					const stackVm = this.getListingPresenter.toStackCardVmStateless(listing);
+					const stackVm = this.extensionsHubPresenter.toStackCardVmStateless(listing);
 					stacks.push(
 						toCollectionItemFromStackVm(stackVm, stackSubtitle(stackVm.memberCount))
 					);
 				} else {
-					const buildingBlockVm = this.getListingPresenter.toExtensionCardVmStateless(listing);
+					const buildingBlockVm = this.extensionsHubPresenter.toExtensionCardVmStateless(listing);
 					buildingBlocks.push(
 						toCollectionItemFromBuildingBlockVm(
 							buildingBlockVm,
@@ -416,8 +416,8 @@ export class ProtectedAccountBuildingBlocksPagePresenter {
 		this.loadingOwn = true;
 		try {
 			const [extensionsResult, stacksResult] = await Promise.all([
-				this.listingRepository.getMyListings({ listingKind: 'extension' }),
-				this.listingRepository.getMyListings({ listingKind: 'stack' })
+				this.extensionsHubRepository.getMyListings({ listingKind: 'extension' }),
+				this.extensionsHubRepository.getMyListings({ listingKind: 'stack' })
 			]);
 			this.ownBuildingBlocksVm = extensionsResult.listings.map((listing) =>
 				toCollectionItemFromOwnListing(listingPmToViewModel(listing))
@@ -436,7 +436,7 @@ export class ProtectedAccountBuildingBlocksPagePresenter {
 	async loadListingHubStats(): Promise<void> {
 		this.loadingListingHubStats = true;
 		try {
-			this.listingHubStatsVm = await this.listingRepository.getOwnedListingStats();
+			this.listingHubStatsVm = await this.extensionsHubRepository.getOwnedListingStats();
 		} finally {
 			this.loadingListingHubStats = false;
 		}
@@ -450,7 +450,7 @@ export class ProtectedAccountBuildingBlocksPagePresenter {
 			const listingKind = stack ? 'stack' : 'extension';
 			const slug = stack?.slug ?? buildingBlock?.slug;
 
-			const result = await publicListingBookmarksPresenter.toggleBookmark({
+			const result = await publicExtensionsHubBookmarksPresenter.toggleBookmark({
 				listingId,
 				slug,
 				listingKind
@@ -501,7 +501,7 @@ export class ProtectedAccountBuildingBlocksPagePresenter {
 	}
 
 	async deleteOwnListing(listingId: string): Promise<{ ok: boolean; error?: string }> {
-		const result = await this.listingRepository.deleteMyListing(listingId);
+		const result = await this.extensionsHubRepository.deleteMyListing(listingId);
 		if (result.ok) {
 			this.removeOwnListing(listingId);
 			return { ok: true };
@@ -510,7 +510,7 @@ export class ProtectedAccountBuildingBlocksPagePresenter {
 	}
 
 	async unpublishOwnListing(listingId: string): Promise<{ ok: boolean; error?: string }> {
-		const result = await this.listingRepository.unpublishMyListing(listingId);
+		const result = await this.extensionsHubRepository.unpublishMyListing(listingId);
 		if (result.ok) {
 			this.markOwnListingUnpublished(listingId);
 			return { ok: true };
@@ -530,7 +530,7 @@ export class ProtectedAccountBuildingBlocksPagePresenter {
 	}
 
 	private bookmarkedIdSet(): Set<string> {
-		const ids = new Set(publicListingBookmarksPresenter.bookmarkedIds);
+		const ids = new Set(publicExtensionsHubBookmarksPresenter.bookmarkedIds);
 		for (const item of [...this.bookmarkedBuildingBlocksVm, ...this.bookmarkedStacksVm]) {
 			ids.add(item.id);
 		}
@@ -552,7 +552,7 @@ export class ProtectedAccountBuildingBlocksPagePresenter {
 			tags: this.exploreFilters.tags.length ? this.exploreFilters.tags : undefined,
 			tagGroup: this.exploreFilters.tagGroup ?? undefined
 		};
-		const filtered = this.getListingPresenter.filterAndSortExtensions(
+		const filtered = this.extensionsHubPresenter.filterAndSortExtensions(
 			this.exploreBuildingBlockCardsVm,
 			hubFilters,
 			this.exploreTagFilterVm
@@ -573,7 +573,7 @@ export class ProtectedAccountBuildingBlocksPagePresenter {
 			tags: this.exploreFilters.tags.length ? this.exploreFilters.tags : undefined,
 			tagGroup: this.exploreFilters.tagGroup ?? undefined
 		};
-		const filtered = this.getListingPresenter.filterAndSortStacks(
+		const filtered = this.extensionsHubPresenter.filterAndSortStacks(
 			this.exploreStackCardsVm,
 			hubFilters,
 			this.exploreTagFilterVm

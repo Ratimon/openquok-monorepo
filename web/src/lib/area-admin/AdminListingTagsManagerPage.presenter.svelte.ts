@@ -1,24 +1,24 @@
 import type {
 	ListingRepository,
 	ListingTagGroupProgrammerModel
-} from '$lib/listings/Listing.repository.svelte';
-import type { ListingTagViewModel } from '$lib/listings/GetListing.presenter.svelte';
-import type { CatalogListingTagDraftViewModel } from '$lib/listings/utils/catalogListingTags';
-import { filterMissingCatalogListingTags } from '$lib/listings/utils/catalogListingTags';
+} from '$lib/extensions-hub/ExtensionsHub.repository.svelte';
+import type { ListingTagViewModel } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
+import type { CatalogListingTagDraftViewModel } from '$lib/extensions-hub/utils/catalogListingTags';
+import { filterMissingCatalogListingTags } from '$lib/extensions-hub/utils/catalogListingTags';
 
 export class AdminListingTagsManagerPagePresenter {
 	public allTagsToManageVm: ListingTagViewModel[] = $state([]);
 	public allTagGroupsToManageVm: ListingTagGroupProgrammerModel[] = $state([]);
 	public loading = $state(false);
 
-	constructor(private readonly listingRepository: ListingRepository) {}
+	constructor(private readonly extensionsHubRepository: ListingRepository) {}
 
 	public async loadAllTags(fetch?: typeof globalThis.fetch): Promise<ListingTagViewModel[]> {
 		this.loading = true;
 		try {
 			const [tags, groups] = await Promise.all([
-				this.listingRepository.getAllTags(fetch),
-				this.listingRepository.getAllTagGroups(fetch)
+				this.extensionsHubRepository.getAllTags(fetch),
+				this.extensionsHubRepository.getAllTagGroups(fetch)
 			]);
 			this.allTagsToManageVm = [...tags].sort((a, b) => a.name.localeCompare(b.name));
 			this.allTagGroupsToManageVm = [...groups].sort((a, b) => a.name.localeCompare(b.name));

@@ -1,10 +1,10 @@
 <script lang="ts">
-	import type { StackModelBindingViewModel } from '$lib/listings/listing.types';
+	import type { StackModelBindingViewModel } from '$lib/extensions-hub/extensions-hub.types';
 
 	import {
 		getProviderBySlug,
 		resolveBindingLabels
-	} from '$lib/listings/utils/llmModelCatalogHelpers';
+	} from '$lib/extensions-hub/utils/llmModelCatalogHelpers';
 
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
 

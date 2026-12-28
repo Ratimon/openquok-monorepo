@@ -1,6 +1,6 @@
-import type { AdminListingCommentVm } from '$lib/listings/listing.types';
-import type { GetListingPresenter } from '$lib/listings/GetListing.presenter.svelte';
-import type { ListingRepository } from '$lib/listings/Listing.repository.svelte';
+import type { AdminListingCommentVm } from '$lib/extensions-hub/extensions-hub.types';
+import type { ExtensionsHubPresenter } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
+import type { ListingRepository } from '$lib/extensions-hub/ExtensionsHub.repository.svelte';
 
 export class AdminListingCommentsManagerPagePresenter {
 	public commentsToManageVm: AdminListingCommentVm[] = $state([]);
@@ -9,14 +9,14 @@ export class AdminListingCommentsManagerPagePresenter {
 	public toastMessage = $state('');
 
 	constructor(
-		private readonly getListingPresenter: GetListingPresenter,
-		private readonly listingRepository: ListingRepository
+		private readonly extensionsHubPresenter: ExtensionsHubPresenter,
+		private readonly extensionsHubRepository: ListingRepository
 	) {}
 
 	public async loadComments(fetch?: typeof globalThis.fetch): Promise<AdminListingCommentVm[]> {
 		this.loading = true;
 		try {
-			const comments = await this.getListingPresenter.loadAdminCommentsVm({ limit: 100 }, fetch);
+			const comments = await this.extensionsHubPresenter.loadAdminCommentsVm({ limit: 100 }, fetch);
 			this.commentsToManageVm = comments;
 			return this.commentsToManageVm;
 		} finally {
@@ -35,7 +35,7 @@ export class AdminListingCommentsManagerPagePresenter {
 	}
 
 	public async handleApproveComment(commentId: string, fetch?: typeof globalThis.fetch): Promise<void> {
-		const resultPm = await this.listingRepository.approveComment(commentId, fetch);
+		const resultPm = await this.extensionsHubRepository.approveComment(commentId, fetch);
 
 		if (resultPm.ok) {
 			this.patchCommentApproved(commentId);

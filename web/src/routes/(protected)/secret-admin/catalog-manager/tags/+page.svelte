@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { ListingTagViewModel } from '$lib/listings/GetListing.presenter.svelte';
-	import type { ListingTagGroupProgrammerModel } from '$lib/listings/Listing.repository.svelte';
+	import type { ListingTagViewModel } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
+	import type { ListingTagGroupProgrammerModel } from '$lib/extensions-hub/ExtensionsHub.repository.svelte';
 	import { onMount } from 'svelte';
 
 	import { adminListingTagsManagerPagePresenter } from '$lib/area-admin';

@@ -2,10 +2,10 @@ import {
 	getRootPathPublicBuildingBlocksCategoryTag
 } from '$lib/area-public/constants/getRootPathPublicBuildingBlocks';
 import { publicBuildingBlocksPagePresenter } from '$lib/area-public/index';
-import { getListingPresenter, listingRepository } from '$lib/listings/index';
+import { extensionsHubPresenter, extensionsHubRepository } from '$lib/extensions-hub/index';
 import { loadBuildingBlocksHubPage } from '$lib/area-public/server/loadBuildingBlocksHubPage.server';
-import { resolveBuildingBlocksTagPathFilter } from '$lib/listings/utils/resolveBuildingBlocksTagPathFilter';
-import { formatBuildingBlocksFilterHeroTitle } from '$lib/listings/utils/formatBuildingBlocksFilterHeroTitle';
+import { resolveBuildingBlocksTagPathFilter } from '$lib/extensions-hub/utils/resolveBuildingBlocksTagPathFilter';
+import { formatBuildingBlocksFilterHeroTitle } from '$lib/extensions-hub/utils/formatBuildingBlocksFilterHeroTitle';
 
 export const ssr = true;
 
@@ -18,11 +18,11 @@ export async function load(event) {
 			fetch: event.fetch,
 			limit: 50
 		}),
-		listingRepository.getActiveCategories(event.fetch),
-		getListingPresenter.loadAllTagsVm(event.fetch)
+		extensionsHubRepository.getActiveCategories(event.fetch),
+		extensionsHubPresenter.loadAllTagsVm(event.fetch)
 	]);
 
-	const tagFilterVm = getListingPresenter.buildExtensionsTagFilterVm({
+	const tagFilterVm = extensionsHubPresenter.buildExtensionsTagFilterVm({
 		tagsCatalog,
 		extensions: hub.extensions
 	});

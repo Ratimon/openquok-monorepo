@@ -1,8 +1,8 @@
 import { browser } from '$app/environment';
 import type { MetaTagsProps } from 'svelte-meta-tags';
 
-import type { ExtensionCardViewModel, ExtensionDetailViewModel } from '$lib/listings/index';
-import type { ListingCommentViewModel } from '$lib/listings/GetListing.presenter.svelte';
+import type { ExtensionCardViewModel, ExtensionDetailViewModel } from '$lib/extensions-hub/index';
+import type { ListingCommentViewModel } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
 
 import type { PageLoad } from './$types';
 

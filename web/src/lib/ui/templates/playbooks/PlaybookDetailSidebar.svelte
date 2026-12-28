@@ -1,12 +1,12 @@
 <script lang="ts">
-	import type { StackDetailViewModel } from '$lib/listings/GetListing.presenter.svelte';
+	import type { StackDetailViewModel } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
 
 	import { browser } from '$app/environment';
 
 	import { getRootPathPublicPlaybooksCategory } from '$lib/area-public/constants/getRootPathPublicPlaybooks';
 	import { resolvePublicPlaybookPath } from '$lib/area-public/utils/resolvePublicListingPaths';
-	import { buildPlaybookSidebarMetrics } from '$lib/listings/utils/buildCreatorListingDetailSidebarMetrics';
-	import { resolveStackListingHeaderSummary } from '$lib/listings/utils/resolveStackListingHeaderSummary';
+	import { buildPlaybookSidebarMetrics } from '$lib/extensions-hub/utils/buildCreatorExtensionsHubDetailSidebarMetrics';
+	import { resolveStackListingHeaderSummary } from '$lib/extensions-hub/utils/resolveStackCatalogListingHeaderSummary';
 	import { copyToClipboard } from '$lib/utils/clipboard';
 	import { route, url } from '$lib/utils/path';
 	import { toast } from '$lib/ui/sonner';
@@ -17,7 +17,7 @@
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import BuildingBlockBookmarkButton from '$lib/ui/components/building-blocks/BuildingBlockBookmarkButton.svelte';
 	import SubjectRating from '$lib/ui/components/community/SubjectRating.svelte';
-	import PublicCreatorListingDetailSidebarShell from '$lib/ui/templates/listings/PublicCreatorListingDetailSidebarShell.svelte';
+	import PublicCreatorListingDetailSidebarShell from '$lib/ui/templates/extensions-hub/creator-detail/PublicCreatorListingDetailSidebarShell.svelte';
 
 	type Props = {
 		playbookVm: StackDetailViewModel;

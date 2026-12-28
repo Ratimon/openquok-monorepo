@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { ListingCategoryViewModel } from '$lib/listings/GetListing.presenter.svelte';
-	import { deleteListingCategoryVerificationPresenter } from '$lib/listings';
+	import type { ListingCategoryViewModel } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
+	import { deleteListingCategoryVerificationPresenter } from '$lib/extensions-hub';
 	import { icons } from '$data/icons';
 	import ActionVerificationModal from '$lib/ui/modals/ActionVerificationModal.svelte';
 	import Button from '$lib/ui/buttons/Button.svelte';
@@ -16,7 +16,7 @@
 		Row as TableRow
 	} from '$lib/ui/table';
 	import ListingCategoryUpsertModal from '$lib/ui/components/catalog-manager/ListingCategoryUpsertModal.svelte';
-	import { createSortedCategoryChoices } from '$lib/listings/utils/listingCategories';
+	import { createSortedCategoryChoices } from '$lib/extensions-hub/utils/catalogListingCategories';
 
 	type Props = {
 		categoriesVm: ListingCategoryViewModel[];

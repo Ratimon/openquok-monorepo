@@ -1,4 +1,4 @@
-import type { StackBlueprintWorkflowStepProgrammerModel } from '$lib/listings/listing.types';
+import type { StackBlueprintWorkflowStepProgrammerModel } from '$lib/extensions-hub/extensions-hub.types';
 import { resolveCommandWorkflowTitle } from '$lib/skill-builder/constants/openquokCommandWorkflowMeta';
 
 export function resolveBlueprintWorkflowStepTitle(

@@ -1,10 +1,10 @@
 <script lang="ts">
-	import type { ListingFaqItemProgrammerModel } from '$lib/listings/listing.types';
+	import type { ListingFaqItemProgrammerModel } from '$lib/extensions-hub/extensions-hub.types';
 
 	import * as Tabs from '$lib/ui/tabs';
 
 	import BuildingBlockFaqList from '$lib/ui/templates/building-blocks/BuildingBlockFaqList.svelte';
-	import ListingRichMarkdown from '$lib/ui/templates/listings/ListingRichMarkdown.svelte';
+	import ListingRichMarkdown from '$lib/ui/templates/extensions-hub/creator-detail/ListingRichMarkdown.svelte';
 	import {
 		buildingBlockDetailTabTriggerClass,
 		buildingBlockDetailTabsListClass

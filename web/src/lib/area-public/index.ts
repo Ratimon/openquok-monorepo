@@ -35,7 +35,7 @@ import { PublicRoadmapPagePresenter } from '$lib/area-public/PublicRoadmapPage.p
 import { GenerateMediaModalPresenter } from '$lib/canvas';
 import { getPublicPricingPresenter } from '$lib/billing';
 import { generalFeedbackPresenter } from '$lib/feedbacks';
-import { getListingPresenter, listingRepository } from '$lib/listings/index';
+import { extensionsHubPresenter, extensionsHubRepository } from '$lib/extensions-hub/index';
 import { mediaRepository } from '$lib/medias';
 import {
 	launchShowcaseCommunityPresenter,
@@ -58,28 +58,28 @@ const publicAgentByPagePresenter = new PublicAgentByPagePresenter();
 const publicChannelsPagePresenter = new PublicChannelsPagePresenter();
 const publicChannelByPagePresenter = new PublicChannelByPagePresenter();
 const publicBuildingBlocksPagePresenter = new PublicBuildingBlocksPagePresenter(
-	getListingPresenter,
-	listingRepository
+	extensionsHubPresenter,
+	extensionsHubRepository
 );
 const publicBuildingBlockBySlugPagePresenter = new PublicBuildingBlockBySlugPagePresenter(
-	getListingPresenter,
-	listingRepository
+	extensionsHubPresenter,
+	extensionsHubRepository
 );
-const publicPlaybooksPagePresenter = new PublicPlaybooksPagePresenter(getListingPresenter, listingRepository);
+const publicPlaybooksPagePresenter = new PublicPlaybooksPagePresenter(extensionsHubPresenter, extensionsHubRepository);
 const publicPlaybookBySlugPagePresenter = new PublicPlaybookBySlugPagePresenter(
-	getListingPresenter,
-	listingRepository
+	extensionsHubPresenter,
+	extensionsHubRepository
 );
-const publicCreatorsPagePresenter = new PublicCreatorsPagePresenter(getListingPresenter, listingRepository);
+const publicCreatorsPagePresenter = new PublicCreatorsPagePresenter(extensionsHubPresenter, extensionsHubRepository);
 const publicCreatorByUsernamePagePresenter = new PublicCreatorByUsernamePagePresenter(
-	getListingPresenter,
-	listingRepository
+	extensionsHubPresenter,
+	extensionsHubRepository
 );
 const publicToolsPagePresenter = new PublicToolsPagePresenter();
 const publicAlternativesPagePresenter = new PublicAlternativesPagePresenter();
 const publicComparePagePresenter = new PublicComparePagePresenter();
 const publicRoadmapPagePresenter = new PublicRoadmapPagePresenter(generalFeedbackPresenter);
-const publicSkillBuilderPagePresenter = new PublicSkillBuilderPagePresenter(getListingPresenter);
+const publicSkillBuilderPagePresenter = new PublicSkillBuilderPagePresenter(extensionsHubPresenter);
 const publicPhotoEditorPagePresenter = new PublicPhotoEditorPagePresenter();
 const publicHumanizePagePresenter = new PublicHumanizePagePresenter();
 const publicPayloadWizardPagePresenter = new PublicPayloadWizardPagePresenter();

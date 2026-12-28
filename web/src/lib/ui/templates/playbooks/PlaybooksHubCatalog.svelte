@@ -6,18 +6,18 @@
 		ListingBookmarkToggleResultViewModel,
 		StackCardViewModel,
 		StacksHubFilters
-	} from '$lib/listings/index';
+	} from '$lib/extensions-hub/index';
 
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 
 	import { publicPlaybooksPagePresenter } from '$lib/area-public/index';
-	import { publicListingBookmarksPresenter, showListingBookmarkToast } from '$lib/listings';
+	import { publicExtensionsHubBookmarksPresenter, showExtensionsHubBookmarkToast } from '$lib/extensions-hub';
 	import {
 		buildHubListUrl,
 		HUB_LIST_PAGE_SIZE_OPTIONS,
 		paginateHubList
-	} from '$lib/listings/utils/hubListPagination';
+	} from '$lib/extensions-hub/utils/hubListPagination';
 	import { toast } from '$lib/ui/sonner';
 
 	import ExtensionCatalogHubListToolbar from '$lib/ui/templates/public-hub/extension-catalog/ExtensionCatalogHubListToolbar.svelte';
@@ -76,7 +76,7 @@
 			: (filtersVm.tagGroup ?? null)
 	);
 
-	const bookmarkCount = $derived(publicListingBookmarksPresenter.bookmarkCountForListingKind('stack'));
+	const bookmarkCount = $derived(publicExtensionsHubBookmarksPresenter.bookmarkCountForListingKind('stack'));
 
 	const catalogPage = $derived.by(() => {
 		if (!filtersVm.bookmarkedOnly) {
@@ -151,7 +151,7 @@
 	async function handleToggleBookmark(listingId: string, nextBookmarked: boolean) {
 		const result = await onToggleBookmark(listingId, nextBookmarked);
 		if (result.ok) {
-			showListingBookmarkToast(nextBookmarked, 'stack');
+			showExtensionsHubBookmarkToast(nextBookmarked, 'stack');
 		} else if (result.error) {
 			toast.error(result.error);
 		}

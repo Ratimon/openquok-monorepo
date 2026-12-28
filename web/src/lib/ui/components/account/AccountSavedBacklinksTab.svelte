@@ -25,7 +25,7 @@
 		buildAccountSavedBacklinksNavigationUrl,
 		parseAccountSavedBacklinksFiltersFromUrl
 	} from '$lib/area-protected/utils/buildAccountSavedHubSearch';
-	import { parseHubListPagination } from '$lib/listings/utils/hubListPagination';
+	import { parseHubListPagination } from '$lib/extensions-hub/utils/hubListPagination';
 	import { toast } from '$lib/ui/sonner';
 
 	import BuildBacklinksHubCatalog from '$lib/ui/templates/build-backlinks/BuildBacklinksHubCatalog.svelte';

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { StackDetailViewModel } from '$lib/listings/GetListing.presenter.svelte';
-	import type { CreatorListingHeroVm } from '$lib/listings/utils/buildCreatorListingHeroVm';
+	import type { StackDetailViewModel } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
+	import type { CreatorListingHeroVm } from '$lib/extensions-hub/utils/buildCreatorExtensionsHubHeroVm';
 
 	import { browser } from '$app/environment';
 
@@ -12,7 +12,7 @@
 		resolveStackListingHeaderSummary,
 		resolveStackLicense,
 		resolveStackVersion
-	} from '$lib/listings/utils/resolveStackListingHeaderSummary';
+	} from '$lib/extensions-hub/utils/resolveStackCatalogListingHeaderSummary';
 	import { toast } from '$lib/ui/sonner';
 	import { icons } from '$data/icons';
 	import { externalLinkRelForHref } from '$lib/utils/externalLinkRel';
@@ -20,12 +20,12 @@
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import BuildingBlockBookmarkButton from '$lib/ui/components/building-blocks/BuildingBlockBookmarkButton.svelte';
-	import ListingCreatorAttribution from '$lib/ui/templates/listings/ListingCreatorAttribution.svelte';
-	import PublicCreatorListingHero from '$lib/ui/templates/listings/PublicCreatorListingHero.svelte';
+	import ListingCreatorAttribution from '$lib/ui/templates/extensions-hub/creator-detail/ListingCreatorAttribution.svelte';
+	import PublicCreatorListingHero from '$lib/ui/templates/extensions-hub/creator-detail/PublicCreatorListingHero.svelte';
 	import PublicListingDetailHeroTitle from '$lib/ui/templates/titles/PublicListingDetailHeroTitle.svelte';
 	import SubjectRating from '$lib/ui/components/community/SubjectRating.svelte';
-	import ListingDetailTagBadges from '$lib/ui/components/listings/ListingDetailTagBadges.svelte';
-	import ListingDetailTypeBadges from '$lib/ui/components/listings/ListingDetailTypeBadges.svelte';
+	import ListingDetailTagBadges from '$lib/ui/components/extensions-hub/ListingDetailTagBadges.svelte';
+	import ListingDetailTypeBadges from '$lib/ui/components/extensions-hub/ListingDetailTypeBadges.svelte';
 	import Stargazers from '$lib/ui/icons/Stargazers.svelte';
 
 	type Props = {

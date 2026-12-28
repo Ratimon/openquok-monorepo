@@ -1,31 +1,31 @@
 import type {
 	ExtensionCardViewModel,
-	GetListingPresenter,
+	ExtensionsHubPresenter,
 	ListingCreatorViewModel,
 	StackCardViewModel
-} from '$lib/listings/GetListing.presenter.svelte';
-import type { ListingRepository } from '$lib/listings/Listing.repository.svelte';
+} from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
+import type { ListingRepository } from '$lib/extensions-hub/ExtensionsHub.repository.svelte';
 
 export class PublicCreatorsPagePresenter {
 	constructor(
-		private readonly getListingPresenter: GetListingPresenter,
-		private readonly listingRepository: ListingRepository
+		private readonly extensionsHubPresenter: ExtensionsHubPresenter,
+		private readonly extensionsHubRepository: ListingRepository
 	) {}
 
 	async loadCreatorsHubStateless(params: {
 		fetch?: typeof globalThis.fetch;
 	}): Promise<{ creators: ListingCreatorViewModel[] }> {
-		const creators = await this.listingRepository.getListingCreators(params.fetch);
+		const creators = await this.extensionsHubRepository.getListingCreators(params.fetch);
 		return {
-			creators: creators.map((creator) => this.getListingPresenter.toListingCreatorVm(creator))
+			creators: creators.map((creator) => this.extensionsHubPresenter.toListingCreatorVm(creator))
 		};
 	}
 }
 
 export class PublicCreatorByUsernamePagePresenter {
 	constructor(
-		private readonly getListingPresenter: GetListingPresenter,
-		private readonly listingRepository: ListingRepository
+		private readonly extensionsHubPresenter: ExtensionsHubPresenter,
+		private readonly extensionsHubRepository: ListingRepository
 	) {}
 
 	async loadCreatorByUsernameStateless(params: {
@@ -42,8 +42,8 @@ export class PublicCreatorByUsernamePagePresenter {
 		}
 
 		const [creators, listings] = await Promise.all([
-			this.listingRepository.getListingCreators(params.fetch),
-			this.listingRepository.getCreatorListings(username, params.fetch)
+			this.extensionsHubRepository.getListingCreators(params.fetch),
+			this.extensionsHubRepository.getCreatorListings(username, params.fetch)
 		]);
 
 		const creatorRow = creators.find((row) => row.username === username) ?? null;
@@ -56,14 +56,14 @@ export class PublicCreatorByUsernamePagePresenter {
 
 		for (const listing of listings) {
 			if (listing.listingKind === 'stack') {
-				playbooks.push(this.getListingPresenter.toStackCardVmStateless(listing));
+				playbooks.push(this.extensionsHubPresenter.toStackCardVmStateless(listing));
 			} else {
-				buildingBlocks.push(this.getListingPresenter.toExtensionCardVmStateless(listing));
+				buildingBlocks.push(this.extensionsHubPresenter.toExtensionCardVmStateless(listing));
 			}
 		}
 
 		return {
-			creator: this.getListingPresenter.toListingCreatorVm(creatorRow),
+			creator: this.extensionsHubPresenter.toListingCreatorVm(creatorRow),
 			buildingBlocks,
 			playbooks
 		};

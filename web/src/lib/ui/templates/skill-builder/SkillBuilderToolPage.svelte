@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ExtensionDetailViewModel } from '$lib/listings/GetListing.presenter.svelte';
+	import type { ExtensionDetailViewModel } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
 	import type {
 		SkillBuilderChannelHubLinkViewModel,
 		SkillBuilderLibraryItemViewModel,
@@ -23,7 +23,7 @@
 	import { saveSkillBuilderStackDraft, readSkillBuilderStackDraft } from '$lib/skill-builder/constants/skillBuilderDraftStorage';
 	import { buildSkillBuilderStackDraft } from '$lib/skill-builder/utils/buildSkillBuilderStackDraft';
 	import { buildCommandWorkflowStepFromLibraryItem } from '$lib/skill-builder/constants/openquokCommandWorkflowMeta';
-	import { getListingPresenter } from '$lib/listings';
+	import { extensionsHubPresenter } from '$lib/extensions-hub';
 	import { buildLibraryItems } from '$lib/skill-builder/utils/buildLibraryItems';
 	import { generateSkillMarkdown } from '$lib/skill-builder/utils/generateSkillMarkdown';
 	import {
@@ -290,7 +290,7 @@
 
 		loadingBuildingBlockSlug = slug;
 		try {
-			const buildingBlock = await getListingPresenter.loadPublishedExtensionBySlugStateless(slug);
+			const buildingBlock = await extensionsHubPresenter.loadPublishedExtensionBySlugStateless(slug);
 			if (!buildingBlock) return;
 			activeBuildingBlockSlugs = nextSlugs;
 			buildingBlockDetailsVm = [...buildingBlockDetailsVm, buildingBlock];

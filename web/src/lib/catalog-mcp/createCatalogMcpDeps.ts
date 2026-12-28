@@ -1,5 +1,5 @@
 import { getPublicPricingPresenter } from '$lib/billing';
-import { getListingPresenter } from '$lib/listings';
+import { extensionsHubPresenter } from '$lib/extensions-hub';
 import { linkDirectoryRepository } from '$lib/link-directory';
 
 import type { CatalogMcpServerDeps } from './catalogToolTypes';
@@ -7,7 +7,7 @@ import type { CatalogMcpServerDeps } from './catalogToolTypes';
 export function createServerCatalogMcpDeps(siteUrl: string): CatalogMcpServerDeps {
 	return {
 		siteUrl,
-		listings: getListingPresenter,
+		listings: extensionsHubPresenter,
 		linkDirectory: linkDirectoryRepository,
 		pricing: getPublicPricingPresenter,
 		fetch: globalThis.fetch

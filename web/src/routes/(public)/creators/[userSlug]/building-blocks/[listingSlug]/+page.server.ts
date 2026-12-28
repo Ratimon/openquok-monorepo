@@ -10,13 +10,13 @@ import {
 	getRootPathPublicCreatorBuildingBlock
 } from '$lib/area-public/constants/getRootPathPublicCreators';
 import { CONFIG_SCHEMA_COMPANY } from '$lib/config/constants/config';
-import { mergeListingSchemaIntoGraph } from '$lib/listings/index';
+import { mergeListingSchemaIntoGraph } from '$lib/extensions-hub/index';
 import {
 	formatPublicCreatorListingHeroTitle,
 	formatPublicCreatorListingMetaDescription,
 	formatPublicCreatorListingMetaTitleBase,
 	formatPublicCreatorListingSeoKeywords
-} from '$lib/listings/utils/formatPublicCreatorListingSeoCopy';
+} from '$lib/extensions-hub/utils/formatPublicCreatorExtensionsHubSeoCopy';
 import { createMetaData, type MetaDataImage } from '$lib/seo/createMetaData';
 import { buildCanonicalUrl, withCanonicalMetaTags } from '$lib/seo/buildCanonicalUrl';
 import { createJsonLdGraph } from '$lib/seo/jsonLdSchema';

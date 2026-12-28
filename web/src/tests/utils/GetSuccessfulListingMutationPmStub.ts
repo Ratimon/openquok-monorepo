@@ -1,4 +1,4 @@
-import type { ListingUpsertProgrammerModel } from '$lib/listings/Listing.repository.svelte';
+import type { ListingUpsertProgrammerModel } from '$lib/extensions-hub/ExtensionsHub.repository.svelte';
 
 export function GetSuccessfulListingMutationPmStub(): ListingUpsertProgrammerModel {
 	return { ok: true };

@@ -2,9 +2,9 @@ import {
 	getRootPathPublicBuildingBlocksCategory
 } from '$lib/area-public/constants/getRootPathPublicBuildingBlocks';
 import { publicBuildingBlocksPagePresenter } from '$lib/area-public/index';
-import { listingRepository } from '$lib/listings/index';
+import { extensionsHubRepository } from '$lib/extensions-hub/index';
 import { loadBuildingBlocksHubPage } from '$lib/area-public/server/loadBuildingBlocksHubPage.server';
-import { formatBuildingBlocksFilterHeroTitle } from '$lib/listings/utils/formatBuildingBlocksFilterHeroTitle';
+import { formatBuildingBlocksFilterHeroTitle } from '$lib/extensions-hub/utils/formatBuildingBlocksFilterHeroTitle';
 
 export const ssr = true;
 
@@ -15,7 +15,7 @@ export async function load(event) {
 			fetch: event.fetch,
 			limit: 50
 		}),
-		listingRepository.getActiveCategories(event.fetch)
+		extensionsHubRepository.getActiveCategories(event.fetch)
 	]);
 	const detail = categoryDetails.find((category) => category.slug === categorySlug);
 	const hubCategory = hub.categories.find((category) => category.slug === categorySlug);

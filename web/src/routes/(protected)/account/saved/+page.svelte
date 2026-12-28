@@ -33,7 +33,7 @@
 		resolvePublicPlaybookPath
 	} from '$lib/area-public/utils/resolvePublicListingPaths';
 	import { getRootPathPublicSkillBuilder } from '$lib/area-public/constants/getRootPathPublicTools';
-	import { deleteMyListingVerificationPresenter, showListingBookmarkToast } from '$lib/listings';
+	import { deleteMyListingVerificationPresenter, showExtensionsHubBookmarkToast } from '$lib/extensions-hub';
 	import {
 		clearSkillBuilderStackDraft,
 		saveSkillBuilderStackDraft
@@ -256,7 +256,7 @@
 			toast.error(result.error);
 			return { ok: false as const, error: result.error };
 		}
-		showListingBookmarkToast(nextBookmarked, listingKind);
+		showExtensionsHubBookmarkToast(nextBookmarked, listingKind);
 		return { ok: true as const, bookmarked: nextBookmarked };
 	}
 

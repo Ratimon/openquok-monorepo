@@ -20,7 +20,7 @@ import {
 	HUB_LIST_FETCH_LIMIT,
 	paginateHubList,
 	type HubListPagination
-} from '$lib/listings/utils/hubListPagination';
+} from '$lib/extensions-hub/utils/hubListPagination';
 
 export type ResolveBuildBacklinksHubCatalogResult = {
 	sitesVm: LinkDirectorySiteDto[];

@@ -4,14 +4,14 @@ import type {
 	ExtensionsHubStatsViewModel,
 	ExtensionsHubViewModel,
 	ExtensionsTagFilterViewModel,
-	GetListingPresenter,
+	ExtensionsHubPresenter,
 	ListingBookmarkKind,
 	ListingBookmarkToggleResultViewModel
-} from '$lib/listings/GetListing.presenter.svelte';
-import type { ExtensionsHubFilters } from '$lib/listings/listing.types';
-import type { ListingRepository } from '$lib/listings/Listing.repository.svelte';
+} from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
+import type { ExtensionsHubFilters } from '$lib/extensions-hub/extensions-hub.types';
+import type { ListingRepository } from '$lib/extensions-hub/ExtensionsHub.repository.svelte';
 
-import { buildExtensionsHubNavigationUrl, parseExtensionsHubQueryFiltersFromUrl } from '$lib/listings/utils/buildExtensionsHubNavigationUrl';
+import { buildExtensionsHubNavigationUrl, parseExtensionsHubQueryFiltersFromUrl } from '$lib/extensions-hub/utils/buildExtensionsHubNavigationUrl';
 
 export type {
 	ExtensionCardViewModel,
@@ -32,8 +32,8 @@ export class PublicBuildingBlocksPagePresenter {
 	});
 
 	constructor(
-		private readonly getListingPresenter: GetListingPresenter,
-		private readonly listingRepository: ListingRepository
+		private readonly extensionsHubPresenter: ExtensionsHubPresenter,
+		private readonly extensionsHubRepository: ListingRepository
 	) {}
 
 	parseFiltersFromUrl(searchParams: URLSearchParams): ExtensionsHubFilters {
@@ -52,7 +52,7 @@ export class PublicBuildingBlocksPagePresenter {
 		filters: ExtensionsHubFilters,
 		tagFilterVm?: ExtensionsTagFilterViewModel
 	): ExtensionCardViewModel[] {
-		return this.getListingPresenter.filterAndSortExtensions(buildingBlocks, filters, tagFilterVm);
+		return this.extensionsHubPresenter.filterAndSortExtensions(buildingBlocks, filters, tagFilterVm);
 	}
 
 	/** Stateless — safe for `+page.server.ts` (SSR). */
@@ -60,7 +60,7 @@ export class PublicBuildingBlocksPagePresenter {
 		fetch?: typeof globalThis.fetch;
 		limit?: number;
 	}): Promise<ExtensionsHubViewModel> {
-		return this.getListingPresenter.loadExtensionsHubStateless(params);
+		return this.extensionsHubPresenter.loadExtensionsHubStateless(params);
 	}
 
 	/** Stateful — assigns hub, filters, filtered list, and stats. */
@@ -71,7 +71,7 @@ export class PublicBuildingBlocksPagePresenter {
 		this.hubVm = params.hub;
 		this.filtersVm = params.filters;
 		this.filteredBuildingBlocksVm = this.applyClientFilters(params.hub.extensions, params.filters);
-		this.statsVm = this.getListingPresenter.computeHubStats(
+		this.statsVm = this.extensionsHubPresenter.computeHubStats(
 			params.hub.extensions,
 			params.hub.categories
 		);
@@ -88,7 +88,7 @@ export class PublicBuildingBlocksPagePresenter {
 	}
 
 	async loadBookmarkedIdsMap(fetch?: typeof globalThis.fetch): Promise<Record<string, boolean>> {
-		const listings = await this.listingRepository.getMyBookmarks(fetch);
+		const listings = await this.extensionsHubRepository.getMyBookmarks(fetch);
 		return Object.fromEntries(listings.map((listing) => [listing.id, true]));
 	}
 
@@ -98,8 +98,8 @@ export class PublicBuildingBlocksPagePresenter {
 		_listingKind: ListingBookmarkKind = 'extension'
 	): Promise<ListingBookmarkToggleResultViewModel> {
 		const resultPm = nextBookmarked
-			? await this.listingRepository.addBookmark(listingId)
-			: await this.listingRepository.removeBookmark(listingId);
+			? await this.extensionsHubRepository.addBookmark(listingId)
+			: await this.extensionsHubRepository.removeBookmark(listingId);
 		if (!resultPm.ok) return { ok: false, error: resultPm.error };
 		return { ok: true, bookmarked: nextBookmarked };
 	}

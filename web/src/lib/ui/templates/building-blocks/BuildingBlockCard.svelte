@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ExtensionCardViewModel } from '$lib/listings/index';
+	import type { ExtensionCardViewModel } from '$lib/extensions-hub/index';
 
 	import { icons } from '$data/icons';
 

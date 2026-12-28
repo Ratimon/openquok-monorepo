@@ -7,19 +7,19 @@
 		ExtensionsHubFilters,
 		ExtensionsTagFilterViewModel,
 		ListingBookmarkToggleResultViewModel
-	} from '$lib/listings/index';
+	} from '$lib/extensions-hub/index';
 
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 
 	import { getRootPathPublicSkillBuilder } from '$lib/area-public/constants/getRootPathPublicTools';
 	import { publicBuildingBlocksPagePresenter } from '$lib/area-public/index';
-	import { publicListingBookmarksPresenter, showListingBookmarkToast } from '$lib/listings';
+	import { publicExtensionsHubBookmarksPresenter, showExtensionsHubBookmarkToast } from '$lib/extensions-hub';
 	import {
 		buildHubListUrl,
 		HUB_LIST_PAGE_SIZE_OPTIONS,
 		paginateHubList
-	} from '$lib/listings/utils/hubListPagination';
+	} from '$lib/extensions-hub/utils/hubListPagination';
 	import {
 		SKILL_BUILDER_BUILDING_BLOCKS_QUERY_PARAM,
 		serializeExtensionSlugs
@@ -93,7 +93,7 @@
 	);
 
 	const bookmarkCount = $derived(
-		publicListingBookmarksPresenter.bookmarkCountForListingKind('extension')
+		publicExtensionsHubBookmarksPresenter.bookmarkCountForListingKind('extension')
 	);
 
 	const catalogPage = $derived.by(() => {
@@ -209,7 +209,7 @@
 	async function handleToggleBookmark(listingId: string, nextBookmarked: boolean) {
 		const result = await onToggleBookmark(listingId, nextBookmarked);
 		if (result.ok) {
-			showListingBookmarkToast(nextBookmarked, 'extension');
+			showExtensionsHubBookmarkToast(nextBookmarked, 'extension');
 		} else if (result.error) {
 			toast.error(result.error);
 		}

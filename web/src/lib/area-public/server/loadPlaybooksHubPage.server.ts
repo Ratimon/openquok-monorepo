@@ -5,9 +5,9 @@ import type { DefinedTerm } from 'schema-dts';
 import { getRootPathPublicPlaybooks } from '$lib/area-public/constants/getRootPathPublicPlaybooks';
 import { publicPlaybooksPagePresenter } from '$lib/area-public';
 import { CONFIG_SCHEMA_COMPANY } from '$lib/config/constants/config';
-import { PUBLIC_PLAYBOOKS_HUB } from '$lib/listings/constants/publicListingsHubConfig';
-import type { StacksHubFilters } from '$lib/listings/listing.types';
-import { getListingPresenter } from '$lib/listings/index';
+import { PUBLIC_PLAYBOOKS_HUB } from '$lib/extensions-hub/constants/publicExtensionsHubCopy';
+import type { StacksHubFilters } from '$lib/extensions-hub/extensions-hub.types';
+import { extensionsHubPresenter } from '$lib/extensions-hub/index';
 import {
 	buildListingsHubBreadcrumbItems,
 	deriveListingsHubBreadcrumbVariant
@@ -18,7 +18,7 @@ import {
 	createCollectionPageSchema,
 	createPlaybooksItemListSchema,
 	createTagAboutSchema
-} from '$lib/listings/utils/createPlaybooksSeoSchema';
+} from '$lib/extensions-hub/utils/createPlaybooksSeoSchema';
 import { createMetaData } from '$lib/seo/createMetaData';
 import { buildCanonicalUrl, withCanonicalMetaTags } from '$lib/seo/buildCanonicalUrl';
 import { createBreadcrumbListSchema } from '$lib/seo/buildPublicLandingBreadcrumbJsonLd';
@@ -28,7 +28,7 @@ import {
 	HUB_LIST_FETCH_LIMIT,
 	parseHubListPagination,
 	paginateHubList
-} from '$lib/listings/utils/hubListPagination';
+} from '$lib/extensions-hub/utils/hubListPagination';
 
 type PlaybooksHubLoadOverrides = {
 	fixedCategorySlug?: string;
@@ -85,8 +85,8 @@ export async function loadPlaybooksHubPage(
 		fetch,
 		limit: HUB_LIST_FETCH_LIMIT
 	});
-	const tagsCatalog = await getListingPresenter.loadAllTagsVm(fetch);
-	const tagFilterVm = getListingPresenter.buildStacksTagFilterVm({
+	const tagsCatalog = await extensionsHubPresenter.loadAllTagsVm(fetch);
+	const tagFilterVm = extensionsHubPresenter.buildStacksTagFilterVm({
 		tagsCatalog,
 		stacks: hub.stacks
 	});
@@ -95,7 +95,7 @@ export async function loadPlaybooksHubPage(
 	const { page, itemsPerPage } = parseHubListPagination(url.searchParams);
 	const paginatedPlaybooks = paginateHubList(filteredPlaybooks, page, itemsPerPage);
 
-	const statsVm = getListingPresenter.computeStacksHubStats(hub.stacks, hub.categories);
+	const statsVm = extensionsHubPresenter.computeStacksHubStats(hub.stacks, hub.categories);
 
 	const catalogHubNavCounts = await loadCatalogHubNavCountsPeerBuildingBlocks(fetch, hub.stacks.length);
 

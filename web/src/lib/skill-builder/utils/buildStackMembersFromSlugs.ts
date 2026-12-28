@@ -1,4 +1,4 @@
-import type { StackMemberFormSchemaType } from '$lib/listings/listing.types';
+import type { StackMemberFormSchemaType } from '$lib/extensions-hub/extensions-hub.types';
 
 type ExtensionCatalogEntry = {
 	id: string;

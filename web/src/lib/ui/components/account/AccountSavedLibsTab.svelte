@@ -6,9 +6,9 @@
 		ExtensionSort,
 		ExtensionTypeFilter,
 		ExtensionsTagFilterViewModel
-	} from '$lib/listings/listing.types';
-	import type { ExtensionCategoryViewModel } from '$lib/listings/GetListing.presenter.svelte';
-	import type { OwnedListingStatsProgrammerModel } from '$lib/listings/Listing.repository.svelte';
+	} from '$lib/extensions-hub/extensions-hub.types';
+	import type { ExtensionCategoryViewModel } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
+	import type { OwnedListingStatsProgrammerModel } from '$lib/extensions-hub/ExtensionsHub.repository.svelte';
 
 	import { icons } from '$data/icons';
 

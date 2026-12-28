@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ExtensionCategoryViewModel } from '$lib/listings/index';
+	import type { ExtensionCategoryViewModel } from '$lib/extensions-hub/index';
 
 	import {
 		getRootPathPublicBuildingBlocks,

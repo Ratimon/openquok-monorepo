@@ -14,7 +14,7 @@ globs:
   - web/src/lib/ui/templates/playbooks/**
   - web/src/lib/utils/externalLinkRel.ts
   - web/src/lib/utils/hostedMarketingHref.ts
-  - web/src/lib/listings/utils/listingMarkdown.ts
+  - web/src/lib/extensions-hub/utils/catalogListingMarkdown.ts
 alwaysApply: false
 ---
 

@@ -1,16 +1,16 @@
 <script lang="ts">
-	import type { StackModelBindingViewModel } from '$lib/listings/listing.types';
-	import type { LlmUseCaseSlug } from '$lib/listings/constants/llmModelCatalog';
+	import type { StackModelBindingViewModel } from '$lib/extensions-hub/extensions-hub.types';
+	import type { LlmUseCaseSlug } from '$lib/extensions-hub/constants/llmModelCatalog';
 
 	import {
 		LLM_USE_CASES,
 		type LlmProviderSlug
-	} from '$lib/listings/constants/llmModelCatalog';
+	} from '$lib/extensions-hub/constants/llmModelCatalog';
 	import {
 		getDefaultBindingForUseCase,
 		getModelsForUseCaseAndProvider,
 		getProvidersForUseCase
-	} from '$lib/listings/utils/llmModelCatalogHelpers';
+	} from '$lib/extensions-hub/utils/llmModelCatalogHelpers';
 
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { AdminListingActivityVm } from '$lib/listings/listing.types';
+	import type { AdminListingActivityVm } from '$lib/extensions-hub/extensions-hub.types';
 
 	import { onMount } from 'svelte';
 

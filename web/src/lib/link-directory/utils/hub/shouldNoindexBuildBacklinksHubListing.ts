@@ -1,5 +1,5 @@
 import { DEFAULT_BUILD_BACKLINKS_SORT } from '$lib/link-directory/constants/buildBacklinksSortOptions';
-import { parseHubListPagination } from '$lib/listings/utils/hubListPagination';
+import { parseHubListPagination } from '$lib/extensions-hub/utils/hubListPagination';
 
 const FACET_QUERY_KEYS = ['cost', 'dofollow', 'effort', 'approval', 'opportunityTypeSlugs'] as const;
 

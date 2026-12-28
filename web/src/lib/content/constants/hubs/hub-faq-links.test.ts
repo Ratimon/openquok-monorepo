@@ -27,7 +27,7 @@ import { PUBLIC_BUILD_BACKLINKS_HUB } from '$lib/content/constants/hubs/build-ba
 import {
 	PUBLIC_BUILDING_BLOCKS_HUB,
 	PUBLIC_PLAYBOOKS_HUB
-} from '$lib/listings/constants/publicListingsHubConfig';
+} from '$lib/extensions-hub/constants/publicExtensionsHubCopy';
 import {
 	assertNoNofollowOnFirstPartyFaqLinks,
 	assertSelfHostLabelsOnSocialIntegrationLinks

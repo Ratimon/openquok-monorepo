@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { CatalogListingTagDraftViewModel } from '$lib/listings/utils/catalogListingTags';
-	import type { ListingTagViewModel } from '$lib/listings/GetListing.presenter.svelte';
-	import type { ListingTagGroupProgrammerModel } from '$lib/listings/Listing.repository.svelte';
+	import type { CatalogListingTagDraftViewModel } from '$lib/extensions-hub/utils/catalogListingTags';
+	import type { ListingTagViewModel } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
+	import type { ListingTagGroupProgrammerModel } from '$lib/extensions-hub/ExtensionsHub.repository.svelte';
 
 	import { page } from '$app/state';
 

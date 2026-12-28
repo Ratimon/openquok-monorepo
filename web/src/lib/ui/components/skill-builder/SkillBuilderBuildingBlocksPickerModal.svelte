@@ -1,8 +1,8 @@
 <script lang="ts">
-	import type { ListingPublicViewModel } from '$lib/listings/GetListing.presenter.svelte';
+	import type { ListingPublicViewModel } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
 
 	import { icons } from '$data/icons';
-	import { getListingPresenter } from '$lib/listings';
+	import { extensionsHubPresenter } from '$lib/extensions-hub';
 	import { OPENQUOK_CORE_EXTENSION_SLUG } from '$lib/skill-builder/constants/defaults';
 	import { createRemotePagination } from '$lib/ui/helpers/createRemotePagination.svelte';
 
@@ -116,7 +116,7 @@
 		void (async () => {
 			try {
 				const skip = (page - 1) * perPage;
-				const result = await getListingPresenter.loadPublishedExtensionsVm({
+				const result = await extensionsHubPresenter.loadPublishedExtensionsVm({
 					limit: perPage,
 					skip,
 					searchTerm: term || null

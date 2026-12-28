@@ -3,7 +3,7 @@
 
 	import * as Tabs from '$lib/ui/tabs';
 
-	import ListingRichMarkdown from '$lib/ui/templates/listings/ListingRichMarkdown.svelte';
+	import ListingRichMarkdown from '$lib/ui/templates/extensions-hub/creator-detail/ListingRichMarkdown.svelte';
 	import {
 		buildingBlockDetailTabTriggerClass,
 		buildingBlockDetailTabsListClass

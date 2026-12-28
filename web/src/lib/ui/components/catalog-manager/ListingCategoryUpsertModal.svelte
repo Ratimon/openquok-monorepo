@@ -1,9 +1,9 @@
 <script lang="ts">
-	import type { ListingCategoryViewModel } from '$lib/listings/GetListing.presenter.svelte';
-	import { listingCategoryFormSchema } from '$lib/listings/listing.types';
-	import { upsertListingCategoryModalPresenter } from '$lib/listings';
-	import { buildListingCategoryViewModelFromUpsert } from '$lib/listings/UpsertListingCategoryModal.presenter.svelte';
-	import { createSortedCategoryChoices } from '$lib/listings/utils/listingCategories';
+	import type { ListingCategoryViewModel } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
+	import { listingCategoryFormSchema } from '$lib/extensions-hub/extensions-hub.types';
+	import { upsertExtensionsHubCategoryModalPresenter } from '$lib/extensions-hub';
+	import { buildListingCategoryViewModelFromUpsert } from '$lib/extensions-hub/UpsertExtensionsHubCategoryModal.presenter.svelte';
+	import { createSortedCategoryChoices } from '$lib/extensions-hub/utils/catalogListingCategories';
 
 	import { icons } from '$data/icons';
 	import { toast } from '$lib/ui/sonner';
@@ -77,14 +77,14 @@
 		try {
 			const parsed = result.data;
 			const upsertResult = category?.id
-				? await upsertListingCategoryModalPresenter.updateListingCategory({
+				? await upsertExtensionsHubCategoryModalPresenter.updateListingCategory({
 						id: category.id,
 						name: parsed.name,
 						description: parsed.description ?? null,
 						parent_path: parsed.parent_path ?? '/',
 						...(parsed.parent_id ? { parent_id: parsed.parent_id } : {})
 					})
-				: await upsertListingCategoryModalPresenter.createListingCategory({
+				: await upsertExtensionsHubCategoryModalPresenter.createListingCategory({
 						name: parsed.name,
 						description: parsed.description ?? null,
 						parent_path: parsed.parent_path ?? '/',

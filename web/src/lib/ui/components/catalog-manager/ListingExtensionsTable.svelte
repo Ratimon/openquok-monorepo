@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { icons } from '$data/icons';
-	import { deleteListingVerificationPresenter } from '$lib/listings';
+	import { deleteListingVerificationPresenter } from '$lib/extensions-hub';
 	import type { ActionVerificationModalPresenter } from '$lib/core/ActionVerificationModal.presenter.svelte';
 	import ActionVerificationModal from '$lib/ui/modals/ActionVerificationModal.svelte';
 	import Button from '$lib/ui/buttons/Button.svelte';

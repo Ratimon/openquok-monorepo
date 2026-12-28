@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { StackCardViewModel } from '$lib/listings/index';
+	import type { StackCardViewModel } from '$lib/extensions-hub/index';
 
 	import { getRootPathPublicPlaybooks } from '$lib/area-public/constants/getRootPathPublicPlaybooks';
 	import { resolvePublicPlaybookPath } from '$lib/area-public/utils/resolvePublicListingPaths';

@@ -1,16 +1,16 @@
-import type { GetListingPresenter } from '$lib/listings/GetListing.presenter.svelte';
-import type { ListingViewModel } from '$lib/listings/GetListing.presenter.svelte';
+import type { ExtensionsHubPresenter } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
+import type { ListingViewModel } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
 
 export class AdminListingStacksManagerPagePresenter {
 	public allListingsToManageVm: ListingViewModel[] = $state([]);
 	public loading = $state(false);
 
-	constructor(private readonly getListingPresenter: GetListingPresenter) {}
+	constructor(private readonly extensionsHubPresenter: ExtensionsHubPresenter) {}
 
 	public async loadAllListings(fetch?: typeof globalThis.fetch): Promise<ListingViewModel[]> {
 		this.loading = true;
 		try {
-			const listings = await this.getListingPresenter.loadAdminListings('stack', fetch);
+			const listings = await this.extensionsHubPresenter.loadAdminListings('stack', fetch);
 			this.allListingsToManageVm = listings;
 			return this.allListingsToManageVm;
 		} finally {

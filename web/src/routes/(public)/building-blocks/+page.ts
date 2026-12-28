@@ -7,7 +7,7 @@ import type {
 	ExtensionsHubFilters,
 	ExtensionsHubStatsViewModel,
 	ExtensionsTagFilterViewModel
-} from '$lib/listings/index';
+} from '$lib/extensions-hub/index';
 
 import type {
 	ListingsHubBreadcrumbKind,

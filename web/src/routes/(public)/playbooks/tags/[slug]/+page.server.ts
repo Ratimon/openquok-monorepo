@@ -1,8 +1,8 @@
 import { getRootPathPublicPlaybooksTags } from '$lib/area-public/constants/getRootPathPublicPlaybooks';
 import { publicPlaybooksPagePresenter } from '$lib/area-public/index';
-import { getListingPresenter } from '$lib/listings/index';
+import { extensionsHubPresenter } from '$lib/extensions-hub/index';
 import { loadPlaybooksHubPage } from '$lib/area-public/server/loadPlaybooksHubPage.server';
-import { resolvePlaybooksTagPathFilter } from '$lib/listings/utils/resolvePlaybooksTagPathFilter';
+import { resolvePlaybooksTagPathFilter } from '$lib/extensions-hub/utils/resolvePlaybooksTagPathFilter';
 
 export const ssr = true;
 
@@ -13,8 +13,8 @@ export async function load(event) {
 		fetch: event.fetch,
 		limit: 50
 	});
-	const tagsCatalog = await getListingPresenter.loadAllTagsVm(event.fetch);
-	const tagFilterVm = getListingPresenter.buildStacksTagFilterVm({
+	const tagsCatalog = await extensionsHubPresenter.loadAllTagsVm(event.fetch);
+	const tagFilterVm = extensionsHubPresenter.buildStacksTagFilterVm({
 		tagsCatalog,
 		stacks: hub.stacks
 	});

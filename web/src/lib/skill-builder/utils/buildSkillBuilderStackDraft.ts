@@ -1,4 +1,4 @@
-import type { ExtensionDetailViewModel } from '$lib/listings/GetListing.presenter.svelte';
+import type { ExtensionDetailViewModel } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
 import type { SkillBuilderStackDraft } from '$lib/skill-builder/constants/skillBuilderDraftStorage';
 import type { SkillBuilderWorkflowStepViewModel } from '$lib/skill-builder/skillBuilder.types';
 

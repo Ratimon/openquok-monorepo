@@ -1,5 +1,5 @@
 import { publicBuildingBlocksPagePresenter, publicPlaybooksPagePresenter } from '$lib/area-public';
-import { HUB_LIST_FETCH_LIMIT } from '$lib/listings/utils/hubListPagination';
+import { HUB_LIST_FETCH_LIMIT } from '$lib/extensions-hub/utils/hubListPagination';
 import type { CatalogHubNavCounts } from '$lib/ui/templates/public-hub/catalogHubNavCounts.types';
 
 export async function loadCatalogHubNavCounts(

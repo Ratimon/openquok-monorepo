@@ -1,5 +1,5 @@
 import { DEFAULT_LAUNCH_PRODUCTS_HUB_SORT } from '$lib/launch-showcase/utils/hub/parseLaunchProductsHubQueryFiltersFromUrl';
-import { parseHubListPagination } from '$lib/listings/utils/hubListPagination';
+import { parseHubListPagination } from '$lib/extensions-hub/utils/hubListPagination';
 
 /** Query-driven hub views stay `noindex`; path-only hub, category, and tag pages are indexable. */
 export function shouldNoindexLaunchProductsHubListing(url: URL): boolean {

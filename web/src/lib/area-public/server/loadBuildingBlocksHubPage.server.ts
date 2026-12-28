@@ -5,9 +5,9 @@ import type { DefinedTerm } from 'schema-dts';
 import { getRootPathPublicBuildingBlocks } from '$lib/area-public/constants/getRootPathPublicBuildingBlocks';
 import { publicBuildingBlocksPagePresenter } from '$lib/area-public';
 import { CONFIG_SCHEMA_COMPANY } from '$lib/config/constants/config';
-import { PUBLIC_BUILDING_BLOCKS_HUB } from '$lib/listings/constants/publicListingsHubConfig';
-import type { ExtensionsHubFilters } from '$lib/listings/listing.types';
-import { getListingPresenter } from '$lib/listings/index';
+import { PUBLIC_BUILDING_BLOCKS_HUB } from '$lib/extensions-hub/constants/publicExtensionsHubCopy';
+import type { ExtensionsHubFilters } from '$lib/extensions-hub/extensions-hub.types';
+import { extensionsHubPresenter } from '$lib/extensions-hub/index';
 import {
 	buildListingsHubBreadcrumbItems,
 	deriveListingsHubBreadcrumbVariant
@@ -18,7 +18,7 @@ import {
 	createCategoryAboutSchema,
 	createCollectionPageSchema,
 	createTagAboutSchema
-} from '$lib/listings/utils/createBuildingBlocksSeoSchema';
+} from '$lib/extensions-hub/utils/createBuildingBlocksSeoSchema';
 import { createMetaData } from '$lib/seo/createMetaData';
 import { buildCanonicalUrl, withCanonicalMetaTags } from '$lib/seo/buildCanonicalUrl';
 import { createBreadcrumbListSchema } from '$lib/seo/buildPublicLandingBreadcrumbJsonLd';
@@ -28,7 +28,7 @@ import {
 	HUB_LIST_FETCH_LIMIT,
 	parseHubListPagination,
 	paginateHubList
-} from '$lib/listings/utils/hubListPagination';
+} from '$lib/extensions-hub/utils/hubListPagination';
 
 type BuildingBlocksHubLoadOverrides = {
 	fixedCategorySlug?: string;
@@ -85,8 +85,8 @@ export async function loadBuildingBlocksHubPage(
 		fetch,
 		limit: HUB_LIST_FETCH_LIMIT
 	});
-	const tagsCatalog = await getListingPresenter.loadAllTagsVm(fetch);
-	const tagFilterVm = getListingPresenter.buildExtensionsTagFilterVm({
+	const tagsCatalog = await extensionsHubPresenter.loadAllTagsVm(fetch);
+	const tagFilterVm = extensionsHubPresenter.buildExtensionsTagFilterVm({
 		tagsCatalog,
 		extensions: hub.extensions
 	});
@@ -99,7 +99,7 @@ export async function loadBuildingBlocksHubPage(
 	const { page, itemsPerPage } = parseHubListPagination(url.searchParams);
 	const paginatedBuildingBlocks = paginateHubList(filteredBuildingBlocks, page, itemsPerPage);
 
-	const statsVm = getListingPresenter.computeHubStats(hub.extensions, hub.categories);
+	const statsVm = extensionsHubPresenter.computeHubStats(hub.extensions, hub.categories);
 
 	const catalogHubNavCounts = await loadCatalogHubNavCountsPeerPlaybooks(
 		fetch,

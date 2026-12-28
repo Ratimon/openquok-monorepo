@@ -1,4 +1,4 @@
-import type { ListingCommentViewModel } from '$lib/listings/GetListing.presenter.svelte';
+import type { ListingCommentViewModel } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
 
 export function GetSuccessfulListingCommentsStub(): ListingCommentViewModel[] {
 	return [

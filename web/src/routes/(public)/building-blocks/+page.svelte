@@ -4,8 +4,8 @@
 	import { browser } from '$app/environment';
 
 	import { getRootPathSignup } from '$lib/user-auth/constants/getRootpathUserAuth';
-	import { publicListingBookmarksPresenter } from '$lib/listings';
-	import { hydratePublicListingBookmarksForHub } from '$lib/listings/utils/hydratePublicListingBookmarks';
+	import { publicExtensionsHubBookmarksPresenter } from '$lib/extensions-hub';
+	import { hydratePublicListingBookmarksForHub } from '$lib/extensions-hub/utils/hydratePublicExtensionsHubBookmarks';
 	import { authenticationRepository } from '$lib/user-auth';
 	import { route } from '$lib/utils/path';
 
@@ -28,7 +28,7 @@
 	import JsonLdHead from '$lib/ui/components/seo/JsonLdHead.svelte';
 	import PublicOpportunitiesHubBreadcrumb from '$lib/ui/templates/public-hub/PublicOpportunitiesHubBreadcrumb.svelte';
 	import PublicHeroTitle from '$lib/ui/templates/titles/PublicHeroTitle.svelte';
-	import { PUBLIC_BUILDING_BLOCKS_HUB } from '$lib/listings/constants/publicListingsHubConfig';
+	import { PUBLIC_BUILDING_BLOCKS_HUB } from '$lib/extensions-hub/constants/publicExtensionsHubCopy';
 
 	type Props = { data: PageData };
 
@@ -57,7 +57,7 @@
 
 	const isLoggedIn = $derived(authenticationRepository.isAuthenticated() || data.isLoggedIn === true);
 
-	const bookmarkedIds = $derived(publicListingBookmarksPresenter.bookmarkedIdsMap());
+	const bookmarkedIds = $derived(publicExtensionsHubBookmarksPresenter.bookmarkedIdsMap());
 
 	$effect(() => {
 		if (!browser) return;
@@ -66,7 +66,7 @@
 	});
 
 	async function handleToggleBookmark(listingId: string, _nextBookmarked: boolean) {
-		return publicListingBookmarksPresenter.toggleBookmark({ listingId, listingKind: 'extension' });
+		return publicExtensionsHubBookmarksPresenter.toggleBookmark({ listingId, listingKind: 'extension' });
 	}
 </script>
 

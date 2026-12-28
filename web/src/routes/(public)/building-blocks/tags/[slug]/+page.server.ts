@@ -1,8 +1,8 @@
 import { getRootPathPublicBuildingBlocksTags } from '$lib/area-public/constants/getRootPathPublicBuildingBlocks';
 import { publicBuildingBlocksPagePresenter } from '$lib/area-public/index';
-import { getListingPresenter } from '$lib/listings/index';
+import { extensionsHubPresenter } from '$lib/extensions-hub/index';
 import { loadBuildingBlocksHubPage } from '$lib/area-public/server/loadBuildingBlocksHubPage.server';
-import { resolveBuildingBlocksTagPathFilter } from '$lib/listings/utils/resolveBuildingBlocksTagPathFilter';
+import { resolveBuildingBlocksTagPathFilter } from '$lib/extensions-hub/utils/resolveBuildingBlocksTagPathFilter';
 
 export const ssr = true;
 
@@ -13,8 +13,8 @@ export async function load(event) {
 		fetch: event.fetch,
 		limit: 50
 	});
-	const tagsCatalog = await getListingPresenter.loadAllTagsVm(event.fetch);
-	const tagFilterVm = getListingPresenter.buildExtensionsTagFilterVm({
+	const tagsCatalog = await extensionsHubPresenter.loadAllTagsVm(event.fetch);
+	const tagFilterVm = extensionsHubPresenter.buildExtensionsTagFilterVm({
 		tagsCatalog,
 		extensions: hub.extensions
 	});

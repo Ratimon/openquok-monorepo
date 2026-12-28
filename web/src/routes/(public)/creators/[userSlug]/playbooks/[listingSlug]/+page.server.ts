@@ -15,7 +15,7 @@ import {
 	formatPublicCreatorListingMetaDescription,
 	formatPublicCreatorListingMetaTitleBase,
 	formatPublicCreatorListingSeoKeywords
-} from '$lib/listings/utils/formatPublicCreatorListingSeoCopy';
+} from '$lib/extensions-hub/utils/formatPublicCreatorExtensionsHubSeoCopy';
 import { createMetaData } from '$lib/seo/createMetaData';
 import { buildCanonicalUrl, withCanonicalMetaTags } from '$lib/seo/buildCanonicalUrl';
 import { createJsonLdGraph } from '$lib/seo/jsonLdSchema';

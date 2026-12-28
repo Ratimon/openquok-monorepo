@@ -14,7 +14,7 @@
 	import {
 		buildHubListUrl,
 		HUB_LIST_PAGE_SIZE_OPTIONS
-	} from '$lib/listings/utils/hubListPagination';
+	} from '$lib/extensions-hub/utils/hubListPagination';
 
 	import BuildBacklinksHubListToolbar from '$lib/ui/templates/build-backlinks/BuildBacklinksHubListToolbar.svelte';
 	import BuildBacklinksHubSidebar from '$lib/ui/templates/build-backlinks/BuildBacklinksHubSidebar.svelte';

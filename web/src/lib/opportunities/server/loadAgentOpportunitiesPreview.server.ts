@@ -13,7 +13,7 @@ import {
 import { resolveSkillBuilderPreviewPath } from '$lib/opportunities/utils/resolveSkillBuilderPreviewPath';
 import { withOptionalCmsFallback } from '$lib/core/HttpGateway';
 import { linkDirectoryRepository } from '$lib/link-directory/index';
-import { getListingPresenter } from '$lib/listings/index';
+import { extensionsHubPresenter } from '$lib/extensions-hub/index';
 import {
 	DEFAULT_OPPORTUNITIES_PREVIEW_ITEMS_PER_BLOCK,
 	type PublicAgentOpportunitiesPreviewSection
@@ -84,12 +84,12 @@ export async function loadAgentOpportunitiesPreviewStateless(params: {
 
 	const [playbooksResult, buildingBlocksResult, backlinksResult, featuredBacklinkSite] =
 		await Promise.all([
-			getListingPresenter.loadPublishedStacksVm({
+			extensionsHubPresenter.loadPublishedStacksVm({
 				fetch: params.fetch,
 				limit,
 				tagSlugs
 			}),
-			getListingPresenter.loadPublishedExtensionsVm({
+			extensionsHubPresenter.loadPublishedExtensionsVm({
 				fetch: params.fetch,
 				limit,
 				skip: 0,

@@ -1,4 +1,4 @@
-import type { GetListingPresenter } from '$lib/listings/GetListing.presenter.svelte';
+import type { ExtensionsHubPresenter } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
 
 import {
 	buildSkillBuilderGenericHeroTitle,
@@ -16,7 +16,7 @@ import {
 } from '$lib/skill-builder/utils/parseBuilderQuery';
 
 export class PublicSkillBuilderPagePresenter {
-	constructor(private readonly getListingPresenter: GetListingPresenter) {}
+	constructor(private readonly extensionsHubPresenter: ExtensionsHubPresenter) {}
 
 	async loadSkillBuilderStateless(params: {
 		fetch?: typeof globalThis.fetch;
@@ -34,7 +34,7 @@ export class PublicSkillBuilderPagePresenter {
 		const slugSet = new Set(selectedBuildingBlockSlugs);
 
 		if (stackSlug) {
-			const stackVm = await this.getListingPresenter.loadPublishedStackBySlugVm(
+			const stackVm = await this.extensionsHubPresenter.loadPublishedStackBySlugVm(
 				stackSlug,
 				params.fetch
 			);
@@ -51,7 +51,7 @@ export class PublicSkillBuilderPagePresenter {
 		const selectedBuildingBlocks = (
 			await Promise.all(
 				resolvedSlugs.map((slug) =>
-					this.getListingPresenter.loadPublishedExtensionBySlugStateless(slug, params.fetch)
+					this.extensionsHubPresenter.loadPublishedExtensionBySlugStateless(slug, params.fetch)
 				)
 			)
 		).filter((buildingBlock): buildingBlock is NonNullable<typeof buildingBlock> => buildingBlock != null);

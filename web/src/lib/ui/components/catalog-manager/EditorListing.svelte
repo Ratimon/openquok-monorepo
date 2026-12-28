@@ -7,10 +7,10 @@
 		ListingStackFormSchemaType,
 		StackMemberFormSchemaType,
 		StackModelBindingViewModel
-	} from '$lib/listings/listing.types';
-	import type { ListingGithubImportPreviewProgrammerModel } from '$lib/listings/Listing.repository.svelte';
+	} from '$lib/extensions-hub/extensions-hub.types';
+	import type { ListingGithubImportPreviewProgrammerModel } from '$lib/extensions-hub/ExtensionsHub.repository.svelte';
 
-	import { listingExtensionFormSchema, listingStackFormSchema } from '$lib/listings/listing.types';
+	import { listingExtensionFormSchema, listingStackFormSchema } from '$lib/extensions-hub/extensions-hub.types';
 	import {
 		DEFAULT_LISTING_SCHEMA_TYPE,
 		LISTING_SCHEMA_TYPES,
@@ -18,14 +18,14 @@
 		getDefaultSchemaTypeForListingKind,
 		getSchemaTypeForExtensionCategory,
 		type ListingSchemaType
-	} from '$lib/listings/constants/listingSchemaTypes';
+	} from '$lib/extensions-hub/constants/catalogListingSchemaTypes';
 	import {
 		OPENQUOK_CORE_LISTING_SLUG,
 		OPENQUOK_CORE_MCP_LISTING_CONTENT,
 		OPENQUOK_CORE_MCP_LISTING_DESCRIPTION,
 		OPENQUOK_CORE_MCP_LISTING_TOOLS
-	} from '$lib/listings/constants/openquokCoreMcpListingCms';
-	import { collectFormErrorMessages } from '$lib/listings/utils/listingForm';
+	} from '$lib/extensions-hub/constants/openquokCoreMcpHubCms';
+	import { collectFormErrorMessages } from '$lib/extensions-hub/utils/catalogListingForm';
 	import { arraysEqual } from '$lib/ui/helpers/common';
 	import { createForm } from '@tanstack/svelte-form';
 	import { toast } from '$lib/ui/sonner';

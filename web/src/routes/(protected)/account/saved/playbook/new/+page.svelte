@@ -9,7 +9,7 @@
 		getAccountSavedHubPath,
 		userListingNewStackPagePresenter
 	} from '$lib/area-protected';
-	import { createSortedCategoryChoices } from '$lib/listings';
+	import { createSortedCategoryChoices } from '$lib/extensions-hub';
 	import {
 		clearSkillBuilderStackDraft,
 		readSkillBuilderStackDraft

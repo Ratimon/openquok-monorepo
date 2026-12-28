@@ -1,4 +1,4 @@
-import type { ExtensionTypeFilter } from '$lib/listings/listing.types';
+import type { ExtensionTypeFilter } from '$lib/extensions-hub/extensions-hub.types';
 import { mapBuildBacklinksSortToApi } from '$lib/link-directory/utils/hub/buildBuildBacklinksHubNavigationUrl';
 
 import { loadCatalogSearchIndex } from './loadCatalogSearchIndex';

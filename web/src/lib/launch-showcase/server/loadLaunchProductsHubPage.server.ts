@@ -25,7 +25,7 @@ import { createMetaData } from '$lib/seo/createMetaData';
 import { buildCanonicalUrl, withCanonicalMetaTags } from '$lib/seo/buildCanonicalUrl';
 import { createBreadcrumbListSchema } from '$lib/seo/buildPublicLandingBreadcrumbJsonLd';
 import { createJsonLdGraph, filterNonEmptyJsonLdNodes } from '$lib/seo/jsonLdSchema';
-import { parseHubListPagination } from '$lib/listings/utils/hubListPagination';
+import { parseHubListPagination } from '$lib/extensions-hub/utils/hubListPagination';
 
 type LaunchProductsHubLoadOverrides = {
 	fixedCategorySlug?: string;

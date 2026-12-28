@@ -1,8 +1,8 @@
 <script lang="ts">
-	import type { ListingTagGroupProgrammerModel } from '$lib/listings/Listing.repository.svelte';
-	import { listingTagGroupFormSchema } from '$lib/listings/listing.types';
-	import { upsertListingTagGroupModalPresenter } from '$lib/listings';
-	import { buildListingTagGroupViewModelFromUpsert } from '$lib/listings/UpsertListingTagGroupModal.presenter.svelte';
+	import type { ListingTagGroupProgrammerModel } from '$lib/extensions-hub/ExtensionsHub.repository.svelte';
+	import { listingTagGroupFormSchema } from '$lib/extensions-hub/extensions-hub.types';
+	import { upsertExtensionsHubTagGroupModalPresenter } from '$lib/extensions-hub';
+	import { buildListingTagGroupViewModelFromUpsert } from '$lib/extensions-hub/UpsertExtensionsHubTagGroupModal.presenter.svelte';
 
 	import { icons } from '$data/icons';
 	import { toast } from '$lib/ui/sonner';
@@ -49,11 +49,11 @@
 		try {
 			const parsed = result.data;
 			const upsertResult = tagGroup?.id
-				? await upsertListingTagGroupModalPresenter.updateListingTagGroup({
+				? await upsertExtensionsHubTagGroupModalPresenter.updateListingTagGroup({
 						id: tagGroup.id,
 						name: parsed.name
 					})
-				: await upsertListingTagGroupModalPresenter.createListingTagGroup({
+				: await upsertExtensionsHubTagGroupModalPresenter.createListingTagGroup({
 						name: parsed.name
 					});
 

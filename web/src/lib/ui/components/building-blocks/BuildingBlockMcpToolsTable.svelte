@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { McpToolProgrammerModel } from '$lib/listings/Listing.repository.svelte';
+	import type { McpToolProgrammerModel } from '$lib/extensions-hub/ExtensionsHub.repository.svelte';
 
 	import {
 		buildingBlockCatalogTableClass,

@@ -6,7 +6,7 @@
 	import { url, route } from '$lib/utils/path';
 
 	import * as Avatar from '$lib/ui/components/avatar';
-	import ListingHubBreadcrumb from '$lib/ui/components/listings/ListingHubBreadcrumb.svelte';
+	import ListingHubBreadcrumb from '$lib/ui/components/extensions-hub/ListingHubBreadcrumb.svelte';
 	import JsonLdHead from '$lib/ui/components/seo/JsonLdHead.svelte';
 	import SupabaseUserAvatar from '$lib/ui/supabase/SupabaseUserAvatar.svelte';
 	import Button from '$lib/ui/buttons/Button.svelte';

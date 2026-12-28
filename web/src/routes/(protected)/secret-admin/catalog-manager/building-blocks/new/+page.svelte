@@ -15,7 +15,7 @@
 
 	import { toast } from '$lib/ui/sonner';
 	import { adminListingNewExtensionPagePresenter } from '$lib/area-admin';
-	import { createSortedCategoryChoices } from '$lib/listings';
+	import { createSortedCategoryChoices } from '$lib/extensions-hub';
 	import EditorListing from '$lib/ui/components/catalog-manager/EditorListing.svelte';
 
 	const extensionsListHref = url(getRootPathSecretAdminCatalogManagerBuildingBlocks());

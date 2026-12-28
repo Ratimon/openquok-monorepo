@@ -11,7 +11,7 @@ import {
 	createLaunchProductsCategoryTermSetSchema,
 	createLaunchProductsCollectionPageSchema
 } from '$lib/launch-showcase/utils/seo/createLaunchProductsSeoSchema';
-import { HUB_LIST_FETCH_LIMIT } from '$lib/listings/utils/hubListPagination';
+import { HUB_LIST_FETCH_LIMIT } from '$lib/extensions-hub/utils/hubListPagination';
 import { createMetaData } from '$lib/seo/createMetaData';
 import { buildCanonicalUrl, withCanonicalMetaTags } from '$lib/seo/buildCanonicalUrl';
 import { createBreadcrumbListSchema } from '$lib/seo/buildPublicLandingBreadcrumbJsonLd';

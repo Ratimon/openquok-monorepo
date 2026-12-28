@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { ListingTagViewModel } from '$lib/listings/GetListing.presenter.svelte';
-	import type { ListingTagGroupProgrammerModel } from '$lib/listings/Listing.repository.svelte';
-	import { deleteListingTagVerificationPresenter } from '$lib/listings';
+	import type { ListingTagViewModel } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
+	import type { ListingTagGroupProgrammerModel } from '$lib/extensions-hub/ExtensionsHub.repository.svelte';
+	import { deleteListingTagVerificationPresenter } from '$lib/extensions-hub';
 	import { icons } from '$data/icons';
 	import ActionVerificationModal from '$lib/ui/modals/ActionVerificationModal.svelte';
 	import Button from '$lib/ui/buttons/Button.svelte';

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { GetListingPresenter } from '$lib/listings/GetListing.presenter.svelte';
+import type { ExtensionsHubPresenter } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
 import type { LinkDirectoryRepository } from '$lib/link-directory/LinkDirectory.repository';
 
 import {
@@ -12,13 +12,13 @@ import type { CatalogMcpServerDeps } from './catalogToolTypes';
 import { createServerCatalogMcpDeps } from './createCatalogMcpDeps';
 
 function mockDeps(overrides: {
-	listings?: Partial<GetListingPresenter>;
+	listings?: Partial<ExtensionsHubPresenter>;
 	linkDirectory?: Partial<LinkDirectoryRepository>;
 }): CatalogMcpServerDeps {
 	const base = createServerCatalogMcpDeps('https://www.example.test');
 	return {
 		...base,
-		listings: { ...base.listings, ...overrides.listings } as GetListingPresenter,
+		listings: { ...base.listings, ...overrides.listings } as ExtensionsHubPresenter,
 		linkDirectory: { ...base.linkDirectory, ...overrides.linkDirectory } as LinkDirectoryRepository
 	};
 }

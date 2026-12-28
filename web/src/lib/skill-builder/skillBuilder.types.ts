@@ -1,5 +1,5 @@
 import type { IconName } from '$data/icons';
-import type { ExtensionDetailViewModel } from '$lib/listings/GetListing.presenter.svelte';
+import type { ExtensionDetailViewModel } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
 
 export type SkillBuilderLibraryItemKind = 'cli' | 'mcp';
 

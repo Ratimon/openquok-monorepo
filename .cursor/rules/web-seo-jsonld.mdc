@@ -14,8 +14,8 @@ globs:
   - web/src/lib/content/utils/create*SEOSchema.ts
   - web/src/lib/blogs/utils/blogSeoSchema.ts
   - web/src/lib/posts/utils/createPostSEOSchema.ts
-  - web/src/lib/listings/utils/listingSchema.ts
-  - web/src/lib/listings/utils/create*SeoSchema.ts
+  - web/src/lib/extensions-hub/utils/catalogListingSchema.ts
+  - web/src/lib/extensions-hub/utils/create*SeoSchema.ts
   - web/src/lib/area-public/server/load*HubPage.server.ts
 alwaysApply: false
 ---
@@ -126,12 +126,12 @@ Put non-trivial logic in `$lib/<domain>/utils/`; call from `+page.server.ts` onl
 | `createBlogPostSEOSchema` | `$lib/blogs/utils/blogSeoSchema.ts` | `JsonLdGraphSchema` |
 | Blog hub builders | `$lib/blogs/utils/blogSeoSchema.ts` | `Blog`, `CollectionPage`, `ItemList`, `ProfilePage`, `BreadcrumbList` for `/blog`, `/blog/topic`, `/blog/author` |
 | `createPostSEOSchema` | `$lib/posts/utils/createPostSEOSchema.ts` | `JsonLdGraphSchema` |
-| `createListingSEOSchema` | `$lib/listings/utils/listingSchema.ts` | `JsonLdGraphSchema` |
-| `mergeListingSchemaIntoGraph` | `$lib/listings/utils/listingSchema.ts` | `Thing[]` |
-| Playbooks hub builders | `$lib/listings/utils/createPlaybooksSeoSchema.ts` | `CollectionPage`, item lists, term sets |
-| Building blocks hub builders | `$lib/listings/utils/createBuildingBlocksSeoSchema.ts` | same pattern |
+| `createListingSEOSchema` | `$lib/extensions-hub/utils/catalogListingSchema.ts` | `JsonLdGraphSchema` |
+| `mergeListingSchemaIntoGraph` | `$lib/extensions-hub/utils/catalogListingSchema.ts` | `Thing[]` |
+| Playbooks hub builders | `$lib/extensions-hub/utils/createPlaybooksSeoSchema.ts` | `CollectionPage`, item lists, term sets |
+| Building blocks hub builders | `$lib/extensions-hub/utils/createBuildingBlocksSeoSchema.ts` | same pattern |
 
-Hub loads (`loadPlaybooksHubPage.server.ts`, `loadBuildingBlocksHubPage.server.ts`) compose builders with `createJsonLdGraph` + `filterNonEmptyJsonLdNodes`. Paginate hub grids in the server load (`parseHubListPagination`, `paginateHubList` from `$lib/listings/utils/hubListPagination.ts`); pass `totalCount` and `listOffset` into item-list builders so `numberOfItems` and `ListItem.position` match the full filtered set, not only the current page slice.
+Hub loads (`loadPlaybooksHubPage.server.ts`, `loadBuildingBlocksHubPage.server.ts`) compose builders with `createJsonLdGraph` + `filterNonEmptyJsonLdNodes`. Paginate hub grids in the server load (`parseHubListPagination`, `paginateHubList` from `$lib/extensions-hub/utils/hubListPagination.ts`); pass `totalCount` and `listOffset` into item-list builders so `numberOfItems` and `ListItem.position` match the full filtered set, not only the current page slice.
 
 ## Reference graph shapes
 

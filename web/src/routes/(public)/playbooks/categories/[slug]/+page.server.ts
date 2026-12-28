@@ -1,8 +1,8 @@
 import { getRootPathPublicPlaybooksCategory } from '$lib/area-public/constants/getRootPathPublicPlaybooks';
 import { publicPlaybooksPagePresenter } from '$lib/area-public/index';
-import { listingRepository } from '$lib/listings/index';
+import { extensionsHubRepository } from '$lib/extensions-hub/index';
 import { loadPlaybooksHubPage } from '$lib/area-public/server/loadPlaybooksHubPage.server';
-import { formatPlaybooksFilterHeroTitle } from '$lib/listings/utils/formatPlaybooksFilterHeroTitle';
+import { formatPlaybooksFilterHeroTitle } from '$lib/extensions-hub/utils/formatPlaybooksFilterHeroTitle';
 
 export const ssr = true;
 
@@ -13,7 +13,7 @@ export async function load(event) {
 			fetch: event.fetch,
 			limit: 50
 		}),
-		listingRepository.getActiveCategories(event.fetch)
+		extensionsHubRepository.getActiveCategories(event.fetch)
 	]);
 	const detail = categoryDetails.find((category) => category.slug === categorySlug);
 	const hubCategory = hub.categories.find((category) => category.slug === categorySlug);

@@ -6,7 +6,7 @@
 
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
 	import BuildingBlockBookmarkButton from '$lib/ui/components/building-blocks/BuildingBlockBookmarkButton.svelte';
-	import { getListingPublishStatusBadge } from '$lib/listings/GetListing.presenter.svelte';
+	import { getListingPublishStatusBadge } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
 	import * as DropdownMenu from '$lib/ui/dropdown-menu/index.js';
 
 	type ToggleResult = { ok: true; bookmarked: boolean } | { ok: false; error: string };

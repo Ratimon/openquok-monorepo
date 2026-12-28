@@ -1,4 +1,4 @@
-import type { StacksHubViewModel } from '$lib/listings/GetListing.presenter.svelte';
+import type { StacksHubViewModel } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
 
 export function GetSuccessfulStacksHubStub(): StacksHubViewModel {
 	return {

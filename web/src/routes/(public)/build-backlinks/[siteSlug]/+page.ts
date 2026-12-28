@@ -5,7 +5,7 @@ import type {
 	ListingsHubBreadcrumbKind,
 	ListingsHubBreadcrumbVariant
 } from '$lib/content/utils/buildPublicLandingBreadcrumbItems';
-import type { ListingCommentViewModel } from '$lib/listings/GetListing.presenter.svelte';
+import type { ListingCommentViewModel } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
 import type { LinkDirectorySiteDto } from '$lib/link-directory/index';
 import type { BuildBacklinksGuideSectionVm } from '$lib/link-directory/utils/site/buildBuildBacklinksGuideSections';
 import type { BuildBacklinksSiteFaqSection } from '$lib/link-directory/utils/site/buildBuildBacklinksSiteFaqSection';

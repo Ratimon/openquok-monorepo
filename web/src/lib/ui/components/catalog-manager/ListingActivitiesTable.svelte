@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { AdminListingActivityVm } from '$lib/listings/listing.types';
+	import type { AdminListingActivityVm } from '$lib/extensions-hub/extensions-hub.types';
 	import type { BadgeVariant } from '$lib/ui/badge/Badge.svelte';
 
 	import * as Avatar from '$lib/ui/components/avatar';

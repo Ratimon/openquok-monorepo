@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { OwnedListingStatsProgrammerModel } from '$lib/listings/Listing.repository.svelte';
+	import type { OwnedListingStatsProgrammerModel } from '$lib/extensions-hub/ExtensionsHub.repository.svelte';
 
 	import AccountStatsRadialGrid, {
 		type AccountStatsRadialItem

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { AdminListingCommentVm } from '$lib/listings/listing.types';
+	import type { AdminListingCommentVm } from '$lib/extensions-hub/extensions-hub.types';
 
 	import { onMount } from 'svelte';
 	import { toast } from '$lib/ui/sonner';

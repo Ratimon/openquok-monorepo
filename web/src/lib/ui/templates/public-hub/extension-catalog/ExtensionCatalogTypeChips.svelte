@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ExtensionTypeFilter } from '$lib/listings/index';
+	import type { ExtensionTypeFilter } from '$lib/extensions-hub/index';
 
 	import { cn } from '$lib/ui/helpers/common';
 
