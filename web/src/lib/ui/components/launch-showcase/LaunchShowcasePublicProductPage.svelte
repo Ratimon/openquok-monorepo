@@ -447,12 +447,12 @@
 					bind:this={postsHeadingEl}
 					class="text-xl font-semibold text-base-content"
 				>
-					All Posts
+					All posts
 				</h2>
 				<LaunchShowcasePublicProductPostGroupsSection
 					listingSlug={productVm.slug}
 					productName={profile.name}
-					postGroups={productVm.postGroups}
+					productVm={productVm}
 					{postGroupCommunityById}
 					{showPostGroupCommunity}
 				/>

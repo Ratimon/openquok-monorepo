@@ -16,13 +16,30 @@
 		panelVm: LaunchShowcasePostGroupCommunityPanelViewModel;
 		handlers: LaunchShowcasePostGroupCommunityHandlers;
 		class?: string;
+		/** `thread` — comment stack under a post; `panel` — legacy boxed block. */
+		layout?: 'panel' | 'thread';
 	};
 
-	let { panelVm, handlers, class: className = '' }: Props = $props();
+	let { panelVm, handlers, class: className = '', layout = 'panel' }: Props = $props();
+
+	const isThread = $derived(layout === 'thread');
 </script>
 
-<div class={cn('mt-4 rounded-xl border border-base-300/70 bg-base-200/40 p-3 text-sm', className)}>
-	<p class="text-xs font-semibold uppercase tracking-wide text-base-content/55">Community notes</p>
+<div
+	class={cn(
+		isThread ? 'text-sm' : 'mt-4 rounded-xl border border-base-300/70 bg-base-200/40 p-3 text-sm',
+		className
+	)}
+>
+	<p
+		class={cn(
+			isThread
+				? 'text-xs font-medium text-base-content/55'
+				: 'text-xs font-semibold uppercase tracking-wide text-base-content/55'
+		)}
+	>
+		{isThread ? 'Comments' : 'Community notes'}
+	</p>
 
 	{#if panelVm.notesEmpty}
 		<p class="mt-2 text-xs leading-relaxed text-base-content/60">
@@ -31,7 +48,7 @@
 		</p>
 	{:else}
 		{#if panelVm.hero}
-			<div class="mt-3">
+			<div class={cn('mt-3', isThread && 'border-l-2 border-base-300/80 pl-3')}>
 				<LaunchShowcaseCommunityNoteCard
 					note={panelVm.hero}
 					spotlightKind={panelVm.heroKind === 'top' ? 'top' : 'latest'}
@@ -43,10 +60,12 @@
 			</div>
 		{/if}
 		{#if panelVm.feed.length > 0}
-			<p class="mt-4 text-xs font-semibold uppercase tracking-wide text-base-content/50">More notes</p>
-			<ul class="mt-2 flex flex-col gap-3">
+			{#if !isThread}
+				<p class="mt-4 text-xs font-semibold uppercase tracking-wide text-base-content/50">More notes</p>
+			{/if}
+			<ul class={cn('mt-2 flex flex-col gap-3', isThread && 'mt-3')}>
 				{#each panelVm.feed as note (note.id)}
-					<li>
+					<li class={cn(isThread && 'border-l-2 border-base-300/80 pl-3')}>
 						<LaunchShowcaseCommunityNoteCard
 							{note}
 							spotlightKind="default"
