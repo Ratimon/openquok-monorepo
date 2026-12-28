@@ -110,6 +110,8 @@ export class WorkspaceSettingsPresenter {
 	public joinByTokenError = $state<string | null>(null);
 
 	private userId: string | null = null;
+	/** Last authenticated user id `ensureLoadedForAuthenticatedUser` loaded workspaces for. */
+	private sessionUserId: string | null = null;
 
 	/** Coalesces overlapping `load()` calls (layout dock + account page can trigger in the same tick). */
 	private loadInflight: Promise<void> | null = null;
@@ -142,6 +144,64 @@ export class WorkspaceSettingsPresenter {
 		return this.workspaceListOutcome === 'ok' && this.workspacesVm.length === 0;
 	}
 
+	/** Clear workspace UI state on sign-out so the next login does not reuse a prior user's org. */
+	public resetWorkspaceSession(): void {
+		this.loadInflight = null;
+		this.sessionUserId = null;
+		this.userId = null;
+		this.status = WorkspaceSettingsStatus.IDLE;
+		this.workspacesVm = [];
+		this.workspaceListOutcome = 'idle';
+		this.currentWorkspaceId = null;
+		this.currentWorkspaceRole = null;
+		this.teamMembersVm = [];
+		this.sentInvitesVm = [];
+		this.pendingInvitesVm = [];
+	}
+
+	/**
+	 * Load workspaces when the shell mounts or the signed-in user changes.
+	 * Resets cached org context if a different account signed in without a full reload.
+	 */
+	public async ensureLoadedForAuthenticatedUser(
+		authUserId: string,
+		options?: { includeTeam?: boolean }
+	): Promise<void> {
+		const userChanged = this.sessionUserId !== null && this.sessionUserId !== authUserId;
+		if (userChanged) {
+			this.resetWorkspaceSession();
+		}
+		this.sessionUserId = authUserId;
+		if (this.workspaceListOutcome === 'idle' || userChanged || this.workspacesVm.length === 0) {
+			await this.load(options);
+			return;
+		}
+		await this.reconcileActiveWorkspaceFromSession();
+	}
+
+	private async reconcileActiveWorkspaceFromSession(): Promise<void> {
+		const sessionOrgId = await this.profileRepository.getActiveWorkspaceIdFromSession();
+		if (this.workspacesVm.length === 0) {
+			this.currentWorkspaceId = null;
+			this.currentWorkspaceRole = null;
+			return;
+		}
+		const currentValid =
+			this.currentWorkspaceId != null &&
+			this.workspacesVm.some((w) => w.id === this.currentWorkspaceId);
+		if (!currentValid) {
+			const preferred =
+				sessionOrgId && this.workspacesVm.some((w) => w.id === sessionOrgId) ?
+					sessionOrgId
+				:	(this.workspacesVm[0]?.id ?? null);
+			this.currentWorkspaceId = preferred;
+			if (this.currentWorkspaceId && this.currentWorkspaceId !== sessionOrgId) {
+				void this.profileRepository.changeOrganization(this.currentWorkspaceId);
+			}
+		}
+		this.updateCurrentWorkspaceRole();
+	}
+
 	public async load(options?: { includeTeam?: boolean }): Promise<void> {
 		if (this.loadInflight) return this.loadInflight;
 		const includeTeam = options?.includeTeam !== false;
@@ -151,7 +211,7 @@ export class WorkspaceSettingsPresenter {
 				// Fetch workspace list and active session org in parallel to avoid a sequential waterfall.
 				const [{ workspacesVm, userId, listOutcome }, sessionOrgId] = await Promise.all([
 					this.getWorkspacePresenter.getWorkspaceSettingsData(),
-					this.currentWorkspaceId ? Promise.resolve(null) : this.profileRepository.getActiveWorkspaceIdFromSession()
+					this.profileRepository.getActiveWorkspaceIdFromSession()
 				]);
 				this.userId = userId;
 				this.workspaceListOutcome = listOutcome;
@@ -166,15 +226,22 @@ export class WorkspaceSettingsPresenter {
 				} else {
 					this.teamMembersVm = [];
 				}
-				if (this.workspacesVm.length > 0 && !this.currentWorkspaceId) {
-					const preferred =
-						sessionOrgId && this.workspacesVm.some((w) => w.id === sessionOrgId) ?
-							sessionOrgId
-						:	(this.workspacesVm[0]?.id ?? null);
-					this.currentWorkspaceId = preferred;
-					if (this.currentWorkspaceId && this.currentWorkspaceId !== sessionOrgId) {
-						void this.profileRepository.changeOrganization(this.currentWorkspaceId);
+				if (this.workspacesVm.length > 0) {
+					const currentValid =
+						this.currentWorkspaceId != null &&
+						this.workspacesVm.some((w) => w.id === this.currentWorkspaceId);
+					if (!currentValid) {
+						const preferred =
+							sessionOrgId && this.workspacesVm.some((w) => w.id === sessionOrgId) ?
+								sessionOrgId
+							:	(this.workspacesVm[0]?.id ?? null);
+						this.currentWorkspaceId = preferred;
+						if (this.currentWorkspaceId && this.currentWorkspaceId !== sessionOrgId) {
+							void this.profileRepository.changeOrganization(this.currentWorkspaceId);
+						}
 					}
+				} else {
+					this.currentWorkspaceId = null;
 				}
 				this.updateCurrentWorkspaceRole();
 				if (includeTeam && this.currentWorkspaceId) {

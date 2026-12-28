@@ -2,4 +2,4 @@ import { createSecretAdminClientPageLoad } from '$lib/area-admin/utils/createSec
 
 export const ssr = false;
 
-export const load = createSecretAdminClientPageLoad('Secret admin: Launch showcase review');
+export const load = createSecretAdminClientPageLoad('Secret admin: Launch showcase');

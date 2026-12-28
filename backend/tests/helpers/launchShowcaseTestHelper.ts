@@ -147,6 +147,31 @@ export class LaunchShowcaseTestHelper {
         return { entryId, productProfileId, slug };
     }
 
+    async createDraftChartFixture(params: {
+        organizationId: string;
+        createdByUserId: string;
+        slug?: string;
+    }): Promise<{ entryId: string; postGroupId: string; productProfileId: string; slug: string }> {
+        const draft = await this.createDraftEntry(params);
+        const postGroupId = uuidv4();
+        const now = new Date().toISOString();
+        const { error: groupError } = await this.adminSupabase.from("launch_showcase_post_groups").insert({
+            id: postGroupId,
+            entry_id: draft.entryId,
+            on_chart: true,
+            published_at: now,
+        });
+        if (groupError) {
+            throw new Error(`createDraftChartFixture post group failed: ${groupError.message}`);
+        }
+        return {
+            entryId: draft.entryId,
+            postGroupId,
+            productProfileId: draft.productProfileId,
+            slug: draft.slug,
+        };
+    }
+
     async setEntryLaunchSku(entryId: string, launchSku: "free" | "standard" | "premium"): Promise<void> {
         const { error } = await this.adminSupabase
             .from("launch_showcase_entries")

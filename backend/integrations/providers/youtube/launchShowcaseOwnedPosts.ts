@@ -1,7 +1,7 @@
 import { google } from "googleapis";
 
 import type { ShowcaseOwnedPost } from "../../../data/types/launchShowcaseTypes";
-import { youtubeStatisticsToShowcase } from "../../../utils/launchShowcase/showcaseMetrics";
+import { youtubeStatisticsToShowcase } from "../../../utils/launchShowcase/launchShowcaseIngest";
 
 function youtubeVideoUrl(videoId: string): string {
     return `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;

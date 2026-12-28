@@ -5,6 +5,7 @@
 	import { invalidateAll } from '$app/navigation';
 	import { toast } from '$lib/ui/sonner';
 	import { signoutPresenter } from '$lib/user-auth/index';
+	import { workspaceSettingsPresenter } from '$lib/settings';
 	import { SignoutStatus } from '$lib/user-auth/Signout.presenter.svelte';
 	import { getRootPathSignin, getRootPathSignup } from '$lib/user-auth/constants/getRootpathUserAuth';
 	import { getRootPathAccount } from '$lib/area-protected/getRootPathProtectedArea';
@@ -66,6 +67,7 @@
 	}
 
 	async function onSignout() {
+		workspaceSettingsPresenter.resetWorkspaceSession();
 		try {
 			await signoutPresenter.signout();
 			const status = signoutPresenter.status;

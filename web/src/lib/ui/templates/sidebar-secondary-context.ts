@@ -12,3 +12,6 @@ export const CATALOG_MANAGER_SIDEBAR_KEY = 'sidebar-secondary:catalog-manager';
 
 /** Context key for link-directory-manager secondary sidebar. */
 export const LINK_DIRECTORY_MANAGER_SIDEBAR_KEY = 'sidebar-secondary:link-directory-manager';
+
+/** Context key for launch-showcase secondary sidebar. */
+export const LAUNCH_SHOWCASE_SIDEBAR_KEY = 'sidebar-secondary:launch-showcase';

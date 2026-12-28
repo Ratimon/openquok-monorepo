@@ -7,6 +7,8 @@ export type SubmitWizardDraftCheckpoint = {
 	step: number;
 	postUrlInput: string;
 	selectedIntegrationId: string;
+	/** Set after the listing row exists in the workspace (checkout / resume). */
+	entryId?: string;
 	listingSlug?: string;
 	launchSku?: LaunchShowcaseSku;
 	selectedProfileId?: string;
@@ -31,6 +33,7 @@ export function readSubmitWizardDraftCheckpoint(
 		if (typeof parsed.step !== 'number' || parsed.step < 1 || parsed.step > 4) return null;
 		if (typeof parsed.postUrlInput !== 'string') return null;
 		if (typeof parsed.selectedIntegrationId !== 'string') return null;
+		if (parsed.entryId != null && typeof parsed.entryId !== 'string') return null;
 		return parsed as SubmitWizardDraftCheckpoint;
 	} catch {
 		return null;

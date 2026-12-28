@@ -5,8 +5,15 @@
 
 	import { getRootPathAccount } from '$lib/area-protected';
 	import { protectedAppBillingPresenter } from '$lib/billing';
+	import { isSocialSchedulerAccessBlocked } from '$lib/billing/utils/schedulingAccess';
+	import { schedulerBillingSubscribePathSegment } from '$lib/billing/utils/subscriptionFeatureLocks';
 	import { route, url } from '$lib/utils/path';
 
+	import {
+		SCHEDULING_NOT_INCLUDED_MODAL_DESCRIPTION,
+		SCHEDULING_NOT_INCLUDED_MODAL_TITLE
+	} from '$lib/billing/constants/schedulingLockedCopy';
+	import AccountStatsLockedUpgradeModal from '$lib/ui/components/home/AccountStatsLockedUpgradeModal.svelte';
 	import PostsLimitUpgradeModal from '$lib/ui/components/posts/PostsLimitUpgradeModal.svelte';
 	import { postsLimitKey, type PostsLimitContext } from '$lib/ui/components/posts/postsLimitContext';
 
@@ -17,15 +24,22 @@
 	let { children }: Props = $props();
 
 	let postsUpgradeDialogOpen = $state(false);
+	let schedulerUpgradeDialogOpen = $state(false);
 
-	const postsUsed = $derived(protectedAppBillingPresenter.pricingVm?.currentVm?.posts?.used ?? 0);
 	const allowedPostsPerMonth = $derived(
 		protectedAppBillingPresenter.pricingVm?.currentVm?.posts?.limit ?? null
 	);
-	const postsLimit = $derived(
-		allowedPostsPerMonth != null && allowedPostsPerMonth >= 1 ? allowedPostsPerMonth : null
+	const schedulerUpgradeHref = $derived(
+		url(route(schedulerBillingSubscribePathSegment()))
 	);
 	const billingHref = $derived(url(`${route(getRootPathAccount())}/billing`));
+
+	function readIsSchedulerAccessBlocked(): boolean {
+		return isSocialSchedulerAccessBlocked({
+			subscriptionSchedulerLocked: protectedAppBillingPresenter.subscriptionSchedulerLocked,
+			allowedPostsPerMonth
+		});
+	}
 
 	function readIsPostsLimitFull(): boolean {
 		const pricingVm = protectedAppBillingPresenter.pricingVm;
@@ -35,13 +49,41 @@
 		return (posts?.used ?? 0) >= limit;
 	}
 
+	function readIsCreatePostLocked(): boolean {
+		return readIsSchedulerAccessBlocked() || readIsPostsLimitFull();
+	}
+
+	function createPostActionLabel(defaultLabel: string): string {
+		if (readIsSchedulerAccessBlocked()) return 'Upgrade to schedule';
+		if (readIsPostsLimitFull()) return 'Post limit reached';
+		return defaultLabel;
+	}
+
 	function openUpgradeDialog() {
-		postsUpgradeDialogOpen = true;
+		if (readIsSchedulerAccessBlocked()) {
+			schedulerUpgradeDialogOpen = true;
+			return;
+		}
+		if (readIsPostsLimitFull()) {
+			postsUpgradeDialogOpen = true;
+		}
 	}
 
 	function tryCreatePost(run: () => void | Promise<void>) {
+		if (readIsSchedulerAccessBlocked()) {
+			schedulerUpgradeDialogOpen = true;
+			return;
+		}
 		if (readIsPostsLimitFull()) {
-			openUpgradeDialog();
+			postsUpgradeDialogOpen = true;
+			return;
+		}
+		void run();
+	}
+
+	function tryOpenCalendar(run: () => void | Promise<void>) {
+		if (readIsSchedulerAccessBlocked()) {
+			schedulerUpgradeDialogOpen = true;
 			return;
 		}
 		void run();
@@ -66,9 +108,14 @@
 	}
 
 	setContext(postsLimitKey, {
+		isSchedulerAccessBlocked: readIsSchedulerAccessBlocked,
 		isPostsLimitFull: readIsPostsLimitFull,
+		isCreatePostLocked: readIsCreatePostLocked,
+		createPostActionLabel,
+		isCalendarLocked: readIsSchedulerAccessBlocked,
 		openUpgradeDialog,
 		tryCreatePost,
+		tryOpenCalendar,
 		adjustPostsUsedThisMonth
 	} satisfies PostsLimitContext);
 </script>
@@ -76,3 +123,10 @@
 {@render children()}
 
 <PostsLimitUpgradeModal bind:open={postsUpgradeDialogOpen} upgradeHref={billingHref} />
+
+<AccountStatsLockedUpgradeModal
+	bind:open={schedulerUpgradeDialogOpen}
+	title={SCHEDULING_NOT_INCLUDED_MODAL_TITLE}
+	description={SCHEDULING_NOT_INCLUDED_MODAL_DESCRIPTION}
+	upgradeHref={schedulerUpgradeHref}
+/>

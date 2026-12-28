@@ -176,12 +176,17 @@ export class LaunchShowcaseIntegrationHarness {
     async reviewEntry(
         platformAdminToken: string,
         entryId: string,
-        status: "approved" | "rejected"
+        status: "approved" | "rejected",
+        rejectionReason?: string
     ): Promise<supertest.Response> {
+        const body: { status: string; rejectionReason?: string } = { status };
+        if (rejectionReason !== undefined) {
+            body.rejectionReason = rejectionReason;
+        }
         return supertest(app)
             .patch(`${launchShowcaseIntegrationPaths.launchShowcase}/admin/entries/${entryId}/review`)
             .set("Authorization", `Bearer ${platformAdminToken}`)
-            .send({ status });
+            .send(body);
     }
 
     productReviewsPath(slug: string): string {

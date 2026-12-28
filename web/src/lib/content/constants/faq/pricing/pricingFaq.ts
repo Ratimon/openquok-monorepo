@@ -99,7 +99,11 @@ const LAUNCHPAD_PRICING_TAILORED_FAQ_ITEMS: readonly PublicFaqItem[] = [
 	SCHEDULING_VS_POST_LISTS_FAQ,
 	{
 		title: 'What do post lists per week mean?',
-		description: `Post lists are new entries on the Launchpad leaderboard each week on a launch listing — not social scheduler publishes. Free is 5; Standard is 10; Premium is 30 on one-time SKUs. Paid workspace subscriptions include unlimited post lists per week while the subscription is active (not during the scheduler trial).`
+		description: `Post lists are new entries on the Launchpad leaderboard on a launch listing — not social scheduler publishes. Free is 5; Standard is 10; Premium is 30 per product per rolling week on one-time SKUs. Paid workspace subscriptions include unlimited post lists while the subscription is active (not during the scheduler trial).`
+	},
+	{
+		title: 'Do launch credits reset each week?',
+		description: `<strong>No.</strong> Launch credits stay in your workspace wallet until you spend them — there is no weekly refill.<br><br><strong>Post lists per week</strong> use a separate rule: each product listing counts <em>new</em> post lists from the <strong>last 7 days</strong> (rolling, not calendar Monday). Each one drops out of the count about seven days after you add it. Over your tier cap, one credit buys one extra post list.`
 	},
 	{
 		title: 'What is the curated viral idea feature?',
@@ -107,7 +111,7 @@ const LAUNCHPAD_PRICING_TAILORED_FAQ_ITEMS: readonly PublicFaqItem[] = [
 	},
 	{
 		title: 'How do $1 and $100 credit packs work?',
-		description: `After you have at least one approved listing, <strong>launch credits</strong> are workspace wallet units shared by scheduling overflow and Launchpad listing.<br><br>Each credit is one of: an extra <strong>scheduled or queued post</strong> when you are over your workspace <strong>scheduling per month</strong> cap (one credit per billable post row), an extra <strong>post list</strong> in the current week when you are over your Free, Standard, or Premium weekly cap, or one <strong>scheduled publish onto the leaderboard</strong> when OpenQuok sends a post to a channel for an existing showcased post — <strong>one credit per channel</strong> when you are not on a paid workspace subscription (refreshing view counts on a post already listed is free).<br><br>Paid workspace subscriptions (after the scheduler trial) include <strong>unlimited post lists per week</strong> and <strong>leaderboard listing from the calendar</strong> on scheduled publishes — that does not spend credits.<br><br><strong>$1</strong> = 1 credit; <strong>$100</strong> = 200 ($0.50 each). Buy from Account → Launches.`
+		description: `After you have at least one approved listing, <strong>launch credits</strong> are workspace wallet units shared by scheduling overflow and Launchpad listing. They do not expire or reset weekly.<br><br>Each credit is one of: an extra <strong>scheduled or queued post</strong> when you are over your workspace <strong>scheduling per month</strong> cap (one credit per billable post row), an extra <strong>post list</strong> in the current week when you are over your Free, Standard, or Premium weekly cap, or one <strong>scheduled publish onto the leaderboard</strong> when OpenQuok sends a post to a channel for an existing showcased post — <strong>one credit per channel</strong> when you are not on a paid workspace subscription (refreshing view counts on a post already listed is free).<br><br>Paid workspace subscriptions (after the scheduler trial) include <strong>unlimited post lists per week</strong> and <strong>leaderboard listing from the calendar</strong> on scheduled publishes — that does not spend credits.<br><br><strong>$1</strong> = 1 credit; <strong>$100</strong> = 200 ($0.50 each). Buy from Account → Launches.`
 	},
 	{
 		title: 'How does bundled launch work on a subscription?',
@@ -127,6 +131,7 @@ const LAUNCHPAD_HUB_FAQ_TITLES: readonly string[] = [
 	'What is OpenQuok Launchpad?',
 	'How much does it cost to list on Launchpad?',
 	'What do post lists per week mean?',
+	'Do launch credits reset each week?',
 	'How does dofollow on the primary outbound link work?'
 ];
 

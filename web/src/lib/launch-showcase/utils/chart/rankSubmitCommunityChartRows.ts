@@ -47,7 +47,7 @@ function isOwnSubmitCommunityRow(
 	return row.viewerIsOwner || ownEntryIds.has(row.entryId);
 }
 
-/** Rank chart rows for the submit wizard community step (excludes own listings). */
+/** Rank chart rows for the submit wizard community step (excludes own listings from peer suggestions). */
 export function rankSubmitCommunityChartRows(
 	rows: LaunchShowcaseChartRowViewModel[],
 	ownEntryIds: ReadonlySet<string>,

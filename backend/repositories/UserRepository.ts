@@ -304,6 +304,25 @@ export class UserRepository {
         return data != null;
     }
 
+    async findEmailByPublicUserId(publicUserId: string): Promise<string | null> {
+        const { data, error } = await this.supabase
+            .from(TABLE_NAME)
+            .select("email")
+            .eq("id", publicUserId)
+            .maybeSingle();
+
+        if (error) {
+            throw new DatabaseError("Database error while loading user email", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: TABLE_NAME },
+            });
+        }
+
+        const email = (data?.email as string | undefined)?.trim();
+        return email || null;
+    }
+
     async findUsernameByPublicUserId(userId: string): Promise<string | null> {
         const { data, error } = await this.supabase
             .from(TABLE_NAME)

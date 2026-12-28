@@ -3,7 +3,7 @@ import { LaunchShowcaseEntriesService } from "./LaunchShowcaseEntriesService";
 import {
     generateLaunchShowcaseClaimRawToken,
     hashLaunchShowcaseClaimToken,
-} from "../utils/launchShowcase/launchShowcaseClaimToken";
+} from "../utils/launchShowcase/launchShowcaseAccessTokens";
 
 jest.mock("../config/GlobalConfig", () => ({
     config: {
@@ -74,7 +74,8 @@ describe("LaunchShowcaseEntriesService preview share", () => {
             {} as never,
             {} as never,
             { listNotesForPostGroups: jest.fn().mockResolvedValue(new Map()) },
-            { listPublicSummaryByIds: jest.fn().mockResolvedValue([]) }
+            { listPublicSummaryByIds: jest.fn().mockResolvedValue([]) },
+            { notifyApproved: jest.fn(), notifyRejected: jest.fn() }
         );
     });
 

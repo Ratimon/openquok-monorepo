@@ -41,7 +41,8 @@ describe("LaunchShowcaseEntriesService deleteWorkspaceEntry", () => {
             {} as never,
             {} as never,
             { listNotesForPostGroups: jest.fn() },
-            { listPublicSummaryByIds: jest.fn() }
+            { listPublicSummaryByIds: jest.fn() },
+            { notifyApproved: jest.fn(), notifyRejected: jest.fn() }
         );
     });
 

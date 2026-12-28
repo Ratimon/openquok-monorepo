@@ -23,7 +23,7 @@ const baseSettings = {
 } satisfies LaunchShowcaseWorkspaceSettingsViewModel;
 
 describe('buildLaunchWorkspaceStatsRadialItems', () => {
-	it('includes a fourth paid launches radial', () => {
+	it('includes workspace wallet radials without a single-listing leaderboard card', () => {
 		const items = buildLaunchWorkspaceStatsRadialItems(baseSettings, [
 			{
 				id: '1',
@@ -33,12 +33,18 @@ describe('buildLaunchWorkspaceStatsRadialItems', () => {
 				targetLaunchSku: 'standard',
 				productProfileId: 'p1',
 				productName: 'OpenQuok',
-				approvedAt: null
+				approvedAt: null,
+				weeklyNewListingsUsed: 0,
+				weeklyNewListingsLimit: 10
 			}
 		]);
-		expect(items).toHaveLength(4);
-		expect(items[3]?.name).toBe('Paid launches');
-		expect(items[3]?.centerLabel).toBe('1');
-		expect(items[3]?.usageLabel).toMatch(/openquok4/);
+		expect(items).toHaveLength(3);
+		expect(items.map((item) => item.name)).toEqual([
+			'Credits',
+			'Post lists this week',
+			'Paid launches'
+		]);
+		expect(items[2]?.centerLabel).toBe('1');
+		expect(items[2]?.usageLabel).toMatch(/openquok4/);
 	});
 });

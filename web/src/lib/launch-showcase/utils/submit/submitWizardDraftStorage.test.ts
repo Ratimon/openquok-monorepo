@@ -39,4 +39,19 @@ describe('submitWizardDraftStorage', () => {
 		expect(readSubmitWizardDraftCheckpoint(ORG_A)?.step).toBe(2);
 		expect(readSubmitWizardDraftCheckpoint(ORG_B)).toBeNull();
 	});
+
+	it('stores entryId after workspace draft save', () => {
+		writeSubmitWizardDraftCheckpoint({
+			organizationId: ORG_A,
+			step: 4,
+			postUrlInput: 'https://x.com/acme/status/1',
+			selectedIntegrationId: 'int-1',
+			entryId: 'entry-abc',
+			listingSlug: 'openquok4',
+			savedAt: new Date().toISOString()
+		});
+		const read = readSubmitWizardDraftCheckpoint(ORG_A);
+		expect(read?.entryId).toBe('entry-abc');
+		expect(read?.listingSlug).toBe('openquok4');
+	});
 });

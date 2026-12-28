@@ -48,10 +48,16 @@ CREATE TABLE IF NOT EXISTS public.launch_showcase_entries (
     preview_share_token_hash TEXT,
     preview_share_enabled BOOLEAN NOT NULL DEFAULT FALSE,
     preview_share_rotated_at TIMESTAMPTZ,
+    draft_lead_post_url TEXT,
+    draft_integration_id UUID REFERENCES public.integrations(id) ON DELETE SET NULL,
+    draft_updated_at TIMESTAMPTZ,
     created_by_user_id UUID REFERENCES public.users(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     CONSTRAINT uq_launch_showcase_entries_slug UNIQUE (slug),
+    CONSTRAINT launch_showcase_entries_draft_lead_post_url_len CHECK (
+        draft_lead_post_url IS NULL OR char_length(trim(draft_lead_post_url)) <= 2000
+    ),
     CONSTRAINT uq_launch_showcase_entries_product_profile UNIQUE (product_profile_id)
 );
 
@@ -61,6 +67,12 @@ COMMENT ON COLUMN public.launch_showcase_entries.launch_sku IS
     'Paid tier entitled on this listing (set by checkout, bundled grant at queue, or free). Drives limits and billing.';
 COMMENT ON COLUMN public.launch_showcase_entries.target_launch_sku IS
     'Launch plan the maker selected for this listing; may differ from launch_sku until checkout or grant applies.';
+COMMENT ON COLUMN public.launch_showcase_entries.draft_lead_post_url IS
+    'Submit wizard lead post URL persisted on workspace save (before or after ingest). Cleared when the listing is queued.';
+COMMENT ON COLUMN public.launch_showcase_entries.draft_integration_id IS
+    'Connected integration selected in the submit wizard for draft_lead_post_url. Cleared when the listing is queued.';
+COMMENT ON COLUMN public.launch_showcase_entries.draft_updated_at IS
+    'When draft_lead_post_url or draft_integration_id was last updated from the submit wizard.';
 COMMENT ON COLUMN public.launch_showcase_entries.submit_gate_waived IS
     'When true, admin waives the community-note submit gate for queue (seed listings only).';
 COMMENT ON COLUMN public.launch_showcase_entries.review_queued_at IS

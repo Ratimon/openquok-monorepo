@@ -329,9 +329,8 @@
 		</summary>
 		<div class="space-y-2 border-t border-base-300/60 px-3 pb-3 pt-2">
 			<p class="text-xs text-base-content/55">
-				Expand a directory site to see each launch opportunity. Status reflects submission and profile sync;
-				DR and DR updated come from the Build Backlinks catalog; link type uses your listing evidence when
-				complete, otherwise the catalog default.
+				Expand a site for each launch. Status follows your submit and sync; DR and link type use Build
+				Backlinks unless your listing overrides them.
 			</p>
 
 			<DirectoryChannelsGridLayout

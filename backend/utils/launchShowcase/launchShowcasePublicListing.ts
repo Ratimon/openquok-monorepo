@@ -6,10 +6,7 @@ import {
     normalizeBusinessProfilePricingPage,
 } from "openquok-common";
 import { resolveAutoLaunchProfileImageUrl } from "../images/autoLaunchProfileMediaImages";
-import {
-    pricingLabelFromProfileData,
-    tagsFromProfileData,
-} from "./launchShowcaseProductProfileTags";
+import { pricingLabelFromProfileData, tagsFromProfileData } from "./launchShowcaseCommunity";
 
 type ProfileData = Record<string, unknown>;
 
@@ -32,9 +29,7 @@ export type LaunchShowcasePublicProductPricingPageFields = {
     plans: LaunchShowcasePublicProductPricingPlanFields[];
 };
 
-function pricingTypeFromProfileData(
-    data: ProfileData
-): BusinessProfilePricingType | null {
+function pricingTypeFromProfileData(data: ProfileData): BusinessProfilePricingType | null {
     const raw = data.pricing_type;
     if (raw === "free" || raw === "freemium" || raw === "paid") return raw;
     return null;
@@ -206,4 +201,104 @@ export function buildLaunchShowcasePublicProductProfileFields(profile: {
                 : null,
         productPageFaq: productPageFaqFromProfileData(data),
     };
+}
+
+/** Public profile URL for a connected channel — links only, no API media. */
+function buildPublicIntegrationProfileUrl(
+    providerIdentifier: string,
+    profile: string | null,
+    internalId: string
+): string | null {
+    const id = providerIdentifier.trim().toLowerCase();
+    const rawProfile = (profile ?? "").trim();
+    const handle = rawProfile.replace(/^@/, "");
+    const internal = internalId.trim();
+
+    if (rawProfile && /^https?:\/\//i.test(rawProfile)) {
+        return rawProfile;
+    }
+
+    switch (id) {
+        case "x":
+        case "twitter":
+            return handle ? `https://x.com/${encodeURIComponent(handle)}` : null;
+        case "youtube":
+            if (handle) {
+                return `https://www.youtube.com/@${encodeURIComponent(handle.replace(/^@/, ""))}`;
+            }
+            return internal ? `https://www.youtube.com/channel/${encodeURIComponent(internal)}` : null;
+        case "facebook":
+            if (internal) return `https://www.facebook.com/${encodeURIComponent(internal)}`;
+            return handle ? `https://www.facebook.com/${encodeURIComponent(handle)}` : null;
+        case "instagram":
+        case "instagram-business":
+        case "instagram-standalone":
+            return handle ? `https://www.instagram.com/${encodeURIComponent(handle)}/` : null;
+        case "threads":
+            return handle ? `https://www.threads.net/@${encodeURIComponent(handle)}` : null;
+        case "tiktok":
+            return handle ? `https://www.tiktok.com/@${encodeURIComponent(handle)}` : null;
+        case "bluesky":
+            return handle.includes(".")
+                ? `https://bsky.app/profile/${encodeURIComponent(handle)}`
+                : null;
+        default:
+            return null;
+    }
+}
+
+export type LaunchShowcasePublicConnectedChannelDto = {
+    identifier: string;
+    platform: string | null;
+    label: string;
+    displayHandle: string | null;
+    profileUrl: string | null;
+};
+
+const SHOWCASE_PLATFORM_BY_PROVIDER: Record<string, string> = {
+    x: "x",
+    twitter: "x",
+    youtube: "youtube",
+    facebook: "facebook",
+    instagram: "instagram",
+    "instagram-business": "instagram",
+    "instagram-standalone": "instagram",
+    threads: "threads",
+    tiktok: "tiktok",
+};
+
+function showcasePlatformForProvider(providerIdentifier: string): string | null {
+    const id = providerIdentifier.trim().toLowerCase();
+    return SHOWCASE_PLATFORM_BY_PROVIDER[id] ?? null;
+}
+
+export function buildLaunchShowcasePublicConnectedChannels(
+    rows: Array<{
+        name: string;
+        provider_identifier: string;
+        profile: string | null;
+        internal_id: string;
+    }>
+): LaunchShowcasePublicConnectedChannelDto[] {
+    const out: LaunchShowcasePublicConnectedChannelDto[] = [];
+    for (const row of rows) {
+        const identifier = row.provider_identifier.trim().toLowerCase();
+        if (!identifier) continue;
+        const displayHandle = row.profile?.trim() || null;
+        const profileUrl = buildPublicIntegrationProfileUrl(
+            row.provider_identifier,
+            row.profile,
+            row.internal_id
+        );
+        const label = row.name?.trim() || displayHandle || identifier;
+        out.push({
+            identifier,
+            platform: showcasePlatformForProvider(identifier),
+            label,
+            displayHandle,
+            profileUrl,
+        });
+    }
+    out.sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: "base" }));
+    return out;
 }

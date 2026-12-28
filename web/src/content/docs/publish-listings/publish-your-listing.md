@@ -204,11 +204,11 @@ If you see two similar mains in the launch wizard (for example two OpenQuok prof
 | Status | What you click | What opens |
 | --- | --- | --- |
 | **Approved** | **View page** or **View public page** in the owner sidebar | The live, indexable product page on Launchpad |
-| **Draft**, **queued**, or **rejected** | **Preview your product** | The same slug with an owner preview banner (`noindex`). Only workspace members (and platform admins in review) can load it. |
+| **Draft**, **queued**, or **rejected** | **Preview product** | The same slug with an owner preview banner (`noindex`). Only workspace members (and platform admins in review) can load it. |
 | Any non-unpublished status | **Share a preview** in the listing manager **sidebar** (under the nav) | A copyable link at <code>/products/preview/…</code> you can send to collaborators without sign-in. **Open**, **New link**, and **Turn off** match the Uneed-style flow. Share previews are never on the public leaderboard and are not indexed. |
 
 <Callout type="tip" title="Preview vs live">
-<p><strong>Preview your product</strong> is for you and your team before approval. <strong>Share a preview</strong> is for external readers with an unlisted token link. After approval, use <strong>View page</strong> for the public URL people should bookmark and share.</p>
+<p><strong>Preview product</strong> is for you and your team before approval. <strong>Share a preview</strong> is for external readers with an unlisted token link. After approval, use <strong>View page</strong> for the public URL people should bookmark and share.</p>
 </Callout>
 
 ## Related

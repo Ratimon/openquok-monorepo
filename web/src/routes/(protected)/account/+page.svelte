@@ -95,7 +95,7 @@
 	import AccountGettingStartedSidebarCard from '$lib/ui/components/home/AccountGettingStartedSidebarCard.svelte';
 	import AccountHomeDashboardTabs from '$lib/ui/components/home/AccountHomeDashboardTabs.svelte';
 	import AccountHomeNotificationsFeed from '$lib/ui/components/home/AccountHomeNotificationsFeed.svelte';
-	import AccountLaunchEntitlementsSection from '$lib/ui/components/home/AccountLaunchEntitlementsSection.svelte';
+	import AccountLaunchpadTab from '$lib/ui/components/home/AccountLaunchpadTab.svelte';
 	import AccountPlanOverviewSection from '$lib/ui/components/home/AccountPlanOverviewSection.svelte';
 	import MyChannelsSection from '$lib/ui/components/channels/MyChannelsSection.svelte';
 	import MyProductsTab from '$lib/ui/components/account/MyProductsTab.svelte';
@@ -187,6 +187,7 @@
 	const workspaceId = $derived(workspaceSettingsPresenter.currentWorkspaceId);
 	const launchWorkspaceSettings = $derived(launchShowcaseOwnerPresenter.workspaceSettings);
 	const launchWorkspaceEntries = $derived(launchShowcaseOwnerPresenter.entries);
+	const launchWorkspaceEntriesLoading = $derived(launchShowcaseOwnerPresenter.loading);
 	const autoSubmitLocked = $derived(
 		isSubscriptionSchedulerLocked(protectedAppBillingPresenter.subscriptionSchedulerLocked)
 	);
@@ -592,12 +593,14 @@
 	}
 
 	function goToCalendar(groupId: string | null) {
-		if (!workspaceId) {
-			toast.error('Create or select a workspace first.');
-			return;
-		}
-		const qs = groupId ? `?groupId=${encodeURIComponent(groupId)}` : '';
-		void goto(`${accountRoot}/calendar${qs}`);
+		postsLimitCtx.tryOpenCalendar(() => {
+			if (!workspaceId) {
+				toast.error('Create or select a workspace first.');
+				return;
+			}
+			const qs = groupId ? `?groupId=${encodeURIComponent(groupId)}` : '';
+			void goto(`${accountRoot}/calendar${qs}`);
+		});
 	}
 
 	function openMoveGroupModal(integration: CreateSocialPostChannelViewModel) {
@@ -1206,31 +1209,16 @@
 	<AccountPlanOverviewSection
 		planLabel={currentPlanLabel}
 		billingHref={accountBillingHref}
-		schedulerUpgradeHref={schedulerUpgradeHref}
 		ownedWorkspaceCount={myWorkspacesOwnedCount}
 		allowedWorkspaceCount={allowedWorkspaceCountVm}
-		connectedChannelCount={connectedChannelCountVm}
-		activeChannelCount={activeChannelCountVm}
-		allowedChannelCount={allowedChannelCountVm}
 		teamMemberCount={currentWorkspaceMemberCountVm}
 		allowedTeamMemberCount={allowedMemberCountPerWorkspaceVm}
 		storageUsedBytes={storageUsedBytesVm}
 		storageTotalBytes={storageTotalBytesVm}
-		postsUsedThisMonth={postsUsedThisMonthVm}
-		allowedPostsPerMonth={allowedPostsPerMonthVm}
-	/>
-
-	<AccountLaunchEntitlementsSection
-		workspaceId={workspaceId}
-		settings={launchWorkspaceSettings}
-		entries={launchWorkspaceEntries}
-		launchesHref={accountLaunchBillingHref}
-		schedulerBillingHref={accountSchedulerBillingHref}
-		marketingOrigin={page.url.origin}
 	/>
 
 	<div
-		class="min-w-0 lg:grid lg:grid-cols-[minmax(280px,340px)_1fr] lg:items-start lg:gap-6"
+		class="min-w-0 lg:grid lg:grid-cols-[minmax(240px,300px)_1fr] lg:items-start lg:gap-6"
 	>
 		<aside class="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:self-start">
 			{#if showGettingStartedSection}
@@ -1267,6 +1255,19 @@
 				showPostsTab={showPostKanbanBoard}
 				feedUnreadCount={feedUnreadCount}
 			>
+				{#snippet launchpad()}
+					<AccountLaunchpadTab
+						workspaceId={workspaceId}
+						settings={launchWorkspaceSettings}
+						entries={launchWorkspaceEntries}
+						loading={launchWorkspaceEntriesLoading}
+						launchesHref={accountLaunchBillingHref}
+						postsUsedThisMonth={postsUsedThisMonthVm}
+						allowedPostsPerMonth={allowedPostsPerMonthVm}
+						billingHref={accountBillingHref}
+						schedulerUpgradeHref={schedulerUpgradeHref}
+					/>
+				{/snippet}
 				{#snippet products()}
 					<MyProductsTab
 						workspaceId={workspaceId}
@@ -1305,6 +1306,12 @@
 						accountSettingsWorkspaceHref={accountSettingsWorkspaceHref}
 						allowedChannelCount={allowedChannelCountVm}
 						billingHref={accountBillingHref}
+						schedulerUpgradeHref={schedulerUpgradeHref}
+						postsUsedThisMonth={postsUsedThisMonthVm}
+						allowedPostsPerMonth={allowedPostsPerMonthVm}
+						launchSettings={launchWorkspaceSettings}
+						launchEntries={launchWorkspaceEntries}
+						launchLoading={launchWorkspaceEntriesLoading}
 						{channelGroupSectionsVm}
 						channelGroups={channelGroupsVm}
 						{channelRowsUngroupedVm}
@@ -1355,6 +1362,10 @@
 							postsUsedThisMonth={postsUsedThisMonthVm}
 							allowedPostsPerMonth={allowedPostsPerMonthVm}
 							billingHref={accountBillingHref}
+							schedulerUpgradeHref={schedulerUpgradeHref}
+							launchSettings={launchWorkspaceSettings}
+							launchEntries={launchWorkspaceEntries}
+							launchLoading={launchWorkspaceEntriesLoading}
 							calendarHref={calendarPath}
 							onGroupFilterChange={(next) => postKanbanBoard.setGroupFilter(next)}
 							onSocialPlatformFilterChange={(next) => postKanbanBoard.setSocialPlatformFilter(next)}

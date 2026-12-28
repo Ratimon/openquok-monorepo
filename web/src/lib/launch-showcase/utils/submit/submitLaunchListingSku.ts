@@ -5,26 +5,6 @@ import type {
 	LaunchShowcaseWorkspaceSettingsViewModel
 } from '$lib/launch-showcase/LaunchShowcaseOwner.presenter.svelte';
 
-/** SKU sent to workspace upsert — paid tiers apply only after Stripe checkout on the entry. */
-export function launchSkuForWorkspaceUpsert(
-	desiredSku: LaunchShowcaseSku,
-	existingEntry: Pick<LaunchShowcaseWorkspaceEntryViewModel, 'launchSku'> | null | undefined
-): LaunchShowcaseSku {
-	if (desiredSku === 'standard' || desiredSku === 'premium') {
-		if (existingEntry?.launchSku === desiredSku) {
-			return desiredSku;
-		}
-		if (
-			existingEntry?.launchSku === 'standard' ||
-			existingEntry?.launchSku === 'premium'
-		) {
-			return existingEntry.launchSku;
-		}
-		return 'free';
-	}
-	return 'free';
-}
-
 export function isPaidLaunchSku(sku: LaunchShowcaseSku): sku is 'standard' | 'premium' {
 	return sku === 'standard' || sku === 'premium';
 }
@@ -45,26 +25,19 @@ export function canApplyBundledLaunchGrantForSku(
 	return settings.bundledLaunchSku === sku;
 }
 
-/** Slug + tier fields used to decide checkout vs submit CTAs on step 4. */
-export type LaunchEntryCheckoutContext = Pick<
-	LaunchShowcaseWorkspaceEntryViewModel,
-	'slug' | 'launchSku'
->;
-
 /**
- * Which workspace row (if any) should drive the checkout CTA for the slug in the wizard.
- * Ignores another profile listing when the user is editing a different slug (unsaved rename or new slug).
+ * Workspace row for the listing slug in the submit wizard (checkout CTA, tier hints).
+ * Prefers a fresh `workspaceEntries` row; ignores another profile’s listing when the slug differs.
  */
-export function workspaceEntryForLaunchCheckoutCta(params: {
+export function resolveSubmitWizardListingEntry(params: {
 	listingSlug: string;
-	lastSavedEntry: LaunchEntryCheckoutContext | null | undefined;
-	profileEntry: LaunchEntryCheckoutContext | null | undefined;
-	/** Fresh workspace list — preferred over stale `lastSavedEntry` snapshots. */
-	workspaceEntries?: readonly LaunchEntryCheckoutContext[];
-}): LaunchEntryCheckoutContext | null {
+	lastSavedEntry: LaunchShowcaseWorkspaceEntryViewModel | null | undefined;
+	profileEntry: LaunchShowcaseWorkspaceEntryViewModel | null | undefined;
+	workspaceEntries: readonly LaunchShowcaseWorkspaceEntryViewModel[];
+}): LaunchShowcaseWorkspaceEntryViewModel | null {
 	const slug = params.listingSlug.trim();
 	if (slug) {
-		const fromList = params.workspaceEntries?.find((row) => row.slug === slug);
+		const fromList = params.workspaceEntries.find((row) => row.slug === slug);
 		if (fromList) {
 			return fromList;
 		}
@@ -93,4 +66,25 @@ export function submitFlowNeedsLaunchCheckout(
 		return true;
 	}
 	return false;
+}
+
+export type SubmitLaunchUiState = 'free_submit' | 'paid_on_row' | 'bundled_grant' | 'needs_checkout';
+
+/** Single branch tree for step-4 primary button label and hints. */
+export function submitLaunchUiState(
+	desiredSku: LaunchShowcaseSku,
+	entry: Pick<LaunchShowcaseWorkspaceEntryViewModel, 'launchSku'> | null | undefined,
+	settings: LaunchShowcaseWorkspaceSettingsViewModel | null | undefined
+): SubmitLaunchUiState {
+	const entitledTier = entry?.launchSku ?? 'free';
+	if (isPaidLaunchSku(entitledTier) && entitledTier === desiredSku) {
+		return 'paid_on_row';
+	}
+	if (isPaidLaunchSku(desiredSku) && canApplyBundledLaunchGrantForSku(settings, desiredSku)) {
+		return 'bundled_grant';
+	}
+	if (submitFlowNeedsLaunchCheckout(desiredSku, entry, settings)) {
+		return 'needs_checkout';
+	}
+	return 'free_submit';
 }

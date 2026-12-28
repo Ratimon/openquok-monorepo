@@ -1705,10 +1705,16 @@ CREATE TABLE IF NOT EXISTS public.launch_showcase_entries (
     preview_share_token_hash TEXT,
     preview_share_enabled BOOLEAN NOT NULL DEFAULT FALSE,
     preview_share_rotated_at TIMESTAMPTZ,
+    draft_lead_post_url TEXT,
+    draft_integration_id UUID REFERENCES public.integrations(id) ON DELETE SET NULL,
+    draft_updated_at TIMESTAMPTZ,
     created_by_user_id UUID REFERENCES public.users(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     CONSTRAINT uq_launch_showcase_entries_slug UNIQUE (slug),
+    CONSTRAINT launch_showcase_entries_draft_lead_post_url_len CHECK (
+        draft_lead_post_url IS NULL OR char_length(trim(draft_lead_post_url)) <= 2000
+    ),
     CONSTRAINT uq_launch_showcase_entries_product_profile UNIQUE (product_profile_id)
 );
 
@@ -1718,6 +1724,12 @@ COMMENT ON COLUMN public.launch_showcase_entries.launch_sku IS
     'Paid tier entitled on this listing (set by checkout, bundled grant at queue, or free). Drives limits and billing.';
 COMMENT ON COLUMN public.launch_showcase_entries.target_launch_sku IS
     'Launch plan the maker selected for this listing; may differ from launch_sku until checkout or grant applies.';
+COMMENT ON COLUMN public.launch_showcase_entries.draft_lead_post_url IS
+    'Submit wizard lead post URL persisted on workspace save (before or after ingest). Cleared when the listing is queued.';
+COMMENT ON COLUMN public.launch_showcase_entries.draft_integration_id IS
+    'Connected integration selected in the submit wizard for draft_lead_post_url. Cleared when the listing is queued.';
+COMMENT ON COLUMN public.launch_showcase_entries.draft_updated_at IS
+    'When draft_lead_post_url or draft_integration_id was last updated from the submit wizard.';
 COMMENT ON COLUMN public.launch_showcase_entries.submit_gate_waived IS
     'When true, admin waives the community-note submit gate for queue (seed listings only).';
 COMMENT ON COLUMN public.launch_showcase_entries.review_queued_at IS
@@ -2010,6 +2022,40 @@ CREATE TABLE IF NOT EXISTS public.launch_showcase_product_update_comment_likes (
 
 COMMENT ON TABLE public.launch_showcase_product_update_comment_likes IS
     'One like per signed-in user per comment on a product update.';
+
+-- ---------------------------
+-- END OF FILE
+-- ---------------------------
+
+
+-- Module: launch-showcase, File: 104_20261227_tables.sql
+-- ---------------------------
+-- MODULE NAME: Launch Showcase
+-- MODULE DATE: 20261227
+-- MODULE SCOPE: Tables
+-- ---------------------------
+
+BEGIN;
+
+ALTER TABLE public.launch_showcase_entries
+    ADD COLUMN IF NOT EXISTS last_rejection_reason TEXT,
+    ADD COLUMN IF NOT EXISTS last_rejected_at TIMESTAMPTZ,
+    ADD COLUMN IF NOT EXISTS last_rejected_by_user_id UUID REFERENCES public.users(id) ON DELETE SET NULL;
+
+ALTER TABLE public.launch_showcase_entries
+    DROP CONSTRAINT IF EXISTS launch_showcase_entries_last_rejection_reason_len;
+
+ALTER TABLE public.launch_showcase_entries
+    ADD CONSTRAINT launch_showcase_entries_last_rejection_reason_len CHECK (
+        last_rejection_reason IS NULL OR char_length(trim(last_rejection_reason)) <= 2000
+    );
+
+COMMENT ON COLUMN public.launch_showcase_entries.last_rejection_reason IS
+    'Latest secret-admin rejection message for the submitter; cleared on approve.';
+COMMENT ON COLUMN public.launch_showcase_entries.last_rejected_at IS
+    'When the listing was last rejected; cleared on approve.';
+COMMENT ON COLUMN public.launch_showcase_entries.last_rejected_by_user_id IS
+    'Secret-admin user who last rejected; cleared on approve.';
 
 -- ---------------------------
 -- END OF FILE

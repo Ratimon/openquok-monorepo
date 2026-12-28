@@ -1,4 +1,4 @@
-import { buildLaunchShowcasePublicConnectedChannels } from "./buildLaunchShowcasePublicConnectedChannels";
+import { buildLaunchShowcasePublicConnectedChannels } from "./launchShowcasePublicListing";
 
 describe("buildLaunchShowcasePublicConnectedChannels", () => {
     it("maps showcase providers to platform and public profile URLs", () => {

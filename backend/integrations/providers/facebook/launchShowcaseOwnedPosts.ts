@@ -2,7 +2,7 @@ import dayjs from "dayjs";
 
 import type { LaunchShowcaseMediaKind, ShowcaseOwnedPost } from "../../../data/types/launchShowcaseTypes";
 import { throwIfMetaGraphInvalidAccessToken } from "../../../errors/metaGraphTokenError";
-import { facebookEngagementToShowcase } from "../../../utils/launchShowcase/showcaseMetrics";
+import { facebookEngagementToShowcase } from "../../../utils/launchShowcase/launchShowcaseIngest";
 import { metaFacebookGraphRoot } from "../meta/metaGraphApi";
 import { FACEBOOK_INSIGHTS_GRAPH, mapFacebookPostInsightsResponse } from "./facebookInsightsAnalytics";
 

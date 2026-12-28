@@ -12,6 +12,7 @@ import { config } from "../config/GlobalConfig";
 import {
     configuredLaunchShowcaseStripePriceId,
     configuredStripePriceId,
+    launchSkuForLaunchShowcaseProduct,
     type LaunchShowcaseStripePriceIdMap,
     type LaunchShowcaseStripeProduct,
     type StripePriceIdMap,
@@ -1469,6 +1470,8 @@ export class StripeService {
         const entryId = params.body.entryId?.trim();
         const billingTab =
             product === "credit_1" || product === "credit_200" ? "credits" : "launch";
+        const listingLaunchCheckout =
+            launchSkuForLaunchShowcaseProduct(product) != null && Boolean(entryId);
         const metadata: Stripe.Metadata = {
             service: STRIPE_SERVICE_METADATA,
             uniqueId,
@@ -1486,11 +1489,11 @@ export class StripeService {
                 line_items: [{ price: priceId, quantity: 1 }],
                 allow_promotion_codes: true,
                 adaptive_pricing: { enabled: true },
-                success_url: `${frontend}/account/billing?tab=${billingTab}&checkout=${uniqueId}${
-                    entryId ? `&entryId=${encodeURIComponent(entryId)}` : ""
-                }`,
-                cancel_url: entryId
-                    ? `${frontend}/account/billing?tab=${billingTab}&entryId=${encodeURIComponent(entryId)}`
+                success_url: listingLaunchCheckout
+                    ? `${frontend}/account/products?checkout=${uniqueId}&entryId=${encodeURIComponent(entryId!)}`
+                    : `${frontend}/account/billing?tab=${billingTab}&checkout=${uniqueId}`,
+                cancel_url: listingLaunchCheckout
+                    ? `${frontend}/account/products?entryId=${encodeURIComponent(entryId!)}`
                     : `${frontend}/account/billing?tab=${billingTab}`,
                 metadata,
             });

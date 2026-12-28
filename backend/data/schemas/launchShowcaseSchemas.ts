@@ -145,7 +145,6 @@ export const launchShowcaseImportPostBodySchema = z.object({
 export const launchShowcaseAdminReviewBodySchema = z.object({
     status: z.enum(["approved", "rejected"]),
     rejectionReason: z.string().trim().max(2000).optional(),
-    submitGateWaived: z.boolean().optional(),
 });
 
 export const launchShowcasePostGroupIdParamSchema = z.object({

@@ -13,17 +13,15 @@ import {
     type LaunchShowcaseStripeProduct,
 } from "../config/stripePriceConfig";
 import { AppError } from "../errors/AppError";
-import { rollingWeekStartIso, weeklyNewPostGroupLimitForSku } from "../utils/launchShowcase/launchShowcaseSlots";
+import {
+    FREE_LAUNCH_SLOT_STATUS_SET,
+    rollingWeekStartIso,
+    weeklyNewPostGroupLimitForSku,
+} from "../utils/launchShowcase/launchShowcaseLimits";
 import { logger } from "../utils/Logger";
 
 const STANDARD_BUNDLED_TIERS = new Set<PaidSubscriptionTier>(["SOLO", "TEAM"]);
 const PREMIUM_BUNDLED_TIERS = new Set<PaidSubscriptionTier>(["ULTIMATE", "MAX"]);
-
-const FREE_LAUNCH_SLOT_STATUSES = new Set<LaunchShowcaseEntryRow["status"]>([
-    "queued",
-    "approved",
-    "unpublished",
-]);
 
 export const LAUNCH_CHECKOUT_REQUIRED_ERROR_CODE = "LAUNCH_CHECKOUT_REQUIRED";
 export const LAUNCH_BLOCKED_DURING_TRIAL_ERROR_CODE = "LAUNCH_BLOCKED_DURING_TRIAL";
@@ -72,6 +70,10 @@ export class LaunchShowcaseBillingService {
         await this.assertLaunchBenefitsAllowedForOrganization(organizationId);
     }
 
+    /**
+     * Wallet + bundled subscription grant on `launch_showcase_organization_entitlements` only.
+     * Free launch availability is derived from showcase entries (`findFreeLaunchConsumingEntry`), not this row.
+     */
     async getEntitlements(organizationId: string): Promise<LaunchShowcaseEntitlementsDto> {
         const row = await this.launchShowcaseRepository.ensureOrganizationEntitlements(organizationId);
         return {
@@ -86,13 +88,8 @@ export class LaunchShowcaseBillingService {
      * Entitled `launch_sku` for workspace upsert: only Stripe checkout, queue grant, or an
      * existing paid row may set Standard/Premium. Maker selection lives in `target_launch_sku`.
      */
-    resolveLaunchSkuForWorkspaceUpsert(params: {
-        /** Persisted on `target_launch_sku`; does not change entitled tier here. */
-        requestedSku: LaunchShowcaseSku;
-        existingLaunchSku?: LaunchShowcaseSku | null;
-    }): LaunchShowcaseSku {
-        void params.requestedSku;
-        const existing = params.existingLaunchSku ?? null;
+    entitledLaunchSkuForWorkspaceUpsert(existingLaunchSku?: LaunchShowcaseSku | null): LaunchShowcaseSku {
+        const existing = existingLaunchSku ?? null;
         if (existing === "standard" || existing === "premium") {
             return existing;
         }
@@ -112,7 +109,7 @@ export class LaunchShowcaseBillingService {
             entry &&
             entry.organization_id === params.organizationId &&
             entry.launch_sku === "free" &&
-            FREE_LAUNCH_SLOT_STATUSES.has(entry.status)
+            FREE_LAUNCH_SLOT_STATUS_SET.has(entry.status)
         ) {
             return;
         }

@@ -25,6 +25,11 @@ export type LaunchShowcaseEntryStatus = 'draft' | 'queued' | 'approved' | 'rejec
 
 export type LaunchShowcaseSku = 'free' | 'standard' | 'premium';
 
+export type LaunchShowcaseAdminSubmissionKind =
+	| 'first_listing'
+	| 'additional_listing'
+	| 'resubmit_after_reject';
+
 export type LaunchProductsHubSort = 'newest' | 'name';
 
 export type LaunchProductsHubFilters = {
@@ -85,6 +90,17 @@ export const launchShowcaseAdminCreateClaimFormSchema = z.object({
 export type LaunchShowcaseAdminCreateClaimFormValues = z.infer<
 	typeof launchShowcaseAdminCreateClaimFormSchema
 >;
+
+/** Secret-admin reject modal — must match backend min length (10). */
+export const launchShowcaseAdminRejectFormSchema = z.object({
+	rejectionReason: z
+		.string()
+		.trim()
+		.min(10, 'Rejection reason must be at least 10 characters.')
+		.max(2000, 'Rejection reason must be at most 2000 characters.')
+});
+
+export type LaunchShowcaseAdminRejectFormValues = z.infer<typeof launchShowcaseAdminRejectFormSchema>;
 
 export type {
 	LaunchShowcaseProductReviewAuthorViewModel,

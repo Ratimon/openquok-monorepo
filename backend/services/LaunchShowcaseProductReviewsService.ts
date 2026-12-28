@@ -8,7 +8,7 @@ import { AppError } from "../errors/AppError";
 import {
     LAUNCH_SHOWCASE_PRODUCT_REVIEW_MIN_RATINGS_FOR_AVERAGE,
     LAUNCH_SHOWCASE_PRODUCT_REVIEW_REPORT_AUTO_HIDE_THRESHOLD,
-} from "../utils/launchShowcase/launchShowcaseProductReviewConstants";
+} from "../utils/launchShowcase/launchShowcaseCommunity";
 
 export type LaunchShowcaseProductReviewAuthorDto = {
     userId: string;

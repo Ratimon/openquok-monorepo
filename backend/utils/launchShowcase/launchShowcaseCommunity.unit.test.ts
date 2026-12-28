@@ -2,7 +2,7 @@ import {
     pricingLabelFromProfileData,
     slugifyLaunchProductTag,
     tagsFromProfileData,
-} from "./launchShowcaseProductProfileTags";
+} from "./launchShowcaseCommunity";
 
 describe("slugifyLaunchProductTag", () => {
     it("slugifies labels like the web helper and Postgres launch_showcase_slugify_tag", () => {

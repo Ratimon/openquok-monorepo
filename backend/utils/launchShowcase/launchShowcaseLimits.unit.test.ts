@@ -3,9 +3,9 @@ import {
     PREMIUM_WEEKLY_NEW_POST_GROUP_LIMIT,
     STANDARD_WEEKLY_NEW_POST_GROUP_LIMIT,
     weeklyNewPostGroupLimitForSku,
-} from "./launchShowcaseSlots";
+} from "./launchShowcaseLimits";
 
-describe("launchShowcaseSlots", () => {
+describe("launchShowcaseLimits", () => {
     it("weekly cap per one-time launch SKU", () => {
         expect(weeklyNewPostGroupLimitForSku("free")).toBe(FREE_WEEKLY_NEW_POST_GROUP_LIMIT);
         expect(weeklyNewPostGroupLimitForSku("standard")).toBe(STANDARD_WEEKLY_NEW_POST_GROUP_LIMIT);

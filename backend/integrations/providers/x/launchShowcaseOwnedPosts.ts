@@ -1,7 +1,7 @@
 import type { TwitterApi } from "twitter-api-v2";
 
 import type { LaunchShowcaseMediaKind, ShowcaseOwnedPost } from "../../../data/types/launchShowcaseTypes";
-import { xPublicMetricsToShowcase } from "../../../utils/launchShowcase/showcaseMetrics";
+import { xPublicMetricsToShowcase } from "../../../utils/launchShowcase/launchShowcaseIngest";
 import { createXUserClient, xReleaseUrl } from "./xCommon";
 import { withXErrorMapping } from "./xErrors";
 

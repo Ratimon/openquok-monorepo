@@ -124,6 +124,7 @@ describeIfSupabase("Launch showcase submit gate (integration)", () => {
         ratingSatisfied: boolean;
         waived: boolean;
         noteRequiredAfter: string | null;
+        gateCreditedForResubmit: boolean;
     }> {
         const query: { organizationId: string; entryId?: string } = { organizationId };
         if (entryId) query.entryId = entryId;
@@ -193,6 +194,25 @@ describeIfSupabase("Launch showcase submit gate (integration)", () => {
             .query({ organizationId })
             .set("Authorization", `Bearer ${accessToken}`)
             .send({});
+    }
+
+    async function platformAdminToken(): Promise<string> {
+        const adminUser = await signupVerifyAndSignIn();
+        const { error } = await adminSupabase
+            .from("users")
+            .update({ is_super_admin: true })
+            .eq("id", adminUser.userId);
+        expect(error).toBeNull();
+        return adminUser.accessToken;
+    }
+
+    async function rejectQueuedEntry(adminToken: string, entryId: string): Promise<void> {
+        const res = await supertest(app)
+            .patch(`${launchShowcasePath}/admin/entries/${entryId}/review`)
+            .set("Authorization", `Bearer ${adminToken}`)
+            .send({ status: "rejected" });
+        expect(res.status).toBe(200);
+        expect(res.body.success).toBe(true);
     }
 
     it("returns canQueue false when the submitter has no qualifying outside-org note", async () => {
@@ -287,7 +307,7 @@ describeIfSupabase("Launch showcase submit gate (integration)", () => {
         expect(gate.canQueue).toBe(true);
     });
 
-    it("ignores notes on the submitter own approved listing", async () => {
+    it("ignores notes on the submitter own approved listing when no entryId is passed", async () => {
         const submitter = await signupVerifyAndSignIn();
         const submitterOrgId = await firstOrganizationId(submitter.accessToken);
         const ownApproved = await showcaseHelper.createApprovedChartFixture({
@@ -301,6 +321,38 @@ describeIfSupabase("Launch showcase submit gate (integration)", () => {
         expect(gate.canQueue).toBe(false);
         expect(gate.noteSatisfied).toBe(false);
         expect(gate.ratingSatisfied).toBe(false);
+    });
+
+    it("counts a note on the submitter own draft listing when entryId is passed", async () => {
+        const host = await signupVerifyAndSignIn();
+        const hostOrgId = await firstOrganizationId(host.accessToken);
+        const outside = await showcaseHelper.createApprovedChartFixture({
+            organizationId: hostOrgId,
+            createdByUserId: host.userId,
+        });
+
+        const submitter = await signupVerifyAndSignIn();
+        const submitterOrgId = await firstOrganizationId(submitter.accessToken);
+        const ownDraft = await showcaseHelper.createDraftChartFixture({
+            organizationId: submitterOrgId,
+            createdByUserId: submitter.userId,
+        });
+
+        await postQualifyingNote(submitter.accessToken, submitterOrgId, ownDraft.postGroupId);
+
+        const noteAuthor = await signupVerifyAndSignIn();
+        const noteAuthorOrgId = await firstOrganizationId(noteAuthor.accessToken);
+        const noteId = await postQualifyingNoteAs(
+            noteAuthor.accessToken,
+            noteAuthorOrgId,
+            outside.postGroupId
+        );
+        await rateNote(submitter.accessToken, noteId, "helpful");
+
+        const gate = await getSubmitGate(submitter.accessToken, submitterOrgId, ownDraft.entryId);
+        expect(gate.noteSatisfied).toBe(true);
+        expect(gate.ratingSatisfied).toBe(true);
+        expect(gate.canQueue).toBe(true);
     });
 
     it("ignores ratings on the submitter own approved listing post", async () => {
@@ -462,5 +514,50 @@ describeIfSupabase("Launch showcase submit gate (integration)", () => {
         const res = await queueEntry(submitter.accessToken, submitterOrgId, draft.entryId);
         expect(res.status).toBe(200);
         expect(res.body.data?.status).toBe("queued");
+    });
+
+    it("credits the gate for resubmit after admin reject without a new community note or rating", async () => {
+        const host = await signupVerifyAndSignIn();
+        const hostOrgId = await firstOrganizationId(host.accessToken);
+        const outside = await showcaseHelper.createApprovedChartFixture({
+            organizationId: hostOrgId,
+            createdByUserId: host.userId,
+        });
+
+        const noteAuthor = await signupVerifyAndSignIn();
+        const noteAuthorOrgId = await firstOrganizationId(noteAuthor.accessToken);
+        const noteId = await postQualifyingNoteAs(
+            noteAuthor.accessToken,
+            noteAuthorOrgId,
+            outside.postGroupId
+        );
+
+        const submitter = await signupVerifyAndSignIn();
+        const submitterOrgId = await firstOrganizationId(submitter.accessToken);
+        const draft = await showcaseHelper.createDraftEntry({
+            organizationId: submitterOrgId,
+            createdByUserId: submitter.userId,
+        });
+
+        await postQualifyingNote(submitter.accessToken, submitterOrgId, outside.postGroupId);
+        await rateNote(submitter.accessToken, noteId, "helpful");
+
+        const queueRes = await queueEntry(submitter.accessToken, submitterOrgId, draft.entryId);
+        expect(queueRes.status).toBe(200);
+
+        const adminToken = await platformAdminToken();
+        await rejectQueuedEntry(adminToken, draft.entryId);
+        expect(await showcaseHelper.getEntryStatus(draft.entryId)).toBe("rejected");
+
+        const gate = await getSubmitGate(submitter.accessToken, submitterOrgId, draft.entryId);
+        expect(gate.gateCreditedForResubmit).toBe(true);
+        expect(gate.waived).toBe(false);
+        expect(gate.noteSatisfied).toBe(true);
+        expect(gate.ratingSatisfied).toBe(true);
+        expect(gate.canQueue).toBe(true);
+
+        const requeueRes = await queueEntry(submitter.accessToken, submitterOrgId, draft.entryId);
+        expect(requeueRes.status).toBe(200);
+        expect(requeueRes.body.data?.status).toBe("queued");
     });
 });

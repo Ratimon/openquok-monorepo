@@ -16,14 +16,24 @@
 	import InternalLink from '$lib/ui/links/InternalLink.svelte';
 	import {
 		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_BROWSE_ALL_LAUNCHES_LABEL,
+		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_NOTE_DONE_RATE_CALLOUT,
+		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_OWN_LISTING_HINT,
+		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_OWN_LISTING_PENDING_HINT,
+		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_OWN_LISTING_TITLE,
 		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_STEP_INTRO,
 		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_STEP_TITLE,
 		LAUNCH_SHOWCASE_SUBMIT_GATE_CHECKLIST_NOTE,
 		LAUNCH_SHOWCASE_SUBMIT_GATE_CHECKLIST_RATING
 	} from '$lib/launch-showcase/constants/launchShowcaseSubmitCommunityGateCopy';
+	import LaunchShowcaseCommunityNoteComposer from '$lib/ui/components/launch-showcase/LaunchShowcaseCommunityNoteComposer.svelte';
 	import { buildLaunchShowcaseLeadPostPreview } from '$lib/launch-showcase/utils/chart/launchShowcaseLeadPostPreview';
 
 	import LaunchShowcaseSubmitCommunityRow from '$lib/ui/components/launch-showcase/LaunchShowcaseSubmitCommunityRow.svelte';
+
+	type OwnListingDraftVm = {
+		postGroupId: string;
+		businessName: string;
+	};
 
 	type Props = {
 		workspaceId: string | null;
@@ -34,6 +44,8 @@
 		onOpenBrowse: () => void;
 		submitGate: LaunchShowcaseSubmitGateViewModel | null;
 		onRefreshGate: () => Promise<void>;
+		ownListingDraft: OwnListingDraftVm | null;
+		hasResumableListing: boolean;
 	};
 
 	let {
@@ -44,13 +56,28 @@
 		onSortChange,
 		onOpenBrowse,
 		submitGate,
-		onRefreshGate
+		onRefreshGate,
+		ownListingDraft,
+		hasResumableListing
 	}: Props = $props();
 
 	let openPostGroupId = $state<string | undefined>(undefined);
 
 	const gateComplete = $derived(Boolean(submitGate?.waived || submitGate?.canQueue));
+	const noteDoneNeedsRating = $derived(
+		Boolean(
+			submitGate &&
+				!submitGate.waived &&
+				submitGate.noteSatisfied &&
+				!submitGate.ratingSatisfied &&
+				!gateComplete
+		)
+	);
 	const chartsHomeHref = $derived(route(getRootPathPublicCharts()));
+
+	async function onOwnListingNotePosted(): Promise<void> {
+		await onRefreshGate();
+	}
 
 	function setSort(next: SubmitCommunityChartSort): void {
 		if (next === sort) return;
@@ -111,7 +138,36 @@
 				</span>
 			</li>
 		</ul>
+		{#if noteDoneNeedsRating}
+			<p class="mt-3 rounded-lg border border-info/30 bg-info/10 px-3 py-2 text-sm text-base-content/85">
+				{LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_NOTE_DONE_RATE_CALLOUT}
+			</p>
+		{/if}
 	{/if}
+
+	<section class="mt-6 rounded-xl border border-base-300/80 bg-base-200/25 p-4">
+		<h3 class="text-sm font-semibold text-base-content">{LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_OWN_LISTING_TITLE}</h3>
+		{#if ownListingDraft}
+			<p class="mt-1 text-xs text-base-content/65">{LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_OWN_LISTING_HINT}</p>
+			<p class="mt-2 text-sm font-medium text-base-content">{ownListingDraft.businessName}</p>
+			<div class="mt-3">
+				<LaunchShowcaseCommunityNoteComposer
+					postGroupId={ownListingDraft.postGroupId}
+					{workspaceId}
+					disabled={submitGate?.waived === true}
+					onPosted={onOwnListingNotePosted}
+				/>
+			</div>
+		{:else if hasResumableListing}
+			<p class="mt-2 text-sm text-base-content/70">
+				{LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_OWN_LISTING_HINT}
+			</p>
+		{:else}
+			<p class="mt-2 text-sm text-base-content/70">
+				{LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_OWN_LISTING_PENDING_HINT}
+			</p>
+		{/if}
+	</section>
 
 	<div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 		<div class="flex gap-1.5" role="group" aria-label="Sort suggestions">

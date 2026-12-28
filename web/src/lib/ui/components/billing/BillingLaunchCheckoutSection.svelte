@@ -11,12 +11,10 @@
 	} from '$lib/billing/constants/publicLaunchpadPricingCatalog';
 	import { cn } from '$lib/ui/helpers/common';
 
-	import {
-		bucketWorkspacePaidLaunchListings,
-		formatPaidLaunchListingChip
-	} from '$lib/launch-showcase/utils/product/workspacePaidLaunchListings';
+	import { bucketWorkspacePaidLaunchListings } from '$lib/launch-showcase/utils/product/workspacePaidLaunchListings';
 
 	import BillingHostedCheckoutLead from '$lib/ui/components/billing/BillingHostedCheckoutLead.svelte';
+	import BillingLaunchWorkspaceBalance from '$lib/ui/components/billing/BillingLaunchWorkspaceBalance.svelte';
 	import BillingProductShopLayout from '$lib/ui/components/billing/BillingProductShopLayout.svelte';
 	import Button from '$lib/ui/buttons/Button.svelte';
 
@@ -78,6 +76,18 @@
 	}
 
 	const paidLaunchBuckets = $derived(bucketWorkspacePaidLaunchListings(entries));
+
+	const checkoutResumeEntry = $derived.by(() => {
+		const id = initialEntryId.trim();
+		if (!id) return null;
+		return checkoutEligibleEntries.find((entry) => entry.id === id) ?? null;
+	});
+
+	const checkoutResumeLabel = $derived(
+		checkoutResumeEntry
+			? (checkoutResumeEntry.productName?.trim() || checkoutResumeEntry.slug)
+			: null
+	);
 </script>
 
 <BillingProductShopLayout
@@ -91,61 +101,10 @@
 	{#snippet leadColumn()}
 		<BillingHostedCheckoutLead
 			headline="You're one step away from listing on Launchpad"
-			body="Pick a listing and launch tier on the right, then continue to secure Stripe checkout. Prices shown in USD; you may pay in your local currency at checkout."
+			body="Pick a listing and launch tier on the right, then continue to secure Stripe checkout."
 		/>
 		{#if settings}
-			<div class="rounded-xl border border-base-300 bg-base-100/80 p-4 text-sm text-base-content/85">
-				<p class="font-semibold text-base-content">Launch extras</p>
-				<ul class="mt-2 space-y-1">
-					<li>
-						<span class="text-base-content/60">Credits:</span>
-						{settings.creditBalance}
-					</li>
-					<li>
-						<span class="text-base-content/60">Plan-included launch:</span>
-						{settings.bundledLaunchSku
-							? `${settings.bundledLaunchSku}${settings.bundledLaunchGrantConsumed ? ' (used)' : ' (available)'}`
-							: 'None'}
-					</li>
-					<li class="pt-1">
-						<span class="text-base-content/60">Standard launch purchased:</span>
-						{#if paidLaunchBuckets.standard.length === 0}
-							None on listings
-						{:else}
-							{paidLaunchBuckets.standard.length}
-							<span class="text-base-content/75">
-								— {paidLaunchBuckets.standard.map((e) => formatPaidLaunchListingChip(e)).join('; ')}
-							</span>
-						{/if}
-					</li>
-					<li>
-						<span class="text-base-content/60">Premium launch purchased:</span>
-						{#if paidLaunchBuckets.premium.length === 0}
-							None on listings
-						{:else}
-							{paidLaunchBuckets.premium.length}
-							<span class="text-base-content/75">
-								— {paidLaunchBuckets.premium.map((e) => formatPaidLaunchListingChip(e)).join('; ')}
-							</span>
-						{/if}
-					</li>
-					{#if paidLaunchBuckets.pendingPaidCheckout.length > 0}
-						<li>
-							<span class="text-base-content/60">Awaiting checkout:</span>
-							{paidLaunchBuckets.pendingPaidCheckout
-								.map((e) => `${formatPaidLaunchListingChip(e)} → ${e.targetLaunchSku}`)
-								.join('; ')}
-						</li>
-					{/if}
-				</ul>
-			</div>
-		{/if}
-		{#if settings?.schedulerTrialBlocksLaunch}
-			<div class="alert alert-info text-sm">
-				Your plan includes a Standard or Premium launch at no extra cost after the trial ends. During trial,
-				pay here for a one-time launch or use your free listing. Launch credits unlock after your first paid
-				invoice.
-			</div>
+			<BillingLaunchWorkspaceBalance {settings} buckets={paidLaunchBuckets} />
 		{/if}
 		{#if !billingEnabled}
 			<div class="alert alert-info text-sm">
@@ -212,5 +171,24 @@
 		>
 			{checkoutBusy ? 'Starting…' : 'Continue to checkout'}
 		</Button>
+	{/snippet}
+
+	{#snippet planFooter()}
+		{#if checkoutResumeLabel || settings?.schedulerTrialBlocksLaunch}
+			<div class="space-y-1.5 text-xs leading-relaxed text-base-content/55">
+				{#if checkoutResumeLabel}
+					<p>
+						Checkout applies to
+						<span class="font-medium text-base-content/75">{checkoutResumeLabel}</span>.
+					</p>
+				{/if}
+				{#if settings?.schedulerTrialBlocksLaunch}
+					<p>
+						On trial: your included launch and credit packs unlock after the first paid subscription
+						invoice. One-time launch checkout still applies here.
+					</p>
+				{/if}
+			</div>
+		{/if}
 	{/snippet}
 </BillingProductShopLayout>

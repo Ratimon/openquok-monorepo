@@ -1,4 +1,4 @@
-import { parseSocialPostUrl } from "./parseSocialPostUrl";
+import { parseSocialPostUrl } from "./launchShowcaseIngest";
 
 describe("parseSocialPostUrl", () => {
     it("parses X status URLs", () => {

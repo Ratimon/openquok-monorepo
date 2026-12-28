@@ -107,7 +107,12 @@ describeIfSupabase("Launch showcase queue and admin review (integration)", () =>
         expect(queueRes.status).toBe(200);
 
         const adminToken = await platformAdminToken();
-        const rejectRes = await harness.reviewEntry(adminToken, draft.entryId, "rejected");
+        const rejectRes = await harness.reviewEntry(
+            adminToken,
+            draft.entryId,
+            "rejected",
+            "Listing needs clearer product screenshots before we can approve."
+        );
         expect(rejectRes.status).toBe(200);
         expect(await harness.showcaseHelper.getEntryStatus(draft.entryId)).toBe("rejected");
 

@@ -53,7 +53,10 @@
 	let actionBusy = $state(false);
 
 	const postsLimitCtx = getContext<PostsLimitContext | undefined>(postsLimitKey);
-	const isPostsLimitFull = $derived(postsLimitCtx?.isPostsLimitFull() ?? false);
+	const isCreatePostLocked = $derived(postsLimitCtx?.isCreatePostLocked() ?? false);
+	const createPostLabel = $derived(
+		postsLimitCtx?.createPostActionLabel('Create post') ?? 'Create post'
+	);
 
 	const channelCapCtx = getContext<ChannelCapContext | undefined>(channelCapKey);
 	const enableBlockedAtActiveCap = $derived(
@@ -66,10 +69,8 @@
 
 	function handleCreatePost() {
 		if (!integration || !onCreatePost) return;
-		const run = () => {
-			onClose();
-			onCreatePost(integration);
-		};
+		onClose();
+		const run = () => onCreatePost(integration);
 		if (postsLimitCtx) {
 			postsLimitCtx.tryCreatePost(run);
 			return;
@@ -231,7 +232,7 @@
 						type="button"
 						class={cn(
 							'flex w-full items-center gap-2 rounded px-3 py-2 text-sm font-medium text-start outline-none disabled:opacity-50',
-							isPostsLimitFull
+							isCreatePostLocked
 								? 'bg-warning/10 text-warning hover:bg-warning/15'
 								: 'hover:bg-primary/15 text-primary'
 						)}
@@ -239,12 +240,12 @@
 						onclick={handleCreatePost}
 					>
 						<AbstractIcon
-							name={isPostsLimitFull ? icons.Lock.name : icons.Megaphone.name}
+							name={isCreatePostLocked ? icons.Lock.name : icons.Megaphone.name}
 							class="size-4 shrink-0"
 							width="16"
 							height="16"
 						/>
-						{isPostsLimitFull ? 'Post limit reached' : 'Create post'}
+						{createPostLabel}
 					</button>
 				{/if}
 

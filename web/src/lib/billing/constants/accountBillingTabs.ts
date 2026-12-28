@@ -1,4 +1,5 @@
 import { getRootPathAccount } from '$lib/area-protected/getRootPathProtectedArea';
+import { accountProductsPathSegment } from '$lib/billing/constants/accountProductsPaths';
 import { route } from '$lib/utils/path';
 
 /** Active product tab on `/account/billing` (separate from public pricing product lines). */
@@ -98,13 +99,17 @@ export function accountBillingTabHref(
 /** @deprecated Removed account route — hooks redirect only. */
 export const LEGACY_ACCOUNT_LAUNCHES_PATH_SEGMENT = `${getRootPathAccount()}/launches`;
 
-/** Map legacy `/account/launches` query (`checkout`, `entryId`) to the launch billing tab. */
+/** Map legacy `/account/launches` query (`checkout`, `entryId`) to products or launch billing tab. */
 export function accountLaunchesLegacyRedirectPathSegment(searchParams: URLSearchParams): string {
+	const entryId = searchParams.get('entryId')?.trim();
+	const checkout = searchParams.get('checkout') ?? undefined;
+	if (entryId) {
+		return accountProductsPathSegment({
+			query: { ...(checkout ? { checkout } : {}), entryId }
+		});
+	}
 	const query: Record<string, string | undefined> = {};
-	const checkout = searchParams.get('checkout');
 	if (checkout) query.checkout = checkout;
-	const entryId = searchParams.get('entryId');
-	if (entryId?.trim()) query.entryId = entryId.trim();
 	return accountBillingTabPathSegment(ACCOUNT_BILLING_TAB_LAUNCH, { query });
 }
 

@@ -12,7 +12,7 @@ import { qualifyingNoteCutoffIso } from "../utils/launchShowcase/launchShowcaseD
 import {
     FREE_WEEKLY_NEW_POST_GROUP_LIMIT,
     rollingWeekStartIso,
-} from "../utils/launchShowcase/launchShowcaseSlots";
+} from "../utils/launchShowcase/launchShowcaseLimits";
 import type { ListingRepository } from "../repositories/ListingRepository";
 
 const SIX_MONTHS_MS = 183 * 24 * 60 * 60 * 1000;
@@ -102,17 +102,21 @@ export class LaunchShowcaseWorkspaceService {
     ) {}
 
     async getWorkspaceSettings(organizationId: string): Promise<LaunchShowcaseWorkspaceSettingsDto> {
-        const [entitlements, chartAutoListIncluded, schedulerTrialBlocksLaunch] = await Promise.all([
-            this.launchShowcaseBillingService.getEntitlements(organizationId),
-            this.launchShowcaseBillingService.chartAutoListIncludedForOrganization(organizationId),
-            this.launchShowcaseBillingService.schedulerTrialBlocksLaunchForOrganization(organizationId),
-        ]);
-        const row = await this.launchShowcaseRepository.ensureOrganizationEntitlements(organizationId);
-        const freeLaunchConsuming =
-            await this.launchShowcaseRepository.findFreeLaunchConsumingEntry(organizationId);
+        const [row, chartAutoListIncluded, schedulerTrialBlocksLaunch, freeLaunchConsuming] =
+            await Promise.all([
+                this.launchShowcaseRepository.ensureOrganizationEntitlements(organizationId),
+                this.launchShowcaseBillingService.chartAutoListIncludedForOrganization(organizationId),
+                this.launchShowcaseBillingService.schedulerTrialBlocksLaunchForOrganization(
+                    organizationId
+                ),
+                this.launchShowcaseRepository.findFreeLaunchConsumingEntry(organizationId),
+            ]);
         const freeLaunchAvailable = freeLaunchConsuming == null;
 
         const entries = await this.launchShowcaseRepository.listEntriesForOrganization(organizationId);
+        await Promise.all(
+            entries.map((e) => this.launchShowcaseRepository.deleteEmptyPostGroupsForEntry(e.id))
+        );
         let primaryEntry: LaunchShowcaseEntryRow | null = null;
         if (row.default_import_product_profile_id) {
             primaryEntry =
@@ -157,9 +161,9 @@ export class LaunchShowcaseWorkspaceService {
 
         return {
             defaultImportProductProfileId: row.default_import_product_profile_id,
-            creditBalance: entitlements.creditBalance,
-            bundledLaunchSku: entitlements.bundledLaunchSku,
-            bundledLaunchGrantConsumed: entitlements.bundledLaunchGrantConsumed,
+            creditBalance: row.credit_balance,
+            bundledLaunchSku: row.bundled_launch_sku,
+            bundledLaunchGrantConsumed: row.bundled_launch_grant_consumed,
             primaryListingSlug,
             primaryLaunchSku,
             freeLaunchAvailable,
@@ -202,6 +206,7 @@ export class LaunchShowcaseWorkspaceService {
         if (!entry) {
             throw new AppError("Listing not found", 404);
         }
+        await this.launchShowcaseRepository.deleteEmptyPostGroupsForEntry(entry.id);
         const profile = await this.launchShowcaseRepository.getProductProfileForEntry(entry.product_profile_id);
         const weeklyNewListingsLimit =
             await this.launchShowcaseBillingService.resolveWeeklyNewPostGroupLimitForEntry({

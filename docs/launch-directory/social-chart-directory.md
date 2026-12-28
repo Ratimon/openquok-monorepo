@@ -209,7 +209,7 @@ Snapshots are **not** refreshed when a competitor asks. A shared job runs on a t
 | `/products/tags` | Everyone | Yes. Tag index with listing counts. |
 | `/products/tags/{slug}` | Everyone | Yes. Hub filtered to one tag slug. |
 | `/products/{listingSlug}` | Everyone, once `status` is **approved** | Yes, when `rel` rules apply. In chart and sitemap feeds when approved. |
-| `/products/{listingSlug}` while draft, in queue, or rejected | Signed-in **workspace member** (owner preview banner) or **platform admin** (same banner) | `noindex`. Not in the sitemap or chart feeds. Opens from **Preview your product** in the owner manager. |
+| `/products/{listingSlug}` while draft, in queue, or rejected | Signed-in **workspace member** (owner preview banner) or **platform admin** (same banner) | `noindex`. Not in the sitemap or chart feeds. Opens from **Preview product** in the owner manager. |
 | `/products/preview/{token}` | Anyone with the opaque share link | **No.** `noindex, nofollow`, `X-Robots-Tag`, omitted from the sitemap, disallowed in `robots.txt`. Never chart-listed. Owner creates or rotates the link under **Share a preview** on the listing overview. |
 | `/claim/{claimId}` | Recipient of an outreach link | **No.** `noindex, nofollow`, `X-Robots-Tag`, omitted from the sitemap, disallowed in `robots.txt`. Unchanged outreach flow; not a product preview URL. |
 | `/submit` | Everyone | Yes. Two choices. |
@@ -230,7 +230,7 @@ Three ways to see the page before or beside the public chart URL:
 | Mode | URL | Who | Chart / SEO |
 | --- | --- | --- | --- |
 | **Live** | `/products/{listingSlug}` | Everyone when approved | Listed on `/charts` when eligible; indexable per dofollow rules. |
-| **Owner preview** | `/products/{listingSlug}` (+ workspace context so the API treats the viewer as a member) | Workspace members | `noindex` banner: not on the chart yet. Use **Preview your product** from `/account/products` while status is draft, queued, or rejected. |
+| **Owner preview** | `/products/{listingSlug}` (+ workspace context so the API treats the viewer as a member) | Workspace members | `noindex` banner: not on the chart yet. Use **Preview product** from `/account/products` while status is draft, queued, or rejected. |
 | **Share preview** | `/products/preview/{token}` | Anyone with the link | `noindex` banner: preview only; not on the chart. Enable **Share a preview** on the listing overview; rotate or turn off invalidates old tokens. |
 
 Owner preview uses the same slug as the live page, not a second slug. Platform admins reviewing the queue can open non-approved listings the same way. `/claim/{claimId}` stays separate for outreach prefills — do not merge claim tokens with share-preview tokens.
@@ -276,11 +276,12 @@ The form is the business-profile composer already used by `MyProductsTab.svelte`
 
 | Rule | Detail |
 | --- | --- |
-| First submission in the workspace | Any qualifying note on another organization’s approved listing counts. |
-| After a prior queue | Only notes with `created_at` **after** that user’s latest `review_queued_at` on any of their listings in the same workspace count (including re-queue after rejection). |
+| First submission in the workspace | Any qualifying note on another organization’s approved listing counts, plus at least one qualifying rating on someone else’s note in the same window. |
+| Additional listing in the same workspace | Only a qualifying note and rating with `created_at` **after** that user’s latest `review_queued_at` on any of their listings in that workspace count. |
+| Resubmit after admin reject (same listing) | No new note or rating. The prior gate for that entry is **credited** when status is `rejected` and `review_queued_at` is already set. Additional **new** listings in the workspace still need a fresh gate. |
 | Body | At least 20 trimmed characters; preset question or custom (custom questions 10–200 characters). |
 | Own workspace | Notes on your own listing or organization never count. |
-| Waive | Platform admin can set `submit_gate_waived` on a specific entry so that listing queues without a fresh note (seed listings only). |
+| Waive (`submit_gate_waived`) | **Seeds and local bootstrap SQL only** — not an admin UI control. Dev chart-demo RPC / bootstrap may set the flag so demo listings queue without a fresh gate. |
 
 Following a listed business profile is **optional** and does **not** satisfy the gate. It is for **product updates**: when a workspace member posts a new update on that listing, each follower (except the publisher) gets an **in-app** workspace notification with a deep link to `/products/{listingSlug}#product-updates`. **No email** for update, comment, reply, or like events in v1.
 
@@ -288,7 +289,9 @@ The default note prompt is **“Why is this working?”** (a specific claim: hoo
 
 When status becomes `queued`, set `review_queued_at` on the entry and never clear it on reject or approve so the watermark stays honest for the next submission.
 
-Empty directory at launch: seed OpenQuok’s own approved chart posts so the first makers have something to note. Admin can waive the gate per seed entry only.
+Empty directory at launch: seed OpenQuok’s own approved chart posts so the first makers have something to note. Seed entries may set `submit_gate_waived` in SQL; operators do not toggle it from the review queue.
+
+When an admin **rejects** a queued listing, persist `last_rejection_reason` (and reviewer metadata) on the entry until the next **approve**. The submitter sees the reason on `/account/products`, gets an in-app workspace notification, and an email with a link back to fix the listing. On **approve**, clear rejection fields, notify the submitter in-app and by email with a link to the live `/products/{listingSlug}` page.
 
 ### `/account` and `/account/products`
 
@@ -298,6 +301,7 @@ Keep the account accordion and the directory-launch flow on `/account`.
 
 - **Launch product** → `/submit`.
 - One row per business profile. Choosing a row opens `/account/products/{listingSlug}`.
+- When status is **rejected**, show the persisted **last rejection reason** from admin review so the owner knows what to fix before re-queueing (resubmit does not require a new community gate on that same listing).
 
 Owner sidebar (Nick Launches theme), same profile switcher on every page:
 
@@ -325,7 +329,7 @@ Add, on the profile section:
 
 New manager, two jobs:
 
-1. **Listing review.** Queue of free and paid submissions. Approve, edit public fields, or reject with a reason. Paid rejections trigger a refund note for the operator.
+1. **Listing review.** Queue of free and paid submissions at `/secret-admin/launch-showcase/review` (Launch showcase manager in platform admin). Each row shows organization name, submitter, `review_queued_at`, **submission kind** (`first_listing`, `additional_listing`, or `resubmit_after_reject`), and **submit gate** status (note/rating satisfied, gate credited for resubmit, or waived for seed/bootstrap only). When gate evidence exists, show a short note excerpt, rating label, and a link to the chart post. One **Approve** action (no separate “waive gate” approve). **Reject** opens a modal with a required reason (minimum length enforced server-side). Notifications on approve/reject go to the **submitter** (`created_by_user_id`) in-app and by email only. Paid rejections still trigger a refund note for the operator.
 2. **Claims.** Create a claim (prefill + recipient email), copy the `/claim/{id}` URL, mark it sent, see whether it was claimed. Sending mail can be manual at first. The page must exist before any mailer.
 
 ---
@@ -467,7 +471,7 @@ New tables under `backend/supabase/db/launch-showcase/`, following migration nam
 
 | Table | Role |
 | --- | --- |
-| `launch_showcase_entries` | One public product page. FK to `auto_launch_product_profiles`. Slug, status (`draft`, `queued`, `approved`, `rejected`, `unpublished`), launch SKU, approved_at, dofollow_override, `review_queued_at` (set when status becomes `queued`; per-user submit-gate watermark), `submit_gate_waived` (admin bypass for that entry). |
+| `launch_showcase_entries` | One public product page. FK to `auto_launch_product_profiles`. Slug, status (`draft`, `queued`, `approved`, `rejected`, `unpublished`), launch SKU, approved_at, dofollow_override, `review_queued_at` (set when status becomes `queued`; per-user submit-gate watermark), `submit_gate_waived` (seed/bootstrap SQL only — not set from admin review), `last_rejection_reason` / `last_rejected_at` / `last_rejected_by_user_id` (set on reject, cleared on approve). |
 | `launch_showcase_profile_integrations` | Which connected accounts a profile claims. Many accounts per profile. |
 | `launch_showcase_post_groups` | One chart row. Listing slot. `published_at` is the earliest member. |
 | `launch_showcase_posts` | One platform post. External id, URL, source (`openquok` or `native`), media kind, text, title. Unique on (integration, external id). |

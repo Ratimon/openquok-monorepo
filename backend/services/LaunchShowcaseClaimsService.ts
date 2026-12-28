@@ -6,7 +6,7 @@ import {
     generateLaunchShowcaseClaimRawToken,
     hashLaunchShowcaseClaimToken,
     verifyLaunchShowcaseClaimToken,
-} from "../utils/launchShowcase/launchShowcaseClaimToken";
+} from "../utils/launchShowcase/launchShowcaseAccessTokens";
 
 export type LaunchShowcaseAdminClaimRowDto = {
     id: string;

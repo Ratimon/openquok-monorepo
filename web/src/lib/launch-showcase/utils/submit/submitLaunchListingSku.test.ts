@@ -1,83 +1,108 @@
 import { describe, expect, it } from 'vitest';
 
+import type { LaunchShowcaseWorkspaceEntryViewModel } from '$lib/launch-showcase/launch-showcase.types';
+
 import {
 	canApplyBundledLaunchGrantForSku,
 	checkoutProductForLaunchSku,
-	launchSkuForWorkspaceUpsert,
+	resolveSubmitWizardListingEntry,
 	submitFlowNeedsLaunchCheckout,
-	workspaceEntryForLaunchCheckoutCta
+	submitLaunchUiState
 } from '$lib/launch-showcase/utils/submit/submitLaunchListingSku';
 
-describe('launchSkuForWorkspaceUpsert', () => {
-	it('keeps paid SKU when entry already has it', () => {
-		expect(
-			launchSkuForWorkspaceUpsert('standard', { launchSku: 'standard' })
-		).toBe('standard');
-	});
+function entry(
+	partial: Pick<LaunchShowcaseWorkspaceEntryViewModel, 'slug' | 'launchSku'> &
+		Partial<LaunchShowcaseWorkspaceEntryViewModel>
+): LaunchShowcaseWorkspaceEntryViewModel {
+	return {
+		id: 'entry-1',
+		status: 'draft',
+		targetLaunchSku: 'standard',
+		productProfileId: 'profile-1',
+		productName: null,
+		approvedAt: null,
+		...partial
+	};
+}
 
-	it('stores free on upsert when client requests paid without checkout', () => {
-		expect(launchSkuForWorkspaceUpsert('standard', null)).toBe('free');
-		expect(launchSkuForWorkspaceUpsert('premium', { launchSku: 'free' })).toBe('free');
-	});
-
-	it('preserves existing paid SKU on row when user picks another paid tier in UI', () => {
-		expect(
-			launchSkuForWorkspaceUpsert('premium', { launchSku: 'standard' })
-		).toBe('standard');
-	});
-});
-
-describe('workspaceEntryForLaunchCheckoutCta', () => {
+describe('resolveSubmitWizardListingEntry', () => {
 	it('ignores a paid profile listing when the wizard slug differs', () => {
 		expect(
-			workspaceEntryForLaunchCheckoutCta({
+			resolveSubmitWizardListingEntry({
 				listingSlug: 'openquok6',
 				lastSavedEntry: null,
-				profileEntry: { slug: 'openquok5', launchSku: 'standard' }
+				profileEntry: entry({ slug: 'openquok5', launchSku: 'standard' }),
+				workspaceEntries: []
 			})
 		).toBeNull();
 	});
 
 	it('uses the profile entry when slugs match', () => {
 		expect(
-			workspaceEntryForLaunchCheckoutCta({
+			resolveSubmitWizardListingEntry({
 				listingSlug: 'openquok6',
 				lastSavedEntry: null,
-				profileEntry: { slug: 'openquok6', launchSku: 'free' }
+				profileEntry: entry({ slug: 'openquok6', launchSku: 'free' }),
+				workspaceEntries: []
 			})
-		).toEqual({ slug: 'openquok6', launchSku: 'free' });
+		).toEqual(entry({ slug: 'openquok6', launchSku: 'free' }));
 	});
 
 	it('prefers a fresh workspace list row over a stale lastSavedEntry snapshot', () => {
 		expect(
-			workspaceEntryForLaunchCheckoutCta({
+			resolveSubmitWizardListingEntry({
 				listingSlug: 'openquok5',
-				lastSavedEntry: { slug: 'openquok5', launchSku: 'standard' },
-				profileEntry: { slug: 'openquok5', launchSku: 'standard' },
-				workspaceEntries: [{ slug: 'openquok5', launchSku: 'free' }]
+				lastSavedEntry: entry({ slug: 'openquok5', launchSku: 'standard' }),
+				profileEntry: entry({ slug: 'openquok5', launchSku: 'standard' }),
+				workspaceEntries: [entry({ slug: 'openquok5', launchSku: 'free' })]
 			})
-		).toEqual({ slug: 'openquok5', launchSku: 'free' });
+		).toEqual(entry({ slug: 'openquok5', launchSku: 'free' }));
 	});
 
 	it('uses lastSavedEntry when workspace list has no row for the slug yet', () => {
 		expect(
-			workspaceEntryForLaunchCheckoutCta({
+			resolveSubmitWizardListingEntry({
 				listingSlug: 'openquok6',
-				lastSavedEntry: { slug: 'openquok6', launchSku: 'free' },
-				profileEntry: { slug: 'openquok6', launchSku: 'standard' },
+				lastSavedEntry: entry({ slug: 'openquok6', launchSku: 'free' }),
+				profileEntry: entry({ slug: 'openquok6', launchSku: 'standard' }),
 				workspaceEntries: []
 			})
-		).toEqual({ slug: 'openquok6', launchSku: 'free' });
+		).toEqual(entry({ slug: 'openquok6', launchSku: 'free' }));
 	});
 
 	it('does not use lastSavedEntry when the wizard slug is still empty', () => {
 		expect(
-			workspaceEntryForLaunchCheckoutCta({
+			resolveSubmitWizardListingEntry({
 				listingSlug: '',
-				lastSavedEntry: { slug: 'openquok5', launchSku: 'standard' },
-				profileEntry: { slug: 'openquok5', launchSku: 'standard' }
+				lastSavedEntry: entry({ slug: 'openquok5', launchSku: 'standard' }),
+				profileEntry: entry({ slug: 'openquok5', launchSku: 'standard' }),
+				workspaceEntries: []
 			})
 		).toBeNull();
+	});
+});
+
+describe('submitLaunchUiState', () => {
+	const settingsWithStandardGrant = {
+		bundledLaunchSku: 'standard' as const,
+		bundledLaunchGrantConsumed: false,
+		creditBalance: 0,
+		extraSlotExpiresAt: null,
+		freeLaunchAvailable: false
+	};
+
+	it('needs checkout for paid target without entitled tier', () => {
+		expect(submitLaunchUiState('standard', { launchSku: 'free' }, null)).toBe('needs_checkout');
+	});
+
+	it('uses bundled grant when configured', () => {
+		expect(
+			submitLaunchUiState('standard', { launchSku: 'free' }, settingsWithStandardGrant)
+		).toBe('bundled_grant');
+	});
+
+	it('paid on row when entitled tier matches target', () => {
+		expect(submitLaunchUiState('standard', { launchSku: 'standard' }, null)).toBe('paid_on_row');
 	});
 });
 

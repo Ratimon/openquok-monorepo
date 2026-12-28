@@ -6,6 +6,10 @@
 		HomeChannelRowViewModel,
 		WorkspaceChannelGroupViewModel
 	} from '$lib/channels';
+	import type {
+		LaunchShowcaseWorkspaceEntryViewModel,
+		LaunchShowcaseWorkspaceSettingsViewModel
+	} from '$lib/launch-showcase/launch-showcase.types';
 	import type { HomeChannelsGridFilterBuilderPresenter } from '$lib/channels/HomeChannelsGridFilterBuilder.presenter.svelte';
 	import type { HomeChannelsGridTablePresenter } from '$lib/channels/HomeChannelsGridTable.presenter.svelte';
 	import type { ChannelsGridActions, ChannelsGridLimitContext } from '$lib/ui/components/channels/channelsGridContext';
@@ -22,6 +26,7 @@
 	import AddProvider from '$lib/ui/components/posts/AddProvider.svelte';
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import ChannelLimitUpgradeModal from '$lib/ui/components/channels/ChannelLimitUpgradeModal.svelte';
+	import AccountWorkspaceUsageStrip from '$lib/ui/components/home/AccountWorkspaceUsageStrip.svelte';
 	import ChannelsChipsLayout from '$lib/ui/components/channels/ChannelsChipsLayout.svelte';
 	import ChannelsGridLayout from '$lib/ui/components/channels/ChannelsGridLayout.svelte';
 	import {
@@ -34,7 +39,11 @@
 		resolveChannelLimit,
 		type ChannelCapContext
 	} from '$lib/ui/components/channels/channelCapContext';
-	import { postsLimitKey, type PostsLimitContext } from '$lib/ui/components/posts/postsLimitContext';
+	import {
+		postsLimitKey,
+		SCHEDULING_LOCKED_BUTTON_CLASS,
+		type PostsLimitContext
+	} from '$lib/ui/components/posts/postsLimitContext';
 	import { cn } from '$lib/ui/helpers/common';
 
 	type ListStatus = 'idle' | 'loading' | 'ready' | 'error';
@@ -61,6 +70,15 @@
 		/** Plan `channel_per_workspace` cap; omit or pass under 1 when not enforced (e.g. FREE). */
 		allowedChannelCount?: number | null;
 		billingHref?: string;
+		schedulerUpgradeHref?: string;
+		postsUsedThisMonth?: number;
+		allowedPostsPerMonth?: number | null;
+		launchSettings?: Pick<
+			LaunchShowcaseWorkspaceSettingsViewModel,
+			'weeklyNewListingsUsed' | 'weeklyNewListingsLimit' | 'chartAutoListIncluded'
+		> | null;
+		launchEntries?: readonly LaunchShowcaseWorkspaceEntryViewModel[];
+		launchLoading?: boolean;
 		channelGroups?: WorkspaceChannelGroupViewModel[];
 	};
 
@@ -85,6 +103,12 @@
 		onOpenChannelActions,
 		allowedChannelCount = null,
 		billingHref,
+		schedulerUpgradeHref = '',
+		postsUsedThisMonth = 0,
+		allowedPostsPerMonth = null,
+		launchSettings = null,
+		launchEntries = [],
+		launchLoading = false,
 		channelGroups = []
 	}: Props = $props();
 
@@ -92,7 +116,12 @@
 
 	const channelCapCtx = getContext<ChannelCapContext | undefined>(channelCapKey);
 	const postsLimitCtx = getContext<PostsLimitContext | undefined>(postsLimitKey);
-	const isPostsLimitFull = $derived(postsLimitCtx?.isPostsLimitFull() ?? false);
+	const isCreatePostLocked = $derived(postsLimitCtx?.isCreatePostLocked() ?? false);
+	const isCalendarLocked = $derived(postsLimitCtx?.isCalendarLocked() ?? false);
+	const createPostAllChannelsLabel = $derived(
+		postsLimitCtx?.createPostActionLabel('Create Post for All Channels') ??
+			'Create Post for All Channels'
+	);
 
 	function tryAddAnotherChannel(identifier: string) {
 		if (isChannelLimitFull) {
@@ -118,13 +147,6 @@
 	const channelLimit = $derived(
 		channelCapCtx?.getChannelLimit() ?? resolveChannelLimit(allowedChannelCount)
 	);
-
-	const channelCountLabel = $derived.by(() => {
-		if (channelLimit == null) return null;
-		const connectedPart = `${connectedChannelCount}/${channelLimit} connected`;
-		const activePart = `${activeChannelCount}/${channelLimit} active`;
-		return `${connectedPart} · ${activePart}`;
-	});
 
 	const isChannelLimitFull = $derived(
 		channelCapCtx?.isConnectedChannelLimitFull() ??
@@ -311,20 +333,24 @@
 </script>
 
 <section class="mt-8" aria-labelledby="connected-channels-heading">
+	<AccountWorkspaceUsageStrip
+		mode="channels"
+		{activeChannelCount}
+		{connectedChannelCount}
+		channelLimit={channelLimit}
+		channelAtLimit={isChannelLimitFull || isActiveChannelLimitFull}
+		{launchSettings}
+		{launchEntries}
+		{launchLoading}
+		{postsUsedThisMonth}
+		{allowedPostsPerMonth}
+		billingHref={billingHref ?? ''}
+		{schedulerUpgradeHref}
+		class="mb-4"
+	/>
+
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<div class="flex min-w-0 flex-wrap items-center gap-3">
-			<h2 id="connected-channels-heading" class="text-xl font-bold text-base-content">
-				Linked channels
-				{#if channelCountLabel}
-					<span
-						class={isChannelLimitFull || isActiveChannelLimitFull
-							? 'text-warning'
-							: 'text-base-content/70'}
-					>
-						({channelCountLabel})
-					</span>
-				{/if}
-			</h2>
 			{#if showUpgradeCta && billingHref}
 				<Button href={billingHref} variant="outline" size="sm" class="gap-1.5">
 					<AbstractIcon name={icons.ArrowUp.name} class="size-4" width="16" height="16" />
@@ -367,37 +393,36 @@
 			{#if connectedChannelCount >= 1}
 				<Button
 					type="button"
-					variant={isPostsLimitFull ? 'outline' : 'primary'}
-					class={cn(
-						'gap-1.5',
-						isPostsLimitFull &&
-							'border-warning/35 bg-warning/5 text-warning hover:border-warning/50 hover:bg-warning/10'
-					)}
+					variant={isCreatePostLocked ? 'outline' : 'primary'}
+					class={cn('gap-1.5', isCreatePostLocked && SCHEDULING_LOCKED_BUTTON_CLASS)}
 					disabled={!workspaceId}
 					onclick={handleCreatePostForAllChannels}
 				>
 					<AbstractIcon
-						name={isPostsLimitFull ? icons.Lock.name : icons.Plus.name}
+						name={isCreatePostLocked ? icons.Lock.name : icons.Plus.name}
 						class="h-4 w-4"
 						width="16"
 						height="16"
 					/>
-					{isPostsLimitFull ? 'Post limit reached' : 'Create Post for All Channels'}
+					{createPostAllChannelsLabel}
 				</Button>
 				<Button
 					type="button"
 					variant="outline"
-					class="gap-1.5"
+					class={cn('gap-1.5', isCalendarLocked && SCHEDULING_LOCKED_BUTTON_CLASS)}
 					disabled={!workspaceId}
-					onclick={() => onGoToCalendar(null)}
+					onclick={() =>
+						postsLimitCtx
+							? postsLimitCtx.tryOpenCalendar(() => onGoToCalendar(null))
+							: onGoToCalendar(null)}
 				>
 					<AbstractIcon
-						name={icons.CalendarClock.name}
+						name={isCalendarLocked ? icons.Lock.name : icons.CalendarClock.name}
 						class="h-4 w-4"
 						width="16"
 						height="16"
 					/>
-					Calendar
+					{isCalendarLocked ? 'Upgrade for calendar' : 'Calendar'}
 				</Button>
 			{/if}
 			<AddProvider
@@ -435,7 +460,7 @@
 					Multiple channels on the same platform
 				</AlertTitle>
 				<AlertDescription class="leading-relaxed text-base-content/80">
-					You can connect more than one channel per platform. Before you use
+					You can connect more than one channel per platform. Before 
 					<span class="font-semibold text-base-content">Add Channel</span> for a different login,
 					sign out of that service in your browser. Otherwise the channel may be reused for the last connected channel.
 				</AlertDescription>

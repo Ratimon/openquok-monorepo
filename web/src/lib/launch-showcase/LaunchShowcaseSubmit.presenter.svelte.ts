@@ -19,6 +19,7 @@ export type LaunchShowcaseSubmitGateViewModel = {
 	waived: boolean;
 	canQueue: boolean;
 	noteRequiredAfter: string | null;
+	gateCreditedForResubmit: boolean;
 };
 
 const EDITABLE_LISTING_STATUSES: readonly LaunchShowcaseEntryStatus[] = [

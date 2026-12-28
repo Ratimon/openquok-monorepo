@@ -7,6 +7,10 @@
 		SocialPlatformFilterVm
 	} from '$lib/posts';
 	import type {
+		LaunchShowcaseWorkspaceEntryViewModel,
+		LaunchShowcaseWorkspaceSettingsViewModel
+	} from '$lib/launch-showcase/launch-showcase.types';
+	import type {
 		PostKanbanColumnCountsViewModel,
 		PostKanbanColumnId,
 		PostKanbanColumnOptionViewModel,
@@ -34,6 +38,8 @@
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import HomeAccountNoticeBanner from '$lib/ui/components/home/HomeAccountNoticeBanner.svelte';
+	import AccountWorkspaceUsageStrip from '$lib/ui/components/home/AccountWorkspaceUsageStrip.svelte';
+	import { ACCOUNT_HOME_DASHBOARD_TAB_HEADING_CLASS } from '$lib/ui/components/home/accountHomeDashboardTab';
 	import KanbanBoardFilters from './KanbanBoardFilters.svelte';
 	import KanbanColumnTimeFilterRow from './KanbanColumnTimeFilterRow.svelte';
 	import KanbanBoardLayout from '$lib/ui/components/kanban-board/KanbanBoardLayout.svelte';
@@ -76,6 +82,13 @@
 		postsUsedThisMonth?: number;
 		allowedPostsPerMonth?: number | null;
 		billingHref?: string;
+		schedulerUpgradeHref?: string;
+		launchSettings?: Pick<
+			LaunchShowcaseWorkspaceSettingsViewModel,
+			'weeklyNewListingsUsed' | 'weeklyNewListingsLimit' | 'chartAutoListIncluded'
+		> | null;
+		launchEntries?: readonly LaunchShowcaseWorkspaceEntryViewModel[];
+		launchLoading?: boolean;
 		onGroupFilterChange: (next: { allGroups: boolean; selectedGroupIds: string[] }) => void;
 		onSocialPlatformFilterChange: (next: SocialPlatformFilterVm) => void;
 		onTagFilterChange: (next: PostTagFilterVm) => void;
@@ -123,6 +136,10 @@
 		postsUsedThisMonth = 0,
 		allowedPostsPerMonth = null,
 		billingHref,
+		schedulerUpgradeHref = '',
+		launchSettings = null,
+		launchEntries = [],
+		launchLoading = false,
 		onGroupFilterChange,
 		onSocialPlatformFilterChange,
 		onTagFilterChange,
@@ -155,9 +172,17 @@
 		postsLimit != null && postsUsedThisMonth >= postsLimit
 	);
 
-	const showUpgradeCta = $derived(isPostsLimitFull && Boolean(billingHref));
-
 	const postsLimitCtx = getContext<PostsLimitContext | undefined>(postsLimitKey);
+
+	const isSchedulerAccessBlocked = $derived(
+		postsLimitCtx?.isSchedulerAccessBlocked() ?? false
+	);
+
+	const isCreatePostLocked = $derived(
+		postsLimitCtx?.isCreatePostLocked() ?? isPostsLimitFull
+	);
+
+	const showUpgradeCta = $derived(isCreatePostLocked && Boolean(billingHref));
 
 	let dragOverColumnId = $state<PostKanbanColumnId | null>(null);
 	let activeDrag = $state<KanbanCardDragPayload | null>(null);
@@ -184,11 +209,12 @@
 		payload: KanbanCardDragPayload,
 		targetColumn: PostKanbanColumnId
 	): boolean {
-		return (
-			isPostsLimitFull &&
+		const schedulingMove =
 			payload.sourceColumn === 'draft' &&
-			(targetColumn === 'scheduled' || targetColumn === 'published')
-		);
+			(targetColumn === 'scheduled' || targetColumn === 'published');
+		if (!schedulingMove) return false;
+		if (isSchedulerAccessBlocked) return true;
+		return isPostsLimitFull;
 	}
 
 	function isPublishNowDrop(
@@ -254,7 +280,26 @@
 	aria-labelledby="post-kanban-heading"
 >
 	<div class="flex min-w-0 flex-col gap-3">
-		<h2 id="post-kanban-heading" class="sr-only">Posts board</h2>
+		<h2
+			id="post-kanban-heading"
+			class={embeddedInHomeTabs ? ACCOUNT_HOME_DASHBOARD_TAB_HEADING_CLASS : 'sr-only'}
+		>
+			Posts board
+		</h2>
+
+		{#if embeddedInHomeTabs}
+			<AccountWorkspaceUsageStrip
+				mode="posts"
+				launchSettings={launchSettings}
+				launchEntries={launchEntries}
+				{launchLoading}
+				{postsUsedThisMonth}
+				{allowedPostsPerMonth}
+				billingHref={billingHref ?? ''}
+				{schedulerUpgradeHref}
+			/>
+		{/if}
+
 		<KanbanBoardFilters
 			{channels}
 			{allGroups}
@@ -276,7 +321,7 @@
 			{onReviewFilterChange}
 		/>
 
-		{#if showPostsPerMonthSection && postsUsageLabel && postsLimit != null}
+		{#if !isSchedulerAccessBlocked && showPostsPerMonthSection && postsUsageLabel && postsLimit != null}
 			<HomeAccountNoticeBanner
 				iconName={isPostsLimitFull ? icons.Sparkles.name : icons.Info.name}
 				tone={isPostsLimitFull ? 'upgrade' : 'neutral'}
@@ -305,7 +350,7 @@
 		{/if}
 	</div>
 
-	{#if isPostsLimitFull}
+	{#if isCreatePostLocked && !isSchedulerAccessBlocked}
 		<Alert
 			variant="warning"
 			class="mt-3 items-start gap-3 border-warning/40 bg-warning/5 text-sm sm:flex-row [&_svg]:text-warning"
@@ -363,7 +408,7 @@
 					{movingPostGroup}
 					{activeDrag}
 					isDragOver={dragOverColumnId === col.id}
-					postsLimitFull={isPostsLimitFull}
+					postsLimitFull={isCreatePostLocked}
 					{onOpenPostActions}
 					{onEditPost}
 					onDragStart={handleCardDragStart}

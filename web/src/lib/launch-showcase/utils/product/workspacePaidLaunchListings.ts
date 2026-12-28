@@ -36,3 +36,33 @@ export function formatPaidLaunchListingChip(entry: LaunchShowcaseWorkspaceEntryV
 	const label = entry.productName?.trim() || entry.slug;
 	return `${label} (${entry.slug})`;
 }
+
+/** Radial card subtitle and other compact paid-launch summaries. */
+export function paidLaunchListingsUsageSummary(buckets: WorkspacePaidLaunchBuckets): string {
+	const parts: string[] = [];
+	if (buckets.standard.length > 0) {
+		parts.push(
+			`${buckets.standard.length} Standard on ${buckets.standard.map((e) => e.slug).join(', ')}`
+		);
+	}
+	if (buckets.premium.length > 0) {
+		parts.push(
+			`${buckets.premium.length} Premium on ${buckets.premium.map((e) => e.slug).join(', ')}`
+		);
+	}
+	if (buckets.pendingPaidCheckout.length > 0) {
+		parts.push(
+			`${buckets.pendingPaidCheckout.length} awaiting checkout (${buckets.pendingPaidCheckout.map((e) => e.slug).join(', ')})`
+		);
+	}
+	if (parts.length === 0) {
+		return 'Buy Standard or Premium on a listing from Launch billing';
+	}
+	return parts.join(' · ');
+}
+
+export function formatPaidLaunchTierListingDetail(
+	entries: readonly LaunchShowcaseWorkspaceEntryViewModel[]
+): string {
+	return entries.map((e) => formatPaidLaunchListingChip(e)).join('; ');
+}

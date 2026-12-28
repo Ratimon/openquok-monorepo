@@ -1,7 +1,6 @@
 import {
     FREE_WEEKLY_LAUNCH_LIMIT_REACHED_ERROR_CODE,
     LAUNCH_BLOCKED_DURING_TRIAL_ERROR_CODE,
-    LAUNCH_CHECKOUT_REQUIRED_ERROR_CODE,
     LaunchShowcaseBillingService,
 } from "./LaunchShowcaseBillingService";
 import type { LaunchShowcaseEntryRow } from "../data/types/launchShowcaseTypes";
@@ -35,34 +34,17 @@ function subscriptionRepoNotTrialing(subscriptionTier: "SOLO" | null = null) {
     } as never;
 }
 
-describe("LaunchShowcaseBillingService.resolveLaunchSkuForWorkspaceUpsert", () => {
+describe("LaunchShowcaseBillingService.entitledLaunchSkuForWorkspaceUpsert", () => {
     const service = new LaunchShowcaseBillingService({} as never, {} as never);
 
     it("allows free for new listings", () => {
-        expect(service.resolveLaunchSkuForWorkspaceUpsert({ requestedSku: "free" })).toBe("free");
+        expect(service.entitledLaunchSkuForWorkspaceUpsert()).toBe("free");
+        expect(service.entitledLaunchSkuForWorkspaceUpsert(null)).toBe("free");
     });
 
-    it("keeps entitled tier free when target is paid on a new listing", () => {
-        expect(service.resolveLaunchSkuForWorkspaceUpsert({ requestedSku: "standard" })).toBe("free");
-        expect(service.resolveLaunchSkuForWorkspaceUpsert({ requestedSku: "premium" })).toBe("free");
-    });
-
-    it("preserves paid SKU when client repeats checkout-applied tier", () => {
-        expect(
-            service.resolveLaunchSkuForWorkspaceUpsert({
-                requestedSku: "premium",
-                existingLaunchSku: "premium",
-            })
-        ).toBe("premium");
-    });
-
-    it("preserves paid SKU when client sends free on edit", () => {
-        expect(
-            service.resolveLaunchSkuForWorkspaceUpsert({
-                requestedSku: "free",
-                existingLaunchSku: "standard",
-            })
-        ).toBe("standard");
+    it("preserves paid SKU already on the row", () => {
+        expect(service.entitledLaunchSkuForWorkspaceUpsert("premium")).toBe("premium");
+        expect(service.entitledLaunchSkuForWorkspaceUpsert("standard")).toBe("standard");
     });
 });
 

@@ -1,5 +1,5 @@
 import type { ShowcaseOwnedPost } from "../../../data/types/launchShowcaseTypes";
-import { showcaseMetricsFromAnalytics } from "../../../utils/launchShowcase/showcaseMetrics";
+import { showcaseMetricsFromAnalytics } from "../../../utils/launchShowcase/launchShowcaseIngest";
 import {
     buildTiktokPostAnalyticsRows,
     listTiktokVideos,

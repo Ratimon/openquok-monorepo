@@ -1,6 +1,6 @@
 import type { LaunchShowcaseMediaKind, ShowcaseOwnedPost } from "../../../data/types/launchShowcaseTypes";
 import { throwIfMetaGraphInvalidAccessToken } from "../../../errors/metaGraphTokenError";
-import { showcaseMetricsFromAnalytics } from "../../../utils/launchShowcase/showcaseMetrics";
+import { showcaseMetricsFromAnalytics } from "../../../utils/launchShowcase/launchShowcaseIngest";
 import { metaFacebookGraphRoot, metaInstagramGraphRoot } from "../meta/metaGraphApi";
 import { fetchInstagramMediaInsights } from "./instagramInsightsAnalytics";
 

@@ -42,9 +42,39 @@ export type LaunchShowcaseEntryRow = {
     preview_share_enabled?: boolean;
     preview_share_token_hash?: string | null;
     preview_share_rotated_at?: string | null;
+    draft_lead_post_url?: string | null;
+    draft_integration_id?: string | null;
+    draft_updated_at?: string | null;
+    last_rejection_reason?: string | null;
+    last_rejected_at?: string | null;
+    last_rejected_by_user_id?: string | null;
 };
 
 export type LaunchShowcaseNoteRating = "not_helpful" | "somewhat_helpful" | "helpful";
+
+export type LaunchShowcaseAdminSubmissionKind =
+    | "first_listing"
+    | "additional_listing"
+    | "resubmit_after_reject";
+
+export type LaunchShowcaseQualifyingNoteEvidence = {
+    noteId: string;
+    postGroupId: string;
+    bodySnippet: string;
+    createdAt: string;
+    chartEntrySlug: string;
+    chartProductName: string | null;
+    /** True when the note is on the listing entry under review (submit gate leg A on own showcased post). */
+    onOwnListing?: boolean;
+};
+
+export type LaunchShowcaseQualifyingRatingEvidence = {
+    noteId: string;
+    rating: LaunchShowcaseNoteRating;
+    createdAt: string;
+    chartEntrySlug: string;
+    chartProductName: string | null;
+};
 
 export type LaunchShowcaseNoteDetailRow = {
     id: string;

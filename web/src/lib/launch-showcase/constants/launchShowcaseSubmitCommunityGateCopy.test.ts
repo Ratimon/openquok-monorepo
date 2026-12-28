@@ -24,14 +24,16 @@ describe('launch showcase submit community gate copy', () => {
 			LAUNCH_SHOWCASE_SUBMIT_GATE_CHECKLIST_NOTE
 		]) {
 			expect(copy).toMatch(/each time you submit|since your last submission/i);
-			expect(copy).toMatch(/showcased post/i);
+			expect(copy).toMatch(/showcased post|your own showcased post/i);
 		}
+		expect(LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_STEP_INTRO).toMatch(/your own showcased post/i);
+		expect(LAUNCH_SHOWCASE_SUBMIT_GATE_CHECKLIST_RATING).toMatch(/someone else/i);
 		expect(LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_CHART_POST_SUBLABEL).toMatch(/showcased social post/i);
 		expect(LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_CHART_POST_SUBLABEL).toMatch(/not the business profile/i);
 	});
 
 	it('mentions rating notes as an alternate gate path', () => {
-		expect(LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_STEP_INTRO).toMatch(/rate an existing note/i);
+		expect(LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_STEP_INTRO).toMatch(/rate someone else/i);
 		expect(LAUNCH_SHOWCASE_SUBMIT_GATE_CHECKLIST_RATING).toMatch(/Helpful/i);
 		expect(LAUNCH_SHOWCASE_SUBMIT_GATE_CHECKLIST_RATING).toMatch(/since your last submission/i);
 	});

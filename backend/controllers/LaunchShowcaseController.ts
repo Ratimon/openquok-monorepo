@@ -556,7 +556,6 @@ export class LaunchShowcaseController {
                 status: body.data.status,
                 reviewerUserId: authReq.user.id,
                 rejectionReason: body.data.rejectionReason,
-                submitGateWaived: body.data.submitGateWaived,
             });
             res.status(200).json({ success: true });
         } catch (error) {

@@ -54,7 +54,7 @@
 	const publicPageLabel = $derived(
 		entryStatus && isLaunchShowcaseListingPublic(entryStatus)
 			? 'View public page'
-			: 'Preview your product'
+			: 'Preview product'
 	);
 
 	const accountProductsBase = route(`${getRootPathAccount()}/${getRootPathProducts()}`);

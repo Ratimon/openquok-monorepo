@@ -9,7 +9,7 @@ import type {
 import { AppError } from "../errors/AppError";
 import {
     LAUNCH_SHOWCASE_PRODUCT_REVIEW_MIN_RATINGS_FOR_AVERAGE,
-} from "../utils/launchShowcase/launchShowcaseProductReviewConstants";
+} from "../utils/launchShowcase/launchShowcaseCommunity";
 import { stripLinksFromRichHtml } from "../utils/content/stripLinksFromRichHtml";
 
 export type LaunchShowcaseProductUpdateAuthorDto = {

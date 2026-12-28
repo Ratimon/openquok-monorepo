@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import {
 	ACCOUNT_HOME_DASHBOARD_TAB_AUTO_SUBMIT,
+	ACCOUNT_HOME_DASHBOARD_TAB_LAUNCHPAD,
 	accountAutoSubmitTabHref,
+	accountLaunchpadTabHref,
 	parseAccountHomeDashboardTab
 } from './accountHomeDashboardTab';
 
@@ -14,6 +16,7 @@ describe('parseAccountHomeDashboardTab', () => {
 
 	it('parses other dashboard tabs', () => {
 		expect(parseAccountHomeDashboardTab('channels')).toBe('channels');
+		expect(parseAccountHomeDashboardTab('launchpad')).toBe(ACCOUNT_HOME_DASHBOARD_TAB_LAUNCHPAD);
 		expect(parseAccountHomeDashboardTab('posts')).toBe('posts');
 		expect(parseAccountHomeDashboardTab('feed')).toBe('feed');
 	});
@@ -27,5 +30,11 @@ describe('parseAccountHomeDashboardTab', () => {
 describe('accountAutoSubmitTabHref', () => {
 	it('builds the auto-submit tab URL', () => {
 		expect(accountAutoSubmitTabHref('/account')).toBe('/account?tab=auto-submit');
+	});
+});
+
+describe('accountLaunchpadTabHref', () => {
+	it('builds the launchpad tab URL', () => {
+		expect(accountLaunchpadTabHref('/account')).toBe('/account?tab=launchpad');
 	});
 });

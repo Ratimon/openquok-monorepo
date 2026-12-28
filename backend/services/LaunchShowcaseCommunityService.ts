@@ -5,8 +5,10 @@ import type {
     LaunchShowcasePublicUserBriefRow,
 } from "../data/types/launchShowcaseTypes";
 import { AppError } from "../errors/AppError";
-import type { LaunchShowcaseCommunityNotePromptKey } from "../utils/launchShowcase/launchShowcaseCommunityNotePrompts";
-import { resolveCommunityNotePrompt } from "../utils/launchShowcase/launchShowcaseCommunityNotePrompts";
+import {
+    resolveCommunityNotePrompt,
+    type LaunchShowcaseCommunityNotePromptKey,
+} from "../utils/launchShowcase/launchShowcaseCommunity";
 
 export type LaunchShowcaseCommunityNoteAuthorDto = {
     userId: string;

@@ -217,7 +217,7 @@ export class ProtectedBillingPagePresenter {
 	}
 
 	/**
-	 * After Stripe hosted checkout redirect to `/account/billing?tab=launch|credits&checkout=`.
+	 * After Stripe hosted checkout redirect (`/account/products?checkout=&entryId=` or billing credits).
 	 * Idempotent per checkout id for this page session.
 	 */
 	async completeLaunchCheckoutReturn(checkoutId: string): Promise<LaunchCheckoutReturnResult> {

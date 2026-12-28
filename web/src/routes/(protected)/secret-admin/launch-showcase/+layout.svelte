@@ -1,15 +1,24 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import type { SettingsNavItem, SettingsSidebarContext } from '$lib/ui/sidebar-main/types';
 
 	import { page } from '$app/state';
-	import {
-		getRootPathSecretAdminArea,
-		getRootPathSecretAdminLaunchShowcaseClaims,
-		getRootPathSecretAdminLaunchShowcaseManager
-	} from '$lib/area-admin/constants/getRootPathSecretAdminArea';
-	import SecretAdminBreadcrumb from '$lib/ui/components/area-admin/SecretAdminBreadcrumb.svelte';
-	import { cn } from '$lib/ui/helpers/common';
+	import { setContext } from 'svelte';
+	import { LAUNCH_SHOWCASE_SIDEBAR_KEY } from '$lib/ui/templates/sidebar-secondary-context';
 	import { url } from '$lib/utils/path';
+	import {
+		getRootPathSecretAdminLaunchShowcaseClaims,
+		getRootPathSecretAdminLaunchShowcaseManager,
+		getRootPathSecretAdminLaunchShowcaseReview
+	} from '$lib/area-admin/constants/getRootPathSecretAdminArea';
+
+	import SidebarSecondary from '$lib/ui/templates/SidebarSecondary.svelte';
+
+	const baseHref = url(getRootPathSecretAdminLaunchShowcaseManager());
+	const reviewHref = url(getRootPathSecretAdminLaunchShowcaseReview());
+	const claimsHref = url(getRootPathSecretAdminLaunchShowcaseClaims());
+
+	type SectionId = 'dashboard' | 'listing_review' | 'outreach_claims';
 
 	type Props = {
 		children: Snippet;
@@ -17,44 +26,37 @@
 
 	let { children }: Props = $props();
 
-	const secretAdminHref = url(getRootPathSecretAdminArea());
-	const reviewHref = url(getRootPathSecretAdminLaunchShowcaseManager());
-	const claimsHref = url(getRootPathSecretAdminLaunchShowcaseClaims());
+	const navItems: SettingsNavItem<SectionId>[] = [
+		{ id: 'dashboard', label: 'Dashboard' },
+		{ id: 'listing_review', label: 'Listing review' },
+		{ id: 'outreach_claims', label: 'Outreach claims' }
+	];
 
-	const onClaims = $derived(page.url.pathname.includes('/claims'));
+	function getCurrentSectionFromPathname(pathname: string): SectionId {
+		if (pathname.includes('/claims')) return 'outreach_claims';
+		if (pathname.includes('/review')) return 'listing_review';
+		return 'dashboard';
+	}
 
-	const breadcrumbItems = $derived([
-		{ label: 'Platform admin', href: secretAdminHref },
-		{ label: 'Launch showcase', href: onClaims ? reviewHref : null },
-		...(onClaims ? [{ label: 'Outreach claims' }] : [])
-	]);
+	const ctx: SettingsSidebarContext<SectionId> = {
+		navItems,
+		getCurrentSection: () => getCurrentSectionFromPathname(page.url.pathname),
+		getSectionTitle: () => {
+			const current = getCurrentSectionFromPathname(page.url.pathname);
+			return navItems.find((i) => i.id === current)?.label ?? 'Launch showcase';
+		},
+		getBasePath: () => baseHref,
+		getItemHref: (id) => {
+			if (id === 'dashboard') return baseHref;
+			if (id === 'listing_review') return reviewHref;
+			return claimsHref;
+		},
+		getHeaderTitle: () => 'Launch showcase'
+	};
+
+	setContext(LAUNCH_SHOWCASE_SIDEBAR_KEY, ctx);
 </script>
 
-<div class="px-4 pt-4 md:px-6">
-	<SecretAdminBreadcrumb items={breadcrumbItems} />
-</div>
-
-<nav class="flex flex-wrap gap-2 border-b border-base-300 px-4 md:px-6">
-	<a
-		href={reviewHref}
-		class={cn(
-			'rounded-t-lg px-3 py-2 text-sm font-medium transition-colors',
-			!onClaims ? 'bg-base-100 text-base-content' : 'text-base-content/60'
-		)}
-		aria-current={!onClaims ? 'page' : undefined}
-	>
-		Listing review
-	</a>
-	<a
-		href={claimsHref}
-		class={cn(
-			'rounded-t-lg px-3 py-2 text-sm font-medium transition-colors',
-			onClaims ? 'bg-base-100 text-base-content' : 'text-base-content/60'
-		)}
-		aria-current={onClaims ? 'page' : undefined}
-	>
-		Outreach claims
-	</a>
-</nav>
-
-{@render children?.()}
+<SidebarSecondary contextKey={LAUNCH_SHOWCASE_SIDEBAR_KEY} centerContent={false}>
+	{@render children?.()}
+</SidebarSecondary>

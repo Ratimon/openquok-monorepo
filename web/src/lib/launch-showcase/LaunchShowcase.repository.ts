@@ -260,9 +260,16 @@ export class LaunchShowcaseRepository {
 	private normalizeWorkspaceEntry(
 		row: LaunchShowcaseWorkspaceEntryViewModel
 	): LaunchShowcaseWorkspaceEntryViewModel {
+		const lastRejectionReason =
+			row.status === 'rejected' ? row.lastRejectionReason?.trim() || null : null;
 		return {
 			...row,
-			targetLaunchSku: row.targetLaunchSku ?? row.launchSku ?? 'standard'
+			targetLaunchSku: row.targetLaunchSku ?? row.launchSku ?? 'standard',
+			draftLeadPostUrl: row.draftLeadPostUrl?.trim() || null,
+			draftIntegrationId: row.draftIntegrationId ?? null,
+			lastRejectionReason,
+			weeklyNewListingsUsed: row.weeklyNewListingsUsed ?? 0,
+			weeklyNewListingsLimit: row.weeklyNewListingsLimit ?? null
 		};
 	}
 
@@ -386,15 +393,14 @@ export class LaunchShowcaseRepository {
 	async reviewAdminEntry(
 		entryId: string,
 		status: 'approved' | 'rejected',
-		options?: { rejectionReason?: string; submitGateWaived?: boolean }
+		options?: { rejectionReason?: string }
 	): Promise<boolean> {
 		const { data: reviewDto, ok } = await this.httpGateway.request<ApiResponseDto<unknown>>({
 			method: HttpMethod.PATCH,
 			url: this.config.endpoints.adminReviewEntry(entryId),
 			data: {
 				status,
-				...(options?.rejectionReason ? { rejectionReason: options.rejectionReason } : {}),
-				...(options?.submitGateWaived ? { submitGateWaived: true } : {})
+				...(options?.rejectionReason ? { rejectionReason: options.rejectionReason } : {})
 			},
 			withCredentials: true
 		});

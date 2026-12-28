@@ -26,7 +26,7 @@
 		onOpenWorkspaceSettings?: (workspaceId: string) => void;
 		onOpenDeveloperOAuth?: (workspaceId: string) => void;
 		onOpenDeveloperApiKey?: (workspaceId: string) => void;
-		/** Stacks OAuth, API key, and Add channel vertically (narrow rail). */
+		/** `column` — compact home rail: tight header, wrapped action chips (not full-width stack). */
 		actionsLayout?: 'row' | 'column';
 		/** `wrap` — grid of avatars; `overlap` — stacked overlap (default). */
 		channelPreviewLayout?: 'overlap' | 'wrap';
@@ -46,12 +46,10 @@
 	}: Props = $props();
 
 	const isCompact = $derived(variant === 'compact');
-	const isColumnActions = $derived(actionsLayout === 'column');
+	const isCompactRail = $derived(actionsLayout === 'column');
 	const isWrapChannelPreviews = $derived(channelPreviewLayout === 'wrap');
 
-	const actionButtonClass = $derived(
-		isColumnActions ? 'h-7 w-full shrink-0 justify-center gap-1 px-2 text-xs' : 'h-7 shrink-0 gap-1 px-2 text-xs'
-	);
+	const actionButtonClass = 'h-7 shrink-0 gap-1 px-2 text-xs';
 
 	const workspaceInitial = $derived((card.name || 'W').trim().slice(0, 1).toUpperCase());
 	const iconTone = $derived.by(() => {
@@ -132,48 +130,47 @@
 			{workspaceInitial}
 		</div>
 		<div class="min-w-0 flex-1">
-			<div class="flex items-start justify-between gap-2">
-				<div class="min-w-0">
-					<h3 class="truncate text-base font-semibold text-base-content">
-						{card.name}
-					</h3>
-					{#if card.description}
-						<p class="mt-0.5 line-clamp-2 text-xs text-base-content/60" title={card.description}>
-							{card.description}
-						</p>
-					{/if}
-					<p class="mt-0.5 truncate text-xs text-base-content/70" title={userSubtitle}>
-						{userSubtitle}
-					</p>
-					<p class="mt-1 text-xs font-medium text-primary">
-						{card.roleLabel}
-					</p>
-				</div>
-				<div class="flex shrink-0 flex-col items-end gap-1.5">
-					{#if card.isCurrent}
-						<span
-							class="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary"
-						>
-							Current
-						</span>
-					{/if}
-					<Button
-						type="button"
-						variant="ghost"
-						size="sm"
-						class="h-7 gap-1 px-2 text-xs"
-						disabled={!card.isCurrent}
-						onclick={handleSettingsClick}
+			<div class="flex min-w-0 items-center gap-1.5">
+				<h3 class="min-w-0 flex-1 truncate text-base font-semibold text-base-content">
+					{card.name}
+				</h3>
+				{#if card.isCurrent}
+					<span
+						class="shrink-0 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary"
 					>
-						<AbstractIcon name={icons.Cog.name} class="size-3.5" width="14" height="14" />
+						Current
+					</span>
+				{/if}
+				<Button
+					type="button"
+					variant="ghost"
+					size="sm"
+					class="h-7 shrink-0 gap-1 px-2 text-xs"
+					disabled={!card.isCurrent}
+					aria-label="Workspace settings"
+					onclick={handleSettingsClick}
+				>
+					<AbstractIcon name={icons.Cog.name} class="size-3.5" width="14" height="14" />
+					{#if !isCompactRail}
 						Settings
-					</Button>
-				</div>
+					{/if}
+				</Button>
 			</div>
+			{#if card.description && !isCompactRail}
+				<p class="mt-0.5 line-clamp-2 text-xs text-base-content/60" title={card.description}>
+					{card.description}
+				</p>
+			{/if}
+			<p class="mt-0.5 truncate text-xs text-base-content/70" title={userSubtitle}>
+				{userSubtitle}
+			</p>
+			<p class="mt-0.5 text-xs font-medium text-primary">
+				{card.roleLabel}
+			</p>
 			<div
-				class="mt-2 {isColumnActions
-					? 'flex flex-col items-stretch gap-1.5'
-					: 'flex flex-nowrap items-center gap-1.5 overflow-x-auto'}"
+				class="mt-2 flex flex-wrap items-center gap-1.5 {isCompactRail
+					? ''
+					: 'flex-nowrap overflow-x-auto'}"
 			>
 				<Button
 					type="button"
@@ -198,15 +195,12 @@
 					API key
 				</Button>
 				{#if card.isCurrent}
-					<span
-						class="{isColumnActions ? 'flex w-full' : 'inline-flex shrink-0'}"
-						data-workspace-card-action
-					>
+					<span class="inline-flex shrink-0" data-workspace-card-action>
 						<AddProvider
 							buttonLabel="Add channel"
 							buttonVariant="secondary"
 							buttonSize="sm"
-							buttonClass="{actionButtonClass} {isColumnActions ? 'w-full' : ''}"
+							buttonClass={actionButtonClass}
 							iconClass="size-3.5"
 						/>
 					</span>

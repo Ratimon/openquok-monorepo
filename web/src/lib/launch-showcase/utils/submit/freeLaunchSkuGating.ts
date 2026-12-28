@@ -11,7 +11,6 @@ import {
 export const FREE_LAUNCH_LIMIT_ERROR_CODE = 'FREE_LAUNCH_LIMIT_REACHED';
 export const FREE_WEEKLY_LAUNCH_LIMIT_REACHED_ERROR_CODE = 'FREE_WEEKLY_LAUNCH_LIMIT_REACHED';
 export const LAUNCH_BLOCKED_DURING_TRIAL_ERROR_CODE = 'LAUNCH_BLOCKED_DURING_TRIAL';
-export const LAUNCH_CHECKOUT_REQUIRED_ERROR_CODE = 'LAUNCH_CHECKOUT_REQUIRED';
 
 /** Billing hub launch tab for one-time launch checkout and upgrade CTAs. */
 export function accountLaunchesHref(options?: { entryId?: string }): string {

@@ -80,9 +80,11 @@
 	}
 
 	$effect(() => {
-		if (!currentUser) return;
-		if (headerWorkspaces.length > 0) return;
-		void workspaceSettingsPresenter.load({ includeTeam: false });
+		const authUserId = currentUser?.id;
+		if (!authUserId) return;
+		void workspaceSettingsPresenter.ensureLoadedForAuthenticatedUser(authUserId, {
+			includeTeam: false
+		});
 	});
 
 	let feedbackDescription = $state('');
@@ -155,6 +157,7 @@
 	]);
 
 	async function onSignout() {
+		workspaceSettingsPresenter.resetWorkspaceSession();
 		try {
 			await signoutPresenter.signout();
 			const status = signoutPresenter.status;

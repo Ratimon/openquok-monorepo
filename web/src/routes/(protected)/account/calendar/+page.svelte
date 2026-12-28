@@ -31,7 +31,11 @@
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import Scheduler from '$lib/ui/components/calendar-scheduler/Scheduler.svelte';
 	import IntegrationMenu from '$lib/ui/components/posts/IntegrationMenu.svelte';
-	import { postsLimitKey, type PostsLimitContext } from '$lib/ui/components/posts/postsLimitContext';
+	import {
+		postsLimitKey,
+		SCHEDULING_LOCKED_BUTTON_CLASS,
+		type PostsLimitContext
+	} from '$lib/ui/components/posts/postsLimitContext';
 	import {
 		channelCapKey,
 		openChannelLimitDialogForMutation,
@@ -56,7 +60,9 @@
 	const calendarPresenter = protectedCalendarPagePresenter;
 	const postsLimitCtx = getContext<PostsLimitContext>(postsLimitKey);
 	const channelCapCtx = getContext<ChannelCapContext | undefined>(channelCapKey);
+	const isCreatePostLocked = $derived(postsLimitCtx.isCreatePostLocked());
 	const isPostsLimitFull = $derived(postsLimitCtx.isPostsLimitFull());
+	const createPostLabel = $derived(postsLimitCtx.createPostActionLabel('Create Post'));
 
 	const postsUsedThisMonth = $derived(
 		protectedAppBillingPresenter.pricingVm?.currentVm?.posts?.used ?? 0
@@ -71,7 +77,9 @@
 		postsLimit != null ? `${postsUsedThisMonth} / ${postsLimit}` : null
 	);
 	const showPostsPerMonthSection = $derived(postsLimit != null);
-	const showPostsUpgradeCta = $derived(isPostsLimitFull && Boolean(accountBillingHref));
+	const showPostsUpgradeCta = $derived(
+		postsLimitCtx.isPostsLimitFull() && Boolean(accountBillingHref)
+	);
 
 	/** Stable ref for composer `bind:` chain (`calendarPresenter.createSocialPostPresenter`). */
 	let createSocialPostModalPresenter = $state.raw(calendarPresenter.createSocialPostPresenter);
@@ -403,22 +411,18 @@
 		<div class="flex items-center gap-2">
 			<Button
 				type="button"
-				variant={isPostsLimitFull ? 'outline' : 'secondary'}
+				variant={isCreatePostLocked ? 'outline' : 'secondary'}
 				disabled={!workspaceId}
 				onclick={openCreatePostForCurrentScope}
-				class={cn(
-					'shrink-0 gap-1.5',
-					isPostsLimitFull &&
-						'border-warning/35 bg-warning/5 text-warning hover:border-warning/50 hover:bg-warning/10'
-				)}
+				class={cn('shrink-0 gap-1.5', isCreatePostLocked && SCHEDULING_LOCKED_BUTTON_CLASS)}
 			>
 				<AbstractIcon
-					name={isPostsLimitFull ? icons.Lock.name : icons.Plus.name}
+					name={isCreatePostLocked ? icons.Lock.name : icons.Plus.name}
 					class="size-4"
 					width="16"
 					height="16"
 				/>
-				{isPostsLimitFull ? 'Post limit reached' : 'Create Post'}
+				{createPostLabel}
 			</Button>
 			<Button type="button" variant="outline" onclick={goBackToAccount}>
 				<AbstractIcon name={icons.ArrowLeft.name} class="size-4" width="16" height="16" />

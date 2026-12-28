@@ -28,10 +28,13 @@ import type {
     LaunchShowcaseProductUpdateMetricsSnapshot,
     LaunchShowcaseProductUpdateRow,
     LaunchShowcasePublicUserBriefRow,
+    LaunchShowcaseQualifyingNoteEvidence,
+    LaunchShowcaseQualifyingRatingEvidence,
     ShowcasePostMetrics,
     ShowcasePostSnapshotTarget,
 } from "../data/types/launchShowcaseTypes";
 import { DatabaseError } from "../errors/InfraError";
+import { FREE_LAUNCH_SLOT_STATUSES } from "../utils/launchShowcase/launchShowcaseLimits";
 
 const ENTRIES = "launch_showcase_entries";
 const GROUPS = "launch_showcase_post_groups";
@@ -57,24 +60,53 @@ const PRODUCT_UPDATE_COLS =
 const PRODUCT_UPDATE_COMMENT_COLS =
     "id, update_id, author_user_id, parent_comment_id, body, deleted_at, created_at, updated_at";
 
-const ENTRY_COLS =
-    "id, organization_id, product_profile_id, slug, status, launch_sku, target_launch_sku, approved_at, review_queued_at, dofollow_override, submit_gate_waived, top3_dofollow_grace_until, created_by_user_id";
+const ORGS_TABLE = "organizations";
 
-/** Free launch SKU counts against the org limit once the listing leaves draft/rejected. */
-const FREE_LAUNCH_SLOT_STATUSES: LaunchShowcaseEntryRow["status"][] = [
-    "queued",
-    "approved",
-    "unpublished",
-];
+const ENTRY_COLS =
+    "id, organization_id, product_profile_id, slug, status, launch_sku, target_launch_sku, approved_at, review_queued_at, dofollow_override, submit_gate_waived, top3_dofollow_grace_until, draft_lead_post_url, draft_integration_id, draft_updated_at, created_by_user_id, last_rejection_reason, last_rejected_at, last_rejected_by_user_id";
+
 const PREVIEW_SHARE_COLS =
     "preview_share_enabled, preview_share_token_hash, preview_share_rotated_at";
 const NOTE_COLS =
     "id, post_group_id, body, prompt_key, question_text, author_user_id, author_product_profile_id, created_at";
 const RATINGS = "launch_showcase_note_ratings";
 const PROFILE_COLS = "id, name, tagline, description, website_url, logo_url, profile_data";
+const GATE_EVIDENCE_ENTRY_COLS =
+    "organization_id, status, slug, product_profile:auto_launch_product_profiles(name)";
+const GATE_EVIDENCE_NOTE_SNIPPET_MAX = 200;
 const GROUP_COLS = "id, entry_id, scheduler_post_group, on_chart, published_at";
 const POST_COLS =
     "id, post_group_id, integration_id, external_id, post_id, source, media_kind, platform, title, caption, post_url, published_at";
+
+type GateEvidenceEntryJoin = {
+    organization_id: string;
+    status: string;
+    slug?: string;
+    product_profile?: { name: string | null } | { name: string | null }[] | null;
+};
+
+function parseGateEvidenceChartEntry(
+    entryJoin: GateEvidenceEntryJoin | GateEvidenceEntryJoin[] | undefined,
+    organizationId: string
+): { slug: string; productName: string | null } | null {
+    const entry = Array.isArray(entryJoin) ? entryJoin[0] : entryJoin;
+    if (!entry || entry.organization_id === organizationId || entry.status !== "approved") {
+        return null;
+    }
+    const profileJoin = entry.product_profile;
+    const profile = Array.isArray(profileJoin) ? profileJoin[0] : profileJoin;
+    const slug = typeof entry.slug === "string" ? entry.slug.trim() : "";
+    if (!slug) return null;
+    return { slug, productName: profile?.name ?? null };
+}
+
+function gateEvidenceNoteSnippet(body: string): string {
+    const trimmed = body.trim();
+    if (trimmed.length <= GATE_EVIDENCE_NOTE_SNIPPET_MAX) {
+        return trimmed;
+    }
+    return `${trimmed.slice(0, GATE_EVIDENCE_NOTE_SNIPPET_MAX)}…`;
+}
 
 export class LaunchShowcaseRepository {
     constructor(private readonly supabase: SupabaseClient) {}
@@ -342,6 +374,22 @@ export class LaunchShowcaseRepository {
         return (data ?? []) as LaunchShowcaseEntryRow[];
     }
 
+    async findPostGroupById(postGroupId: string): Promise<LaunchShowcasePostGroupRow | null> {
+        const { data, error } = await this.supabase
+            .from(GROUPS)
+            .select(GROUP_COLS)
+            .eq("id", postGroupId)
+            .maybeSingle();
+        if (error) {
+            throw new DatabaseError("Failed to load showcase post group", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: GROUPS },
+            });
+        }
+        return (data as LaunchShowcasePostGroupRow | null) ?? null;
+    }
+
     async findPostGroupBySchedulerGroup(
         entryId: string,
         schedulerPostGroup: string
@@ -485,6 +533,79 @@ export class LaunchShowcaseRepository {
             });
         }
         return (data as LaunchShowcasePostRow | null) ?? null;
+    }
+
+    async findShowcasePostByIntegrationExternal(
+        integrationId: string,
+        externalId: string
+    ): Promise<LaunchShowcasePostRow | null> {
+        const ext = externalId.trim();
+        if (!ext) return null;
+        const { data, error } = await this.supabase
+            .from(POSTS)
+            .select(POST_COLS)
+            .eq("integration_id", integrationId)
+            .eq("external_id", ext)
+            .maybeSingle();
+        if (error) {
+            throw new DatabaseError("Failed to load showcase post by integration and external id", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: POSTS },
+            });
+        }
+        return (data as LaunchShowcasePostRow | null) ?? null;
+    }
+
+    /**
+     * Removes chart rows that have no showcase posts and no community notes (e.g. after re-import moved the post).
+     */
+    async deleteEmptyPostGroupsForEntry(
+        entryId: string,
+        options?: { keepPostGroupIds?: string[] }
+    ): Promise<number> {
+        const groups = await this.listPostGroupsForEntry(entryId);
+        if (groups.length === 0) return 0;
+
+        const keep = new Set(options?.keepPostGroupIds ?? []);
+        const candidateIds = groups.map((g) => g.id).filter((id) => !keep.has(id));
+        if (candidateIds.length === 0) return 0;
+
+        const posts = await this.listPostsForPostGroups(candidateIds);
+        const groupsWithPosts = new Set(posts.map((p) => p.post_group_id));
+        const emptyIds = candidateIds.filter((id) => !groupsWithPosts.has(id));
+        if (emptyIds.length === 0) return 0;
+
+        const { data: noteRows, error: noteError } = await this.supabase
+            .from(NOTES)
+            .select("post_group_id")
+            .in("post_group_id", emptyIds);
+        if (noteError) {
+            throw new DatabaseError("Failed to check showcase notes for empty post groups", {
+                cause: noteError as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: NOTES },
+            });
+        }
+        const groupsWithNotes = new Set(
+            (noteRows ?? []).map((row: { post_group_id: string }) => row.post_group_id)
+        );
+        const deleteIds = emptyIds.filter((id) => !groupsWithNotes.has(id));
+        if (deleteIds.length === 0) return 0;
+
+        const { error: deleteError } = await this.supabase
+            .from(GROUPS)
+            .delete()
+            .eq("entry_id", entryId)
+            .in("id", deleteIds);
+        if (deleteError) {
+            throw new DatabaseError("Failed to delete empty showcase post groups", {
+                cause: deleteError as unknown as Error,
+                operation: "delete",
+                resource: { type: "table", name: GROUPS },
+            });
+        }
+        return deleteIds.length;
     }
 
     async upsertMetricSnapshot(
@@ -870,8 +991,12 @@ export class LaunchShowcaseRepository {
         launchSku: LaunchShowcaseEntryRow["launch_sku"];
         targetLaunchSku: LaunchShowcaseEntryRow["target_launch_sku"];
         createdByUserId: string | null;
+        draftLeadPostUrl?: string | null;
+        draftIntegrationId?: string | null;
+        /** When set, updates submit-wizard draft columns on the entry (null clears). */
+        updateSubmitDraft?: boolean;
     }): Promise<LaunchShowcaseEntryRow> {
-        const payload = {
+        const payload: Record<string, unknown> = {
             organization_id: input.organizationId,
             product_profile_id: input.productProfileId,
             slug: input.slug,
@@ -880,6 +1005,14 @@ export class LaunchShowcaseRepository {
             created_by_user_id: input.createdByUserId,
             updated_at: new Date().toISOString(),
         };
+        if (input.updateSubmitDraft) {
+            const draftLeadPostUrl = input.draftLeadPostUrl?.trim() || null;
+            const draftIntegrationId = input.draftIntegrationId?.trim() || null;
+            payload.draft_lead_post_url = draftLeadPostUrl;
+            payload.draft_integration_id = draftIntegrationId;
+            payload.draft_updated_at =
+                draftLeadPostUrl || draftIntegrationId ? new Date().toISOString() : null;
+        }
         const { data, error } = input.id
             ? await this.supabase.from(ENTRIES).update(payload).eq("id", input.id).select(ENTRY_COLS).single()
             : await this.supabase
@@ -922,6 +1055,14 @@ export class LaunchShowcaseRepository {
         }
         if (status === "queued") {
             patch.review_queued_at = new Date().toISOString();
+            patch.draft_lead_post_url = null;
+            patch.draft_integration_id = null;
+            patch.draft_updated_at = null;
+        }
+        if (status === "approved") {
+            patch.last_rejection_reason = null;
+            patch.last_rejected_at = null;
+            patch.last_rejected_by_user_id = null;
         }
         const { data, error } = await this.supabase
             .from(ENTRIES)
@@ -931,6 +1072,31 @@ export class LaunchShowcaseRepository {
             .single();
         if (error || !data) {
             throw new DatabaseError("Failed to update showcase entry status", {
+                cause: error as unknown as Error,
+                operation: "update",
+                resource: { type: "table", name: ENTRIES },
+            });
+        }
+        return data as LaunchShowcaseEntryRow;
+    }
+
+    async setEntryReviewRejection(
+        entryId: string,
+        params: { reason: string; rejectedByUserId: string }
+    ): Promise<LaunchShowcaseEntryRow> {
+        const { data, error } = await this.supabase
+            .from(ENTRIES)
+            .update({
+                last_rejection_reason: params.reason.trim(),
+                last_rejected_at: new Date().toISOString(),
+                last_rejected_by_user_id: params.rejectedByUserId,
+                updated_at: new Date().toISOString(),
+            })
+            .eq("id", entryId)
+            .select(ENTRY_COLS)
+            .single();
+        if (error || !data) {
+            throw new DatabaseError("Failed to persist showcase entry rejection", {
                 cause: error as unknown as Error,
                 operation: "update",
                 resource: { type: "table", name: ENTRIES },
@@ -1113,6 +1279,79 @@ export class LaunchShowcaseRepository {
         return false;
     }
 
+    async userHasQualifyingNoteOnEntrySince(
+        userId: string,
+        entryId: string,
+        sinceIso: string | null
+    ): Promise<boolean> {
+        const note = await this.findLatestQualifyingNoteOnEntrySince(userId, entryId, sinceIso);
+        return note != null;
+    }
+
+    async findLatestQualifyingNoteOnEntrySince(
+        userId: string,
+        entryId: string,
+        sinceIso: string | null
+    ): Promise<LaunchShowcaseQualifyingNoteEvidence | null> {
+        let query = this.supabase
+            .from(NOTES)
+            .select(
+                `id, body, created_at, post_group_id,
+                launch_showcase_post_groups!inner(
+                    entry_id,
+                    launch_showcase_entries!inner(${GATE_EVIDENCE_ENTRY_COLS})
+                )`
+            )
+            .eq("author_user_id", userId)
+            .eq("launch_showcase_post_groups.entry_id", entryId);
+        if (sinceIso) {
+            query = query.gt("created_at", sinceIso);
+        }
+        const { data, error } = await query;
+        if (error) {
+            throw new DatabaseError("Failed to load showcase gate note on own entry", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: NOTES },
+            });
+        }
+        let latest: LaunchShowcaseQualifyingNoteEvidence | null = null;
+        for (const row of data ?? []) {
+            if (typeof row.body !== "string" || row.body.trim().length < 20) continue;
+            const groupJoin = row.launch_showcase_post_groups as
+                | {
+                      entry_id: string;
+                      launch_showcase_entries: GateEvidenceEntryJoin | GateEvidenceEntryJoin[];
+                  }
+                | {
+                      entry_id: string;
+                      launch_showcase_entries: GateEvidenceEntryJoin | GateEvidenceEntryJoin[];
+                  }[];
+            const group = Array.isArray(groupJoin) ? groupJoin[0] : groupJoin;
+            if (!group || group.entry_id !== entryId) continue;
+            const entryJoin = group.launch_showcase_entries;
+            const entry = Array.isArray(entryJoin) ? entryJoin[0] : entryJoin;
+            if (!entry) continue;
+            const slug = typeof entry.slug === "string" ? entry.slug.trim() : "";
+            if (!slug) continue;
+            const profileJoin = entry.product_profile;
+            const profile = Array.isArray(profileJoin) ? profileJoin[0] : profileJoin;
+            const createdAt = row.created_at as string;
+            if (!latest || createdAt > latest.createdAt) {
+                latest = {
+                    noteId: row.id as string,
+                    postGroupId: row.post_group_id as string,
+                    bodySnippet: gateEvidenceNoteSnippet(row.body),
+                    createdAt,
+                    chartEntrySlug: slug,
+                    chartProductName: profile?.name ?? null,
+                    onOwnListing: true,
+                };
+            }
+        }
+        return latest;
+    }
+
     async userHasQualifyingRatingOutsideOrganizationSince(
         userId: string,
         organizationId: string,
@@ -1178,6 +1417,161 @@ export class LaunchShowcaseRepository {
             }
         }
         return false;
+    }
+
+    async findLatestQualifyingNoteOutsideOrganizationSince(
+        userId: string,
+        organizationId: string,
+        sinceIso: string | null
+    ): Promise<LaunchShowcaseQualifyingNoteEvidence | null> {
+        let query = this.supabase
+            .from(NOTES)
+            .select(
+                `id, body, created_at, post_group_id,
+                launch_showcase_post_groups!inner(launch_showcase_entries!inner(${GATE_EVIDENCE_ENTRY_COLS}))`
+            )
+            .eq("author_user_id", userId);
+        if (sinceIso) {
+            query = query.gt("created_at", sinceIso);
+        }
+        const { data, error } = await query;
+        if (error) {
+            throw new DatabaseError("Failed to load showcase gate note evidence", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: NOTES },
+            });
+        }
+        let latest: LaunchShowcaseQualifyingNoteEvidence | null = null;
+        for (const row of data ?? []) {
+            if (typeof row.body !== "string" || row.body.trim().length < 20) continue;
+            const groupJoin = row.launch_showcase_post_groups as
+                | { launch_showcase_entries: GateEvidenceEntryJoin | GateEvidenceEntryJoin[] }
+                | { launch_showcase_entries: GateEvidenceEntryJoin | GateEvidenceEntryJoin[] }[];
+            const group = Array.isArray(groupJoin) ? groupJoin[0] : groupJoin;
+            const chart = parseGateEvidenceChartEntry(group?.launch_showcase_entries, organizationId);
+            if (!chart) continue;
+            const createdAt = row.created_at as string;
+            if (!latest || createdAt > latest.createdAt) {
+                latest = {
+                    noteId: row.id as string,
+                    postGroupId: row.post_group_id as string,
+                    bodySnippet: gateEvidenceNoteSnippet(row.body),
+                    createdAt,
+                    chartEntrySlug: chart.slug,
+                    chartProductName: chart.productName,
+                };
+            }
+        }
+        return latest;
+    }
+
+    async findLatestQualifyingRatingOutsideOrganizationSince(
+        userId: string,
+        organizationId: string,
+        sinceIso: string | null
+    ): Promise<LaunchShowcaseQualifyingRatingEvidence | null> {
+        let query = this.supabase
+            .from(RATINGS)
+            .select(
+                `note_id, rating, created_at,
+                launch_showcase_notes!inner(
+                    author_user_id,
+                    launch_showcase_post_groups!inner(launch_showcase_entries!inner(${GATE_EVIDENCE_ENTRY_COLS}))
+                )`
+            )
+            .eq("rater_user_id", userId);
+        if (sinceIso) {
+            query = query.gt("created_at", sinceIso);
+        }
+        const { data, error } = await query;
+        if (error) {
+            throw new DatabaseError("Failed to load showcase gate rating evidence", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: RATINGS },
+            });
+        }
+        let latest: LaunchShowcaseQualifyingRatingEvidence | null = null;
+        for (const row of data ?? []) {
+            const noteJoin = row.launch_showcase_notes as
+                | {
+                      author_user_id: string;
+                      launch_showcase_post_groups:
+                          | { launch_showcase_entries: GateEvidenceEntryJoin | GateEvidenceEntryJoin[] }
+                          | { launch_showcase_entries: GateEvidenceEntryJoin | GateEvidenceEntryJoin[] }[];
+                  }
+                | {
+                      author_user_id: string;
+                      launch_showcase_post_groups:
+                          | { launch_showcase_entries: GateEvidenceEntryJoin | GateEvidenceEntryJoin[] }
+                          | { launch_showcase_entries: GateEvidenceEntryJoin | GateEvidenceEntryJoin[] }[];
+                  }[];
+            const note = Array.isArray(noteJoin) ? noteJoin[0] : noteJoin;
+            if (!note || note.author_user_id === userId) continue;
+            const groupJoin = note.launch_showcase_post_groups;
+            const group = Array.isArray(groupJoin) ? groupJoin[0] : groupJoin;
+            const chart = parseGateEvidenceChartEntry(group?.launch_showcase_entries, organizationId);
+            if (!chart) continue;
+            const createdAt = row.created_at as string;
+            if (!latest || createdAt > latest.createdAt) {
+                latest = {
+                    noteId: row.note_id as string,
+                    rating: row.rating as LaunchShowcaseNoteRating,
+                    createdAt,
+                    chartEntrySlug: chart.slug,
+                    chartProductName: chart.productName,
+                };
+            }
+        }
+        return latest;
+    }
+
+    async listOrganizationNamesByIds(organizationIds: string[]): Promise<Map<string, string>> {
+        const unique = [...new Set(organizationIds.filter(Boolean))];
+        const out = new Map<string, string>();
+        if (unique.length === 0) return out;
+        const { data, error } = await this.supabase.from(ORGS_TABLE).select("id, name").in("id", unique);
+        if (error) {
+            throw new DatabaseError("Failed to load organization names for showcase admin", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: ORGS_TABLE },
+            });
+        }
+        for (const row of data ?? []) {
+            out.set(row.id as string, (row.name as string) ?? "");
+        }
+        return out;
+    }
+
+    async listSubmitterContactsByUserIds(
+        userIds: string[]
+    ): Promise<Map<string, { email: string | null; displayName: string | null }>> {
+        const unique = [...new Set(userIds.filter(Boolean))];
+        const out = new Map<string, { email: string | null; displayName: string | null }>();
+        if (unique.length === 0) return out;
+        const { data, error } = await this.supabase
+            .from(USERS_TABLE)
+            .select("id, email, full_name, username")
+            .in("id", unique);
+        if (error) {
+            throw new DatabaseError("Failed to load submitter contacts for showcase admin", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: USERS_TABLE },
+            });
+        }
+        for (const row of data ?? []) {
+            const email = (row.email as string | undefined)?.trim() || null;
+            const fullName = (row.full_name as string | undefined)?.trim() || null;
+            const username = (row.username as string | undefined)?.trim() || null;
+            out.set(row.id as string, {
+                email,
+                displayName: fullName || username,
+            });
+        }
+        return out;
     }
 
     async organizationHasQualifyingOutsideNoteSince(organizationId: string, sinceIso: string): Promise<boolean> {

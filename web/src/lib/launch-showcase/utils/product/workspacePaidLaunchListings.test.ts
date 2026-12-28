@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import type { LaunchShowcaseWorkspaceEntryViewModel } from '$lib/launch-showcase/launch-showcase.types';
 
-import { bucketWorkspacePaidLaunchListings } from '$lib/launch-showcase/utils/product/workspacePaidLaunchListings';
+import {
+	bucketWorkspacePaidLaunchListings,
+	paidLaunchListingsUsageSummary
+} from '$lib/launch-showcase/utils/product/workspacePaidLaunchListings';
 
 function row(
 	partial: Partial<LaunchShowcaseWorkspaceEntryViewModel> &
@@ -36,5 +39,14 @@ describe('bucketWorkspacePaidLaunchListings', () => {
 		]);
 		expect(buckets.pendingPaidCheckout).toHaveLength(1);
 		expect(buckets.standard).toHaveLength(0);
+	});
+
+	it('builds usage summary for radial and billing copy', () => {
+		const buckets = bucketWorkspacePaidLaunchListings([
+			row({ slug: 'paid', launchSku: 'standard' }),
+			row({ slug: 'pending', launchSku: 'free', targetLaunchSku: 'premium' })
+		]);
+		expect(paidLaunchListingsUsageSummary(buckets)).toMatch(/Standard on paid/);
+		expect(paidLaunchListingsUsageSummary(buckets)).toMatch(/awaiting checkout/);
 	});
 });

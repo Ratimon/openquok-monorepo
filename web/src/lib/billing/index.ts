@@ -125,9 +125,24 @@ export {
 	type AccountBillingTabHrefOptions
 } from '$lib/billing/constants/accountBillingTabs';
 export {
+	isAccountProductsLaunchCheckoutReturn,
+	isHostedLaunchCheckoutReturn
+} from '$lib/billing/constants/accountProductsCheckoutReturn';
+export {
+	accountProductsBasePathSegment,
+	accountProductsHref,
+	accountProductsHrefWithoutCheckout,
+	accountProductsPathSegment,
+	type AccountProductsHrefOptions
+} from '$lib/billing/constants/accountProductsPaths';
+export {
 	isSchedulerSidebarSegment,
 	isSubscriptionSchedulerLocked,
 	SCHEDULER_BILLING_SUBSCRIBE_PATH_SEGMENT,
 	SCHEDULER_SIDEBAR_SEGMENTS,
 	schedulerBillingSubscribePathSegment
 } from '$lib/billing/utils/subscriptionFeatureLocks';
+export {
+	isSchedulingNotIncludedOnPlan,
+	isSocialSchedulerAccessBlocked
+} from '$lib/billing/utils/schedulingAccess';

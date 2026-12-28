@@ -7,6 +7,7 @@
 
 	import {
 		ACCOUNT_HOME_DASHBOARD_TAB_AUTO_SUBMIT,
+		ACCOUNT_HOME_DASHBOARD_TAB_LAUNCHPAD,
 		type AccountHomeDashboardTab
 	} from './accountHomeDashboardTab';
 
@@ -17,6 +18,7 @@
 		showPostsTab: boolean;
 		feedUnreadCount?: number;
 		channels: Snippet;
+		launchpad: Snippet;
 		products: Snippet;
 		posts: Snippet;
 		feed: Snippet;
@@ -27,6 +29,7 @@
 		showPostsTab,
 		feedUnreadCount = 0,
 		channels,
+		launchpad,
 		products,
 		posts,
 		feed
@@ -54,16 +57,6 @@
 					/>
 					<span class={tabLabelClass}>Channels</span>
 				</Tabs.Trigger>
-				<Tabs.Trigger value={ACCOUNT_HOME_DASHBOARD_TAB_AUTO_SUBMIT} class={tabTriggerClass}>
-					<AbstractIcon
-						name={icons.Globe.name}
-						class={tabIconClass}
-						width="20"
-						height="20"
-						aria-hidden="true"
-					/>
-					<span class={tabLabelClass}>Auto-submit</span>
-				</Tabs.Trigger>
 				<Tabs.Trigger value="posts" class={tabTriggerClass}>
 					<AbstractIcon
 						name={icons.Columns2.name}
@@ -73,6 +66,26 @@
 						aria-hidden="true"
 					/>
 					<span class={tabLabelClass}>Posts</span>
+				</Tabs.Trigger>
+				<Tabs.Trigger value={ACCOUNT_HOME_DASHBOARD_TAB_LAUNCHPAD} class={tabTriggerClass}>
+					<AbstractIcon
+						name={icons.Rocket.name}
+						class={tabIconClass}
+						width="20"
+						height="20"
+						aria-hidden="true"
+					/>
+					<span class={tabLabelClass}>Launchpad</span>
+				</Tabs.Trigger>
+				<Tabs.Trigger value={ACCOUNT_HOME_DASHBOARD_TAB_AUTO_SUBMIT} class={tabTriggerClass}>
+					<AbstractIcon
+						name={icons.Globe.name}
+						class={tabIconClass}
+						width="20"
+						height="20"
+						aria-hidden="true"
+					/>
+					<span class={tabLabelClass}>Auto-submit</span>
 				</Tabs.Trigger>
 				<Tabs.Trigger value="feed" class={tabTriggerClass}>
 					<AbstractIcon
@@ -99,6 +112,8 @@
 	<div class="min-w-0">
 		{#if activeTab === 'channels'}
 			{@render channels()}
+		{:else if activeTab === ACCOUNT_HOME_DASHBOARD_TAB_LAUNCHPAD}
+			{@render launchpad()}
 		{:else if activeTab === ACCOUNT_HOME_DASHBOARD_TAB_AUTO_SUBMIT}
 			{@render products()}
 		{:else if activeTab === 'posts' && showPostsTab}

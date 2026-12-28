@@ -463,6 +463,14 @@ export function getRootPathSecretAdminLaunchShowcaseManager(): string {
 	return `${getRootPathSecretAdminArea()}/${getRootPathLaunchShowcaseManagerSegment()}`;
 }
 
+export function getRootPathLaunchShowcaseReviewSegment(): string {
+	return 'review';
+}
+
+export function getRootPathSecretAdminLaunchShowcaseReview(): string {
+	return `${getRootPathSecretAdminLaunchShowcaseManager()}/${getRootPathLaunchShowcaseReviewSegment()}`;
+}
+
 export function getRootPathLaunchShowcaseClaimsSegment(): string {
 	return 'claims';
 }

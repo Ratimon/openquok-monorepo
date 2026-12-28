@@ -16,8 +16,6 @@
 
 	import { icons } from '$data/icons';
 
-	import { getRootPathAccount, getRootPathProducts } from '$lib/area-protected';
-	import { route, url } from '$lib/utils/path';
 
 	import { tick } from 'svelte';
 
@@ -25,6 +23,7 @@
 	import BusinessProfileCard from '$lib/ui/components/auto-launch/BusinessProfileCard.svelte';
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
 	import Button from '$lib/ui/buttons/Button.svelte';
+	import { ACCOUNT_HOME_DASHBOARD_TAB_HEADING_CLASS } from '$lib/ui/components/home/accountHomeDashboardTab';
 
 	type Props = {
 		workspaceId: string | null;
@@ -84,8 +83,6 @@
 
 	let composerRef: ProductProfileComposer | undefined = $state();
 
-	const productListingsHref = $derived(url(route(`${getRootPathAccount()}/${getRootPathProducts()}`)));
-
 	const composerTitle = $derived.by(() => {
 		if (!editingProfile) return 'New business profile';
 		if (editingProfile.profileKind === 'directory_variant') {
@@ -98,14 +95,8 @@
 </script>
 
 <div class="flex flex-wrap items-center justify-between gap-3">
-	<p class="text-sm text-base-content/70">
-		Business profiles hold your product copy for directory launches and can link social channels on the
-		Channels tab.
-	</p>
-	<div class="flex flex-wrap gap-2">
-		<Button type="button" variant="outline" href={productListingsHref}>Product listings</Button>
-		<Button type="button" variant="outline" onclick={onOpenCreate}>New business profile</Button>
-	</div>
+	<h2 class={ACCOUNT_HOME_DASHBOARD_TAB_HEADING_CLASS}>Business profiles</h2>
+	<Button type="button" variant="outline" onclick={onOpenCreate}>New business profile</Button>
 </div>
 
 {#if !workspaceId}

@@ -2,6 +2,7 @@ import {
     isSubmitGateSatisfied,
     noteCreatedAfterSubmitGateWatermark,
     noteQualifiesForSubmitGate,
+    noteQualifiesForSubmitGateOnOwnEntry,
     ratingQualifiesForSubmitGate,
     resolveSubmitGateNoteWatermark,
     SUBMIT_GATE_MIN_NOTE_BODY_LENGTH,
@@ -183,5 +184,14 @@ describe("per-launch gate scenarios", () => {
             noteQualifiesForSubmitGate({ body: TWENTY_CHARS }, TARGET_ORG, approvedListing(TARGET_ORG)) &&
                 noteCreatedAfterSubmitGateWatermark(fresh, noteWatermark)
         ).toBe(false);
+    });
+});
+
+describe("noteQualifiesForSubmitGateOnOwnEntry", () => {
+    const TWENTY_CHARS = "abcdefghijklmnopqrst";
+
+    it("requires minimum body length only", () => {
+        expect(noteQualifiesForSubmitGateOnOwnEntry({ body: TWENTY_CHARS })).toBe(true);
+        expect(noteQualifiesForSubmitGateOnOwnEntry({ body: "short" })).toBe(false);
     });
 });

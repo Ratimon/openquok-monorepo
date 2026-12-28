@@ -84,6 +84,10 @@
 		workspaceLimit != null ? `${ownedCount}/${workspaceLimit}` : null
 	);
 
+	const workspaceHeadingMeta = $derived(
+		workspaceCountLabel ?? (ownedCount > 0 ? `${ownedCount} owned` : null)
+	);
+
 	const isWorkspaceLimitFull = $derived(
 		workspaceLimit != null && ownedCount >= workspaceLimit
 	);
@@ -129,9 +133,9 @@
 	<div class="flex flex-wrap items-center justify-between gap-2">
 		<h2 id="my-workspaces-heading" class={workspacesHeadingClass}>
 			My workspaces
-			{#if workspaceCountLabel}
+			{#if workspaceHeadingMeta}
 				<span class={isWorkspaceLimitFull ? 'text-warning' : 'text-base-content/70'}>
-					({workspaceCountLabel})
+					({workspaceHeadingMeta})
 				</span>
 			{/if}
 		</h2>
@@ -193,12 +197,7 @@
 
 				{#if ownerCards.length === 0}
 					<p class="text-sm text-base-content/70">
-						You do not have a workspace yet. Create one to connect channels and schedule posts.
-					</p>
-				{:else}
-					<p class="text-sm text-base-content/70">
-						You own {ownerCards.length} workspace{ownerCards.length === 1 ? '' : 's'} — you manage
-						billing, invites, and plan limits here.
+						Create a workspace to connect channels and schedule posts.
 					</p>
 				{/if}
 
@@ -236,9 +235,9 @@
 					>
 						Shared with you
 					</h3>
-					<p class="text-sm text-base-content/70">
-						Workspaces you have joined, plus invitations waiting for your response.
-					</p>
+					{#if !isStackLayout}
+						<p class="text-sm text-base-content/70">Joined workspaces and pending invites.</p>
+					{/if}
 					{#if loadingPendingInvites && pendingInvitesVm.length === 0 && sharedCards.length === 0}
 						<p class="text-sm text-base-content/70">Loading invites…</p>
 					{/if}

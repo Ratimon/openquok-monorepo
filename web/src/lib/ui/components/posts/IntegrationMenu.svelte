@@ -21,7 +21,11 @@
 		channelCapKey,
 		type ChannelCapContext
 	} from '$lib/ui/components/channels/channelCapContext';
-	import { postsLimitKey, type PostsLimitContext } from '$lib/ui/components/posts/postsLimitContext';
+	import {
+		postsLimitKey,
+		SCHEDULING_LOCKED_BUTTON_CLASS,
+		type PostsLimitContext
+	} from '$lib/ui/components/posts/postsLimitContext';
 	import { cn } from '$lib/ui/helpers/common';
 
 	type Props = {
@@ -59,7 +63,10 @@
 	}: Props = $props();
 
 	const postsLimitCtx = getContext<PostsLimitContext | undefined>(postsLimitKey);
-	const isPostsLimitFull = $derived(postsLimitCtx?.isPostsLimitFull() ?? false);
+	const isCreatePostLocked = $derived(postsLimitCtx?.isCreatePostLocked() ?? false);
+	const createPostLabel = $derived(
+		postsLimitCtx?.createPostActionLabel('Create Post') ?? 'Create Post'
+	);
 
 	const channelCapCtx = getContext<ChannelCapContext | undefined>(channelCapKey);
 	const enableBlockedAtActiveCap = $derived(
@@ -85,10 +92,8 @@
 
 	function handleCreatePostClick() {
 		if (!onCreatePost) return;
-		const run = () => {
-			menuOpen = false;
-			onCreatePost(integration);
-		};
+		menuOpen = false;
+		const run = () => onCreatePost(integration);
 		if (postsLimitCtx) {
 			postsLimitCtx.tryCreatePost(run);
 			return;
@@ -155,29 +160,28 @@
 		{#if onCreatePost && integration.schedulable}
 			<Button
 				type="button"
-				variant={isPostsLimitFull ? 'outline' : 'primary'}
+				variant={isCreatePostLocked ? 'outline' : 'primary'}
 				size="sm"
 				class={cn(
 					'w-full justify-start gap-2 sm:w-fit',
-					isPostsLimitFull &&
-						'border-warning/35 bg-warning/5 text-warning hover:border-warning/50 hover:bg-warning/10'
+					isCreatePostLocked && SCHEDULING_LOCKED_BUTTON_CLASS
 				)}
 				disabled={busy}
 				onclick={handleCreatePostClick}
 			>
 				<AbstractIcon
-					name={isPostsLimitFull ? icons.Lock.name : icons.Megaphone.name}
-					class={cn('size-4 shrink-0', !isPostsLimitFull && 'text-primary-content')}
+					name={isCreatePostLocked ? icons.Lock.name : icons.Megaphone.name}
+					class={cn('size-4 shrink-0', !isCreatePostLocked && 'text-primary-content')}
 					width="16"
 					height="16"
 				/>
 				<span
 					class={cn(
 						'min-w-0 text-start text-xs leading-tight',
-						!isPostsLimitFull && 'text-primary-content'
+						!isCreatePostLocked && 'text-primary-content'
 					)}
 				>
-					{isPostsLimitFull ? 'Post limit reached' : 'Create Post'}
+					{createPostLabel}
 				</span>
 			</Button>
 		{/if}

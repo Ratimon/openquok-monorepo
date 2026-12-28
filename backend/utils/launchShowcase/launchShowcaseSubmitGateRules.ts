@@ -37,6 +37,11 @@ export function noteQualifiesForSubmitGate(
     return listingQualifiesForSubmitGateCommunityAction(targetOrganizationId, notedListing);
 }
 
+/** Note on the listing entry being submitted (any status on that entry’s showcased post). */
+export function noteQualifiesForSubmitGateOnOwnEntry(note: { body: string }): boolean {
+    return note.body.trim().length >= SUBMIT_GATE_MIN_NOTE_BODY_LENGTH;
+}
+
 export function ratingQualifiesForSubmitGate(
     targetOrganizationId: string,
     ratedListing: LaunchShowcaseSubmitGateNotedListing

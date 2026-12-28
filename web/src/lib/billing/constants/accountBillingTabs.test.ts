@@ -70,12 +70,15 @@ describe('accountBillingTabs', () => {
 		expect(accountBillingTabHref(ACCOUNT_BILLING_TAB_SOCIAL)).toBe('/account/billing');
 	});
 
-	it('accountLaunchesLegacyRedirectPathSegment preserves checkout and entryId', () => {
+	it('accountLaunchesLegacyRedirectPathSegment sends entryId to products hub', () => {
 		expect(
 			accountLaunchesLegacyRedirectPathSegment(
 				new URLSearchParams('checkout=abc&entryId=entry-1&foo=bar')
 			)
-		).toBe('account/billing?tab=launch&checkout=abc&entryId=entry-1');
+		).toBe('account/products?checkout=abc&entryId=entry-1');
+		expect(
+			accountLaunchesLegacyRedirectPathSegment(new URLSearchParams('checkout=abc'))
+		).toBe('account/billing?tab=launch&checkout=abc');
 	});
 
 	it('isAccountBillingLaunchCheckoutReturn matches billing launch/credits checkout returns', () => {

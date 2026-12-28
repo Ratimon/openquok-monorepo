@@ -13,7 +13,11 @@
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import { cn } from '$lib/ui/helpers/common';
-	import { postsLimitKey, type PostsLimitContext } from '$lib/ui/components/posts/postsLimitContext';
+	import {
+		postsLimitKey,
+		SCHEDULING_LOCKED_BUTTON_CLASS,
+		type PostsLimitContext
+	} from '$lib/ui/components/posts/postsLimitContext';
 
 	import ChannelRows from '$lib/ui/components/channels/ChannelRows.svelte';
 
@@ -56,15 +60,36 @@
 	}: Props = $props();
 
 	const postsLimitCtx = getContext<PostsLimitContext | undefined>(postsLimitKey);
-	const isPostsLimitFull = $derived(postsLimitCtx?.isPostsLimitFull() ?? false);
+	const isCreatePostLocked = $derived(postsLimitCtx?.isCreatePostLocked() ?? false);
+	const isCalendarLocked = $derived(postsLimitCtx?.isCalendarLocked() ?? false);
 
 	const createPostButtonClass = $derived(
-		cn(
-			'shrink-0 gap-1.5',
-			isPostsLimitFull &&
-				'border-warning/35 bg-warning/5 text-warning hover:border-warning/50 hover:bg-warning/10'
-		)
+		cn('shrink-0 gap-1.5', isCreatePostLocked && SCHEDULING_LOCKED_BUTTON_CLASS)
 	);
+
+	function tryCreatePostForGroup(groupId: string) {
+		if (postsLimitCtx) {
+			postsLimitCtx.tryCreatePost(() => onCreatePostForGroup(groupId));
+			return;
+		}
+		onCreatePostForGroup(groupId);
+	}
+
+	function tryCreatePostAll(preselectIntegrationId: string | null) {
+		if (postsLimitCtx) {
+			postsLimitCtx.tryCreatePost(() => onCreatePost(preselectIntegrationId));
+			return;
+		}
+		onCreatePost(preselectIntegrationId);
+	}
+
+	function tryGoToCalendar(groupId: string | null) {
+		if (postsLimitCtx) {
+			postsLimitCtx.tryOpenCalendar(() => onGoToCalendar(groupId));
+			return;
+		}
+		onGoToCalendar(groupId);
+	}
 </script>
 
 {#if channelGroupSectionsVm.length > 0}
@@ -94,37 +119,38 @@
 					<Button
 						type="button"
 						size="sm"
-						variant={isPostsLimitFull ? 'outline' : 'secondary'}
+						variant={isCreatePostLocked ? 'outline' : 'secondary'}
 						class={createPostButtonClass}
 						onclick={(e: MouseEvent) => {
 							e.preventDefault();
 							e.stopPropagation();
-							onCreatePostForGroup(group.id);
+							tryCreatePostForGroup(group.id);
 						}}
 					>
-						{#if isPostsLimitFull}
+						{#if isCreatePostLocked}
 							<AbstractIcon name={icons.Lock.name} class="h-4 w-4" width="16" height="16" />
 						{/if}
-						Create Post for {group.name}
+						{postsLimitCtx?.createPostActionLabel(`Create Post for ${group.name}`) ??
+							`Create Post for ${group.name}`}
 					</Button>
 					<Button
 						type="button"
 						size="sm"
 						variant="outline"
-						class="shrink-0 gap-1.5"
+						class={cn('shrink-0 gap-1.5', isCalendarLocked && SCHEDULING_LOCKED_BUTTON_CLASS)}
 						onclick={(e: MouseEvent) => {
 							e.preventDefault();
 							e.stopPropagation();
-							onGoToCalendar(group.id);
+							tryGoToCalendar(group.id);
 						}}
 					>
 						<AbstractIcon
-							name={icons.CalendarClock.name}
+							name={isCalendarLocked ? icons.Lock.name : icons.CalendarClock.name}
 							class="h-4 w-4"
 							width="16"
 							height="16"
 						/>
-						Calendar
+						{isCalendarLocked ? 'Upgrade for calendar' : 'Calendar'}
 					</Button>
 				</summary>
 				<div class="border-t border-base-300 px-3 py-3">
@@ -156,40 +182,40 @@
 				<Button
 					type="button"
 					size="sm"
-					variant={isPostsLimitFull ? 'outline' : 'primary'}
+					variant={isCreatePostLocked ? 'outline' : 'primary'}
 					class={createPostButtonClass}
 					onclick={(e: MouseEvent) => {
 						e.preventDefault();
 						e.stopPropagation();
-						onCreatePost(null);
+						tryCreatePostAll(null);
 					}}
 				>
 					<AbstractIcon
-						name={isPostsLimitFull ? icons.Lock.name : icons.Plus.name}
+						name={isCreatePostLocked ? icons.Lock.name : icons.Plus.name}
 						class="h-4 w-4"
 						width="16"
 						height="16"
 					/>
-					{isPostsLimitFull ? 'Post limit reached' : 'Create Post'}
+					{postsLimitCtx?.createPostActionLabel('Create Post') ?? 'Create Post'}
 				</Button>
 				<Button
 					type="button"
 					size="sm"
 					variant="outline"
-					class="shrink-0 gap-1.5"
+					class={cn('shrink-0 gap-1.5', isCalendarLocked && SCHEDULING_LOCKED_BUTTON_CLASS)}
 					onclick={(e: MouseEvent) => {
 						e.preventDefault();
 						e.stopPropagation();
-						onGoToCalendar(CALENDAR_UNGROUPED_SENTINEL);
+						tryGoToCalendar(CALENDAR_UNGROUPED_SENTINEL);
 					}}
 				>
 					<AbstractIcon
-						name={icons.CalendarClock.name}
+						name={isCalendarLocked ? icons.Lock.name : icons.CalendarClock.name}
 						class="h-4 w-4"
 						width="16"
 						height="16"
 					/>
-					Calendar
+					{isCalendarLocked ? 'Upgrade for calendar' : 'Calendar'}
 				</Button>
 			</div>
 		</div>

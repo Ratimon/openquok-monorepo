@@ -81,7 +81,10 @@
 	}: Props = $props();
 
 	const postsLimitCtx = getContext<PostsLimitContext | undefined>(postsLimitKey);
-	const isPostsLimitFull = $derived(postsLimitCtx?.isPostsLimitFull() ?? false);
+	const isCreatePostLocked = $derived(postsLimitCtx?.isCreatePostLocked() ?? false);
+	const createPostLabel = $derived(
+		postsLimitCtx?.createPostActionLabel('Create post') ?? 'Create post'
+	);
 
 	const accountBillingHref = $derived(url(`${route(getRootPathAccount())}/billing`));
 	const sharePostPreviewEnabled = $derived.by(() => {
@@ -110,10 +113,8 @@
 	function handleCreatePostInSlot() {
 		const iso = String(createAtIso ?? '').trim();
 		if (!iso || !onCreatePost) return;
-		const run = () => {
-			onClose();
-			onCreatePost(iso);
-		};
+		onClose();
+		const run = () => onCreatePost(iso);
 		if (postsLimitCtx) {
 			postsLimitCtx.tryCreatePost(run);
 			return;
@@ -390,7 +391,7 @@
 					type="button"
 					class={cn(
 						'flex w-full items-center gap-2 rounded px-3 py-2 text-sm font-medium text-start outline-none disabled:opacity-50',
-						isPostsLimitFull
+						isCreatePostLocked
 							? 'bg-warning/10 text-warning hover:bg-warning/15'
 							: 'hover:bg-primary/15 text-primary'
 					)}
@@ -398,12 +399,12 @@
 					onclick={handleCreatePostInSlot}
 				>
 					<AbstractIcon
-						name={isPostsLimitFull ? icons.Lock.name : icons.Plus.name}
+						name={isCreatePostLocked ? icons.Lock.name : icons.Plus.name}
 						class="size-4 shrink-0"
 						width="16"
 						height="16"
 					/>
-					{isPostsLimitFull ? 'Post limit reached' : 'Create post'}
+					{createPostLabel}
 					{#if createSlotLabel.time}
 						<span class="ms-auto text-xs font-normal text-base-content/55">{createSlotLabel.time}</span>
 					{/if}

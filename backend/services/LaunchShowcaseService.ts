@@ -15,13 +15,11 @@ import type {
 } from "../data/types/launchShowcaseTypes";
 import {
     formatCommunityNoteExcerpt,
-    type LaunchShowcaseCommunityNotePromptKey,
-} from "../utils/launchShowcase/launchShowcaseCommunityNotePrompts";
-import {
     pricingLabelFromProfileData,
     slugifyLaunchProductTag,
     tagsFromProfileData,
-} from "../utils/launchShowcase/launchShowcaseProductProfileTags";
+    type LaunchShowcaseCommunityNotePromptKey,
+} from "../utils/launchShowcase/launchShowcaseCommunity";
 
 const SHARE_HIDDEN_PLATFORMS = new Set<LaunchShowcasePlatform>(["youtube", "threads"]);
 

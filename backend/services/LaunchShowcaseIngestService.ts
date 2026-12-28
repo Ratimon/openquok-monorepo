@@ -52,10 +52,10 @@ import {
 import { AppError } from "../errors/AppError";
 import { config } from "../config/GlobalConfig";
 import { logger } from "../utils/Logger";
-import { parseSocialPostUrl, providerIdentifierToShowcasePlatform } from "../utils/launchShowcase/parseSocialPostUrl";
+import { parseSocialPostUrl, providerIdentifierToShowcasePlatform } from "../utils/launchShowcase/launchShowcaseIngest";
 import type { LaunchShowcaseBillingService } from "./LaunchShowcaseBillingService";
 import type { NotificationService } from "./NotificationService";
-import { showcaseMetricsFromAnalytics } from "../utils/launchShowcase/showcaseMetrics";
+import { showcaseMetricsFromAnalytics } from "../utils/launchShowcase/launchShowcaseIngest";
 import {
     buildLaunchShowcaseAttachFailedNotification,
     isLaunchShowcaseAttachBillingFailure,
@@ -321,6 +321,30 @@ export class LaunchShowcaseIngestService {
             postGroupId = existingGroup?.id ?? null;
         }
 
+        let schedulerPostId = params.existingSchedulerPostId;
+        if (!postGroupId) {
+            const existingShowcasePost =
+                await this.deps.launchShowcaseRepository.findShowcasePostByIntegrationExternal(
+                    params.integrationId,
+                    params.owned.externalId
+                );
+            if (existingShowcasePost) {
+                const existingGroup = await this.deps.launchShowcaseRepository.findPostGroupById(
+                    existingShowcasePost.post_group_id
+                );
+                if (!existingGroup || existingGroup.entry_id !== entry.id) {
+                    throw new AppError(
+                        "This post is already showcased on another product listing",
+                        409
+                    );
+                }
+                postGroupId = existingGroup.id;
+                if (params.source === "native" && existingShowcasePost.post_id) {
+                    schedulerPostId = existingShowcasePost.post_id;
+                }
+            }
+        }
+
         let createdNewGroup = false;
         if (!postGroupId) {
             await this.deps.launchShowcaseBillingService.requireCreditForNewShowcasePost({
@@ -343,7 +367,6 @@ export class LaunchShowcaseIngestService {
             createdNewGroup = true;
         }
 
-        let schedulerPostId = params.existingSchedulerPostId;
         if (params.source === "native" && !schedulerPostId) {
             const inserted = await this.insertNativeCalendarPost({
                 organizationId: params.organizationId,
@@ -395,6 +418,18 @@ export class LaunchShowcaseIngestService {
                 entryId: entry.id,
                 postGroupId,
                 source: params.source,
+            });
+        }
+
+        const removedEmptyGroups = await this.deps.launchShowcaseRepository.deleteEmptyPostGroupsForEntry(
+            entry.id,
+            { keepPostGroupIds: [postGroupId!] }
+        );
+        if (removedEmptyGroups > 0) {
+            logger.info({
+                msg: "[LaunchShowcase] removed empty chart rows after import",
+                entryId: entry.id,
+                removedEmptyGroups,
             });
         }
 

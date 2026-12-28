@@ -1,9 +1,7 @@
 <script lang="ts">
-	import { UNLIMITED_POSTS_PER_MONTH } from 'openquok-common';
-
 	import { formatBytes } from '$lib/medias';
-	import { resolveChannelLimit } from '$lib/ui/components/channels/channelCapContext';
 
+	import { ACCOUNT_HOME_DASHBOARD_TAB_HEADING_CLASS } from '$lib/ui/components/home/accountHomeDashboardTab';
 	import AccountStatsRadialGrid, {
 		type AccountStatsRadialItem
 	} from '$lib/ui/components/home/AccountStatsRadialGrid.svelte';
@@ -11,35 +9,23 @@
 	type Props = {
 		planLabel: string;
 		billingHref: string;
-		schedulerUpgradeHref: string;
 		ownedWorkspaceCount: number;
 		allowedWorkspaceCount: number | null;
-		connectedChannelCount: number;
-		activeChannelCount: number;
-		allowedChannelCount: number | null;
 		teamMemberCount: number;
 		allowedTeamMemberCount: number | null;
 		storageUsedBytes: number;
 		storageTotalBytes: number;
-		postsUsedThisMonth: number;
-		allowedPostsPerMonth: number | null;
 	};
 
 	let {
 		planLabel,
 		billingHref,
-		schedulerUpgradeHref,
 		ownedWorkspaceCount,
 		allowedWorkspaceCount,
-		connectedChannelCount,
-		activeChannelCount,
-		allowedChannelCount,
 		teamMemberCount,
 		allowedTeamMemberCount,
 		storageUsedBytes,
-		storageTotalBytes,
-		postsUsedThisMonth,
-		allowedPostsPerMonth
+		storageTotalBytes
 	}: Props = $props();
 
 	function usagePercent(current: number, allowed: number | null): number {
@@ -52,50 +38,60 @@
 		return `${current} of ${allowed} used`;
 	}
 
-	const channelLimit = $derived(resolveChannelLimit(allowedChannelCount));
+	function isCountAtCap(current: number, allowed: number | null): boolean {
+		return allowed != null && allowed >= 1 && current >= allowed;
+	}
 
-	const channelUsageLabel = $derived.by(() => {
-		if (channelLimit == null) return countUsageLabel(connectedChannelCount, null);
-		return `${activeChannelCount} active · ${connectedChannelCount} connected of ${channelLimit}`;
-	});
-
-	const schedulingUnlimited = $derived.by(() => {
-		const cap = allowedPostsPerMonth;
-		return cap == null || cap >= UNLIMITED_POSTS_PER_MONTH;
-	});
-
-	const postsPerMonthLimit = $derived.by((): number | null => {
-		if (schedulingUnlimited) return null;
-		return allowedPostsPerMonth ?? 0;
-	});
-
-	const schedulingUsageLabel = $derived.by(() => {
-		if (schedulingUnlimited) {
-			return `${postsUsedThisMonth} scheduled this month`;
+	function capLockedStat(
+		name: string,
+		current: number,
+		allowed: number | null,
+		opts: {
+			modalTitle: string;
+			modalDescription: string;
+			shortDescription: string;
 		}
-		return countUsageLabel(postsUsedThisMonth, postsPerMonthLimit);
-	});
-
-	const schedulingNotIncluded = $derived.by(
-		() => !schedulingUnlimited && (allowedPostsPerMonth ?? 0) < 1
-	);
+	): AccountStatsRadialItem {
+		const usageLabel = countUsageLabel(current, allowed);
+		return {
+			name,
+			capacity: 0,
+			usageLabel,
+			locked: {
+				title: 'Limit reached',
+				description: `${usageLabel}. ${opts.shortDescription}`,
+				href: billingHref,
+				modalTitle: opts.modalTitle,
+				modalDescription: opts.modalDescription
+			}
+		};
+	}
 
 	const stats = $derived.by((): AccountStatsRadialItem[] => [
-		{
-			name: 'Workspaces',
-			capacity: usagePercent(ownedWorkspaceCount, allowedWorkspaceCount),
-			usageLabel: countUsageLabel(ownedWorkspaceCount, allowedWorkspaceCount)
-		},
-		{
-			name: 'Channels',
-			capacity: usagePercent(activeChannelCount, channelLimit),
-			usageLabel: channelUsageLabel
-		},
-		{
-			name: 'Team members',
-			capacity: usagePercent(teamMemberCount, allowedTeamMemberCount),
-			usageLabel: countUsageLabel(teamMemberCount, allowedTeamMemberCount)
-		},
+		isCountAtCap(ownedWorkspaceCount, allowedWorkspaceCount)
+			? capLockedStat('Workspaces', ownedWorkspaceCount, allowedWorkspaceCount, {
+					shortDescription: 'Upgrade your plan to add another workspace.',
+					modalTitle: 'Upgrade for more workspaces',
+					modalDescription:
+						"You've used every workspace slot on your plan. Upgrade to add another workspace for a separate team or brand."
+				})
+			: {
+					name: 'Workspaces',
+					capacity: usagePercent(ownedWorkspaceCount, allowedWorkspaceCount),
+					usageLabel: countUsageLabel(ownedWorkspaceCount, allowedWorkspaceCount)
+				},
+		isCountAtCap(teamMemberCount, allowedTeamMemberCount)
+			? capLockedStat('Team members', teamMemberCount, allowedTeamMemberCount, {
+					shortDescription: 'Upgrade your plan to invite more collaborators.',
+					modalTitle: 'Upgrade for more team seats',
+					modalDescription:
+						"You've used every team seat on this workspace for your plan. Upgrade to invite more collaborators."
+				})
+			: {
+					name: 'Team members',
+					capacity: usagePercent(teamMemberCount, allowedTeamMemberCount),
+					usageLabel: countUsageLabel(teamMemberCount, allowedTeamMemberCount)
+				},
 		{
 			name: 'Storage',
 			capacity: usagePercent(storageUsedBytes, storageTotalBytes > 0 ? storageTotalBytes : null),
@@ -103,49 +99,19 @@
 				storageTotalBytes > 0
 					? `${formatBytes(storageUsedBytes)} of ${formatBytes(storageTotalBytes)} used`
 					: `${formatBytes(storageUsedBytes)} used`
-		},
-		schedulingNotIncluded
-			? {
-					name: 'Scheduling',
-					capacity: 0,
-					usageLabel: 'Social scheduler not on Free',
-					locked: {
-						title: 'Not included',
-						description: 'Upgrade for calendar scheduling. Use Launchpad & credits for post lists on Free.',
-						href: schedulerUpgradeHref,
-						modalTitle: 'Upgrade for calendar scheduling',
-						modalDescription:
-							'Social scheduling is not included on the Free plan. Subscribe or start a trial to use the calendar and publish queue. Launchpad post lists stay under Launchpad & credits on Free.'
-					}
-				}
-			: {
-					name: 'Scheduling',
-					capacity: schedulingUnlimited ? 0 : usagePercent(postsUsedThisMonth, postsPerMonthLimit),
-					centerLabel: schedulingUnlimited ? 'Unlimited' : undefined,
-					usageLabel: schedulingUsageLabel
-				}
+		}
 	]);
 </script>
 
 <section class="mt-6" aria-labelledby="plan-overview-heading">
-	<h2
-		id="plan-overview-heading"
-		class="text-balance text-lg font-semibold text-base-content sm:text-xl"
-	>
-		Plan overview
-	</h2>
-	<p class="text-pretty mt-1 text-sm leading-6 text-base-content/65">
-		You are currently on the <span class="font-medium text-base-content">{planLabel}</span> plan.
-		<a href={billingHref} class="link link-primary font-medium">View other plans</a>.
-		{#if schedulingNotIncluded}
-			Launchpad post lists are managed under Launchpad & credits below.
-		{:else}
-			Over plan limit? Each extra scheduled post uses one launch credit.
-		{/if}
-	</p>
+	<div class="flex flex-wrap items-center justify-between gap-3">
+		<h2 id="plan-overview-heading" class={ACCOUNT_HOME_DASHBOARD_TAB_HEADING_CLASS}>
+			Plan overview
+			<span class="font-normal text-base-content/45" aria-hidden="true">·</span>
+			{planLabel}
+		</h2>
+		<a href={billingHref} class="link link-hover shrink-0 text-sm font-medium">View plans</a>
+	</div>
 
-	<AccountStatsRadialGrid
-		class="mt-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
-		items={stats}
-	/>
+	<AccountStatsRadialGrid class="mt-4 sm:grid-cols-2 lg:grid-cols-3" items={stats} />
 </section>

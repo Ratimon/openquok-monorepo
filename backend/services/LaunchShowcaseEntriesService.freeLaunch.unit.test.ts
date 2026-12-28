@@ -36,12 +36,11 @@ describe("LaunchShowcaseEntriesService free launch limit", () => {
             {
                 resolvePaidLaunchSkuForQueue: jest.fn(),
                 assertCanUseFreeLaunchSku,
-                resolveLaunchSkuForWorkspaceUpsert: jest
-                    .fn()
-                    .mockReturnValue("free"),
+                entitledLaunchSkuForWorkspaceUpsert: jest.fn().mockReturnValue("free"),
             } as never,
             {} as never,
-            {} as never
+            {} as never,
+            { notifyApproved: jest.fn(), notifyRejected: jest.fn() }
         );
 
         await service.upsertWorkspaceEntry({
@@ -82,10 +81,11 @@ describe("LaunchShowcaseEntriesService free launch limit", () => {
             {
                 resolvePaidLaunchSkuForQueue: jest.fn(),
                 assertCanUseFreeLaunchSku: jest.fn(),
-                resolveLaunchSkuForWorkspaceUpsert: jest.fn().mockReturnValue("free"),
+                entitledLaunchSkuForWorkspaceUpsert: jest.fn().mockReturnValue("free"),
             } as never,
             {} as never,
-            {} as never
+            {} as never,
+            { notifyApproved: jest.fn(), notifyRejected: jest.fn() }
         );
 
         const row = await service.upsertWorkspaceEntry({
@@ -102,6 +102,9 @@ describe("LaunchShowcaseEntriesService free launch limit", () => {
             expect.objectContaining({
                 launchSku: "free",
                 targetLaunchSku: "standard",
+                updateSubmitDraft: true,
+                draftLeadPostUrl: null,
+                draftIntegrationId: null,
             })
         );
         expect(row.launchSku).toBe("free");
@@ -134,12 +137,11 @@ describe("LaunchShowcaseEntriesService free launch limit", () => {
             {
                 resolvePaidLaunchSkuForQueue: jest.fn(),
                 assertCanUseFreeLaunchSku,
-                resolveLaunchSkuForWorkspaceUpsert: jest
-                    .fn()
-                    .mockReturnValue("free"),
+                entitledLaunchSkuForWorkspaceUpsert: jest.fn().mockReturnValue("free"),
             } as never,
             {} as never,
-            {} as never
+            {} as never,
+            { notifyApproved: jest.fn(), notifyRejected: jest.fn() }
         );
 
         await expect(

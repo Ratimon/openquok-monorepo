@@ -16,6 +16,13 @@ export type LaunchShowcaseWorkspaceEntryViewModel = {
 	productProfileId: string;
 	productName: string | null;
 	approvedAt: string | null;
+	/** Submit wizard lead post URL stored on the listing row (survives billing checkout). */
+	draftLeadPostUrl?: string | null;
+	draftIntegrationId?: string | null;
+	/** Admin review feedback when `status` is `rejected`. */
+	lastRejectionReason?: string | null;
+	weeklyNewListingsUsed: number;
+	weeklyNewListingsLimit: number | null;
 };
 
 export type LaunchShowcaseImportPostResultViewModel = {

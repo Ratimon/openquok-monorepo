@@ -24,8 +24,11 @@ import { stripHtmlToPlainText } from '$lib/utils/plainTextFromHtml';
 
 export const ssr = true;
 
-export async function load({ params, url, fetch, parent }) {
+export async function load({ params, url, fetch, parent, cookies }) {
 	const { isLoggedIn } = await parent();
+	const accessToken = cookies.get('access_token');
+	const ssrLoggedIn = Boolean(accessToken?.trim());
+	const cmsFetch = publicCmsSsrFetch(fetch, isLoggedIn || ssrLoggedIn, accessToken);
 	const listingSlug =
 		typeof params.listingSlug === 'string' ? params.listingSlug.trim().toLowerCase() : '';
 	if (!listingSlug) {
@@ -61,7 +64,7 @@ export async function load({ params, url, fetch, parent }) {
 	}
 
 	const productVm = await launchShowcaseRepository.getProductBySlug(listingSlug, {
-		fetch: publicCmsSsrFetch(fetch, false)
+		fetch: cmsFetch
 	});
 
 	if (!productVm) {
@@ -71,14 +74,14 @@ export async function load({ params, url, fetch, parent }) {
 	const productReviewsVm =
 		productVm.status === 'approved' && !productVm.isSharePreview
 			? await launchShowcaseRepository.getProductReviews(listingSlug, {
-					fetch: publicCmsSsrFetch(fetch, false)
+					fetch: cmsFetch
 				})
 			: null;
 
 	const productUpdatesVm =
 		productVm.status === 'approved' && !productVm.isSharePreview
 			? await launchShowcaseRepository.getProductUpdates(listingSlug, {
-					fetch: publicCmsSsrFetch(fetch, false),
+					fetch: cmsFetch,
 					limit: 1,
 					offset: 0
 				})

@@ -7,27 +7,65 @@ import type {
     LaunchShowcaseNotePublicDto,
 } from "./LaunchShowcaseCommunityService";
 import type {
+    LaunchShowcaseAdminSubmissionKind,
     LaunchShowcaseEntryRow,
     LaunchShowcasePostGroupRow,
     LaunchShowcasePostRow,
     LaunchShowcaseProductProfileJoin,
+    LaunchShowcaseQualifyingNoteEvidence,
+    LaunchShowcaseQualifyingRatingEvidence,
     LaunchShowcaseSku,
 } from "../data/types/launchShowcaseTypes";
 import { AppError } from "../errors/AppError";
 import { DatabaseError } from "../errors/InfraError";
 import { config } from "../config/GlobalConfig";
 import {
+    buildLaunchShowcasePreviewSharePublicUrl,
     generateLaunchShowcaseClaimRawToken,
     hashLaunchShowcaseClaimToken,
-} from "../utils/launchShowcase/launchShowcaseClaimToken";
-import { hashProgrammaticTokenCandidates } from "../utils/auth/tokenHash";
-import {
-    buildLaunchShowcasePreviewSharePublicUrl,
     LAUNCH_SHOWCASE_PREVIEW_SHARE_PATH_PREFIX,
-} from "../utils/launchShowcase/launchShowcasePreviewSharePath";
-import { buildLaunchShowcasePublicConnectedChannels } from "../utils/launchShowcase/buildLaunchShowcasePublicConnectedChannels";
-import { buildLaunchShowcasePublicProductProfileFields } from "../utils/launchShowcase/launchShowcasePublicProductProfileFields";
+} from "../utils/launchShowcase/launchShowcaseAccessTokens";
+import { hashProgrammaticTokenCandidates } from "../utils/auth/tokenHash";
+import { rollingWeekStartIso } from "../utils/launchShowcase/launchShowcaseLimits";
+import {
+    buildLaunchShowcasePublicConnectedChannels,
+    buildLaunchShowcasePublicProductProfileFields,
+} from "../utils/launchShowcase/launchShowcasePublicListing";
 import type { IntegrationService } from "./IntegrationService";
+import type { LaunchShowcaseListingReviewNotificationService } from "./LaunchShowcaseListingReviewNotificationService";
+
+const LAUNCH_SHOWCASE_REJECTION_REASON_MIN_LENGTH = 10;
+
+export type LaunchShowcaseAdminQueueSubmitGateDto = Pick<
+    LaunchShowcaseSubmitGateDto,
+    "noteSatisfied" | "ratingSatisfied" | "gateCreditedForResubmit" | "noteRequiredAfter" | "waived"
+>;
+
+export type LaunchShowcaseAdminQueueGateEvidenceDto = {
+    note: LaunchShowcaseQualifyingNoteEvidence | null;
+    rating: LaunchShowcaseQualifyingRatingEvidence | null;
+};
+
+export type LaunchShowcaseAdminQueueRowDto = {
+    id: string;
+    slug: string;
+    status: LaunchShowcaseEntryRow["status"];
+    launchSku: LaunchShowcaseSku;
+    organizationId: string;
+    organizationName: string;
+    productProfileId: string;
+    productName: string | null;
+    tagline: string | null;
+    websiteUrl: string | null;
+    updatedAt?: string;
+    submitterUserId: string;
+    submitterEmail: string | null;
+    submitterDisplayName: string | null;
+    reviewQueuedAt: string | null;
+    submissionKind: LaunchShowcaseAdminSubmissionKind;
+    submitGate: LaunchShowcaseAdminQueueSubmitGateDto;
+    gateEvidence: LaunchShowcaseAdminQueueGateEvidenceDto | null;
+};
 
 export type LaunchShowcaseProductPageDto = {
     slug: string;
@@ -63,12 +101,26 @@ export type LaunchShowcaseWorkspaceEntryDto = {
     productProfileId: string;
     productName: string | null;
     approvedAt: string | null;
+    /** Persisted submit-wizard lead post URL (survives billing checkout). */
+    draftLeadPostUrl: string | null;
+    draftIntegrationId: string | null;
+    /** Present when `status` is `rejected` — admin review feedback for the submitter. */
+    lastRejectionReason?: string | null;
+    /** New post groups on the chart for this listing in the rolling week. */
+    weeklyNewListingsUsed: number;
+    /** Per-listing cap from launch SKU; `null` when workspace has unlimited chart listing. */
+    weeklyNewListingsLimit: number | null;
 };
+
+type LaunchShowcaseWorkspaceEntryBaseDto = Omit<
+    LaunchShowcaseWorkspaceEntryDto,
+    "weeklyNewListingsUsed" | "weeklyNewListingsLimit"
+>;
 
 function toWorkspaceEntryDto(
     entry: LaunchShowcaseEntryRow,
     profile: { name?: string | null } | null
-): LaunchShowcaseWorkspaceEntryDto {
+): LaunchShowcaseWorkspaceEntryBaseDto {
     return {
         id: entry.id,
         slug: entry.slug,
@@ -78,25 +130,19 @@ function toWorkspaceEntryDto(
         productProfileId: entry.product_profile_id,
         productName: profile?.name ?? null,
         approvedAt: entry.approved_at,
+        draftLeadPostUrl: entry.draft_lead_post_url?.trim() || null,
+        draftIntegrationId: entry.draft_integration_id ?? null,
+        ...(entry.status === "rejected"
+            ? {
+                  lastRejectionReason: entry.last_rejection_reason?.trim() || null,
+              }
+            : {}),
     };
 }
 
 export type LaunchShowcaseImportPostResultDto = {
     showcasePostId: string;
     postGroupId: string;
-};
-
-export type LaunchShowcaseAdminQueueRowDto = {
-    id: string;
-    slug: string;
-    status: LaunchShowcaseEntryRow["status"];
-    launchSku: LaunchShowcaseSku;
-    organizationId: string;
-    productProfileId: string;
-    productName: string | null;
-    tagline: string | null;
-    websiteUrl: string | null;
-    updatedAt?: string;
 };
 
 export type LaunchShowcaseSubmitGateDto = {
@@ -107,6 +153,8 @@ export type LaunchShowcaseSubmitGateDto = {
     canQueue: boolean;
     /** Latest review_queued_at for this user in the workspace, or null when every launch is still a first submit. */
     noteRequiredAfter: string | null;
+    /** Prior queue on this listing after admin reject — community gate already satisfied for resubmit. */
+    gateCreditedForResubmit: boolean;
 };
 
 export type LaunchShowcaseEntryPreviewShareStatusDto = {
@@ -145,6 +193,19 @@ function resolveWebsiteFollow(entry: LaunchShowcaseEntryRow): boolean {
     return false;
 }
 
+function resolveAdminSubmissionKind(
+    entry: LaunchShowcaseEntryRow,
+    noteRequiredAfter: string | null
+): LaunchShowcaseAdminSubmissionKind {
+    if (entry.last_rejected_at) {
+        return "resubmit_after_reject";
+    }
+    if (noteRequiredAfter) {
+        return "additional_listing";
+    }
+    return "first_listing";
+}
+
 export class LaunchShowcaseEntriesService {
     constructor(
         private readonly launchShowcaseRepository: LaunchShowcaseRepository,
@@ -157,14 +218,39 @@ export class LaunchShowcaseEntriesService {
             LaunchShowcaseBillingService,
             | "resolvePaidLaunchSkuForQueue"
             | "assertCanUseFreeLaunchSku"
-            | "resolveLaunchSkuForWorkspaceUpsert"
+            | "entitledLaunchSkuForWorkspaceUpsert"
+            | "resolveWeeklyNewPostGroupLimitForEntry"
         >,
         private readonly launchShowcaseCommunityService: Pick<
             LaunchShowcaseCommunityService,
             "listNotesForPostGroups"
         >,
-        private readonly integrationService: Pick<IntegrationService, "listPublicSummaryByIds">
+        private readonly integrationService: Pick<IntegrationService, "listPublicSummaryByIds">,
+        private readonly launchShowcaseListingReviewNotificationService: Pick<
+            LaunchShowcaseListingReviewNotificationService,
+            "notifyApproved" | "notifyRejected"
+        >
     ) {}
+
+    private async toWorkspaceEntryDtoWithWeeklyStats(
+        organizationId: string,
+        entry: LaunchShowcaseEntryRow,
+        profile: { name?: string | null } | null
+    ): Promise<LaunchShowcaseWorkspaceEntryDto> {
+        const sinceIso = rollingWeekStartIso();
+        const [weeklyNewListingsLimit, weeklyNewListingsUsed] = await Promise.all([
+            this.launchShowcaseBillingService.resolveWeeklyNewPostGroupLimitForEntry({
+                organizationId,
+                entry,
+            }),
+            this.launchShowcaseRepository.countPostGroupsCreatedSince(entry.id, sinceIso),
+        ]);
+        return {
+            ...toWorkspaceEntryDto(entry, profile),
+            weeklyNewListingsUsed,
+            weeklyNewListingsLimit,
+        };
+    }
 
     private async listPublicConnectedChannelsForProfile(
         organizationId: string,
@@ -186,10 +272,13 @@ export class LaunchShowcaseEntriesService {
 
     async listWorkspaceEntries(organizationId: string): Promise<LaunchShowcaseWorkspaceEntryDto[]> {
         const rows = await this.launchShowcaseRepository.listEntriesForOrganization(organizationId);
+        await Promise.all(
+            rows.map((row) => this.launchShowcaseRepository.deleteEmptyPostGroupsForEntry(row.id))
+        );
         const out: LaunchShowcaseWorkspaceEntryDto[] = [];
         for (const row of rows) {
             const profile = await this.launchShowcaseRepository.getProductProfileForEntry(row.product_profile_id);
-            out.push(toWorkspaceEntryDto(row, profile));
+            out.push(await this.toWorkspaceEntryDtoWithWeeklyStats(organizationId, row, profile));
         }
         return out;
     }
@@ -207,13 +296,15 @@ export class LaunchShowcaseEntriesService {
 
     async getSubmitGate(userId: string, organizationId: string, entryId?: string): Promise<LaunchShowcaseSubmitGateDto> {
         let waived = false;
+        let gateCreditedForResubmit = false;
         let excludeEntryId: string | undefined;
         if (entryId) {
             const entry = await this.launchShowcaseRepository.findEntryById(entryId);
             if (entry?.organization_id === organizationId) {
                 waived = entry.submit_gate_waived;
-                if (entry.status === "draft" && !entry.review_queued_at) {
-                    excludeEntryId = entryId;
+                excludeEntryId = entryId;
+                if (entry.review_queued_at && entry.status === "rejected") {
+                    gateCreditedForResubmit = true;
                 }
             }
         }
@@ -222,12 +313,31 @@ export class LaunchShowcaseEntriesService {
             userId,
             excludeEntryId
         );
-        const qualifyingNoteExists =
+        if (gateCreditedForResubmit) {
+            return {
+                followSatisfied: true,
+                noteSatisfied: true,
+                ratingSatisfied: true,
+                waived,
+                canQueue: true,
+                noteRequiredAfter,
+                gateCreditedForResubmit: true,
+            };
+        }
+        const qualifyingNoteOutside =
             await this.launchShowcaseRepository.userHasQualifyingNoteOutsideOrganizationSince(
                 userId,
                 organizationId,
                 noteRequiredAfter
             );
+        const qualifyingNoteOnOwnEntry =
+            entryId != null &&
+            (await this.launchShowcaseRepository.userHasQualifyingNoteOnEntrySince(
+                userId,
+                entryId,
+                noteRequiredAfter
+            ));
+        const qualifyingNoteExists = qualifyingNoteOutside || qualifyingNoteOnOwnEntry;
         const qualifyingRatingExists =
             await this.launchShowcaseRepository.userHasQualifyingRatingOutsideOrganizationSince(
                 userId,
@@ -244,6 +354,7 @@ export class LaunchShowcaseEntriesService {
             waived,
             canQueue,
             noteRequiredAfter,
+            gateCreditedForResubmit: false,
         };
     }
 
@@ -470,10 +581,12 @@ export class LaunchShowcaseEntriesService {
             throw new AppError("This listing slug is already taken", 409);
         }
 
-        const launchSku = this.launchShowcaseBillingService.resolveLaunchSkuForWorkspaceUpsert({
-            requestedSku: params.targetLaunchSku,
-            existingLaunchSku: existingForProfile?.launch_sku,
-        });
+        const launchSku = this.launchShowcaseBillingService.entitledLaunchSkuForWorkspaceUpsert(
+            existingForProfile?.launch_sku
+        );
+
+        const draftLeadPostUrl = params.postUrls[0]?.trim() || null;
+        const draftIntegrationId = params.integrationIds[0]?.trim() || null;
 
         let entry: LaunchShowcaseEntryRow;
         if (existingForProfile) {
@@ -488,6 +601,9 @@ export class LaunchShowcaseEntriesService {
                 launchSku,
                 targetLaunchSku: params.targetLaunchSku,
                 createdByUserId: params.userId,
+                updateSubmitDraft: true,
+                draftLeadPostUrl,
+                draftIntegrationId,
             });
         } else if (slugTaken) {
             throw new AppError("This listing slug is already taken", 409);
@@ -499,6 +615,9 @@ export class LaunchShowcaseEntriesService {
                 launchSku,
                 targetLaunchSku: params.targetLaunchSku,
                 createdByUserId: params.userId,
+                updateSubmitDraft: true,
+                draftLeadPostUrl,
+                draftIntegrationId,
             });
         }
 
@@ -521,7 +640,7 @@ export class LaunchShowcaseEntriesService {
             }
         }
 
-        return toWorkspaceEntryDto(entry, profile);
+        return this.toWorkspaceEntryDtoWithWeeklyStats(params.organizationId, entry, profile);
     }
 
     async importPostToWorkspaceEntry(params: {
@@ -595,22 +714,140 @@ export class LaunchShowcaseEntriesService {
             launch_sku: launchSku,
             target_launch_sku: launchSku,
         };
-        return { ...toWorkspaceEntryDto(queuedEntry, profile), status: "queued" };
+        const dto = await this.toWorkspaceEntryDtoWithWeeklyStats(
+            params.organizationId,
+            queuedEntry,
+            profile
+        );
+        return { ...dto, status: "queued" };
+    }
+
+    private async resolveAdminQueueSubmitGate(
+        entry: LaunchShowcaseEntryRow,
+        submitterUserId: string
+    ): Promise<LaunchShowcaseAdminQueueSubmitGateDto> {
+        const waived = entry.submit_gate_waived;
+        const noteRequiredAfter = await this.launchShowcaseRepository.getLatestReviewQueuedAtForUser(
+            entry.organization_id,
+            submitterUserId,
+            entry.id
+        );
+        const gateCreditedForResubmit = Boolean(entry.last_rejected_at);
+        if (waived || gateCreditedForResubmit) {
+            return {
+                noteSatisfied: true,
+                ratingSatisfied: true,
+                waived,
+                gateCreditedForResubmit,
+                noteRequiredAfter,
+            };
+        }
+        const gate = await this.getSubmitGate(submitterUserId, entry.organization_id, entry.id);
+        return {
+            noteSatisfied: gate.noteSatisfied,
+            ratingSatisfied: gate.ratingSatisfied,
+            waived: gate.waived,
+            gateCreditedForResubmit: gate.gateCreditedForResubmit,
+            noteRequiredAfter: gate.noteRequiredAfter,
+        };
+    }
+
+    private async resolveAdminQueueGateEvidence(
+        organizationId: string,
+        submitterUserId: string,
+        entryId: string,
+        submitGate: LaunchShowcaseAdminQueueSubmitGateDto
+    ): Promise<LaunchShowcaseAdminQueueGateEvidenceDto | null> {
+        if (!submitterUserId || submitGate.waived || submitGate.gateCreditedForResubmit) {
+            return null;
+        }
+        const sinceIso = submitGate.noteRequiredAfter;
+        const [noteOutside, noteOnOwnEntry, rating] = await Promise.all([
+            this.launchShowcaseRepository.findLatestQualifyingNoteOutsideOrganizationSince(
+                submitterUserId,
+                organizationId,
+                sinceIso
+            ),
+            this.launchShowcaseRepository.findLatestQualifyingNoteOnEntrySince(
+                submitterUserId,
+                entryId,
+                sinceIso
+            ),
+            this.launchShowcaseRepository.findLatestQualifyingRatingOutsideOrganizationSince(
+                submitterUserId,
+                organizationId,
+                sinceIso
+            ),
+        ]);
+        const note = this.pickLatestQualifyingNoteEvidence(noteOutside, noteOnOwnEntry);
+        if (!note && !rating) {
+            return null;
+        }
+        return { note, rating };
+    }
+
+    private pickLatestQualifyingNoteEvidence(
+        outside: LaunchShowcaseQualifyingNoteEvidence | null,
+        onOwnEntry: LaunchShowcaseQualifyingNoteEvidence | null
+    ): LaunchShowcaseQualifyingNoteEvidence | null {
+        if (!outside) return onOwnEntry;
+        if (!onOwnEntry) return outside;
+        return outside.createdAt >= onOwnEntry.createdAt ? outside : onOwnEntry;
     }
 
     async listAdminQueue(): Promise<LaunchShowcaseAdminQueueRowDto[]> {
         const rows = await this.launchShowcaseRepository.listEntriesForAdminReview(["queued"]);
-        return rows.map((row) => ({
-            id: row.id,
-            slug: row.slug,
-            status: row.status,
-            launchSku: row.launch_sku,
-            organizationId: row.organization_id,
-            productProfileId: row.product_profile_id,
-            productName: row.product_profile?.name ?? null,
-            tagline: row.product_profile?.tagline ?? null,
-            websiteUrl: row.product_profile?.website_url ?? null,
-        }));
+        const [organizationNames, submitterContacts] = await Promise.all([
+            this.launchShowcaseRepository.listOrganizationNamesByIds(
+                rows.map((row) => row.organization_id)
+            ),
+            this.launchShowcaseRepository.listSubmitterContactsByUserIds(
+                rows
+                    .map((row) => row.created_by_user_id)
+                    .filter((userId): userId is string => Boolean(userId))
+            ),
+        ]);
+
+        const out: LaunchShowcaseAdminQueueRowDto[] = [];
+        for (const row of rows) {
+            const submitterUserId = row.created_by_user_id ?? "";
+            const submitGate = submitterUserId
+                ? await this.resolveAdminQueueSubmitGate(row, submitterUserId)
+                : {
+                      noteSatisfied: false,
+                      ratingSatisfied: false,
+                      waived: row.submit_gate_waived,
+                      gateCreditedForResubmit: Boolean(row.last_rejected_at),
+                      noteRequiredAfter: null,
+                  };
+            const gateEvidence = await this.resolveAdminQueueGateEvidence(
+                row.organization_id,
+                submitterUserId,
+                row.id,
+                submitGate
+            );
+            const contact = submitterUserId ? submitterContacts.get(submitterUserId) : undefined;
+            out.push({
+                id: row.id,
+                slug: row.slug,
+                status: row.status,
+                launchSku: row.launch_sku,
+                organizationId: row.organization_id,
+                organizationName: organizationNames.get(row.organization_id) ?? "",
+                productProfileId: row.product_profile_id,
+                productName: row.product_profile?.name ?? null,
+                tagline: row.product_profile?.tagline ?? null,
+                websiteUrl: row.product_profile?.website_url ?? null,
+                submitterUserId,
+                submitterEmail: contact?.email ?? null,
+                submitterDisplayName: contact?.displayName ?? null,
+                reviewQueuedAt: row.review_queued_at,
+                submissionKind: resolveAdminSubmissionKind(row, submitGate.noteRequiredAfter),
+                submitGate,
+                gateEvidence,
+            });
+        }
+        return out;
     }
 
     async reviewEntry(params: {
@@ -618,7 +855,6 @@ export class LaunchShowcaseEntriesService {
         status: "approved" | "rejected";
         reviewerUserId: string;
         rejectionReason?: string;
-        submitGateWaived?: boolean;
     }): Promise<void> {
         const entry = await this.launchShowcaseRepository.findEntryById(params.entryId);
         if (!entry) {
@@ -627,19 +863,46 @@ export class LaunchShowcaseEntriesService {
         if (entry.status !== "queued") {
             throw new AppError("Only queued listings can be reviewed", 400);
         }
+        const profile = await this.launchShowcaseRepository.getProductProfileForEntry(
+            entry.product_profile_id
+        );
+        const productName = profile?.name?.trim() || entry.slug;
+
         if (params.status === "approved") {
             await this.launchShowcaseRepository.setEntryStatus(
                 entry.id,
                 "approved",
                 new Date().toISOString()
             );
-            if (params.submitGateWaived) {
-                await this.launchShowcaseRepository.setSubmitGateWaived(entry.id, true);
-            }
+            await this.launchShowcaseListingReviewNotificationService.notifyApproved({
+                organizationId: entry.organization_id,
+                submitterUserId: entry.created_by_user_id,
+                entrySlug: entry.slug,
+                productName,
+            });
             return;
         }
+
+        const rejectionReason = params.rejectionReason?.trim() ?? "";
+        if (rejectionReason.length < LAUNCH_SHOWCASE_REJECTION_REASON_MIN_LENGTH) {
+            throw new AppError(
+                `Rejection reason is required (at least ${LAUNCH_SHOWCASE_REJECTION_REASON_MIN_LENGTH} characters)`,
+                400
+            );
+        }
+
         await this.launchShowcaseRepository.setEntryStatus(entry.id, "rejected", null);
-        void params.rejectionReason;
-        void params.reviewerUserId;
+        await this.launchShowcaseRepository.setEntryReviewRejection(entry.id, {
+            reason: rejectionReason,
+            rejectedByUserId: params.reviewerUserId,
+        });
+        await this.launchShowcaseListingReviewNotificationService.notifyRejected({
+            organizationId: entry.organization_id,
+            submitterUserId: entry.created_by_user_id,
+            entryId: entry.id,
+            entrySlug: entry.slug,
+            productName,
+            rejectionReason,
+        });
     }
 }

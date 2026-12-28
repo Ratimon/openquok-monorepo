@@ -10,7 +10,8 @@
 	import ChannelCapProvider from '$lib/ui/components/channels/ChannelCapProvider.svelte';
 	import AcquisitionSurveyModal from '$lib/ui/components/onboarding/AcquisitionSurveyModal.svelte';
 	import { getRootPathAccount, protectedBillingPagePresenter } from '$lib/area-protected';
-	import { isAccountBillingLaunchCheckoutReturn } from '$lib/billing/constants/accountBillingTabs';
+	import { getRootPathProducts } from '$lib/area-protected/getRootPathProtectedArea';
+	import { isHostedLaunchCheckoutReturn } from '$lib/billing/constants/accountProductsCheckoutReturn';
 	import { route } from '$lib/utils/path';
 	import { acquisitionSurveyPresenter } from '$lib/acquisition';
 	import { protectedAppBillingPresenter, ownedAccountBillingPresenter, preloadStripe } from '$lib/billing';
@@ -35,13 +36,15 @@
 	const isAccountPasswordSettings = $derived(page.url.pathname === accountPasswordSettingsPath);
 
 	const accountBillingPath = route(`${getRootPathAccount()}/billing`);
+	const accountProductsPath = route(`${getRootPathAccount()}/${getRootPathProducts()}`);
 
 	const checkoutId = $derived(page.url.searchParams.get('checkout'));
 	const isLaunchCheckoutReturn = $derived(
-		isAccountBillingLaunchCheckoutReturn({
+		isHostedLaunchCheckoutReturn({
 			pathname: page.url.pathname,
 			searchParams: page.url.searchParams,
-			accountBillingPath
+			accountBillingPath,
+			accountProductsPath
 		})
 	);
 	const checkoutBypass = $derived(protectedAppBillingPresenter.isCheckoutBypassed(checkoutId));

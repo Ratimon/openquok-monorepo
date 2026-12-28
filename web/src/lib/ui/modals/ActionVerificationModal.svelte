@@ -65,7 +65,9 @@
 			const resultPm = await executionFunction(data);
 
 			if (resultPm.success) {
-				toast.success(resultPm.message);
+				if (resultPm.message.trim()) {
+					toast.success(resultPm.message);
+				}
 				if (onSuccess) {
 					await onSuccess();
 				}
