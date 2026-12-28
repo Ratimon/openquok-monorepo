@@ -253,6 +253,7 @@ export type LaunchShowcasePublicConnectedChannelDto = {
     label: string;
     displayHandle: string | null;
     profileUrl: string | null;
+    pictureUrl: string | null;
 };
 
 const SHOWCASE_PLATFORM_BY_PROVIDER: Record<string, string> = {
@@ -278,6 +279,7 @@ export function buildLaunchShowcasePublicConnectedChannels(
         provider_identifier: string;
         profile: string | null;
         internal_id: string;
+        picture?: string | null;
     }>
 ): LaunchShowcasePublicConnectedChannelDto[] {
     const out: LaunchShowcasePublicConnectedChannelDto[] = [];
@@ -291,12 +293,14 @@ export function buildLaunchShowcasePublicConnectedChannels(
             row.internal_id
         );
         const label = row.name?.trim() || displayHandle || identifier;
+        const pictureUrl = row.picture?.trim() || null;
         out.push({
             identifier,
             platform: showcasePlatformForProvider(identifier),
             label,
             displayHandle,
             profileUrl,
+            pictureUrl,
         });
     }
     out.sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: "base" }));

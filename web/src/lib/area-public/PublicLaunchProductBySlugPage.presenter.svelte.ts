@@ -38,6 +38,7 @@ export type LaunchShowcasePublicConnectedChannelViewModel = {
 	label: string;
 	displayHandle: string | null;
 	profileUrl: string | null;
+	pictureUrl: string | null;
 };
 
 export type LaunchShowcaseProductPricingPlanViewModel = {

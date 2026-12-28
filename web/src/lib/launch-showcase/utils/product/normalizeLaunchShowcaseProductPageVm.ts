@@ -33,7 +33,8 @@ export function normalizeLaunchShowcaseProductPageViewModel(
 					platform: channel.platform ?? null,
 					label: channel.label?.trim() || 'Channel',
 					displayHandle: channel.displayHandle?.trim() || null,
-					profileUrl: channel.profileUrl?.trim() || null
+					profileUrl: channel.profileUrl?.trim() || null,
+					pictureUrl: channel.pictureUrl?.trim() || null
 				}))
 			: [],
 		entryId: raw.entryId ?? '',

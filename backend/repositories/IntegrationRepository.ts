@@ -202,14 +202,20 @@ export class IntegrationRepository {
         Array<
             Pick<
                 IntegrationLike,
-                "id" | "name" | "provider_identifier" | "profile" | "internal_id" | "disabled"
+                | "id"
+                | "name"
+                | "provider_identifier"
+                | "profile"
+                | "internal_id"
+                | "disabled"
+                | "picture"
             >
         >
     > {
         if (integrationIds.length === 0) return [];
         const { data, error } = await this.supabase
             .from(TABLE)
-            .select("id, name, provider_identifier, profile, internal_id, disabled")
+            .select("id, name, provider_identifier, profile, internal_id, disabled, picture")
             .eq("organization_id", organizationId)
             .in("id", integrationIds)
             .is("deleted_at", null);
@@ -224,7 +230,13 @@ export class IntegrationRepository {
         return (data ?? []).filter((row) => row.disabled !== true) as Array<
             Pick<
                 IntegrationLike,
-                "id" | "name" | "provider_identifier" | "profile" | "internal_id" | "disabled"
+                | "id"
+                | "name"
+                | "provider_identifier"
+                | "profile"
+                | "internal_id"
+                | "disabled"
+                | "picture"
             >
         >;
     }

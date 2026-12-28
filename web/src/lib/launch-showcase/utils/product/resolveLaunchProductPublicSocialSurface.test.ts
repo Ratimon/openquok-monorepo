@@ -11,7 +11,8 @@ describe('resolveLaunchProductPublicSocialSurface', () => {
 					platform: 'x',
 					label: 'OpenQuok',
 					displayHandle: '@openquok',
-					profileUrl: 'https://x.com/openquok'
+					profileUrl: 'https://x.com/openquok',
+					pictureUrl: null
 				}
 			],
 			socialLinks: [

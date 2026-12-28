@@ -469,7 +469,7 @@
 					bind:this={pricingHeadingEl}
 					class="text-xl font-semibold text-base-content"
 				>
-					{profile.name} pricing
+					Pricing
 				</h2>
 				<LaunchShowcasePublicProductPricingSection productName={profile.name} {profile} />
 			</section>

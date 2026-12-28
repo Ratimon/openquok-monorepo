@@ -14,10 +14,14 @@ describe("buildLaunchShowcasePublicConnectedChannels", () => {
                 provider_identifier: "instagram-business",
                 profile: "openquok",
                 internal_id: "ig-1",
+                picture: "https://cdn.example/avatar.jpg",
             },
         ]);
 
         expect(rows).toHaveLength(2);
+        expect(rows.find((r) => r.identifier === "instagram-business")?.pictureUrl).toBe(
+            "https://cdn.example/avatar.jpg"
+        );
         const xRow = rows.find((r) => r.identifier === "x");
         expect(xRow?.platform).toBe("x");
         expect(xRow?.profileUrl).toBe("https://x.com/openquok");
