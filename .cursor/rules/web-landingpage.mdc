@@ -18,7 +18,7 @@ globs:
   - web/src/lib/ui/templates/titles/**/*
   - web/src/lib/ui/templates/api-marketing/**/*
   - web/src/lib/ui/components/pricing/PublicMarketingPricingSection.svelte
-  - web/src/lib/billing/constants/publicPricingLandingSectionConfig.ts
+  - web/src/lib/billing/publicPricing/landing.ts
   - web/src/lib/content/constants/landing/breadcrumbs.ts
   - web/src/lib/content/utils/buildPublicLandingBreadcrumbItems.ts
 alwaysApply: false
@@ -204,7 +204,7 @@ Hub and platform API pages render **`PublicMarketingPricingSection.svelte`** **a
 | `/social-media-scheduling-api/{slug}` | `api-scheduling-platform` | `platformLabel={platformVm.platformLabel}` |
 | `/` (home) | `home` | optional `cmsSection` from `landingPageConfigVm` (CMS wins over preset defaults) |
 
-**Copy + tab headline overrides:** `web/src/lib/billing/constants/publicPricingLandingSectionConfig.ts` — section subtitle/title/description presets and per-tier `tabHeadline` overrides for landing tabs (`getPublicPricingLandingSection`, `getPublicPricingLandingPlanOverrides`). Dollar amounts and limits stay in `openquok-common`; shared feature bullets and `/pricing` compare rows stay in `publicPricingCatalog.ts`. Re-exported from `$lib/billing` and `$lib/content/constants/apis`.
+**Copy + tab headline overrides:** `web/src/lib/billing/publicPricing/landing.ts` — section subtitle/title/description presets and per-tier `tabHeadline` overrides for landing tabs (`getPublicPricingLandingSection`, `getPublicPricingLandingPlanOverrides`). Dollar amounts and limits stay in `openquok-common`; shared feature bullets and `/pricing` compare rows stay in `publicPricingCatalog.ts`. Re-exported from `$lib/billing` and `$lib/content/constants/apis`.
 
 **Schema.org:** visible section uses `id="pricing"` on `PublicPricingTabs`. Page loaders emit `WebPage` at `{canonical}#pricing` with paid tier + self-host `$0` offers via `createPublicPricingSectionSEOSchema` (`createPublicPricingSEOSchema.ts`; self-host copy from `PUBLIC_SELF_HOST_PRICING_FOOTNOTE_CONFIG`). See **web-seo-jsonld** → Pricing offers.
 

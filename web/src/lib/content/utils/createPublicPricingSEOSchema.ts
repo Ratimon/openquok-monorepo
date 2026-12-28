@@ -2,11 +2,11 @@ import type { Offer, SoftwareApplication, WebPage } from 'schema-dts';
 import type { SubscriptionPeriod } from 'openquok-common';
 
 import { GetPublicPricingPresenter } from '$lib/billing';
-import type { PublicPricingCadence } from '$lib/billing/constants/publicPricingCadence';
+import type { PublicPricingCadence } from '$lib/billing/publicPricing/compare';
 import {
 	isPublicPricingLaunchView,
 	showsPublicPricingLaunchDealsSection
-} from '$lib/billing/constants/publicPricingCadence';
+} from '$lib/billing/publicPricing/compare';
 import type { PublicPricingProductLine } from '$lib/billing/constants/publicPricingProductLines';
 import { PUBLIC_SELF_HOST_PRICING_FOOTNOTE_CONFIG } from '$lib/content/constants/marketing/self-hosting-landing';
 import { publicFaqHref } from '$lib/content/utils/publicFaqLinks';

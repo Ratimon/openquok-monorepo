@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { LaunchShowcaseCheckoutProduct } from '$lib/billing/constants/config';
-	import type { AccountBillingTab } from '$lib/billing/constants/accountBillingTabs';
+	import type { AccountBillingTab } from '$lib/billing/account/accountBillingRoutes';
 	import type { PaidSubscriptionTier, SubscriptionPeriod } from 'openquok-common';
 
 	import { browser } from '$app/environment';

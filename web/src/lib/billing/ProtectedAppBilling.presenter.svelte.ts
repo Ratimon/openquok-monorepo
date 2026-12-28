@@ -5,7 +5,7 @@ import { shouldAutoProvisionDefaultWorkspace } from '$lib/billing/utils/shouldAu
 import {
 	isCheckoutIdResolved,
 	persistResolvedCheckoutId
-} from '$lib/billing/utils/resolvedCheckoutIds';
+} from '$lib/billing/checkout/checkoutHelpers';
 import { authenticationRepository } from '$lib/user-auth/index';
 
 /**

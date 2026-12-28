@@ -21,7 +21,7 @@ import {
 import {
 	getPublicPricingLandingPlanOverrides,
 	getPublicPricingLandingSection
-} from '$lib/billing/constants/publicPricingLandingSectionConfig';
+} from '$lib/billing/publicPricing/landing';
 import { createPublicSetupStepsSEOSchema } from '$lib/seo/featuresOrderedHowToSchema';
 import {
 	buildPublicApiHubHeroTitle,

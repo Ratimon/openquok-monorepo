@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { AccountBillingTab } from '$lib/billing/constants/accountBillingTabs';
+	import type { AccountBillingTab } from '$lib/billing/account/accountBillingRoutes';
 
 	import * as Tabs from '$lib/ui/tabs';
 

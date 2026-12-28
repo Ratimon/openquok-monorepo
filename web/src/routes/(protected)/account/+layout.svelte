@@ -20,7 +20,7 @@
 	import {
 		isSchedulerSidebarSegment,
 		schedulerBillingSubscribePathSegment
-	} from '$lib/billing/utils/subscriptionFeatureLocks';
+	} from '$lib/billing/scheduler/schedulerGates';
 	import { route, url } from '$lib/utils/path';
 	import { scheduleDeferredWork } from '$lib/utils/scheduleDeferredWork';
 	import { SETTINGS_SIDEBAR_KEY } from '$lib/ui/templates/sidebar-secondary-context';

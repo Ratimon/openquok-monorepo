@@ -1,12 +1,12 @@
 import type { ItemList, SiteNavigationElement, TableOfContents, WebPageElement } from 'schema-dts';
 
 import { GetPublicPricingPresenter } from '$lib/billing';
-import type { PublicPricingCadence } from '$lib/billing/constants/publicPricingCadence';
+import type { PublicPricingCadence } from '$lib/billing/publicPricing/compare';
 import {
 	PUBLIC_PRICING_COMPARE_SCHEMA_FRAGMENT_SUFFIX,
 	PUBLIC_PRICING_COMPARE_TABLE_FRAGMENT_ID,
 	publicPricingCompareSectionFragmentId
-} from '$lib/billing/constants/publicPricingCompareSections';
+} from '$lib/billing/publicPricing/compare';
 import type { PublicPricingProductLine } from '$lib/billing/constants/publicPricingProductLines';
 import type { JsonLdGraphNode } from '$lib/seo/jsonLdSchema';
 

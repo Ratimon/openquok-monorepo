@@ -8,13 +8,13 @@ import {
 	PUBLIC_PRICING_LANDING_TAB_FEATURE_LIMIT,
 	PUBLIC_PRICING_LANDING_TAB_FEATURE_LIMIT_ALL
 } from '$lib/billing/constants/publicPricingCatalog';
-import { PUBLIC_PRICING_COMPARE_ROW_SECTION } from '$lib/billing/constants/publicPricingCompareSections';
+import { PUBLIC_PRICING_COMPARE_ROW_SECTION } from '$lib/billing/publicPricing/compare';
 import {
 	filterCompareRowsByProductLine,
 	mergeLandingTabFeaturesForAllProductLines,
 	publicPricingCardFeatureLabels
 } from '$lib/billing/constants/publicPricingProductLines';
-import { allowsPublicPricingOneTimeCadence } from '$lib/billing/constants/publicPricingCadence';
+import { allowsPublicPricingOneTimeCadence } from '$lib/billing/publicPricing/compare';
 import { planLimitsForTier } from 'openquok-common';
 
 describe('publicPricingProductLine catalog', () => {

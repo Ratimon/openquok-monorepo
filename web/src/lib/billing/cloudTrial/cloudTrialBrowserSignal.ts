@@ -1,9 +1,10 @@
 import { browser, dev } from '$app/environment';
 
-import {
-	CLOUD_TRIAL_BROWSER_COOKIE_MAX_AGE_SECONDS,
-	CLOUD_TRIAL_BROWSER_COOKIE_NAME
-} from '$lib/billing/constants/cloudTrialBrowserSignal';
+/** First-party cookie backing one Cloud trial per browser enforcement. */
+export const CLOUD_TRIAL_BROWSER_COOKIE_NAME = 'oq_cloud_trial_browser';
+
+/** ~1 year — aligned with cookie policy retention. */
+export const CLOUD_TRIAL_BROWSER_COOKIE_MAX_AGE_SECONDS = 31536000;
 
 const UUID_V4_RE =
 	/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;

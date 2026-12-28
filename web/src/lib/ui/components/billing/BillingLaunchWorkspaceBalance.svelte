@@ -5,7 +5,7 @@
 	import {
 		ACCOUNT_BILLING_TAB_CREDITS,
 		accountBillingTabHref
-	} from '$lib/billing/constants/accountBillingTabs';
+	} from '$lib/billing/account/accountBillingRoutes';
 	import { formatPaidLaunchListingChip } from '$lib/launch-showcase/utils/product/workspacePaidLaunchListings';
 	import InternalLink from '$lib/ui/links/InternalLink.svelte';
 

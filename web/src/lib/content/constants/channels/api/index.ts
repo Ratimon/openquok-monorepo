@@ -57,7 +57,7 @@ export {
 	type PublicPricingLandingPlanOverrides,
 	type PublicPricingLandingPresetId,
 	type PublicPricingLandingSection
-} from '$lib/billing/constants/publicPricingLandingSectionConfig';
+} from '$lib/billing/publicPricing/landing';
 export {
 	SHARED_PUBLIC_API_SEO_KEYWORDS,
 	PUBLIC_API_CREATE_POST_ENDPOINT,

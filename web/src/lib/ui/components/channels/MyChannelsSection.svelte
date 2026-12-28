@@ -22,6 +22,7 @@
 	import { toast } from '$lib/ui/sonner';
 
 	import { Alert, AlertDescription, AlertTitle } from '$lib/ui/alert';
+	import * as Tooltip from '$lib/ui/tooltip';
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
 	import AddProvider from '$lib/ui/components/posts/AddProvider.svelte';
 	import Button from '$lib/ui/buttons/Button.svelte';
@@ -456,13 +457,46 @@
 				focusable="false"
 			/>
 			<div class="min-w-0 space-y-1">
-				<AlertTitle class="text-sm font-semibold leading-snug text-warning">
-					Multiple channels on the same platform
-				</AlertTitle>
-				<AlertDescription class="leading-relaxed text-base-content/80">
-					You can connect more than one channel per platform. Before 
-					<span class="font-semibold text-base-content">Add Channel</span> for a different login,
-					sign out of that service in your browser. Otherwise the channel may be reused for the last connected channel.
+				<div class="flex items-center gap-1.5">
+					<AlertTitle class="text-sm font-semibold leading-snug text-warning">
+						Second account on the same network?
+					</AlertTitle>
+					<Tooltip.Provider delayDuration={200}>
+						<Tooltip.Root>
+							<Tooltip.Trigger>
+								{#snippet child({ props: tipProps })}
+									{@const { class: tipClass, ...tipRest } = tipProps}
+									<button
+										type="button"
+										{...tipRest}
+										class={cn(
+											'shrink-0 rounded p-0.5 text-warning/80 hover:text-warning focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warning/40',
+											String(tipClass ?? '')
+										)}
+										aria-label="Why sign out before adding another channel?"
+									>
+										<AbstractIcon
+											name={icons.FileQuestionMark.name}
+											class="h-4 w-4"
+											width="16"
+											height="16"
+											aria-hidden="true"
+										/>
+									</button>
+								{/snippet}
+							</Tooltip.Trigger>
+							<Tooltip.Content side="top" sideOffset={6} class="max-w-xs text-left">
+								OpenQuok uses your browser session for OAuth. If you’re still signed in as
+								account A and click Add Channel for account B, the provider may connect A again.
+								Sign out on their site (or use a private window), then connect.
+							</Tooltip.Content>
+						</Tooltip.Root>
+					</Tooltip.Provider>
+				</div>
+				<AlertDescription class="leading-snug text-base-content/80">
+					Sign out in your browser before
+					<span class="font-semibold text-base-content">Add Channel</span>, or OAuth may link the
+					wrong login.
 				</AlertDescription>
 			</div>
 		</Alert>

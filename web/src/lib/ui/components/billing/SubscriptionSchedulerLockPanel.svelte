@@ -3,8 +3,8 @@
 	import {
 		ACCOUNT_BILLING_TAB_LAUNCH,
 		accountBillingTabHref
-	} from '$lib/billing/constants/accountBillingTabs';
-	import { schedulerBillingSubscribePathSegment } from '$lib/billing/utils/subscriptionFeatureLocks';
+	} from '$lib/billing/account/accountBillingRoutes';
+	import { schedulerBillingSubscribePathSegment } from '$lib/billing/scheduler/schedulerGates';
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import { route, url } from '$lib/utils/path';

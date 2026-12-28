@@ -9,8 +9,8 @@
 		protectedAccountProductsPagePresenter,
 		protectedBillingPagePresenter
 	} from '$lib/area-protected';
-	import { accountProductsHrefWithoutCheckout } from '$lib/billing/constants/accountProductsPaths';
-	import { isAccountProductsLaunchCheckoutReturn } from '$lib/billing/constants/accountProductsCheckoutReturn';
+	import { accountProductsHrefWithoutCheckout } from '$lib/billing/account/accountBillingRoutes';
+	import { isAccountProductsLaunchCheckoutReturn } from '$lib/billing/account/accountBillingRoutes';
 	import { protectedAppBillingPresenter } from '$lib/billing';
 	import { getRootPathPublicSubmit } from '$lib/area-public/constants/getRootPathPublicSubmit';
 	import { launchShowcaseOwnerPresenter } from '$lib/launch-showcase/index';

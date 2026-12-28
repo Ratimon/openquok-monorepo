@@ -6,7 +6,7 @@ import type {
 import {
 	ACCOUNT_BILLING_TAB_LAUNCH,
 	accountBillingTabHref
-} from '$lib/billing/constants/accountBillingTabs';
+} from '$lib/billing/account/accountBillingRoutes';
 
 export const FREE_LAUNCH_LIMIT_ERROR_CODE = 'FREE_LAUNCH_LIMIT_REACHED';
 export const FREE_WEEKLY_LAUNCH_LIMIT_REACHED_ERROR_CODE = 'FREE_WEEKLY_LAUNCH_LIMIT_REACHED';

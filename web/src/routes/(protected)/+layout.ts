@@ -8,6 +8,9 @@ import { url } from '$lib/utils/path';
 
 export const ssr = false;
 
+/** Auth app — do not prerender when docs crawl links to `/account/*`. */
+export const prerender = false;
+
 export const load: LayoutLoad = async ({ url: loadUrl, parent, fetch }) => {
 	await parent();
 	if (browser && !authenticationRepository.isAuthenticated()) {

@@ -4,7 +4,7 @@
 		LaunchShowcaseWorkspaceSettingsViewModel
 	} from '$lib/launch-showcase/launch-showcase.types';
 
-	import { buildSchedulingStatsRadialItem } from '$lib/billing/utils/schedulingStatsRadialItem';
+	import { buildSchedulingStatsRadialItem } from '$lib/billing/scheduler/schedulerGates';
 
 	import ChannelsLinkedUsageSummary from '$lib/ui/components/channels/ChannelsLinkedUsageSummary.svelte';
 	import AccountStatsRadialCompact from '$lib/ui/components/home/AccountStatsRadialCompact.svelte';

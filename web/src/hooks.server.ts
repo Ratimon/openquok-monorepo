@@ -11,10 +11,6 @@ import {
 } from '$lib/maintenance/maintenanceMode';
 import { ensureUtf8CharsetResponse } from '$lib/utils/ensureUtf8CharsetResponse';
 import {
-	getRootPathCatalogManagerSegment,
-	getRootPathSecretAdminArea
-} from '$lib/area-admin/constants/getRootPathSecretAdminArea';
-import {
 	getRootPathPublicAgent,
 	getRootPathPublicAgents
 } from '$lib/area-public/constants/getRootPathPublicAgents';
@@ -32,12 +28,10 @@ import {
 	accountBillingCanonicalPathSegment,
 	accountBillingRequestNeedsCanonicalRedirect,
 	accountLaunchesLegacyRedirectPathSegment
-} from '$lib/billing/constants/accountBillingTabs';
+} from '$lib/billing/account/accountBillingRoutes';
 import { appendVisitorClientIpHeaders, isSsrBackendApiRequest } from '$lib/server/ssr';
 import { MARKETING_DEFAULT_THEME, resolveRouteDefaultTheme } from '$lib/ui/daisyui/appThemes';
 import { route } from '$lib/utils/path';
-
-const LEGACY_SECRET_ADMIN_LISTING_MANAGER_SEGMENT = 'listing-manager';
 
 /**
  * Forward `/api/*` (and local `/uploads/*`) to the backend when:
@@ -175,33 +169,22 @@ export const handle: Handle = async ({ event, resolve }) => {
 		}
 	}
 
-	const legacyAccountLaunchesPath = route(LEGACY_ACCOUNT_LAUNCHES_PATH_SEGMENT);
-	if (event.url.pathname === legacyAccountLaunchesPath) {
-		const target = route(accountLaunchesLegacyRedirectPathSegment(event.url.searchParams));
-		redirect(308, `${target}${event.url.hash}`);
-	}
+	// Kit disables `event.url.search` / `searchParams` while prerendering; skip query canonicalization at build time.
+	if (!building) {
+		const legacyAccountLaunchesPath = route(LEGACY_ACCOUNT_LAUNCHES_PATH_SEGMENT);
+		if (event.url.pathname === legacyAccountLaunchesPath) {
+			const target = route(accountLaunchesLegacyRedirectPathSegment(event.url.searchParams));
+			redirect(308, `${target}${event.url.hash}`);
+		}
 
-	const accountBillingPath = route(accountBillingBasePathSegment());
-	if (
-		event.url.pathname === accountBillingPath &&
-		accountBillingRequestNeedsCanonicalRedirect(event.url.searchParams)
-	) {
-		const target = route(accountBillingCanonicalPathSegment(event.url.searchParams));
-		redirect(308, `${target}${event.url.hash}`);
-	}
-
-	const legacyListingManagerPrefix = route(
-		`${getRootPathSecretAdminArea()}/${LEGACY_SECRET_ADMIN_LISTING_MANAGER_SEGMENT}`
-	);
-	if (
-		event.url.pathname === legacyListingManagerPrefix ||
-		event.url.pathname.startsWith(`${legacyListingManagerPrefix}/`)
-	) {
-		const suffix = event.url.pathname.slice(legacyListingManagerPrefix.length);
-		const catalogManagerPath = route(
-			`${getRootPathSecretAdminArea()}/${getRootPathCatalogManagerSegment()}${suffix}`
-		);
-		redirect(302, `${catalogManagerPath}${event.url.search}`);
+		const accountBillingPath = route(accountBillingBasePathSegment());
+		if (
+			event.url.pathname === accountBillingPath &&
+			accountBillingRequestNeedsCanonicalRedirect(event.url.searchParams)
+		) {
+			const target = route(accountBillingCanonicalPathSegment(event.url.searchParams));
+			redirect(308, `${target}${event.url.hash}`);
+		}
 	}
 
 	const routeTheme = resolveRouteDefaultTheme(event.url.pathname);

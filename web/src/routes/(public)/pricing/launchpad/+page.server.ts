@@ -1,4 +1,4 @@
-import { loadPublicPricingPage } from '$lib/billing/utils/loadPublicPricingPage.server';
+import { loadPublicPricingPage } from '$lib/billing/server/loadPublicPricingPage.server';
 
 export const ssr = true;
 

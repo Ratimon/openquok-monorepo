@@ -91,22 +91,22 @@ export {
 	type PublicPricingLandingPlanOverrides,
 	type PublicPricingLandingPresetId,
 	type PublicPricingLandingSection
-} from '$lib/billing/constants/publicPricingLandingSectionConfig';
+} from '$lib/billing/publicPricing/landing';
 export { preloadStripe, ensureStripePreconnect } from '$lib/billing/stripe/loadStripeClient';
 export {
+	isCheckoutIdResolved,
+	persistResolvedCheckoutId,
 	teamMemberDowngradeWarning,
 	wouldRemoveTeamMembers,
 	TEAM_MEMBER_DOWNGRADE_MESSAGE
-} from '$lib/billing/utils/planChangeWarnings';
+} from '$lib/billing/checkout/checkoutHelpers';
 export {
 	CLOUD_TRIAL_BROWSER_COOKIE_MAX_AGE_SECONDS,
-	CLOUD_TRIAL_BROWSER_COOKIE_NAME
-} from '$lib/billing/constants/cloudTrialBrowserSignal';
-export {
+	CLOUD_TRIAL_BROWSER_COOKIE_NAME,
 	cloudTrialBrowserSignalRequestField,
 	ensureCloudTrialBrowserSignal,
 	getCloudTrialBrowserSignalId
-} from '$lib/billing/utils/cloudTrialBrowserSignal';
+} from '$lib/billing/cloudTrial/cloudTrialBrowserSignal';
 export {
 	ACCOUNT_BILLING_QUERY_PARAM_TAB,
 	ACCOUNT_BILLING_TAB_CREDITS,
@@ -118,31 +118,25 @@ export {
 	accountBillingTabHref,
 	accountBillingTabPathSegment,
 	accountLaunchesLegacyRedirectPathSegment,
-	isAccountBillingLaunchCheckoutReturn,
-	isAccountBillingTab,
-	parseAccountBillingTab,
-	type AccountBillingTab,
-	type AccountBillingTabHrefOptions
-} from '$lib/billing/constants/accountBillingTabs';
-export {
-	isAccountProductsLaunchCheckoutReturn,
-	isHostedLaunchCheckoutReturn
-} from '$lib/billing/constants/accountProductsCheckoutReturn';
-export {
 	accountProductsBasePathSegment,
 	accountProductsHref,
 	accountProductsHrefWithoutCheckout,
 	accountProductsPathSegment,
+	isAccountBillingLaunchCheckoutReturn,
+	isAccountBillingTab,
+	isAccountProductsLaunchCheckoutReturn,
+	isHostedLaunchCheckoutReturn,
+	parseAccountBillingTab,
+	type AccountBillingTab,
+	type AccountBillingTabHrefOptions,
 	type AccountProductsHrefOptions
-} from '$lib/billing/constants/accountProductsPaths';
+} from '$lib/billing/account/accountBillingRoutes';
 export {
 	isSchedulerSidebarSegment,
+	isSchedulingNotIncludedOnPlan,
+	isSocialSchedulerAccessBlocked,
 	isSubscriptionSchedulerLocked,
 	SCHEDULER_BILLING_SUBSCRIBE_PATH_SEGMENT,
 	SCHEDULER_SIDEBAR_SEGMENTS,
 	schedulerBillingSubscribePathSegment
-} from '$lib/billing/utils/subscriptionFeatureLocks';
-export {
-	isSchedulingNotIncludedOnPlan,
-	isSocialSchedulerAccessBlocked
-} from '$lib/billing/utils/schedulingAccess';
+} from '$lib/billing/scheduler/schedulerGates';

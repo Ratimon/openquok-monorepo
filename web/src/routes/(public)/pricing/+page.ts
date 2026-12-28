@@ -3,11 +3,13 @@ import type { MetaTagsProps } from 'svelte-meta-tags';
 
 import type { PublicFaqItem } from '$lib/content/constants/faq';
 import type { PublicPricingFaqSection } from '$lib/content/constants/faq/pricing/types';
-import type { PublicPricingPageHeroCopy } from '$lib/billing/constants/publicPricingPageSeo';
-import type { PublicPricingCadence } from '$lib/billing/constants/publicPricingCadence';
-import type { PublicPricingProductLine } from '$lib/billing/constants/publicPricingProductLines';
 import type { PublicPricingPageViewModel } from '$lib/billing';
-import type { PublicPricingRouteId } from '$lib/billing/constants/publicPricingPageSeo';
+import type { PublicPricingCadence } from '$lib/billing/publicPricing/compare';
+import type {
+	PublicPricingPageHeroCopy,
+	PublicPricingRouteId
+} from '$lib/billing/publicPricing/landing';
+import type { PublicPricingProductLine } from '$lib/billing/constants/publicPricingProductLines';
 import type { SubscriptionPeriod } from 'openquok-common';
 
 import type { PageLoad } from './$types';

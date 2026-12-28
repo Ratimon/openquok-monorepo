@@ -1,6 +1,37 @@
-import { getRootPathAccount } from '$lib/area-protected/getRootPathProtectedArea';
-import { accountProductsPathSegment } from '$lib/billing/constants/accountProductsPaths';
+import { getRootPathAccount, getRootPathProducts } from '$lib/area-protected/getRootPathProtectedArea';
 import { route } from '$lib/utils/path';
+
+export function accountProductsBasePathSegment(): string {
+	return `${getRootPathAccount()}/${getRootPathProducts()}`;
+}
+
+export type AccountProductsHrefOptions = {
+	query?: Record<string, string | undefined>;
+};
+
+/** Path segment for `/account/products` with optional query keys. */
+export function accountProductsPathSegment(options?: AccountProductsHrefOptions): string {
+	const params = new URLSearchParams();
+	if (options?.query) {
+		for (const [key, value] of Object.entries(options.query)) {
+			if (value !== undefined && value !== '') params.set(key, value);
+		}
+	}
+	const qs = params.toString();
+	return qs ? `${accountProductsBasePathSegment()}?${qs}` : accountProductsBasePathSegment();
+}
+
+export function accountProductsHref(options?: AccountProductsHrefOptions): string {
+	return route(accountProductsPathSegment(options));
+}
+
+/** Strip `checkout` from products URL while keeping `entryId`. */
+export function accountProductsHrefWithoutCheckout(entryId?: string): string {
+	const id = entryId?.trim();
+	return accountProductsHref({
+		query: id ? { entryId: id } : undefined
+	});
+}
 
 /** Active product tab on `/account/billing` (separate from public pricing product lines). */
 export type AccountBillingTab = 'social' | 'launch' | 'credits';
@@ -127,4 +158,44 @@ export function isAccountBillingLaunchCheckoutReturn(params: {
 	if (params.pathname !== params.accountBillingPath) return false;
 	const tab = parseAccountBillingTab(params.searchParams);
 	return tab === ACCOUNT_BILLING_TAB_LAUNCH || tab === ACCOUNT_BILLING_TAB_CREDITS;
+}
+
+/**
+ * Stripe success return for one-time Standard/Premium launch checkout (`?checkout=` + `entryId`).
+ */
+export function isAccountProductsLaunchCheckoutReturn(params: {
+	pathname: string;
+	searchParams: URLSearchParams;
+	accountProductsPath: string;
+}): boolean {
+	const checkout = params.searchParams.get('checkout');
+	const entryId = params.searchParams.get('entryId')?.trim();
+	if (!checkout || !entryId) return false;
+	return params.pathname === params.accountProductsPath;
+}
+
+/**
+ * Hosted launch/credits checkout return — billing hub or products (listing launch).
+ * Used for billing-gate bypass and to skip scheduler checkout handling in layout.
+ */
+export function isHostedLaunchCheckoutReturn(params: {
+	pathname: string;
+	searchParams: URLSearchParams;
+	accountBillingPath: string;
+	accountProductsPath: string;
+}): boolean {
+	if (
+		isAccountProductsLaunchCheckoutReturn({
+			pathname: params.pathname,
+			searchParams: params.searchParams,
+			accountProductsPath: params.accountProductsPath
+		})
+	) {
+		return true;
+	}
+	return isAccountBillingLaunchCheckoutReturn({
+		pathname: params.pathname,
+		searchParams: params.searchParams,
+		accountBillingPath: params.accountBillingPath
+	});
 }

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { PublicPricingCadence } from '$lib/billing/constants/publicPricingCadence';
+	import type { PublicPricingCadence } from '$lib/billing/publicPricing/compare';
 
 	import * as Tabs from '$lib/ui/tabs';
 
