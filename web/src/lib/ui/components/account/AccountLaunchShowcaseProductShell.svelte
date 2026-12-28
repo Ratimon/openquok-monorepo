@@ -14,7 +14,7 @@
 		buildLiveProductHref,
 		buildOwnerProductPreviewHref,
 		isLaunchShowcaseListingPublic
-	} from '$lib/launch-showcase/utils/product/buildLaunchShowcaseProductHref';
+	} from '$lib/launch-showcase/product/buildLaunchShowcaseProductHref';
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import LaunchShowcaseSharePreviewCard from '$lib/ui/components/launch-showcase/LaunchShowcaseSharePreviewCard.svelte';

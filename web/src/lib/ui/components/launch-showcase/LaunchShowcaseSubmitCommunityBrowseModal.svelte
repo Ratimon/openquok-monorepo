@@ -3,11 +3,10 @@
 		LaunchShowcaseChartRowViewModel,
 		LaunchShowcaseSubmitGateViewModel
 	} from '$lib/launch-showcase/launch-showcase.types';
-	import type { SubmitCommunityChartSort } from '$lib/launch-showcase/utils/chart/rankSubmitCommunityChartRows';
+	import type { SubmitCommunityChartSort } from '$lib/launch-showcase/chart/rankSubmitCommunityChartRows';
 
 	import { icons } from '$data/icons';
-	import { LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_BROWSE_DESCRIPTION } from '$lib/launch-showcase/constants/launchShowcaseSubmitCommunityGateCopy';
-	import { buildLaunchShowcaseLeadPostPreview } from '$lib/launch-showcase/utils/chart/launchShowcaseLeadPostPreview';
+	import { buildLaunchShowcaseLeadPostPreview } from '$lib/launch-showcase/chart/launchShowcaseLeadPostPreview';
 	import { createRemotePagination } from '$lib/ui/helpers/createRemotePagination.svelte';
 	import { cn } from '$lib/ui/helpers/common';
 
@@ -21,6 +20,8 @@
 
 	const BROWSE_PAGE_SIZE = 10;
 	const SEARCH_DEBOUNCE_MS = 300;
+	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_BROWSE_DESCRIPTION =
+		'Pick any listed launch, post a community note, and rate an existing note from another workspace.';
 
 	type Props = {
 		open?: boolean;

@@ -1,6 +1,6 @@
 import type { MetaTagsProps } from 'svelte-meta-tags';
 
-import type { SocialChartCommunityFaqVm } from '$lib/launch-showcase/constants/socialChartCommunityFaq';
+import type { SocialChartCommunityFaqVm } from '$lib/launch-showcase/chart/communityFaq';
 import type { LaunchShowcaseChartViewModel, SocialChartHubFilters } from '$lib/launch-showcase/launch-showcase.types';
 import type { PageLoad } from './$types';
 

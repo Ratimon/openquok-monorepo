@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { PublicLaunchProductPageTabId } from '$lib/launch-showcase/constants/publicLaunchProductPageTabs';
+	import type { PublicLaunchProductPageTabId } from '$lib/launch-showcase/product/publicPageTabs';
 	import LaunchShowcasePublicProductVisitCta from '$lib/ui/components/launch-showcase/LaunchShowcasePublicProductVisitCta.svelte';
 	import { cn } from '$lib/ui/helpers/common';
 

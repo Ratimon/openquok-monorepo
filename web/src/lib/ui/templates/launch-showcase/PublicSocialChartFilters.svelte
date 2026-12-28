@@ -3,7 +3,7 @@
 		SOCIAL_CHART_PLATFORM_OPTIONS,
 		SOCIAL_CHART_TAB_OPTIONS,
 		SOCIAL_CHART_WINDOW_OPTIONS
-	} from '$lib/launch-showcase/constants/socialChartPlatforms';
+	} from '$lib/launch-showcase/chart/platforms';
 	import type { SocialChartHubFilters } from '$lib/launch-showcase/launch-showcase.types';
 	import { cn } from '$lib/ui/helpers/common';
 

@@ -1,9 +1,9 @@
 <script lang="ts">
-	import type { LaunchShowcaseCommunityNotePromptKey } from '$lib/launch-showcase/constants/launchShowcaseCommunityNotePrompts';
+	import type { LaunchShowcaseCommunityNotePromptKey } from '$lib/launch-showcase/community/notePrompts';
 	import {
 		getPromptByKey,
 		LAUNCH_SHOWCASE_COMMUNITY_NOTE_PROMPTS
-	} from '$lib/launch-showcase/constants/launchShowcaseCommunityNotePrompts';
+	} from '$lib/launch-showcase/community/notePrompts';
 	import { launchShowcaseCommunityPresenter } from '$lib/launch-showcase/index';
 
 	import Button from '$lib/ui/buttons/Button.svelte';

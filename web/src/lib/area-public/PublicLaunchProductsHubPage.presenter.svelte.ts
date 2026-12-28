@@ -1,4 +1,4 @@
-import { PUBLIC_LAUNCH_PRODUCTS_HUB } from '$lib/launch-showcase/constants/launchProductsHub';
+import { PUBLIC_LAUNCH_PRODUCTS_HUB } from '$lib/launch-showcase/hub/hubCopy';
 import type { LaunchProductsHubSort } from '$lib/launch-showcase/launch-showcase.types';
 
 export type LaunchShowcaseProductCatalogItemViewModel = {

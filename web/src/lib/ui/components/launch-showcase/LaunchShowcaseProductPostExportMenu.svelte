@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { LaunchShowcaseProductPostExportContext } from '$lib/launch-showcase/utils/product/launchShowcaseProductPostExport';
+	import type { LaunchShowcaseProductPostExportContext } from '$lib/launch-showcase/product/launchShowcaseProductPostExport';
 	import type { LaunchShowcaseProductPostViewModel } from '$lib/launch-showcase/launch-showcase.types';
 	import {
 		buildLaunchShowcaseProductPostExportRecord,
@@ -8,7 +8,7 @@
 		launchShowcaseProductPostExportAsJson,
 		launchShowcaseProductPostExportFilename,
 		launchShowcaseProductPostExportForAgent
-	} from '$lib/launch-showcase/utils/product/launchShowcaseProductPostExport';
+	} from '$lib/launch-showcase/product/launchShowcaseProductPostExport';
 
 	import { icons } from '$data/icons';
 	import { copyToClipboard } from '$lib/utils/clipboard';

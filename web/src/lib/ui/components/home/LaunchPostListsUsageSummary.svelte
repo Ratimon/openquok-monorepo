@@ -10,7 +10,7 @@
 		formatLaunchPostListsUsageSubtitle,
 		launchPostListsWeeklyPercentFromAggregate,
 		resolveWeeklyPostListsDisplayAggregate
-	} from '$lib/launch-showcase/utils/product/launchPostListsUsageSummary';
+	} from '$lib/launch-showcase/product/launchPostListsUsageSummary';
 	import { cn } from '$lib/ui/helpers/common';
 
 	type Props = {

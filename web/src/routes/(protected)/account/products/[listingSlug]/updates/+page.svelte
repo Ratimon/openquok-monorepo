@@ -11,7 +11,7 @@
 	import {
 		buildLiveProductHref,
 		isLaunchShowcaseListingPublic
-	} from '$lib/launch-showcase/utils/product/buildLaunchShowcaseProductHref';
+	} from '$lib/launch-showcase/product/buildLaunchShowcaseProductHref';
 	import LaunchShowcaseProductUpdateRichText from '$lib/ui/components/launch-showcase/LaunchShowcaseProductUpdateRichText.svelte';
 	import RichHtmlField from '$lib/ui/components/rich-text/RichHtmlField.svelte';
 	import Button from '$lib/ui/buttons/Button.svelte';

@@ -1,9 +1,9 @@
 import { error } from '@sveltejs/kit';
 
 import { getRootPathPublicProductsCategory } from '$lib/area-public/constants/getRootPathPublicProducts';
-import { getLaunchProductsHubCategoryBySlug } from '$lib/launch-showcase/constants/launchProductsHubCategories';
+import { getLaunchProductsHubCategoryBySlug } from '$lib/launch-showcase/hub/categories';
 import { loadLaunchProductsHubPage } from '$lib/launch-showcase/server/loadLaunchProductsHubPage.server';
-import { formatLaunchProductsFilterHeroTitle } from '$lib/launch-showcase/utils/format/formatLaunchProductsFilterHeroTitle';
+import { formatLaunchProductsFilterHeroTitle } from '$lib/launch-showcase/hub/formatFilterHeroTitle';
 
 export const ssr = true;
 

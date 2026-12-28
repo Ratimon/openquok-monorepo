@@ -4,7 +4,7 @@
 	import { getRootPathPublicCharts } from '$lib/area-public/constants/getRootPathPublicCharts';
 	import { getRootPathPublicProducts } from '$lib/area-public/constants/getRootPathPublicProducts';
 	import { getRootPathPublicSubmit } from '$lib/area-public/constants/getRootPathPublicSubmit';
-	import { PUBLIC_LAUNCH_PRODUCTS_HUB } from '$lib/launch-showcase/constants/launchProductsHub';
+	import { PUBLIC_LAUNCH_PRODUCTS_HUB } from '$lib/launch-showcase/hub/hubCopy';
 	import {
 		SOCIAL_CHART_HOME_LEFT_NAV_TITLE,
 		SOCIAL_CHART_HOME_LEFT_SIGNIN_BODY,
@@ -12,13 +12,13 @@
 		SOCIAL_CHART_HOME_LEFT_SUBMIT_BODY,
 		SOCIAL_CHART_HOME_LEFT_SUBMIT_TITLE,
 		SOCIAL_CHART_SEE_FULL_CHART_LABEL
-	} from '$lib/launch-showcase/constants/socialChartHomeCopy';
+	} from '$lib/launch-showcase/chart/homeCopy';
 	import {
 		SOCIAL_CHART_PLATFORM_OPTIONS,
 		SOCIAL_CHART_WINDOW_OPTIONS
-	} from '$lib/launch-showcase/constants/socialChartPlatforms';
+	} from '$lib/launch-showcase/chart/platforms';
 	import type { SocialChartHubFilters } from '$lib/launch-showcase/launch-showcase.types';
-	import { buildSocialChartHubPath } from '$lib/launch-showcase/utils/chart/buildSocialChartHubUrl';
+	import { buildSocialChartHubPath } from '$lib/launch-showcase/chart/buildSocialChartHubUrl';
 	import { getRootPathSignin, getRootPathSignup } from '$lib/user-auth/constants/getRootpathUserAuth';
 	import { hostedMarketingHref } from '$lib/utils/hostedMarketingHref';
 	import { route } from '$lib/utils/path';

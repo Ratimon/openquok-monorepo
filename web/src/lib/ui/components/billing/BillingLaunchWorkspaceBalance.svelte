@@ -1,12 +1,12 @@
 <script lang="ts">
 	import type { LaunchShowcaseWorkspaceSettingsViewModel } from '$lib/launch-showcase/launch-showcase.types';
-	import type { WorkspacePaidLaunchBuckets } from '$lib/launch-showcase/utils/product/workspacePaidLaunchListings';
+	import type { WorkspacePaidLaunchBuckets } from '$lib/launch-showcase/product/workspacePaidLaunchListings';
 
 	import {
 		ACCOUNT_BILLING_TAB_CREDITS,
 		accountBillingTabHref
 	} from '$lib/billing/account/accountBillingRoutes';
-	import { formatPaidLaunchListingChip } from '$lib/launch-showcase/utils/product/workspacePaidLaunchListings';
+	import { formatPaidLaunchListingChip } from '$lib/launch-showcase/product/workspacePaidLaunchListings';
 	import InternalLink from '$lib/ui/links/InternalLink.svelte';
 
 	type Props = {

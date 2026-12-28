@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { SUBMIT_WIZARD_SAVE_DRAFT_BUTTON_LABEL } from '$lib/launch-showcase/utils/submit/submitLaunchWizardCopy';
+	import { SUBMIT_WIZARD_SAVE_DRAFT_BUTTON_LABEL } from '$lib/launch-showcase/submit/submitLaunchWizardCopy';
 	import Button from '$lib/ui/buttons/Button.svelte';
 
 	type Props = {

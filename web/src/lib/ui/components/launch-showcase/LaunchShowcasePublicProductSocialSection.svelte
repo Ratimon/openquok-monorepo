@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { LaunchShowcaseProductPageViewModel } from '$lib/launch-showcase/launch-showcase.types';
-	import { groupPublicChartChannelsByIdentifier } from '$lib/launch-showcase/utils/product/groupPublicChartChannelsByIdentifier';
-	import { resolveLaunchProductPublicSocialSurface } from '$lib/launch-showcase/utils/product/resolveLaunchProductPublicSocialSurface';
+	import { groupPublicChartChannelsByIdentifier } from '$lib/launch-showcase/product/groupPublicChartChannelsByIdentifier';
+	import { resolveLaunchProductPublicSocialSurface } from '$lib/launch-showcase/product/resolveLaunchProductPublicSocialSurface';
 
 	import { socialProviderDisplayLabel, socialProviderIcon } from '$data/social-providers';
 

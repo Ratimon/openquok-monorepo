@@ -1,21 +1,13 @@
 <script lang="ts">
 	import { icons } from '$data/icons';
-	import {
-		LAUNCH_SHOWCASE_COMMUNITY_NOTE_POSTED_NOTE_NOT_QUALIFYING_TOAST,
-		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_CHART_POST_SUBLABEL,
-		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_NOTES_EMPTY,
-		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_NOTES_RATE_HINT,
-		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_RATE_ON_PRODUCT_HINT,
-		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_ROW_TAB_NOTES,
-		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_ROW_TAB_POST
-	} from '$lib/launch-showcase/constants/launchShowcaseSubmitCommunityGateCopy';
+	import { LAUNCH_SHOWCASE_COMMUNITY_NOTE_POSTED_NOTE_NOT_QUALIFYING_TOAST } from '$lib/launch-showcase/submit/submitCommunitySharedMessages';
 	import {
 		compareNotesByNewest,
 		launchShowcaseViewerCanRateNote,
 		launchShowcaseViewerRateBlockReason,
 		sortNotesForRatingPriority
 	} from '$lib/launch-showcase/LaunchShowcaseCommunityNotes.logic';
-	import { buildLaunchShowcaseLeadPostPreview } from '$lib/launch-showcase/utils/chart/launchShowcaseLeadPostPreview';
+	import { buildLaunchShowcaseLeadPostPreview } from '$lib/launch-showcase/chart/launchShowcaseLeadPostPreview';
 	import {
 		launchShowcaseCommunityPresenter,
 		launchShowcaseRepository,
@@ -37,6 +29,17 @@
 	import LaunchShowcaseCommunityNoteComposer from '$lib/ui/components/launch-showcase/LaunchShowcaseCommunityNoteComposer.svelte';
 	import InternalLink from '$lib/ui/links/InternalLink.svelte';
 	import { toast } from '$lib/ui/sonner';
+
+	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_CHART_POST_SUBLABEL =
+		'Community note applies to this showcased social post, not the business profile page.';
+	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_ROW_TAB_POST = 'Post';
+	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_ROW_TAB_NOTES = 'Notes';
+	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_NOTES_EMPTY =
+		'No community notes on this post yet. Use the Post tab to add one, or pick another launch.';
+	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_NOTES_RATE_HINT =
+		'Rate a note from another workspace member to satisfy the submit gate.';
+	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_RATE_ON_PRODUCT_HINT =
+		'More notes and full context are on the product page.';
 
 	type RowPanelTab = 'post' | 'notes';
 

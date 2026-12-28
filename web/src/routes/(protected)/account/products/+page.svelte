@@ -17,8 +17,8 @@
 	import {
 		LOCAL_CHART_DEMO_LISTING_SLUG,
 		LOCAL_CHART_DEMO_ORG_ID
-	} from '$lib/launch-showcase/constants/localChartDemoWorkspace';
-	import { formatLaunchWorkspaceEntitlementsOneLiner } from '$lib/launch-showcase/utils/product/formatLaunchWeeklyPostLists';
+	} from '$lib/launch-showcase/dev/localChartDemoWorkspace';
+	import { formatLaunchWorkspaceEntitlementsOneLiner } from '$lib/launch-showcase/product/formatLaunchWeeklyPostLists';
 	import AccountAreaPageHeaderSync from '$lib/ui/components/account/AccountAreaPageHeaderSync.svelte';
 	import AccountWorkspaceLaunchListings from '$lib/ui/components/account/AccountWorkspaceLaunchListings.svelte';
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';

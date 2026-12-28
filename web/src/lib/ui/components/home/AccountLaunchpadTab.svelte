@@ -3,7 +3,7 @@
 		LaunchShowcaseWorkspaceEntryViewModel,
 		LaunchShowcaseWorkspaceSettingsViewModel
 	} from '$lib/launch-showcase/launch-showcase.types';
-	import { formatLaunchWorkspaceEntitlementsOneLiner } from '$lib/launch-showcase/utils/product/formatLaunchWeeklyPostLists';
+	import { formatLaunchWorkspaceEntitlementsOneLiner } from '$lib/launch-showcase/product/formatLaunchWeeklyPostLists';
 	import { getRootPathPublicSubmit } from '$lib/area-public/constants/getRootPathPublicSubmit';
 	import { icons } from '$data/icons';
 	import { route, url } from '$lib/utils/path';

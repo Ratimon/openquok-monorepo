@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { PublicLaunchProductPostGroupCommunityBindingViewModel } from '$lib/area-public/PublicLaunchProductBySlugPage.presenter.svelte';
 	import type { LaunchShowcaseProductPageViewModel } from '$lib/launch-showcase/launch-showcase.types';
-	import { groupLaunchProductPostsByChannel } from '$lib/launch-showcase/utils/product/groupLaunchProductPostsByChannel';
+	import { groupLaunchProductPostsByChannel } from '$lib/launch-showcase/product/groupLaunchProductPostsByChannel';
 
 	import { socialProviderDisplayLabel, socialProviderIcon } from '$data/social-providers';
 

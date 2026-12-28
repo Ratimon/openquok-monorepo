@@ -3,7 +3,7 @@
 		LaunchShowcaseChartRowViewModel,
 		LaunchShowcaseSubmitGateViewModel
 	} from '$lib/launch-showcase/launch-showcase.types';
-	import type { SubmitCommunityChartSort } from '$lib/launch-showcase/utils/chart/rankSubmitCommunityChartRows';
+	import type { SubmitCommunityChartSort } from '$lib/launch-showcase/chart/rankSubmitCommunityChartRows';
 
 	import { icons } from '$data/icons';
 	import { getRootPathPublicCharts } from '$lib/area-public/constants/getRootPathPublicCharts';
@@ -14,21 +14,26 @@
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import InternalLink from '$lib/ui/links/InternalLink.svelte';
-	import {
-		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_BROWSE_ALL_LAUNCHES_LABEL,
-		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_NOTE_DONE_RATE_CALLOUT,
-		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_OWN_LISTING_HINT,
-		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_OWN_LISTING_PENDING_HINT,
-		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_OWN_LISTING_TITLE,
-		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_STEP_INTRO,
-		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_STEP_TITLE,
-		LAUNCH_SHOWCASE_SUBMIT_GATE_CHECKLIST_NOTE,
-		LAUNCH_SHOWCASE_SUBMIT_GATE_CHECKLIST_RATING
-	} from '$lib/launch-showcase/constants/launchShowcaseSubmitCommunityGateCopy';
 	import LaunchShowcaseCommunityNoteComposer from '$lib/ui/components/launch-showcase/LaunchShowcaseCommunityNoteComposer.svelte';
-	import { buildLaunchShowcaseLeadPostPreview } from '$lib/launch-showcase/utils/chart/launchShowcaseLeadPostPreview';
+	import { buildLaunchShowcaseLeadPostPreview } from '$lib/launch-showcase/chart/launchShowcaseLeadPostPreview';
 
 	import LaunchShowcaseSubmitCommunityRow from '$lib/ui/components/launch-showcase/LaunchShowcaseSubmitCommunityRow.svelte';
+
+	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_STEP_TITLE = 'Join the community';
+	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_STEP_INTRO =
+		'Do both tasks below before you submit for review. Repeat them for each new review after your last submission.';
+	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_OWN_LISTING_TITLE = 'Your showcased post (this listing)';
+	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_OWN_LISTING_HINT =
+		'Post on the social post from step 1. Save a draft in step 4 first if this section is empty.';
+	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_OWN_LISTING_PENDING_HINT =
+		'Finish steps 1 and 2. Save a draft in step 4, then post a note here—or pick another launch below.';
+	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_NOTE_DONE_RATE_CALLOUT =
+		'Community note complete. Rate someone else’s note on another launch to finish the gate.';
+	const LAUNCH_SHOWCASE_SUBMIT_GATE_CHECKLIST_NOTE =
+		'Post a note (20+ characters) on your showcase post for this listing or on another published launch';
+	const LAUNCH_SHOWCASE_SUBMIT_GATE_CHECKLIST_RATING =
+		'Rate another member’s note on a different workspace’s launch (Helpful, Somewhat helpful, or Not helpful)';
+	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_BROWSE_ALL_LAUNCHES_LABEL = 'Browse All Launches';
 
 	type OwnListingDraftVm = {
 		postGroupId: string;

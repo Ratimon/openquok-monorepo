@@ -5,15 +5,15 @@ import { CONFIG_SCHEMA_COMPANY } from '$lib/config/constants/config';
 import { launchShowcaseRepository } from '$lib/launch-showcase/index';
 import { publicCmsSsrFetch } from '$lib/public-cms';
 import type { LaunchShowcasePlatformFilter, SocialChartHubFilters } from '$lib/launch-showcase/launch-showcase.types';
-import { parseSocialChartHubQueryFromUrl } from '$lib/launch-showcase/utils/chart/parseSocialChartHubQuery';
+import { parseSocialChartHubQueryFromUrl } from '$lib/launch-showcase/chart/parseSocialChartHubQuery';
 import {
 	buildSocialChartCommunityFaqVm,
 	type SocialChartCommunityFaqVm
-} from '$lib/launch-showcase/constants/socialChartCommunityFaq';
+} from '$lib/launch-showcase/chart/communityFaq';
 import {
 	buildSocialChartHomeHeroVm,
 	type SocialChartHomeHeroVm
-} from '$lib/launch-showcase/constants/socialChartHomeCopy';
+} from '$lib/launch-showcase/chart/homeCopy';
 import { createPublicFaqSEOSchema } from '$lib/content/utils/createPublicFaqSEOSchema';
 import { createMetaData } from '$lib/seo/createMetaData';
 import { buildCanonicalUrl, withCanonicalMetaTags } from '$lib/seo/buildCanonicalUrl';

@@ -2,7 +2,7 @@
 	import type { PageData } from './$types';
 
 	import { publicLayoutPagePresenter } from '$lib/area-public/index';
-	import { buildSocialChartHomeHeroVm } from '$lib/launch-showcase/constants/socialChartHomeCopy';
+	import { buildSocialChartHomeHeroVm } from '$lib/launch-showcase/chart/homeCopy';
 
 	import JsonLdHead from '$lib/ui/components/seo/JsonLdHead.svelte';
 	import PublicArea from '$lib/ui/templates/PublicArea.svelte';

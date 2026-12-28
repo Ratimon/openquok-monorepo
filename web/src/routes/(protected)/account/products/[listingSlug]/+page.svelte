@@ -2,13 +2,13 @@
 	import { getRootPathAccount, getRootPathProducts } from '$lib/area-protected';
 	import { getRootPathPublicSubmit } from '$lib/area-public/constants/getRootPathPublicSubmit';
 	import { launchShowcaseOwnerPresenter } from '$lib/launch-showcase/index';
-	import { isLaunchShowcaseEntryAcceptingPosts } from '$lib/launch-showcase/utils/submit/isLaunchShowcaseEntryAcceptingPosts';
+	import { isLaunchShowcaseEntryAcceptingPosts } from '$lib/launch-showcase/submit/isLaunchShowcaseEntryAcceptingPosts';
 	import {
 		accountLaunchCheckoutHref,
 		isLaunchListingResumable,
 		listingNeedsLaunchCheckout,
 		submitWizardResumeSearchParams
-	} from '$lib/launch-showcase/utils/product/accountProductsLaunchActions';
+	} from '$lib/launch-showcase/product/accountProductsLaunchActions';
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import { route, url } from '$lib/utils/path';
 

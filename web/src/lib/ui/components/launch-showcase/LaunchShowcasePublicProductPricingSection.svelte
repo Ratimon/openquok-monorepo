@@ -3,7 +3,7 @@
 	import {
 		formatLaunchProductPlanPrice,
 		resolveLaunchProductPricingSummary
-	} from '$lib/launch-showcase/utils/product/launchProductPricingPage';
+	} from '$lib/launch-showcase/product/launchProductPricingPage';
 
 	import ExternalLink from '$lib/ui/links/ExternalLink.svelte';
 

@@ -27,76 +27,76 @@
 		rankSubmitCommunityChartRows,
 		takeTopSubmitCommunityRows,
 		type SubmitCommunityChartSort
-	} from '$lib/launch-showcase/utils/chart/rankSubmitCommunityChartRows';
+	} from '$lib/launch-showcase/chart/rankSubmitCommunityChartRows';
 	import {
 		LAUNCH_SHOWCASE_SUBMIT_BLOCKED_BY_GATE_MESSAGE,
 		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_STEP_VALIDATION_NOTE_TOAST,
 		LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_STEP_VALIDATION_TOAST,
 		LAUNCH_SHOWCASE_SUBMIT_FOR_REVIEW_GATE_TOOLTIP
-	} from '$lib/launch-showcase/constants/launchShowcaseSubmitCommunityGateCopy';
+	} from '$lib/launch-showcase/submit/submitCommunitySharedMessages';
 	import { launchShowcaseSubmittedToastMessage } from '$lib/launch-showcase/utils/format/launchShowcaseReviewWaitLabel';
 	import {
 		parseSocialPostUrl,
 		providerIdentifierToShowcasePlatform,
 		showcasePlatformLabel
-	} from '$lib/launch-showcase/utils/chart/parseSocialPostUrl';
+	} from '$lib/launch-showcase/chart/parseSocialPostUrl';
 	import { billingPresenter, type LaunchShowcaseCheckoutProduct } from '$lib/billing/index';
 	import {
 		accountLaunchesHref,
 		FREE_LAUNCH_LIMIT_ERROR_CODE,
 		LAUNCH_BLOCKED_DURING_TRIAL_ERROR_CODE,
 		isFreeLaunchSkuSelectable
-	} from '$lib/launch-showcase/utils/submit/freeLaunchSkuGating';
+	} from '$lib/launch-showcase/submit/freeLaunchSkuGating';
 	import {
 		isPaidLaunchSku,
 		resolveSubmitWizardListingEntry,
 		submitLaunchUiState
-	} from '$lib/launch-showcase/utils/submit/submitLaunchListingSku';
+	} from '$lib/launch-showcase/submit/submitLaunchListingSku';
 	import {
 		submitForReviewConfirmationCopy,
 		submitForReviewConfirmationKind,
 		type SubmitForReviewConfirmKind
-	} from '$lib/launch-showcase/utils/submit/submitLaunchReviewConfirmation';
+	} from '$lib/launch-showcase/submit/submitLaunchReviewConfirmation';
 	import {
 		applySubmitWizardCheckpointFields as applySubmitWizardCheckpointFieldsFromOps,
 		buildSubmitWizardDraftCheckpoint,
 		persistSubmitWizardCheckpointForWorkspaceEntry as persistSubmitWizardCheckpointForEntryFromOps,
 		type SubmitWizardCheckpointApplyHandlers
-	} from '$lib/launch-showcase/utils/submit/submitWizardCheckpointOps';
-	import { runSubmitWizardAutoSelectIntegration } from '$lib/launch-showcase/utils/submit/submitWizardChannel';
-	import { savePayloadFromBusinessProfile } from '$lib/launch-showcase/utils/submit/submitWizardProfilePayload';
+	} from '$lib/launch-showcase/submit/submitWizardCheckpointOps';
+	import { runSubmitWizardAutoSelectIntegration } from '$lib/launch-showcase/submit/submitWizardChannel';
+	import { savePayloadFromBusinessProfile } from '$lib/launch-showcase/submit/submitWizardProfilePayload';
 	import {
 		parseSubmitWizardPostUrl,
 		validateSubmitWizardStep1,
 		validateSubmitWizardStep2,
 		validateSubmitWizardProfileComposerSave,
 		integrationMatchesExpectedPlatform
-	} from '$lib/launch-showcase/utils/submit/submitWizardValidation';
+	} from '$lib/launch-showcase/submit/submitWizardValidation';
 	import {
 		SUBMIT_WIZARD_BROWSER_PROGRESS_HINT,
 		SUBMIT_WIZARD_SAVE_DRAFT_CHECKPOINT_TOAST,
 		SUBMIT_WIZARD_WORKSPACE_DRAFT_HINT,
 		submitLaunchPrimaryActionLabel,
 		submitLaunchStep4ListingActionHint
-	} from '$lib/launch-showcase/utils/submit/submitLaunchWizardCopy';
+	} from '$lib/launch-showcase/submit/submitLaunchWizardCopy';
 	import {
 		clearSubmitWizardDraftCheckpoint,
 		readSubmitWizardDraftCheckpoint,
 		writeSubmitWizardDraftCheckpoint,
 		type SubmitWizardDraftCheckpoint
-	} from '$lib/launch-showcase/utils/submit/submitWizardDraftStorage';
-	import { isMainProfileEligibleForNewLaunch } from '$lib/launch-showcase/utils/submit/isMainProfileEligibleForNewLaunch';
+	} from '$lib/launch-showcase/submit/submitWizardDraftStorage';
+	import { isMainProfileEligibleForNewLaunch } from '$lib/launch-showcase/submit/isMainProfileEligibleForNewLaunch';
 	import {
 		firstShowcasePostUrlFromProduct,
 		resolveDraftIntegrationIdForResume,
 		resolveLeadPostUrlForResume
-	} from '$lib/launch-showcase/utils/submit/submitWizardResumeHelpers';
-	import { isLaunchListingResumable } from '$lib/launch-showcase/utils/product/accountProductsLaunchActions';
+	} from '$lib/launch-showcase/submit/submitWizardResumeHelpers';
+	import { isLaunchListingResumable } from '$lib/launch-showcase/product/accountProductsLaunchActions';
 	import {
 		clearSubmitWizardOAuthResume,
 		peekSubmitWizardOAuthResume,
 		persistSubmitWizardOAuthResume
-	} from '$lib/launch-showcase/utils/submit/submitWizardOAuthStorage';
+	} from '$lib/launch-showcase/submit/submitWizardOAuthStorage';
 	import { workspaceSettingsPresenter } from '$lib/settings';
 	import BusinessProfilePickerModal from '$lib/ui/components/auto-launch/BusinessProfilePickerModal.svelte';
 	import LaunchShowcaseSubmitChannelStep from '$lib/ui/components/launch-showcase/LaunchShowcaseSubmitChannelStep.svelte';

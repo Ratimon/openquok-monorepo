@@ -3,9 +3,9 @@ import type { MetaTagsProps } from 'svelte-meta-tags';
 import { getRootPathPublicProductsTags } from '$lib/area-public/constants/getRootPathPublicProducts';
 import { CONFIG_SCHEMA_COMPANY } from '$lib/config/constants/config';
 import { buildListingsHubBreadcrumbItems } from '$lib/content/utils/buildPublicLandingBreadcrumbItems';
-import { PUBLIC_LAUNCH_PRODUCTS_HUB } from '$lib/launch-showcase/constants/launchProductsHub';
+import { PUBLIC_LAUNCH_PRODUCTS_HUB } from '$lib/launch-showcase/hub/hubCopy';
 import { launchShowcaseRepository } from '$lib/launch-showcase/index';
-import { buildLaunchProductsTagOverview } from '$lib/launch-showcase/utils/hub/buildLaunchProductsOverviewCounts';
+import { buildLaunchProductsTagOverview } from '$lib/launch-showcase/hub/buildLaunchProductsOverviewCounts';
 import {
 	createLaunchProductsCollectionPageSchema,
 	createLaunchProductsTagTermSetSchema

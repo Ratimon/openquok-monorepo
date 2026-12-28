@@ -1,10 +1,10 @@
 <script lang="ts">
 	import type { PublicLaunchProductPostGroupCommunityBindingViewModel } from '$lib/area-public/PublicLaunchProductBySlugPage.presenter.svelte';
-	import type { LaunchShowcaseProductPostExportContext } from '$lib/launch-showcase/utils/product/launchShowcaseProductPostExport';
-	import type { LaunchProductChannelPostItem } from '$lib/launch-showcase/utils/product/groupLaunchProductPostsByChannel';
+	import type { LaunchShowcaseProductPostExportContext } from '$lib/launch-showcase/product/launchShowcaseProductPostExport';
+	import type { LaunchProductChannelPostItem } from '$lib/launch-showcase/product/groupLaunchProductPostsByChannel';
 	import type { LaunchShowcaseNoteViewModel } from '$lib/launch-showcase/launch-showcase.types';
-	import { resolveLaunchShowcaseLeadPostPlatformLabel } from '$lib/launch-showcase/utils/chart/launchShowcaseLeadPostPreview';
-	import { communityNotesForLaunchShowcaseProductPostExport } from '$lib/launch-showcase/utils/product/launchShowcaseProductPostExportNotes';
+	import { resolveLaunchShowcaseLeadPostPlatformLabel } from '$lib/launch-showcase/chart/launchShowcaseLeadPostPreview';
+	import { communityNotesForLaunchShowcaseProductPostExport } from '$lib/launch-showcase/product/launchShowcaseProductPostExportNotes';
 
 	import { icons } from '$data/icons';
 	import { socialProviderIcon } from '$data/social-providers';

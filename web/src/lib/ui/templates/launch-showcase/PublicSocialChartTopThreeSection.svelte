@@ -4,9 +4,9 @@
 	import {
 		SOCIAL_CHART_SEE_FULL_CHART_LABEL,
 		SOCIAL_CHART_TOP_THREE_HEADING
-	} from '$lib/launch-showcase/constants/socialChartHomeCopy';
+	} from '$lib/launch-showcase/chart/homeCopy';
 	import type { LaunchShowcaseChartRowViewModel, SocialChartHubFilters } from '$lib/launch-showcase/launch-showcase.types';
-	import { buildSocialChartHubPath } from '$lib/launch-showcase/utils/chart/buildSocialChartHubUrl';
+	import { buildSocialChartHubPath } from '$lib/launch-showcase/chart/buildSocialChartHubUrl';
 	import { hostedMarketingHref } from '$lib/utils/hostedMarketingHref';
 
 	import PublicLandingSectionHeading from '$lib/ui/templates/titles/PublicLandingSectionHeading.svelte';

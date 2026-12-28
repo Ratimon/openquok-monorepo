@@ -2,11 +2,11 @@
 	import { browser } from '$app/environment';
 
 	import type { PublicLaunchProductPostGroupCommunityBindingViewModel } from '$lib/area-public/PublicLaunchProductBySlugPage.presenter.svelte';
-	import { PUBLIC_LAUNCH_PRODUCTS_HUB } from '$lib/launch-showcase/constants/launchProductsHub';
+	import { PUBLIC_LAUNCH_PRODUCTS_HUB } from '$lib/launch-showcase/hub/hubCopy';
 	import {
 		PUBLIC_LAUNCH_PRODUCT_PAGE_TABS,
 		type PublicLaunchProductPageTabId
-	} from '$lib/launch-showcase/constants/publicLaunchProductPageTabs';
+	} from '$lib/launch-showcase/product/publicPageTabs';
 	import type {
 		LaunchShowcaseProductPageViewModel,
 		LaunchShowcaseProductReviewsPageViewModel,
@@ -14,11 +14,11 @@
 	} from '$lib/launch-showcase/launch-showcase.types';
 	import {
 		buildLaunchProductFaqSectionTitle
-	} from '$lib/launch-showcase/utils/product/buildLaunchProductBasicFaq';
+	} from '$lib/launch-showcase/product/buildLaunchProductBasicFaq';
 	import {
 		measureScrollSpyActivationLinePx,
 		resolveActiveTabFromHeadingTops
-	} from '$lib/launch-showcase/utils/product/publicLaunchProductPageScrollSpy';
+	} from '$lib/launch-showcase/product/publicPageScrollSpy';
 
 	import LaunchShowcaseProductRichText from '$lib/ui/components/launch-showcase/LaunchShowcaseProductRichText.svelte';
 	import LaunchShowcasePublicProductGalleryLightbox from '$lib/ui/components/launch-showcase/LaunchShowcasePublicProductGalleryLightbox.svelte';

@@ -1,11 +1,11 @@
 <script lang="ts">
 	import type { IntegrationCatalogItemProgrammerModel } from '$lib/integrations/Integrations.repository.svelte';
 	import type { ConnectedIntegrationProgrammerModel } from '$lib/integrations/Integrations.repository.svelte';
-	import type { ShowcasePostPlatform } from '$lib/launch-showcase/utils/chart/parseSocialPostUrl';
+	import type { ShowcasePostPlatform } from '$lib/launch-showcase/chart/parseSocialPostUrl';
 
 	import { icons } from '$data/icons';
 	import { socialProviderIcon } from '$data/social-providers';
-	import { showcasePlatformLabel } from '$lib/launch-showcase/utils/chart/parseSocialPostUrl';
+	import { showcasePlatformLabel } from '$lib/launch-showcase/chart/parseSocialPostUrl';
 	import OnboardingChannelStep from '$lib/ui/components/onboarding/OnboardingChannelStep.svelte';
 	import { cn } from '$lib/ui/helpers/common';
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';

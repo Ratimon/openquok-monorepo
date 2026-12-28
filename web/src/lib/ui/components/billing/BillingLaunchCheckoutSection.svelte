@@ -11,7 +11,7 @@
 	} from '$lib/billing/constants/publicLaunchpadPricingCatalog';
 	import { cn } from '$lib/ui/helpers/common';
 
-	import { bucketWorkspacePaidLaunchListings } from '$lib/launch-showcase/utils/product/workspacePaidLaunchListings';
+	import { bucketWorkspacePaidLaunchListings } from '$lib/launch-showcase/product/workspacePaidLaunchListings';
 
 	import BillingHostedCheckoutLead from '$lib/ui/components/billing/BillingHostedCheckoutLead.svelte';
 	import BillingLaunchWorkspaceBalance from '$lib/ui/components/billing/BillingLaunchWorkspaceBalance.svelte';

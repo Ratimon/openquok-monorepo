@@ -8,7 +8,7 @@
 		LaunchShowcaseProductCatalogItemViewModel,
 		LaunchShowcaseProductTagViewModel
 	} from '$lib/launch-showcase/launch-showcase.types';
-	import { buildLaunchProductsHubNavigationUrl } from '$lib/launch-showcase/utils/hub/buildLaunchProductsHubNavigationUrl';
+	import { buildLaunchProductsHubNavigationUrl } from '$lib/launch-showcase/hub/buildLaunchProductsHubNavigationUrl';
 	import { buildHubListUrl, HUB_LIST_PAGE_SIZE_OPTIONS } from '$lib/listings/utils/hubListPagination';
 
 	import LaunchProductsHubListItem from '$lib/ui/templates/launch-showcase/LaunchProductsHubListItem.svelte';
