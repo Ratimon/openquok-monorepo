@@ -19,7 +19,6 @@ export type RedditHandoffFillPayload = {
 	title: string;
 	body: string;
 	subreddit: string;
-	mediaUrls: string[];
 	mediaItems: RedditHandoffMediaItem[];
 };
 

@@ -238,17 +238,6 @@ export function resolveDisplayCompareRowsForStep(
 	return refreshed;
 }
 
-/** @deprecated Use resolveDisplayCompareRowsForStep with compareRowsFilterToVisibleControls set. */
-export function resolveVisibleCompareRowsForStep(
-	state: StepRailViewState,
-	step: LaunchStep
-): StepRailCompareFieldRow[] {
-	return resolveDisplayCompareRowsForStep({
-		...state,
-		compareRowsFilterToVisibleControls: true,
-	}, step);
-}
-
 type PanelPosition = { top: number; left: number };
 
 /** Human label for alternate `profileSourcePaths` checkboxes. */

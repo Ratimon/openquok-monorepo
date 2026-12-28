@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { REDDIT_COMMUNITY_SLUG_MAX_LENGTH } from 'openquok-common';
 
 import {
 	formatRedditCommunityInput,
 	normalizeSubredditFieldInput,
 	normalizeSubredditInput,
-	REDDIT_SUBREDDIT_MAX_LENGTH,
 	subredditInputValidationError,
 	subredditSlugForField,
 	subredditSlugValidationError,
@@ -30,7 +30,7 @@ describe('normalizeSubredditInput', () => {
 	it('validates slug characters and length', () => {
 		expect(subredditSlugValidationError('r/openquok')).toBeNull();
 		expect(subredditSlugValidationError('bad-name')).toMatch(/valid name/);
-		expect(subredditSlugValidationError('a'.repeat(REDDIT_SUBREDDIT_MAX_LENGTH + 1))).toMatch(
+		expect(subredditSlugValidationError('a'.repeat(REDDIT_COMMUNITY_SLUG_MAX_LENGTH + 1))).toMatch(
 			/at most/
 		);
 	});

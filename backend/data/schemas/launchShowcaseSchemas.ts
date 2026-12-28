@@ -127,8 +127,6 @@ export const launchShowcaseUpsertEntryBodySchema = z.object({
     slug: listingSlugSchema,
     /** Maker-selected launch plan (persisted on the listing). */
     targetLaunchSku: launchSkuSchema.optional(),
-    /** @deprecated Use targetLaunchSku — treated as target when targetLaunchSku is omitted. */
-    launchSku: launchSkuSchema.optional(),
     integrationIds: z.array(z.string().uuid()).max(32).default([]),
     postUrls: z.array(z.string().url().max(2000)).max(20).default([]),
 });

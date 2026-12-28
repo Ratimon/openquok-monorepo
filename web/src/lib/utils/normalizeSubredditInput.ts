@@ -7,9 +7,6 @@ import {
 	redditCommunitySlugOnly,
 } from 'openquok-common';
 
-/** @deprecated Prefer `REDDIT_COMMUNITY_SLUG_MAX_LENGTH` */
-export const REDDIT_SUBREDDIT_MAX_LENGTH = REDDIT_COMMUNITY_SLUG_MAX_LENGTH;
-
 /** Canonical `r/slug` or `u/slug` (bare slug → `r/slug`). */
 export function normalizeSubredditInput(raw: string): string {
 	return formatRedditCommunityInput(raw);

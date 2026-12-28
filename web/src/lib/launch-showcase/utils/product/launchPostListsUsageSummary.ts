@@ -70,22 +70,6 @@ export function launchPostListsWeeklyPercentFromAggregate(
 	return Math.min(Math.round((aggregate.used / aggregate.limit) * 100), 100);
 }
 
-/** @deprecated Prefer {@link launchPostListsWeeklyPercentFromAggregate} when entries are loaded. */
-export function launchPostListsWeeklyPercent(
-	settings: Pick<
-		LaunchShowcaseWorkspaceSettingsViewModel,
-		'weeklyNewListingsUsed' | 'weeklyNewListingsLimit' | 'chartAutoListIncluded'
-	>
-): number {
-	const weeklyLimit = settings.weeklyNewListingsLimit;
-	const weeklyUnlimited = weeklyLimit == null && settings.chartAutoListIncluded;
-	if (weeklyUnlimited || weeklyLimit == null || weeklyLimit < 1) return 0;
-	return Math.min(
-		Math.round((settings.weeklyNewListingsUsed / weeklyLimit) * 100),
-		100
-	);
-}
-
 function listedProductsLabel(count: number): string {
 	return count === 1 ? '1 product listed' : `${count} products listed`;
 }

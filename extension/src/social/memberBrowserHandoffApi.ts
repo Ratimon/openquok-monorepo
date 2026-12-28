@@ -159,13 +159,7 @@ export async function enrichRedditPostsWithHandoff(
 				handoffSubreddit: handoff.data.subreddit,
 				handoffTitle: handoff.data.title,
 				handoffBody: handoff.data.body,
-				handoffMediaItems:
-					handoff.data.mediaItems.length > 0
-						? handoff.data.mediaItems
-						: handoff.data.mediaUrls.map((_, index) => ({
-								id: `media-${index}`,
-								fileName: `media-${index + 1}`,
-							})),
+				handoffMediaItems: handoff.data.mediaItems,
 			};
 		})
 	);
@@ -210,22 +204,9 @@ export async function fetchMemberBrowserHandoff(
 			subreddit,
 			title,
 			body: contentBody,
-			mediaUrls: parseHandoffMediaUrls(handoff),
 			mediaItems: parseHandoffMediaItems(handoff),
 		},
 	};
-}
-
-function parseHandoffMediaUrls(handoff: Record<string, unknown>): string[] {
-	const raw = handoff.mediaUrls;
-	if (!Array.isArray(raw)) return [];
-	const urls: string[] = [];
-	for (const entry of raw) {
-		if (typeof entry !== 'string') continue;
-		const trimmed = entry.trim();
-		if (trimmed) urls.push(trimmed);
-	}
-	return urls;
 }
 
 function fileNameFromContentDisposition(header: string | null): string | null {

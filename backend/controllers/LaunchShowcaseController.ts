@@ -433,8 +433,7 @@ export class LaunchShowcaseController {
                 authReq.user.id,
                 orgParsed.data.organizationId
             );
-            const targetLaunchSku =
-                parsed.data.targetLaunchSku ?? parsed.data.launchSku ?? "standard";
+            const targetLaunchSku = parsed.data.targetLaunchSku ?? "standard";
             const entry = await this.launchShowcaseEntriesService.upsertWorkspaceEntry({
                 organizationId: orgParsed.data.organizationId,
                 userId: authReq.user.id,

@@ -105,39 +105,12 @@ export function buildAlternativesDetailNavSections(
 	});
 }
 
-/** @deprecated Use {@link buildUnifiedCompareNavSections}. */
-export function buildCompareDirectoryLongFormNavSections(
-	longForm: CompareDetailLongFormViewModel
-): ComparePageSectionNavItem[] {
-	return buildUnifiedCompareNavSections({
-		longForm,
-		includeSocialChannels: false,
-		includeDirectoryChannels: false,
-		includeFaq: true,
-		includeMoreComparisons: false
-	});
-}
-
-/** @deprecated Use {@link buildUnifiedCompareNavSections}. */
-export function buildCompareSocialMatrixNavSections(options: {
-	includeSocialChannels: boolean;
-	includeFaq: boolean;
-}): ComparePageSectionNavItem[] {
-	const placeholderLongForm = {
-		whyPeopleLook: { id: 'why-people-look', navLabel: 'Why people look' },
-		yourOptions: { id: 'your-options', navLabel: 'Your options' },
-		whenTheyWin: { id: 'when-they-win', navLabel: 'When they win' },
-		otherAlternatives: { id: 'other-alternatives', navLabel: 'Other alternatives' }
-	} as CompareDetailLongFormViewModel;
-
-	return buildUnifiedCompareNavSections({
-		longForm: placeholderLongForm,
-		includeSocialChannels: options.includeSocialChannels,
-		includeDirectoryChannels: false,
-		includeFaq: options.includeFaq,
-		includeMoreComparisons: true
-	});
-}
+const compareMatrixOnlyNavLongFormPlaceholder = {
+	whyPeopleLook: { id: 'why-people-look', navLabel: 'Why people look' },
+	yourOptions: { id: 'your-options', navLabel: 'Your options' },
+	whenTheyWin: { id: 'when-they-win', navLabel: 'When they win' },
+	otherAlternatives: { id: 'other-alternatives', navLabel: 'Other alternatives' }
+} as CompareDetailLongFormViewModel;
 
 export function buildComparePageSectionNavItems(options: {
 	layout: ComparePairLayout;
@@ -147,9 +120,12 @@ export function buildComparePageSectionNavItems(options: {
 	includeFaq: boolean;
 }): ComparePageSectionNavItem[] {
 	if (!options.longForm) {
-		return buildCompareSocialMatrixNavSections({
+		return buildUnifiedCompareNavSections({
+			longForm: compareMatrixOnlyNavLongFormPlaceholder,
 			includeSocialChannels: options.includeSocialChannels,
-			includeFaq: options.includeFaq
+			includeDirectoryChannels: false,
+			includeFaq: options.includeFaq,
+			includeMoreComparisons: true
 		});
 	}
 

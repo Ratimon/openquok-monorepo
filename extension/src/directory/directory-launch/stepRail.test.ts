@@ -12,7 +12,6 @@ import {
 	isCompareRowManualAttention,
 	profileSourcePathLabel,
 	resolveDisplayCompareRowsForStep,
-	resolveVisibleCompareRowsForStep,
 	syncRichCompareHeights,
 } from './stepRail.js';
 import type { StepRailViewState } from './stepRail.js';
@@ -132,7 +131,7 @@ describe('compare issue banner', () => {
 				],
 			},
 		};
-		expect(resolveVisibleCompareRowsForStep(state, state.steps[0]!)).toHaveLength(1);
+		expect(resolveDisplayCompareRowsForStep(state, state.steps[0]!)).toHaveLength(1);
 		expect(countCompareIssueFields(state)).toBe(0);
 	});
 

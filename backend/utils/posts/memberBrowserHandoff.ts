@@ -5,7 +5,6 @@ import { parsePostImageColumn, type PostMediaItemInput, type PostStateDb, type S
 import { stripComposerBodyForEditor } from "../content/stripComposerBodyForEditor";
 import { resolveRedditSettings } from "../../integrations/providers/reddit/resolveRedditSettings";
 import { AppError } from "../../errors/AppError";
-import { publicUrlForObjectKey } from "../../repositories/MediaRepository";
 
 export type MemberBrowserHandoffMediaItemDto = {
     id: string;
@@ -18,8 +17,6 @@ export type MemberBrowserHandoffDto = {
     title: string;
     body: string;
     subreddit: string;
-    /** @deprecated Prefer `mediaItems` + authenticated download; public URLs may 404 when storage is private. */
-    mediaUrls: string[];
     mediaItems: MemberBrowserHandoffMediaItemDto[];
 };
 
@@ -77,25 +74,6 @@ function parsePostSettingsObject(settings: string | null): Record<string, unknow
     return {};
 }
 
-function resolveMediaDownloadUrl(path: string): string | null {
-    const trimmed = path.trim();
-    if (!trimmed) return null;
-    if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
-        return trimmed;
-    }
-    return publicUrlForObjectKey(trimmed);
-}
-
-function mediaUrlsFromPostImage(image: string | null): string[] {
-    const items = parsePostImageColumn(image);
-    const urls: string[] = [];
-    for (const item of items) {
-        const resolved = resolveMediaDownloadUrl(item.path ?? "");
-        if (resolved) urls.push(resolved);
-    }
-    return urls;
-}
-
 export function fileNameFromMediaPath(path: string): string {
     const trimmed = path.trim();
     if (!trimmed) return "media";
@@ -141,7 +119,6 @@ export function buildMemberBrowserHandoffDto(
         title: reddit.title,
         body,
         subreddit: reddit.subreddit,
-        mediaUrls: mediaUrlsFromPostImage(post.image),
         mediaItems: handoffMediaItemsFromPostImage(post.image),
     };
 }

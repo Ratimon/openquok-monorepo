@@ -53,11 +53,10 @@ describe("memberBrowserHandoff", () => {
         expect(dto.title).toBe("My title");
         expect(dto.body).toContain("Hello");
         expect(dto.providerIdentifier).toBe("reddit");
-        expect(dto.mediaUrls).toEqual([]);
         expect(dto.mediaItems).toEqual([]);
     });
 
-    it("buildMemberBrowserHandoffDto resolves http and storage media paths", () => {
+    it("buildMemberBrowserHandoffDto maps media items from post image", () => {
         const provider = new RedditProvider();
         const image = JSON.stringify({
             items: [
@@ -66,9 +65,9 @@ describe("memberBrowserHandoff", () => {
             ],
         });
         const dto = buildMemberBrowserHandoffDto(minimalPost({ image }), provider);
-        expect(dto.mediaUrls[0]).toBe("https://cdn.example.com/photo.jpg");
         expect(dto.mediaItems).toHaveLength(2);
         expect(dto.mediaItems[0]?.fileName).toBe("photo.jpg");
+        expect(dto.mediaItems[1]?.fileName).toBe("video.mp4");
     });
 
     it("parseReleaseFieldsFromHandoffUrl extracts reddit post id from comments URL", () => {

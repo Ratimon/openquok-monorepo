@@ -60,7 +60,6 @@ describe('redditPendingPosts', () => {
 				subreddit: 'r/test',
 				title: 'T',
 				body: 'B',
-				mediaUrls: [],
 				mediaItems: [],
 			})
 		).toBe(true);
@@ -70,7 +69,6 @@ describe('redditPendingPosts', () => {
 				subreddit: '',
 				title: 'T',
 				body: 'B',
-				mediaUrls: [],
 				mediaItems: [],
 			})
 		).toBe(true);

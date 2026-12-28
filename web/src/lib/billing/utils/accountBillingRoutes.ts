@@ -127,7 +127,7 @@ export function accountBillingTabHref(
 	return route(accountBillingTabPathSegment(tab, options));
 }
 
-/** @deprecated Removed account route — hooks redirect only. */
+/** Legacy `/account/launches` path segment — `hooks.server` redirects to products or billing. */
 export const LEGACY_ACCOUNT_LAUNCHES_PATH_SEGMENT = `${getRootPathAccount()}/launches`;
 
 /** Map legacy `/account/launches` query (`checkout`, `entryId`) to products or launch billing tab. */

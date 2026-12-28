@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildCompareSocialMatrixNavSections } from '$lib/content/constants/competitors/comparePageSectionNav';
+import { buildComparePageSectionNavItems } from '$lib/content/constants/competitors/comparePageSectionNav';
 import {
 	createComparePageOnPageNavigationSchema
 } from '$lib/content/utils/createComparePageOnPageNavigationSchema';
@@ -17,8 +17,11 @@ describe('createComparePageOnPageNavigationSchema', () => {
 	});
 
 	it('emits TableOfContents with fragment URLs matching the on-page nav', () => {
-		const sections = buildCompareSocialMatrixNavSections({
+		const sections = buildComparePageSectionNavItems({
+			layout: 'social_matrix',
+			longForm: null,
 			includeSocialChannels: true,
+			includeDirectoryChannels: false,
 			includeFaq: true
 		});
 		const result = createComparePageOnPageNavigationSchema({
@@ -74,8 +77,11 @@ describe('createComparePageOnPageNavigationSchema', () => {
 	});
 
 	it('can be merged into a compare page graph', () => {
-		const sections = buildCompareSocialMatrixNavSections({
+		const sections = buildComparePageSectionNavItems({
+			layout: 'social_matrix',
+			longForm: null,
 			includeSocialChannels: false,
+			includeDirectoryChannels: false,
 			includeFaq: false
 		});
 		const onPage = createComparePageOnPageNavigationSchema({

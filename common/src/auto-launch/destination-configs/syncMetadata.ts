@@ -93,17 +93,6 @@ export const AUTO_LAUNCH_PRICING_QUEUE_VARIANT_DERIVED = pricingQueueDerivations
 	AUTO_LAUNCH_EXTENSION_CONFIG_DERIVATIONS
 );
 
-/** @deprecated alias — prefer {@link AUTO_LAUNCH_PRICING_QUEUE_VARIANT_DERIVED} */
-export const AUTO_LAUNCH_EXTENSION_CONFIG_PRICING_READY_HINT_DERIVED =
-	AUTO_LAUNCH_PRICING_QUEUE_VARIANT_DERIVED;
-
-/** @deprecated alias */
-export type AutoLaunchPricingQueueVariantDerived = { baseProviderSlug: string };
-
-/** @deprecated alias */
-export const AUTO_LAUNCH_DESTINATION_SEED_PRICING_START_URL_DERIVED =
-	AUTO_LAUNCH_PRICING_QUEUE_VARIANT_DERIVED;
-
 /** Destination seed SQL uses `generationMode: 'composite'` (manual prelude + generated block). */
 export const AUTO_LAUNCH_COMPOSITE_DESTINATION_SEED_SITE_KEYS = [UNEED_SITE_KEY] as const;
 

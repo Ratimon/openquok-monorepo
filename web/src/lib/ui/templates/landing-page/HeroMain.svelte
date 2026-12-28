@@ -26,7 +26,7 @@
 	import LandingHeroSocialAgentRotate from '$lib/ui/templates/landing-page/LandingHeroSocialAgentRotate.svelte';
 	import {
 		LANDING_HERO_HOURS_ROTATE_TEXTS,
-		LANDING_HERO_SOCIAL_AGENT_ROTATE_TEXTS,
+		LANDING_HERO_SOCIAL_AGENT_ROTATE_LABELS,
 		LANDING_HERO_SOCIAL_AGENT_ROTATE_TITLE_LINE,
 		LANDING_HERO_SLOGAN_NOT_ROTATE_TEXTS,
 		landingHeroTheme,
@@ -56,7 +56,7 @@
 		breadcrumb?: Snippet;
 		/**
 		 * `home-hours` = Save hours chip on `/`;
-		 * `social-agent-rotate` = agent-host chip (`LANDING_HERO_SOCIAL_AGENT_ROTATE_TEXTS`);
+		 * `social-agent-rotate` = agent-host chip (`LANDING_HERO_SOCIAL_AGENT_ROTATE_LABELS`);
 		 * `dictionary` = sticker highlights from `landingHeroTheme`.
 		 */
 		heroTitleParseMode?: 'home-hours' | 'social-agent-rotate' | 'dictionary';
@@ -184,7 +184,7 @@
 					highlight: true,
 					rotate: true,
 					rotateWithIcon: true,
-					rotateTexts: LANDING_HERO_SOCIAL_AGENT_ROTATE_TEXTS
+					rotateTexts: LANDING_HERO_SOCIAL_AGENT_ROTATE_LABELS
 				}
 			];
 		}
@@ -418,7 +418,7 @@
 									{:else if seg.highlight && seg.rotate}
 										<LandingHeroHighlightedText class="shrink-0" triggerOnView={false}>
 											<TextRotate
-												texts={[...(seg.rotateTexts ?? LANDING_HERO_SOCIAL_AGENT_ROTATE_TEXTS)]}
+												texts={[...(seg.rotateTexts ?? LANDING_HERO_SOCIAL_AGENT_ROTATE_LABELS)]}
 												splitBy="lines"
 												rotationInterval={2800}
 												staggerDuration={0.02}

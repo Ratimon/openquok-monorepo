@@ -72,8 +72,8 @@ export const LANDING_HERO_SOCIAL_AGENT_ROTATE_OPTIONS: readonly LandingHeroSocia
 		{ label: 'Codync', iconName: icons.Codync.name }
 	];
 
-/** @deprecated Use `LANDING_HERO_SOCIAL_AGENT_ROTATE_OPTIONS` — labels only for `TextRotate` fallbacks. */
-export const LANDING_HERO_SOCIAL_AGENT_ROTATE_TEXTS = LANDING_HERO_SOCIAL_AGENT_ROTATE_OPTIONS.map(
+/** Labels for `TextRotate` fallbacks when only strings are needed. */
+export const LANDING_HERO_SOCIAL_AGENT_ROTATE_LABELS = LANDING_HERO_SOCIAL_AGENT_ROTATE_OPTIONS.map(
 	(option) => option.label
 );
 

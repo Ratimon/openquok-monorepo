@@ -1,7 +1,5 @@
 <script lang="ts" module>
 	export {
-		buildCompareDirectoryLongFormNavSections,
-		buildCompareSocialMatrixNavSections,
 		buildUnifiedCompareNavSections,
 		buildComparePageSectionNavItems,
 		type ComparePageSectionNavItem

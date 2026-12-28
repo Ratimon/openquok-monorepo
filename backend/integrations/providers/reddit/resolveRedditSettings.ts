@@ -10,9 +10,6 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 
 export const REDDIT_TITLE_MIN_LENGTH = 1;
 
-/** @deprecated Use REDDIT_COMMUNITY_SLUG_MAX_LENGTH from openquok-common */
-export const REDDIT_SUBREDDIT_MAX_LENGTH = 21;
-
 export type RedditResolvedPublishSettings = {
     subreddit: string;
     title: string;

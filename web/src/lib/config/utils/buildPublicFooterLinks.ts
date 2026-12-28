@@ -155,11 +155,6 @@ export function buildPublicFooterSupportedDirectoryChannelLinks(
 	);
 }
 
-/** @deprecated Use buildPublicFooterSupportedSocialChannelLinks */
-export function buildPublicFooterSupportedChannelLinks(channelsHubHref: string): PublicFooterLink[] {
-	return buildPublicFooterSupportedSocialChannelLinks(channelsHubHref);
-}
-
 export function buildPublicFooterPostingApiPlatformLinks(
 	postingApiHubHref: string
 ): PublicFooterLink[] {
