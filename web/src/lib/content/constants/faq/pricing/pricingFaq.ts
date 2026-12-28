@@ -1,5 +1,5 @@
-import { publicPricingPathForRouteId } from '$lib/billing/publicPricing/landing';
-import type { PublicPricingRouteId } from '$lib/billing/publicPricing/landing';
+import { publicPricingPathForRouteId } from '$lib/billing/utils/publicPricing/landing';
+import type { PublicPricingRouteId } from '$lib/billing/utils/publicPricing/landing';
 import type { PublicFaqItem, PublicFaqItemId } from '$lib/content/constants/faq';
 import { resolvePublicFaqItemsByIds } from '$lib/content/constants/faq';
 import {

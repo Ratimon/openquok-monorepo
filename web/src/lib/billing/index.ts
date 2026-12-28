@@ -91,22 +91,22 @@ export {
 	type PublicPricingLandingPlanOverrides,
 	type PublicPricingLandingPresetId,
 	type PublicPricingLandingSection
-} from '$lib/billing/publicPricing/landing';
-export { preloadStripe, ensureStripePreconnect } from '$lib/billing/stripe/loadStripeClient';
+} from '$lib/billing/utils/publicPricing/landing';
+export { preloadStripe, ensureStripePreconnect } from '$lib/billing/utils/stripe/loadStripeClient';
 export {
 	isCheckoutIdResolved,
 	persistResolvedCheckoutId,
 	teamMemberDowngradeWarning,
 	wouldRemoveTeamMembers,
 	TEAM_MEMBER_DOWNGRADE_MESSAGE
-} from '$lib/billing/checkout/checkoutHelpers';
+} from '$lib/billing/utils/checkoutHelpers';
 export {
 	CLOUD_TRIAL_BROWSER_COOKIE_MAX_AGE_SECONDS,
 	CLOUD_TRIAL_BROWSER_COOKIE_NAME,
 	cloudTrialBrowserSignalRequestField,
 	ensureCloudTrialBrowserSignal,
 	getCloudTrialBrowserSignalId
-} from '$lib/billing/cloudTrial/cloudTrialBrowserSignal';
+} from '$lib/billing/utils/cloudTrialBrowserSignal';
 export {
 	ACCOUNT_BILLING_QUERY_PARAM_TAB,
 	ACCOUNT_BILLING_TAB_CREDITS,
@@ -130,7 +130,7 @@ export {
 	type AccountBillingTab,
 	type AccountBillingTabHrefOptions,
 	type AccountProductsHrefOptions
-} from '$lib/billing/account/accountBillingRoutes';
+} from '$lib/billing/utils/accountBillingRoutes';
 export {
 	isSchedulerSidebarSegment,
 	isSchedulingNotIncludedOnPlan,
@@ -139,4 +139,4 @@ export {
 	SCHEDULER_BILLING_SUBSCRIBE_PATH_SEGMENT,
 	SCHEDULER_SIDEBAR_SEGMENTS,
 	schedulerBillingSubscribePathSegment
-} from '$lib/billing/scheduler/schedulerGates';
+} from '$lib/billing/utils/schedulerGates';

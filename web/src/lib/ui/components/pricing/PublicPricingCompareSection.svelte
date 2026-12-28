@@ -11,7 +11,7 @@
 		publicPricingCompareSectionFragmentId,
 		publicPricingCompareSectionTheme,
 		type PublicPricingCompareSectionTheme
-	} from '$lib/billing/publicPricing/compare';
+	} from '$lib/billing/utils/publicPricing/compare';
 	import { url } from '$lib/utils/path';
 	import { cn } from '$lib/ui/helpers/common';
 	import { landingHeroTheme } from '$lib/ui/templates/landing-page/landingHeroTheme';
@@ -19,7 +19,7 @@
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
 	import PublicPricingCompareRowIconStack from '$lib/ui/components/pricing/PublicPricingCompareRowIconStack.svelte';
 	import PublicPricingCadenceToggle from '$lib/ui/components/pricing/PublicPricingCadenceToggle.svelte';
-	import type { PublicPricingCadence } from '$lib/billing/publicPricing/compare';
+	import type { PublicPricingCadence } from '$lib/billing/utils/publicPricing/compare';
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import FeaturesSectionHeader from '$lib/ui/templates/feature-grid/FeaturesSectionHeader.svelte';
 	import * as Table from '$lib/ui/table';

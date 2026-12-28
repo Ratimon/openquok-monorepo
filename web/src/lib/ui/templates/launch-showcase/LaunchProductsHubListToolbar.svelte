@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { LaunchProductsHubFilters } from '$lib/launch-showcase/launch-showcase.types';
-	import { buildLaunchProductsHubActiveFilterChips } from '$lib/launch-showcase/hub/buildLaunchProductsHubActiveFilterChips';
+	import { buildLaunchProductsHubActiveFilterChips } from '$lib/launch-showcase/utils/hub/buildLaunchProductsHubActiveFilterChips';
 
 	import { cn } from '$lib/ui/helpers/common';
 

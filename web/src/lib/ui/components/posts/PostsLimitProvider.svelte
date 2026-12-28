@@ -5,14 +5,14 @@
 
 	import { getRootPathAccount } from '$lib/area-protected';
 	import { protectedAppBillingPresenter } from '$lib/billing';
-	import { isSocialSchedulerAccessBlocked } from '$lib/billing/scheduler/schedulerGates';
-	import { schedulerBillingSubscribePathSegment } from '$lib/billing/scheduler/schedulerGates';
+	import { isSocialSchedulerAccessBlocked } from '$lib/billing/utils/schedulerGates';
+	import { schedulerBillingSubscribePathSegment } from '$lib/billing/utils/schedulerGates';
 	import { route, url } from '$lib/utils/path';
 
 	import {
 		SCHEDULING_NOT_INCLUDED_MODAL_DESCRIPTION,
 		SCHEDULING_NOT_INCLUDED_MODAL_TITLE
-	} from '$lib/billing/scheduler/schedulerGates';
+	} from '$lib/billing/utils/schedulerGates';
 	import AccountStatsLockedUpgradeModal from '$lib/ui/components/home/AccountStatsLockedUpgradeModal.svelte';
 	import PostsLimitUpgradeModal from '$lib/ui/components/posts/PostsLimitUpgradeModal.svelte';
 	import { postsLimitKey, type PostsLimitContext } from '$lib/ui/components/posts/postsLimitContext';

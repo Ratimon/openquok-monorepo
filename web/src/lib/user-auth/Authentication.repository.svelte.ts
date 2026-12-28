@@ -1,6 +1,6 @@
 import type { HttpGateway } from '$lib/core/HttpGateway';
 import type { AuthStatusModel } from '$lib/user-auth/AuthStatus.model.svelte';
-import { cloudTrialBrowserSignalRequestField } from '$lib/billing/cloudTrial/cloudTrialBrowserSignal';
+import { cloudTrialBrowserSignalRequestField } from '$lib/billing/utils/cloudTrialBrowserSignal';
 import { ApiError } from '$lib/core/HttpGateway';
 import { AuthStatus } from '$lib/user-auth/AuthStatus.model.svelte';
 import { dev } from '$app/environment';

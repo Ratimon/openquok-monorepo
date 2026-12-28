@@ -10,7 +10,7 @@ import {
 	checkoutProductForLaunchSku,
 	isPaidLaunchSku,
 	submitFlowNeedsLaunchCheckout
-} from '$lib/launch-showcase/submit/submitLaunchListingSku';
+} from '$lib/launch-showcase/utils/submit/submitLaunchListingSku';
 
 export type LaunchShowcaseSubmitGateViewModel = {
 	followSatisfied: boolean;

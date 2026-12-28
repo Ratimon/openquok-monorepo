@@ -7,7 +7,7 @@
 	} from '$lib/launch-showcase/launch-showcase.types';
 	import { launchShowcaseAdminRejectFormSchema } from '$lib/launch-showcase/launch-showcase.types';
 	import { launchShowcaseAdminPresenter } from '$lib/launch-showcase/index';
-	import { buildLiveProductHref } from '$lib/launch-showcase/product/buildLaunchShowcaseProductHref';
+	import { buildLiveProductHref } from '$lib/launch-showcase/utils/product/buildLaunchShowcaseProductHref';
 	import type { LaunchShowcaseNoteRating } from '$lib/launch-showcase/LaunchShowcaseCommunity.presenter.svelte';
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import {

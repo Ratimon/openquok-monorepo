@@ -10,7 +10,7 @@
 	import LaunchShowcaseCommunityNoteCard from '$lib/ui/components/launch-showcase/LaunchShowcaseCommunityNoteCard.svelte';
 	import LaunchShowcaseProductPostGroupCommunity from '$lib/ui/components/launch-showcase/LaunchShowcaseProductPostGroupCommunity.svelte';
 	import LaunchShowcasePublicProductPostCard from '$lib/ui/components/launch-showcase/LaunchShowcasePublicProductPostCard.svelte';
-	import { communityNotesForLaunchShowcaseProductPostExport } from '$lib/launch-showcase/product/launchShowcaseProductPostExportNotes';
+	import { communityNotesForLaunchShowcaseProductPostExport } from '$lib/launch-showcase/utils/product/launchShowcaseProductPostExportNotes';
 	import * as Collapsible from '$lib/ui/collapsible/index.js';
 	import { cn } from '$lib/ui/helpers/common';
 

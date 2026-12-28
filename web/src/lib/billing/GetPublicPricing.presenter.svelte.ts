@@ -1,11 +1,11 @@
 import type { IconName } from '$data/icons';
 import type { PaidSubscriptionTier, PlanLimits, SubscriptionPeriod } from 'openquok-common';
 
-import type { PublicPricingCadence } from '$lib/billing/publicPricing/compare';
+import type { PublicPricingCadence } from '$lib/billing/utils/publicPricing/compare';
 import {
 	isPublicPricingLaunchView,
 	subscriptionPeriodFromCadence
-} from '$lib/billing/publicPricing/compare';
+} from '$lib/billing/utils/publicPricing/compare';
 import {
 	launchpadCompareCellsForRow,
 	PUBLIC_LAUNCHPAD_COMPARE_ROWS,
@@ -41,13 +41,13 @@ import {
 	PUBLIC_PRICING_COMPARE_SECTION_LABELS,
 	PUBLIC_PRICING_COMPARE_SECTION_ORDER,
 	type PublicPricingCompareSectionId
-} from '$lib/billing/publicPricing/compare';
+} from '$lib/billing/utils/publicPricing/compare';
 import {
 	filterCompareRowsByProductLine,
 	publicPricingCardFeatureLabels,
 	type PublicPricingProductLine
 } from '$lib/billing/constants/publicPricingProductLines';
-import type { PublicPricingLandingPlanOverrides } from '$lib/billing/publicPricing/landing';
+import type { PublicPricingLandingPlanOverrides } from '$lib/billing/utils/publicPricing/landing';
 import {
 	accountTeamMemberSeatTotal,
 	isUnlimitedTeamMembersPerWorkspace,

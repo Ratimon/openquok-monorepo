@@ -6,7 +6,7 @@
 		formatSocialChartCount,
 		formatSocialChartRankDelta
 	} from '$lib/launch-showcase/utils/format/formatSocialChartMetric';
-	import { buildLaunchShowcaseLeadPostPreview } from '$lib/launch-showcase/chart/launchShowcaseLeadPostPreview';
+	import { buildLaunchShowcaseLeadPostPreview } from '$lib/launch-showcase/utils/chart/launchShowcaseLeadPostPreview';
 	import { route } from '$lib/utils/path';
 
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';

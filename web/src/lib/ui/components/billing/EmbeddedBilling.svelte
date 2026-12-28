@@ -18,7 +18,7 @@
 	import {
 		embeddedCheckoutAppearance,
 		isDarkCheckoutTheme
-	} from '$lib/billing/stripe/embeddedCheckoutAppearance';
+	} from '$lib/billing/utils/stripe/embeddedCheckoutAppearance';
 	import { preloadStripe } from '$lib/billing';
 	import { cn } from '$lib/ui/helpers/common';
 	import { toast } from '$lib/ui/sonner';

@@ -1,7 +1,7 @@
 import { getRootPathPublicProductsTag } from '$lib/area-public/constants/getRootPathPublicProducts';
 import { launchShowcaseRepository } from '$lib/launch-showcase/index';
 import { loadLaunchProductsHubPage } from '$lib/launch-showcase/server/loadLaunchProductsHubPage.server';
-import { formatLaunchProductsFilterHeroTitle } from '$lib/launch-showcase/hub/formatFilterHeroTitle';
+import { formatLaunchProductsFilterHeroTitle } from '$lib/launch-showcase/utils/hub/formatFilterHeroTitle';
 
 export const ssr = true;
 

@@ -3,7 +3,7 @@ import type { PageServerLoad } from './$types';
 import {
 	SOCIAL_CHART_FULL_PAGE_META_DESCRIPTION,
 	SOCIAL_CHART_FULL_PAGE_META_TITLE
-} from '$lib/launch-showcase/chart/homeCopy';
+} from '$lib/launch-showcase/utils/chart/homeCopy';
 import { loadSocialChartPage } from '$lib/launch-showcase/server/loadSocialChartPage.server';
 
 export const ssr = true;

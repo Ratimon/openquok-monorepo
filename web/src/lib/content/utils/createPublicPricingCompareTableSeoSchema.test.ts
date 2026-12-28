@@ -1,7 +1,7 @@
 import type { ItemList } from 'schema-dts';
 import { describe, expect, it } from 'vitest';
 
-import { PUBLIC_PRICING_COMPARE_SCHEMA_FRAGMENT_SUFFIX } from '$lib/billing/publicPricing/compare';
+import { PUBLIC_PRICING_COMPARE_SCHEMA_FRAGMENT_SUFFIX } from '$lib/billing/utils/publicPricing/compare';
 import { createPublicPricingCompareTableSeoSchema } from '$lib/content/utils/createPublicPricingCompareTableSeoSchema';
 import { getJsonLdNodeType } from '$lib/seo/jsonLdSchema';
 

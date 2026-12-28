@@ -11,7 +11,7 @@ import type {
 	LaunchShowcaseProductCatalogItemViewModel,
 	LaunchShowcaseProductTagViewModel
 } from '$lib/launch-showcase/launch-showcase.types';
-import type { LaunchProductsHubStatsViewModel } from '$lib/launch-showcase/hub/buildLaunchProductsHubStats';
+import type { LaunchProductsHubStatsViewModel } from '$lib/launch-showcase/utils/hub/buildLaunchProductsHubStats';
 
 import type { PageLoad } from './$types';
 

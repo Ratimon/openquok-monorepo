@@ -3,7 +3,7 @@
 		LaunchShowcaseChartRowViewModel,
 		LaunchShowcaseSubmitGateViewModel
 	} from '$lib/launch-showcase/launch-showcase.types';
-	import type { SubmitCommunityChartSort } from '$lib/launch-showcase/chart/rankSubmitCommunityChartRows';
+	import type { SubmitCommunityChartSort } from '$lib/launch-showcase/utils/chart/rankSubmitCommunityChartRows';
 
 	import { icons } from '$data/icons';
 	import { getRootPathPublicCharts } from '$lib/area-public/constants/getRootPathPublicCharts';
@@ -15,7 +15,7 @@
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import InternalLink from '$lib/ui/links/InternalLink.svelte';
 	import LaunchShowcaseCommunityNoteComposer from '$lib/ui/components/launch-showcase/LaunchShowcaseCommunityNoteComposer.svelte';
-	import { buildLaunchShowcaseLeadPostPreview } from '$lib/launch-showcase/chart/launchShowcaseLeadPostPreview';
+	import { buildLaunchShowcaseLeadPostPreview } from '$lib/launch-showcase/utils/chart/launchShowcaseLeadPostPreview';
 
 	import LaunchShowcaseSubmitCommunityRow from '$lib/ui/components/launch-showcase/LaunchShowcaseSubmitCommunityRow.svelte';
 

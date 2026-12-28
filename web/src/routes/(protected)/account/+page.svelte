@@ -53,7 +53,7 @@
 		ownedAccountBillingPresenter,
 		tierDisplayName
 	} from '$lib/billing';
-	import { schedulerBillingSubscribePathSegment } from '$lib/billing/scheduler/schedulerGates';
+	import { schedulerBillingSubscribePathSegment } from '$lib/billing/utils/schedulerGates';
 	import { isUnlimitedTeamMembersPerWorkspace } from 'openquok-common';
 	import { launchShowcaseOwnerPresenter } from '$lib/launch-showcase/index';
 	import { workspaceSettingsPresenter } from '$lib/settings';

@@ -4,7 +4,7 @@ import { listPublicDirectoryChannelsForHub } from '$lib/content/constants/channe
 import {
 	publicPricingCompareRowLabelIcons,
 	type PublicPricingCompareRowLabelIconsOptions
-} from '$lib/billing/publicPricing/compare';
+} from '$lib/billing/utils/publicPricing/compare';
 
 import type { CompareRowCtaBannerRowId } from '$lib/ui/templates/banners/compareRowCtaBanner.types';
 

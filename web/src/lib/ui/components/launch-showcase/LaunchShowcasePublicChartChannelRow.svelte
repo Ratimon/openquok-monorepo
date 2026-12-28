@@ -4,7 +4,7 @@
 
 	import { icons } from '$data/icons';
 	import { socialProviderDisplayLabel, socialProviderIcon } from '$data/social-providers';
-	import { showcasePlatformLabel } from '$lib/launch-showcase/chart/parseSocialPostUrl';
+	import { showcasePlatformLabel } from '$lib/launch-showcase/utils/chart/parseSocialPostUrl';
 	import { copyToClipboard } from '$lib/utils/clipboard';
 	import { toast } from '$lib/ui/sonner';
 

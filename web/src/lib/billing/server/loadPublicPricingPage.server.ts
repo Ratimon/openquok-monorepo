@@ -1,8 +1,8 @@
 import type { MetaTagsProps } from 'svelte-meta-tags';
 import type { SubscriptionPeriod } from 'openquok-common';
 
-import type { PublicPricingCadence } from '$lib/billing/publicPricing/compare';
-import { isPublicPricingLaunchView } from '$lib/billing/publicPricing/compare';
+import type { PublicPricingCadence } from '$lib/billing/utils/publicPricing/compare';
+import { isPublicPricingLaunchView } from '$lib/billing/utils/publicPricing/compare';
 
 import { redirect } from '@sveltejs/kit';
 
@@ -11,7 +11,7 @@ import {
 	publicPricingPageSeoForRouteId,
 	publicPricingRedirectPathForLineQuery,
 	type PublicPricingRouteId
-} from '$lib/billing/publicPricing/landing';
+} from '$lib/billing/utils/publicPricing/landing';
 import { CONFIG_SCHEMA_COMPANY } from '$lib/config/constants/config';
 import { configRepository } from '$lib/config/Config.repository.svelte';
 import { createPublicFaqSEOSchema } from '$lib/content/utils/createPublicFaqSEOSchema';

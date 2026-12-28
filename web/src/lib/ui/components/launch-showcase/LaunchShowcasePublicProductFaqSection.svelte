@@ -6,7 +6,7 @@
 	import {
 		buildLaunchProductFaqIntroDescription,
 		resolveLaunchProductPageFaqItems
-	} from '$lib/launch-showcase/product/buildLaunchProductBasicFaq';
+	} from '$lib/launch-showcase/utils/product/buildLaunchProductBasicFaq';
 
 	import LaunchShowcaseProductFaqAccordionItem from '$lib/ui/components/launch-showcase/LaunchShowcaseProductFaqAccordionItem.svelte';
 	import PublicLandingRichText from '$lib/ui/templates/landing-page/PublicLandingRichText.svelte';

@@ -11,7 +11,7 @@
 	import AcquisitionSurveyModal from '$lib/ui/components/onboarding/AcquisitionSurveyModal.svelte';
 	import { getRootPathAccount, protectedBillingPagePresenter } from '$lib/area-protected';
 	import { getRootPathProducts } from '$lib/area-protected/getRootPathProtectedArea';
-	import { isHostedLaunchCheckoutReturn } from '$lib/billing/account/accountBillingRoutes';
+	import { isHostedLaunchCheckoutReturn } from '$lib/billing/utils/accountBillingRoutes';
 	import { route } from '$lib/utils/path';
 	import { acquisitionSurveyPresenter } from '$lib/acquisition';
 	import { protectedAppBillingPresenter, ownedAccountBillingPresenter, preloadStripe } from '$lib/billing';

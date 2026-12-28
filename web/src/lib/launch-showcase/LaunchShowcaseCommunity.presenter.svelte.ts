@@ -89,7 +89,7 @@ import {
 	LAUNCH_SHOWCASE_COMMUNITY_NOTE_CUSTOM_QUESTION_MIN_TOAST,
 	LAUNCH_SHOWCASE_COMMUNITY_NOTE_POST_FAILED_TOAST,
 	LAUNCH_SHOWCASE_COMMUNITY_NOTE_POST_SUCCESS_TOAST
-} from '$lib/launch-showcase/submit/submitCommunitySharedMessages';
+} from '$lib/launch-showcase/utils/submit/submitCommunitySharedMessages';
 import { ApiError, userFacingApiErrorMessage } from '$lib/core/HttpGateway';
 import { toast } from '$lib/ui/sonner';
 

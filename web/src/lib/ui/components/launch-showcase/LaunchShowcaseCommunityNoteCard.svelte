@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { LaunchShowcaseNoteViewModel } from '$lib/launch-showcase/launch-showcase.types';
-	import { launchShowcaseCommunityNotePostedByLine } from '$lib/launch-showcase/community/noteAuthorLabel';
+	import { launchShowcaseCommunityNotePostedByLine } from '$lib/launch-showcase/utils/community/noteAuthorLabel';
 
 	import Button from '$lib/ui/buttons/Button.svelte';
 

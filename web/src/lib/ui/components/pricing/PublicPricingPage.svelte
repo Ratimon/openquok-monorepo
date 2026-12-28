@@ -1,12 +1,12 @@
 <script lang="ts">
-	import type { PublicPricingPageHeroCopy } from '$lib/billing/publicPricing/landing';
-	import type { PublicPricingCadence } from '$lib/billing/publicPricing/compare';
+	import type { PublicPricingPageHeroCopy } from '$lib/billing/utils/publicPricing/landing';
+	import type { PublicPricingCadence } from '$lib/billing/utils/publicPricing/compare';
 	import {
 		allowsPublicPricingOneTimeCadence,
 		isPublicPricingLaunchView,
 		isPublicPricingSubscriptionPlusLaunchLayout,
 		showsPublicPricingLaunchDealsSection
-	} from '$lib/billing/publicPricing/compare';
+	} from '$lib/billing/utils/publicPricing/compare';
 	import type { PublicPricingProductLine } from '$lib/billing/constants/publicPricingProductLines';
 	import type { PublicPricingFaqSection } from '$lib/content/constants/faq/pricing/types';
 	import type { SubscriptionPeriod } from 'openquok-common';
@@ -14,11 +14,11 @@
 	import { goto } from '$app/navigation';
 
 	import { getPublicPricingPresenter } from '$lib/billing';
-	import { publicPricingPathForProductLine } from '$lib/billing/publicPricing/landing';
+	import { publicPricingPathForProductLine } from '$lib/billing/utils/publicPricing/landing';
 	import {
 		ACCOUNT_BILLING_TAB_LAUNCH,
 		accountBillingTabHref
-	} from '$lib/billing/account/accountBillingRoutes';
+	} from '$lib/billing/utils/accountBillingRoutes';
 	import { getRootPathSignup } from '$lib/user-auth/constants/getRootpathUserAuth';
 	import { route } from '$lib/utils/path';
 

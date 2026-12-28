@@ -5,8 +5,8 @@
 	import { icons } from '$data/icons';
 	import { getRootPathAccount } from '$lib/area-protected';
 	import { formatBusinessProfileCompactLabel } from '$lib/auto-launch/utils/formatBusinessProfileCompactLabel';
-	import { isPaidLaunchSku } from '$lib/launch-showcase/submit/submitLaunchListingSku';
-	import { SUBMIT_WIZARD_SAVE_DRAFT_BUTTON_LABEL } from '$lib/launch-showcase/submit/submitLaunchWizardCopy';
+	import { isPaidLaunchSku } from '$lib/launch-showcase/utils/submit/submitLaunchListingSku';
+	import { SUBMIT_WIZARD_SAVE_DRAFT_BUTTON_LABEL } from '$lib/launch-showcase/utils/submit/submitLaunchWizardCopy';
 	import BusinessProfilePickerModal from '$lib/ui/components/auto-launch/BusinessProfilePickerModal.svelte';
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import { cn } from '$lib/ui/helpers/common';

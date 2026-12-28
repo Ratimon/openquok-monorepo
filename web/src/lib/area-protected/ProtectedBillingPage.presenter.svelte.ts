@@ -13,7 +13,7 @@ import type { PaidSubscriptionTier, SubscriptionPeriod, SubscriptionTier } from 
 import type { LaunchShowcaseOwnerPresenter } from '$lib/launch-showcase/LaunchShowcaseOwner.presenter.svelte';
 import type { WorkspaceSettingsPresenter } from '$lib/settings/WorkspaceSettings.presenter.svelte';
 
-import { teamMemberDowngradeWarning } from '$lib/billing/checkout/checkoutHelpers';
+import { teamMemberDowngradeWarning } from '$lib/billing/utils/checkoutHelpers';
 import { ConversionTrackEvent, fireProductEvent, trackConversion } from '$lib/product-analytics';
 import {
 	hasPurchaseBeenTrackedForCheckout,

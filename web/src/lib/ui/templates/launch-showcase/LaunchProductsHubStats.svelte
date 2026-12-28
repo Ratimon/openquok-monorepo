@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { LaunchProductsHubStatsViewModel } from '$lib/launch-showcase/hub/buildLaunchProductsHubStats';
+	import type { LaunchProductsHubStatsViewModel } from '$lib/launch-showcase/utils/hub/buildLaunchProductsHubStats';
 
 	import { cn } from '$lib/ui/helpers/common';
 

@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { icons } from '$data/icons';
-	import { LAUNCH_SHOWCASE_COMMUNITY_NOTE_POSTED_NOTE_NOT_QUALIFYING_TOAST } from '$lib/launch-showcase/submit/submitCommunitySharedMessages';
+	import { LAUNCH_SHOWCASE_COMMUNITY_NOTE_POSTED_NOTE_NOT_QUALIFYING_TOAST } from '$lib/launch-showcase/utils/submit/submitCommunitySharedMessages';
 	import {
 		compareNotesByNewest,
 		launchShowcaseViewerCanRateNote,
 		launchShowcaseViewerRateBlockReason,
 		sortNotesForRatingPriority
 	} from '$lib/launch-showcase/LaunchShowcaseCommunityNotes.logic';
-	import { buildLaunchShowcaseLeadPostPreview } from '$lib/launch-showcase/chart/launchShowcaseLeadPostPreview';
+	import { buildLaunchShowcaseLeadPostPreview } from '$lib/launch-showcase/utils/chart/launchShowcaseLeadPostPreview';
 	import {
 		launchShowcaseCommunityPresenter,
 		launchShowcaseRepository,

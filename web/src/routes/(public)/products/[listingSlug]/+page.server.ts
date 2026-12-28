@@ -11,7 +11,7 @@ import {
 	buildLaunchProductFaqSectionTitle,
 	launchProductFaqItemsToPublicFaqItems,
 	resolveLaunchProductPageFaqItems
-} from '$lib/launch-showcase/product/buildLaunchProductBasicFaq';
+} from '$lib/launch-showcase/utils/product/buildLaunchProductBasicFaq';
 import {
 	createLaunchProductDetailSchema,
 	resolveLaunchProductSeoDescription

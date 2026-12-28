@@ -12,7 +12,7 @@
 	import {
 		isSchedulerSidebarSegment,
 		schedulerBillingSubscribePathSegment
-	} from '$lib/billing/scheduler/schedulerGates';
+	} from '$lib/billing/utils/schedulerGates';
 	import { route, url } from '$lib/utils/path';
 	import LaunchDirectoryThemeScope from '$lib/ui/components/launch-showcase/LaunchDirectoryThemeScope.svelte';
 	import ProtectedLayout from '$lib/ui/layouts/ProtectedLayout.svelte';

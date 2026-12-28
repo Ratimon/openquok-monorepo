@@ -12,9 +12,9 @@
 		LaunchProductsHubFilters,
 		LaunchShowcaseProductTagViewModel
 	} from '$lib/launch-showcase/launch-showcase.types';
-	import { LAUNCH_PRODUCTS_HUB_SORT_OPTIONS } from '$lib/launch-showcase/hub/sortOptions';
-	import { buildLaunchProductsHubNavigationUrl } from '$lib/launch-showcase/hub/buildLaunchProductsHubNavigationUrl';
-	import { PUBLIC_LAUNCH_PRODUCTS_HUB } from '$lib/launch-showcase/hub/hubCopy';
+	import { LAUNCH_PRODUCTS_HUB_SORT_OPTIONS } from '$lib/launch-showcase/utils/hub/sortOptions';
+	import { buildLaunchProductsHubNavigationUrl } from '$lib/launch-showcase/utils/hub/buildLaunchProductsHubNavigationUrl';
+	import { PUBLIC_LAUNCH_PRODUCTS_HUB } from '$lib/launch-showcase/utils/hub/hubCopy';
 	import { route, url } from '$lib/utils/path';
 
 	import { cn } from '$lib/ui/helpers/common';

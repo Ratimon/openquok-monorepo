@@ -4,9 +4,9 @@
 	import {
 		SOCIAL_CHART_SEE_FULL_CHART_LABEL,
 		SOCIAL_CHART_TOP_THREE_HEADING
-	} from '$lib/launch-showcase/chart/homeCopy';
+	} from '$lib/launch-showcase/utils/chart/homeCopy';
 	import type { LaunchShowcaseChartRowViewModel, SocialChartHubFilters } from '$lib/launch-showcase/launch-showcase.types';
-	import { buildSocialChartHubPath } from '$lib/launch-showcase/chart/buildSocialChartHubUrl';
+	import { buildSocialChartHubPath } from '$lib/launch-showcase/utils/chart/buildSocialChartHubUrl';
 	import { hostedMarketingHref } from '$lib/utils/hostedMarketingHref';
 
 	import PublicLandingSectionHeading from '$lib/ui/templates/titles/PublicLandingSectionHeading.svelte';
@@ -16,7 +16,7 @@
 		SOCIAL_CHART_AUTO_SUBMIT_BANNER,
 		SOCIAL_CHART_BANNER_COMPARE_ROW_ICON_LIMIT,
 		SOCIAL_CHART_SCHEDULER_BANNER
-	} from '$lib/launch-showcase/chart/hubBanners';
+	} from '$lib/launch-showcase/utils/chart/hubBanners';
 	import StackedCompareRowCtaBanner from '$lib/ui/templates/banners/StackedCompareRowCtaBanner.svelte';
 	import InternalLink from '$lib/ui/links/InternalLink.svelte';
 	import { workspaceSettingsPresenter } from '$lib/settings';

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { ParsedSocialPostUrl } from '$lib/launch-showcase/chart/parseSocialPostUrl';
-	import { showcasePlatformLabel } from '$lib/launch-showcase/chart/parseSocialPostUrl';
+	import type { ParsedSocialPostUrl } from '$lib/launch-showcase/utils/chart/parseSocialPostUrl';
+	import { showcasePlatformLabel } from '$lib/launch-showcase/utils/chart/parseSocialPostUrl';
 
 	type Props = {
 		postUrlInput: string;

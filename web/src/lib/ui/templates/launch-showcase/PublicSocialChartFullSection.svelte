@@ -3,12 +3,12 @@
 	import { goto } from '$app/navigation';
 
 	import type { LaunchShowcaseChartRowViewModel, SocialChartHubFilters } from '$lib/launch-showcase/launch-showcase.types';
-	import { buildSocialChartFiltersUrl } from '$lib/launch-showcase/chart/buildSocialChartHubUrl';
+	import { buildSocialChartFiltersUrl } from '$lib/launch-showcase/utils/chart/buildSocialChartHubUrl';
 	import { getRootPathPublicCharts } from '$lib/area-public/constants/getRootPathPublicCharts';
 	import {
 		SOCIAL_CHART_FULL_PAGE_HERO_TITLE,
 		SOCIAL_CHART_HOME_HERO_SEARCH_PLACEHOLDER
-	} from '$lib/launch-showcase/chart/homeCopy';
+	} from '$lib/launch-showcase/utils/chart/homeCopy';
 	import { hostedMarketingHref } from '$lib/utils/hostedMarketingHref';
 	import { route } from '$lib/utils/path';
 
@@ -20,7 +20,7 @@
 		SOCIAL_CHART_AUTO_SUBMIT_BANNER,
 		SOCIAL_CHART_BANNER_COMPARE_ROW_ICON_LIMIT,
 		SOCIAL_CHART_SCHEDULER_BANNER
-	} from '$lib/launch-showcase/chart/hubBanners';
+	} from '$lib/launch-showcase/utils/chart/hubBanners';
 	import StackedCompareRowCtaBanner from '$lib/ui/templates/banners/StackedCompareRowCtaBanner.svelte';
 	import { workspaceSettingsPresenter } from '$lib/settings';
 

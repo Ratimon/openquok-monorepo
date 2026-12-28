@@ -3,10 +3,10 @@ import type { MetaTagsProps } from 'svelte-meta-tags';
 import { getRootPathPublicProductsCategories } from '$lib/area-public/constants/getRootPathPublicProducts';
 import { CONFIG_SCHEMA_COMPANY } from '$lib/config/constants/config';
 import { buildListingsHubBreadcrumbItems } from '$lib/content/utils/buildPublicLandingBreadcrumbItems';
-import { LAUNCH_PRODUCTS_HUB_CATEGORIES } from '$lib/launch-showcase/hub/categories';
-import { PUBLIC_LAUNCH_PRODUCTS_HUB } from '$lib/launch-showcase/hub/hubCopy';
+import { LAUNCH_PRODUCTS_HUB_CATEGORIES } from '$lib/launch-showcase/utils/hub/categories';
+import { PUBLIC_LAUNCH_PRODUCTS_HUB } from '$lib/launch-showcase/utils/hub/hubCopy';
 import { launchShowcaseRepository } from '$lib/launch-showcase/index';
-import { buildLaunchProductsCategoryOverview } from '$lib/launch-showcase/hub/buildLaunchProductsOverviewCounts';
+import { buildLaunchProductsCategoryOverview } from '$lib/launch-showcase/utils/hub/buildLaunchProductsOverviewCounts';
 import {
 	createLaunchProductsCategoryTermSetSchema,
 	createLaunchProductsCollectionPageSchema

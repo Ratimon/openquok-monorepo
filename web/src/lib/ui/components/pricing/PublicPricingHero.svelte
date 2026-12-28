@@ -1,15 +1,15 @@
 <script lang="ts">
-	import type { PublicPricingPageHeroCopy } from '$lib/billing/publicPricing/landing';
-	import type { PublicPricingCadence } from '$lib/billing/publicPricing/compare';
+	import type { PublicPricingPageHeroCopy } from '$lib/billing/utils/publicPricing/landing';
+	import type { PublicPricingCadence } from '$lib/billing/utils/publicPricing/compare';
 	import type { PublicPricingProductLine } from '$lib/billing/constants/publicPricingProductLines';
 	import type { SubscriptionPeriod } from 'openquok-common';
 
-	import { PUBLIC_PRICING_PAGE_SEO } from '$lib/billing/publicPricing/landing';
+	import { PUBLIC_PRICING_PAGE_SEO } from '$lib/billing/utils/publicPricing/landing';
 	import {
 		allowsPublicPricingOneTimeCadence,
 		isPublicPricingSubscriptionPlusLaunchLayout,
 		showsPublicPricingLaunchDealsSection
-	} from '$lib/billing/publicPricing/compare';
+	} from '$lib/billing/utils/publicPricing/compare';
 	import {
 		PUBLIC_PRICING_COMBINED_CADENCE_FOOTNOTE,
 		PUBLIC_PRICING_FILTERED_PRODUCT_LINE_FOOTNOTE,

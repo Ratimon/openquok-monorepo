@@ -2,12 +2,12 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 
-	import type { SocialChartHomeHeroVm } from '$lib/launch-showcase/chart/homeCopy';
+	import type { SocialChartHomeHeroVm } from '$lib/launch-showcase/utils/chart/homeCopy';
 	import type { SocialChartHubFilters } from '$lib/launch-showcase/launch-showcase.types';
 	import {
 		buildSocialChartFiltersUrl,
 		buildSocialChartHubPath
-	} from '$lib/launch-showcase/chart/buildSocialChartHubUrl';
+	} from '$lib/launch-showcase/utils/chart/buildSocialChartHubUrl';
 	import { hostedMarketingHref } from '$lib/utils/hostedMarketingHref';
 	import { route } from '$lib/utils/path';
 

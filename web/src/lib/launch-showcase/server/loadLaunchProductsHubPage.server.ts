@@ -9,12 +9,12 @@ import {
 	buildListingsHubBreadcrumbItems,
 	deriveListingsHubBreadcrumbVariant
 } from '$lib/content/utils/buildPublicLandingBreadcrumbItems';
-import { PUBLIC_LAUNCH_PRODUCTS_HUB } from '$lib/launch-showcase/hub/hubCopy';
+import { PUBLIC_LAUNCH_PRODUCTS_HUB } from '$lib/launch-showcase/utils/hub/hubCopy';
 import type { LaunchProductsHubFilters } from '$lib/launch-showcase/launch-showcase.types';
-import { parseLaunchProductsHubQueryFiltersFromUrl } from '$lib/launch-showcase/hub/parseLaunchProductsHubQueryFiltersFromUrl';
-import { resolveLaunchProductsHubCatalog } from '$lib/launch-showcase/hub/resolveLaunchProductsHubCatalog';
-import { shouldNoindexLaunchProductsHubListing } from '$lib/launch-showcase/hub/shouldNoindexLaunchProductsHubListing';
-import { formatLaunchProductsHubHeroDescription } from '$lib/launch-showcase/hub/buildLaunchProductsHubStats';
+import { parseLaunchProductsHubQueryFiltersFromUrl } from '$lib/launch-showcase/utils/hub/parseLaunchProductsHubQueryFiltersFromUrl';
+import { resolveLaunchProductsHubCatalog } from '$lib/launch-showcase/utils/hub/resolveLaunchProductsHubCatalog';
+import { shouldNoindexLaunchProductsHubListing } from '$lib/launch-showcase/utils/hub/shouldNoindexLaunchProductsHubListing';
+import { formatLaunchProductsHubHeroDescription } from '$lib/launch-showcase/utils/hub/buildLaunchProductsHubStats';
 import {
 	createLaunchProductsCategoryAboutSchema,
 	createLaunchProductsCollectionPageSchema,

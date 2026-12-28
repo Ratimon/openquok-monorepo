@@ -28,7 +28,7 @@ import {
 	accountBillingCanonicalPathSegment,
 	accountBillingRequestNeedsCanonicalRedirect,
 	accountLaunchesLegacyRedirectPathSegment
-} from '$lib/billing/account/accountBillingRoutes';
+} from '$lib/billing/utils/accountBillingRoutes';
 import { appendVisitorClientIpHeaders, isSsrBackendApiRequest } from '$lib/server/ssr';
 import { MARKETING_DEFAULT_THEME, resolveRouteDefaultTheme } from '$lib/ui/daisyui/appThemes';
 import { route } from '$lib/utils/path';

@@ -11,24 +11,24 @@
 		buildLiveProductHref,
 		buildOwnerProductPreviewHref,
 		isLaunchShowcaseListingPublic
-	} from '$lib/launch-showcase/product/buildLaunchShowcaseProductHref';
-	import { isLaunchShowcaseEntryAcceptingPosts } from '$lib/launch-showcase/submit/isLaunchShowcaseEntryAcceptingPosts';
-	import { isLaunchShowcaseEntryDeletable } from '$lib/launch-showcase/product/isLaunchShowcaseEntryDeletable';
+	} from '$lib/launch-showcase/utils/product/buildLaunchShowcaseProductHref';
+	import { isLaunchShowcaseEntryAcceptingPosts } from '$lib/launch-showcase/utils/submit/isLaunchShowcaseEntryAcceptingPosts';
+	import { isLaunchShowcaseEntryDeletable } from '$lib/launch-showcase/utils/product/isLaunchShowcaseEntryDeletable';
 	import {
 		accountLaunchCheckoutHref,
 		isLaunchListingResumable,
 		listingNeedsLaunchCheckout,
 		submitWizardResumeSearchParams
-	} from '$lib/launch-showcase/product/accountProductsLaunchActions';
+	} from '$lib/launch-showcase/utils/product/accountProductsLaunchActions';
 	import type {
 		DeleteWorkspaceEntryModalData,
 		DeleteWorkspaceEntryModalResult
-	} from '$lib/launch-showcase/product/deleteWorkspaceEntryModal.types';
+	} from '$lib/launch-showcase/utils/product/deleteWorkspaceEntryModal.types';
 	import LaunchShowcaseListingRejectionNotice from '$lib/ui/components/launch-showcase/LaunchShowcaseListingRejectionNotice.svelte';
 	import ActionVerificationModal from '$lib/ui/modals/ActionVerificationModal.svelte';
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
 	import Button from '$lib/ui/buttons/Button.svelte';
-	import { formatEntryWeeklyPostListsLabel } from '$lib/launch-showcase/product/formatLaunchWeeklyPostLists';
+	import { formatEntryWeeklyPostListsLabel } from '$lib/launch-showcase/utils/product/formatLaunchWeeklyPostLists';
 	import { absoluteUrl, route, url } from '$lib/utils/path';
 
 	type ListingsVariant = 'default' | 'launchpad';

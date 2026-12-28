@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { AutoLaunchProfileSavePayload } from '$lib/auto-launch/AutoLaunchProducts.presenter.svelte';
 	import type { FaqEditorItem } from '$lib/ui/components/FaqEditor.svelte';
-	import type { LaunchProductFaqReviewsSummary } from '$lib/launch-showcase/product/buildLaunchProductBasicFaq';
+	import type { LaunchProductFaqReviewsSummary } from '$lib/launch-showcase/utils/product/buildLaunchProductBasicFaq';
 
 	import { onMount } from 'svelte';
 
@@ -13,11 +13,11 @@
 		launchShowcaseOwnerPresenter,
 		launchShowcaseRepository
 	} from '$lib/launch-showcase/index';
-	import { buildAccountLaunchProductFaqSeedItems } from '$lib/launch-showcase/product/buildLaunchProductBasicFaq';
+	import { buildAccountLaunchProductFaqSeedItems } from '$lib/launch-showcase/utils/product/buildLaunchProductBasicFaq';
 	import {
 		buildLiveProductHref,
 		isLaunchShowcaseListingPublic
-	} from '$lib/launch-showcase/product/buildLaunchShowcaseProductHref';
+	} from '$lib/launch-showcase/utils/product/buildLaunchShowcaseProductHref';
 	import { workspaceSettingsPresenter } from '$lib/settings';
 	import { toast } from '$lib/ui/sonner';
 	import Button from '$lib/ui/buttons/Button.svelte';

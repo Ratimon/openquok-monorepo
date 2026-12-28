@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { PublicPricingCompareRowLabelIconsOptions } from '$lib/billing/publicPricing/compare';
+	import type { PublicPricingCompareRowLabelIconsOptions } from '$lib/billing/utils/publicPricing/compare';
 
 	import { cn } from '$lib/ui/helpers/common';
 

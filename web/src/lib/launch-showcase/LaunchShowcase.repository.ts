@@ -55,8 +55,8 @@ import type {
 	LaunchShowcaseProductTagViewModel
 } from '$lib/area-public/PublicLaunchProductsHubPage.presenter.svelte';
 import type { LaunchShowcaseProductPageViewModel } from '$lib/area-public/PublicLaunchProductBySlugPage.presenter.svelte';
-import { normalizeLaunchShowcaseChartViewModel } from '$lib/launch-showcase/chart/normalizeLaunchShowcaseChartVm';
-import { normalizeLaunchShowcaseProductPageViewModel } from '$lib/launch-showcase/product/normalizeLaunchShowcaseProductPageVm';
+import { normalizeLaunchShowcaseChartViewModel } from '$lib/launch-showcase/utils/chart/normalizeLaunchShowcaseChartVm';
+import { normalizeLaunchShowcaseProductPageViewModel } from '$lib/launch-showcase/utils/product/normalizeLaunchShowcaseProductPageVm';
 
 type ApiResponseDto<T> = {
 	success: boolean;

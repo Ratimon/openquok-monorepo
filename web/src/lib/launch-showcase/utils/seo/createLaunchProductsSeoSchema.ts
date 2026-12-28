@@ -32,7 +32,7 @@ import { stripHtmlToPlainText } from '$lib/utils/plainTextFromHtml';
 import type {
 	LaunchProductsCategoryOverviewItem,
 	LaunchProductsTagOverviewItem
-} from '$lib/launch-showcase/hub/buildLaunchProductsOverviewCounts';
+} from '$lib/launch-showcase/utils/hub/buildLaunchProductsOverviewCounts';
 
 type DefinedTermInput = {
 	slug: string;

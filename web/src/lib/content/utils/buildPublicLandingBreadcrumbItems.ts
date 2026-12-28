@@ -46,7 +46,7 @@ import {
 	PUBLIC_PRICING_PAGE_SEO,
 	publicPricingPathForRouteId,
 	type PublicPricingRouteId
-} from '$lib/billing/publicPricing/landing';
+} from '$lib/billing/utils/publicPricing/landing';
 import { route } from '$lib/utils/path';
 
 export type AgentsLandingBreadcrumbVariant = 'hub' | 'agent-host' | 'mcp-client';
