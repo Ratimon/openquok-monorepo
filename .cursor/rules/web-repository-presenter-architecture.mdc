@@ -136,8 +136,33 @@ When a presenter returns clean values (`null` / `[]`) instead of unions, prefer 
 
 ## Testing
 
-- Assert on **presenter state** and **repository** behavior with gateway stubs — not DOM.
-- Example: `web/src/lib/user-auth/Authentication.test.ts`; stubs under `web/src/tests/utils/`.
+Vitest targets **view models and presenter logic**, not Svelte DOM. Keep tests fast and colocated with the code they exercise.
+
+### What to test
+
+- **Page presenters** (`$lib/area-*/*Page.presenter.svelte.ts`): pure methods, derived VM builders, status transitions, and mutation result mapping. Mock **repositories** and injected **feature presenters** with `vi.fn()` (see `PublicPlaybooksPage.presenter.test.ts`).
+- **Feature presenters** (`$lib/<feature>/*.presenter.svelte.ts`): hydrate, validate, submit payload shaping, and `$derived` VM fields after state changes (e.g. `ProductProfileComposer.presenter.test.ts`, `PublicPayloadWizardComposer.presenter.test.ts`).
+- **`Get*Presenter`**: PM→VM mapping via **`toXxxVm`**, **`loadXxxVm`**, and aggregate **`loadXxxVmStateless`** return shapes (`GetAnalytics.presenter.test.ts`).
+- **Pure VM helpers** (no Svelte runes): colocated **`*.test.ts`** next to **`build*ViewModel`**, **`build*Vm`**, **`to*Vm`**, **`hydrate*`**, **`validate*`** under `$lib/<feature>/utils/` — assert exported **`*ViewModel`** shapes field-by-field (`buildProductProfilePublicUrlSectionViewModel.test.ts`, `productProfileComposerForm.test.ts`).
+
+### Stubs and mocks
+
+- **Shared fixtures** for realistic **`*ViewModel`** / PM payloads live under **`web/src/tests/utils/`** as **`Get*Stub.ts`** factories (e.g. `GetSuccessfulLaunchProductPageVmStub`, `GetSuccessfulPlaybookCommentsVmStub`, `GetSuccessfulPlaybookMutationPmStub`). Import from `$tests/utils/...` in presenter tests; **promote** duplicate inline factories from colocated tests into a stub rather than copying defaults.
+- **Repositories / gateways**: stub at the presenter boundary (`as unknown as ListingRepository` + `vi.mocked(...).mockResolvedValue(...)`) — do not boot `HttpGateway` in unit tests unless the test is explicitly an integration test.
+
+### Fat `$lib/ui` components
+
+When a component grows validation, URL derivation, or form mapping:
+
+1. Extract **pure** logic into **`build*ViewModel` / form helpers** under the feature **`utils/`** and test those.
+2. Extract **stateful orchestration** into a **feature presenter** (`*.presenter.svelte.ts`) and test presenter methods + VM fields.
+3. Leave **upload, refs, toast, and DOM** in the Svelte file; assert behavior through presenter tests and **callback props**, not `@testing-library` snapshots of the full form.
+
+### References
+
+- Presenter + stub pattern: `web/src/lib/area-public/PublicPlaybooksPage.presenter.test.ts`, `PublicLaunchProductBySlugPage.presenter.test.ts`.
+- Pure VM builders: `web/src/lib/area-public/PublicComparePage.presenter.test.ts` (`buildHubVm`, `buildDetailVm`).
+- Auth flow with gateway stubs: `web/src/lib/user-auth/Authentication.test.ts`.
 
 ## Rules (summary)
 

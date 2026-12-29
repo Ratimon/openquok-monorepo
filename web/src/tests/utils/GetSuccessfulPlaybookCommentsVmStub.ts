@@ -1,6 +1,6 @@
 import type { ListingCommentViewModel } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
 
-export function GetSuccessfulListingCommentsStub(): ListingCommentViewModel[] {
+export function GetSuccessfulPlaybookCommentsVmStub(): ListingCommentViewModel[] {
 	return [
 		{
 			id: 'comment-1',

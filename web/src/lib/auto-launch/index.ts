@@ -30,6 +30,15 @@ export const autoLaunchRepository = new AutoLaunchRepository(httpGateway, autoLa
 
 export { AutoLaunchProductsPresenter } from '$lib/auto-launch/AutoLaunchProducts.presenter.svelte';
 
+export { ProductProfileComposerPresenter } from '$lib/auto-launch/ProductProfileComposer.presenter.svelte';
+
+export type {
+	ProductProfileComposerBuildSubmitResult,
+	ProductProfileComposerFormState,
+	ProductProfileComposerListingContextViewModel,
+	ProductProfileComposerTab
+} from '$lib/auto-launch/ProductProfileComposer.presenter.svelte';
+
 export type {
 	BusinessProfileDto,
 	AutoLaunchDestinationDto,

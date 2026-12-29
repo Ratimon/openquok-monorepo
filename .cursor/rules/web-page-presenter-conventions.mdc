@@ -185,6 +185,47 @@ For **`routes/(public)/…/+page.server.ts`**, the repository may run on the ser
 
 ---
 
+## Frontend testing (screens)
+
+Colocated **`*.presenter.test.ts`** files are the default way to lock screen behavior without rendering routes or `$lib/ui` trees.
+
+### When to add a presenter test
+
+- **Non-trivial page presenters** in **`$lib/area-*`**: URL/filter parsing, hub/detail VM builders, owner-preview gating, bookmark/mutation flows, SEO-related loader outputs — anything a regression would break silently in SSR or client state.
+- **Reusable embeds**: if a wizard, composer, or grid is wired through a **feature presenter**, test that presenter directly; the route only smoke-checks wiring.
+- **Skip** thin coordinators that only delegate one-liners to an already-tested feature presenter unless the screen adds its own VM shape.
+
+### File placement and naming
+
+- Place **`SomePage.presenter.test.ts`** next to **`SomePage.presenter.svelte.ts`** (same folder as the page presenter).
+- Feature presenters: **`web/src/lib/<feature>/SomeFeature.presenter.test.ts`** alongside the presenter module.
+
+### SSR and `*Stateless` loads
+
+- Prefer testing **`loadXxxStateless`** / **`loadPublicProductDetailStateless`** (and similar) on the **page presenter** with **mocked repositories** and **`Get*Stub`** fixtures — assert returned **`productVm`**, **`pageMetaTags`**, **`schemaData`**, **`noindex`**, and canonical/title fields match expectations.
+- Do **not** import **`+page.server.ts`** in Vitest; the server load should remain a thin call into the presenter’s stateless helper.
+- Threading **`fetch`** through stateless methods is exercised indirectly via repository mocks unless you add a dedicated gateway integration test.
+
+### Assertions
+
+- Compare **`*ViewModel`** objects and discriminated mutation results — not CSS, not component HTML.
+- For list screens, assert **filtered/sorted** presenter getters (`filteredExploreExtensionsVm`, playbook filter parsing) rather than re-implementing sort in the test file.
+- Use **`GetSuccessful*Stub`** / **`GetFailed*Stub`** from **`web/src/tests/utils/`** for stable listing, comment, mutation, and product-page payloads (see **web-repository-presenter-architecture** → **Testing**).
+
+### Reference tests in-repo
+
+| Area | File | What it covers |
+| --- | --- | --- |
+| Public hub + bookmarks | `PublicPlaybooksPage.presenter.test.ts` | Repo/feature mocks, URL filters, bookmark mutations |
+| Compare / alternatives VMs | `PublicComparePage.presenter.test.ts` | `buildHubVm`, `buildDetailVm`, long-form layout |
+| Public product by slug | `PublicLaunchProductBySlugPage.presenter.test.ts` | Visitor SSR vs queued/noindex, owner preview, `GetSuccessfulLaunchProductPageVmStub` |
+| Composer / forms | `ProductProfileComposer.presenter.test.ts`, `productProfileComposerForm.test.ts` | `formStateVm` / `listingContextVm`, `GetSuccessfulProductProfileForComposerStub`, scenario `describe`s |
+| Protected account product | `ProtectedAccountProductCoreDetailsPage.presenter.test.ts` | Core-details context VM from mocked owner state |
+
+Component-level DOM tests are reserved for **true UI primitives** (bits-ui wrappers, accessibility) — not for business rules that belong in presenters or pure VM builders.
+
+---
+
 ## `+page.svelte` checklist
 
 - Import the **page presenter** (and enums) from the **area index** — not repositories/gateways. Bind the singleton to **`pagePresenter`**, e.g. `const pagePresenter = protectedCalendarPagePresenter` — **not** the bare name **`presenter`**, so feature presenters (`gridPresenter`, `schedulerPresenter`, `createSocialPostModalPresenter`, etc.) stay unambiguous. (Import paths such as `SomeGrid.presenter.svelte` are **file names**; do not rename those.)

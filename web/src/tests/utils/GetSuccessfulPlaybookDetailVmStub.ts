@@ -1,6 +1,6 @@
 import type { StackDetailViewModel } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
 
-export function GetSuccessfulStackDetailStub(): StackDetailViewModel {
+export function GetSuccessfulPlaybookDetailVmStub(): StackDetailViewModel {
 	return {
 		id: 'stack-1',
 		title: 'Test Playbook',

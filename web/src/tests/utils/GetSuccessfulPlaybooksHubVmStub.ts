@@ -1,6 +1,6 @@
 import type { StacksHubViewModel } from '$lib/extensions-hub/ExtensionsHub.presenter.svelte';
 
-export function GetSuccessfulStacksHubStub(): StacksHubViewModel {
+export function GetSuccessfulPlaybooksHubVmStub(): StacksHubViewModel {
 	return {
 		stacks: [
 			{

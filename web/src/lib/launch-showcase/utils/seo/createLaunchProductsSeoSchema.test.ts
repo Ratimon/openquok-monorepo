@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import type { LaunchShowcaseProductPageViewModel } from '$lib/launch-showcase/launch-showcase.types';
+import {
+	GetSparseLaunchProductPageProfileVmStub,
+	GetSuccessfulLaunchProductPageVmStub
+} from '$tests/utils/GetSuccessfulLaunchProductPageVmStub';
 
 import {
 	createLaunchProductDetailProductSchema,
@@ -11,76 +14,32 @@ import {
 	resolveLaunchProductSeoDescription
 } from './createLaunchProductsSeoSchema';
 
-function makeProductVm(
-	overrides: Partial<LaunchShowcaseProductPageViewModel> = {}
-): LaunchShowcaseProductPageViewModel {
-	return {
-		slug: 'demo-app',
-		status: 'approved',
-		launchSku: 'free',
-		approvedAt: '2026-01-01T00:00:00.000Z',
-		websiteFollow: true,
-		isOwnerPreview: false,
-		isSharePreview: false,
-		entryId: 'entry-1',
-		listingOrganizationId: 'org-1',
-		viewerIsOwner: false,
-		viewerIsFollowing: false,
-		connectedChannels: [],
-		profile: {
-			name: 'Demo App',
-			tagline: 'Ship faster',
-			description: '<p>Long <strong>HTML</strong> description.</p>',
-			websiteUrl: 'https://example.com',
-			logoUrl: 'https://cdn.example.com/logo.png',
-			galleryUrls: [],
-			pricingLabel: null,
-			pricingType: null,
-			pricingPage: { summary: null, sourceUrl: null, verifiedAt: null, plans: [] },
-			tags: ['SaaS', 'Developer tools'],
-			launchVideoUrl: null,
-			categories: [],
-			useCases: [],
-			targetAudiences: [],
-			platforms: [],
-			techStack: [],
-			alternatives: [],
-			isOpenSource: false,
-			repositoryUrl: null,
-			socialLinks: [],
-			acquisitionListed: false,
-			askingPriceUsd: null,
-			sellingReason: null,
-			productPageFaq: []
-		},
-		postGroups: [],
-		...overrides
-	};
-}
-
 describe('resolveLaunchProductSeoDescription', () => {
 	it('prefers tagline over HTML description', () => {
-		expect(resolveLaunchProductSeoDescription(makeProductVm().profile)).toBe('Ship faster');
+		expect(resolveLaunchProductSeoDescription(GetSuccessfulLaunchProductPageVmStub().profile)).toBe(
+			'Save hours: agentic social scheduling and directory launch.'
+		);
 	});
 
 	it('strips HTML from description when tagline is empty', () => {
-		const profile = makeProductVm().profile;
-		profile.tagline = null;
-		expect(resolveLaunchProductSeoDescription(profile)).toBe('Long HTML description.');
+		const profile = GetSparseLaunchProductPageProfileVmStub();
+		expect(resolveLaunchProductSeoDescription(profile)).toBe(
+			'Only an HTML blurb until marketing copy ships.'
+		);
 	});
 });
 
 describe('createLaunchProductDetailSchema', () => {
-	const canonical = 'https://www.openquok.com/products/demo-app';
+	const canonical = 'https://www.openquok.com/products/openquok-chart-demo';
 
 	it('emits Product, WebPage, and BreadcrumbList nodes', () => {
 		const nodes = createLaunchProductDetailSchema({
 			canonical,
 			origin: 'https://www.openquok.com',
 			companyName: 'OpenQuok',
-			pageTitle: 'Demo App',
-			pageDescription: 'Ship faster',
-			productVm: makeProductVm()
+			pageTitle: 'OpenQuok',
+			pageDescription: 'Save hours: agentic social scheduling and directory launch.',
+			productVm: GetSuccessfulLaunchProductPageVmStub()
 		});
 
 		expect(nodes.length).toBeGreaterThanOrEqual(4);
@@ -89,7 +48,7 @@ describe('createLaunchProductDetailSchema', () => {
 			itemListElement: expect.arrayContaining([
 				expect.objectContaining({ name: 'Home', position: 1 }),
 				expect.objectContaining({ name: 'Products', position: 2 }),
-				expect.objectContaining({ name: 'Demo App', position: 3 })
+				expect.objectContaining({ name: 'OpenQuok', position: 3 })
 			])
 		});
 
@@ -97,8 +56,8 @@ describe('createLaunchProductDetailSchema', () => {
 			canonical,
 			origin: 'https://www.openquok.com',
 			companyName: 'OpenQuok',
-			name: 'Demo App',
-			description: 'Ship faster'
+			name: 'OpenQuok',
+			description: 'Save hours: agentic social scheduling and directory launch.'
 		});
 		expect(webPage).toMatchObject({
 			'@type': 'WebPage',
@@ -108,30 +67,39 @@ describe('createLaunchProductDetailSchema', () => {
 
 		const product = createLaunchProductDetailProductSchema({
 			canonical,
-			productVm: makeProductVm()
+			productVm: GetSuccessfulLaunchProductPageVmStub()
 		});
 		expect(product).toMatchObject({
 			'@type': ['Product', 'SoftwareApplication'],
 			'@id': `${canonical}#product`,
-			name: 'Demo App',
-			description: 'Ship faster',
+			name: 'OpenQuok',
+			description: 'Save hours: agentic social scheduling and directory launch.',
 			url: canonical,
-			image: 'https://cdn.example.com/logo.png',
+			image: 'https://www.openquok.com/pwa/favicon-512.png',
 			category: 'SaaS',
 			brand: { '@id': `${canonical}#listed-organization` }
 		});
-		expect(product.sameAs).toEqual(expect.arrayContaining(['https://example.com']));
+		expect(product.sameAs).toEqual(
+			expect.arrayContaining([
+				'https://www.openquok.com',
+				'https://github.com/Ratimon/openquok-monorepo',
+				'https://x.com/openquok'
+			])
+		);
 	});
 
 	it('emits Review nodes and aggregateRating when reviews are provided', () => {
 		const nodes = createLaunchProductDetailSchema({
-			canonical: 'https://www.openquok.com/products/demo-app',
+			canonical: 'https://www.openquok.com/products/openquok-chart-demo',
 			origin: 'https://www.openquok.com',
 			companyName: 'OpenQuok',
-			pageTitle: 'Demo App',
-			pageDescription: 'Ship faster',
-			productVm: makeProductVm({
-				profile: { ...makeProductVm().profile, pricingType: 'freemium' }
+			pageTitle: 'OpenQuok',
+			pageDescription: 'Save hours: agentic social scheduling and directory launch.',
+			productVm: GetSuccessfulLaunchProductPageVmStub({
+				profile: {
+					...GetSuccessfulLaunchProductPageVmStub().profile,
+					pricingType: 'freemium'
+				}
 			}),
 			reviewsInput: {
 				summary: { reviewCount: 2, averageRating: 4.5 },
@@ -163,8 +131,8 @@ describe('createLaunchProductDetailSchema', () => {
 		const webPage = nodes.find((node) => node['@type'] === 'WebPage');
 		expect(webPage).toMatchObject({
 			hasPart: expect.arrayContaining([
-				{ '@id': 'https://www.openquok.com/products/demo-app#product-faq' },
-				{ '@id': 'https://www.openquok.com/products/demo-app#product-reviews' }
+				{ '@id': 'https://www.openquok.com/products/openquok-chart-demo#product-faq' },
+				{ '@id': 'https://www.openquok.com/products/openquok-chart-demo#product-reviews' }
 			])
 		});
 	});

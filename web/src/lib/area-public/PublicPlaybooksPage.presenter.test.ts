@@ -8,12 +8,12 @@ import {
 	PublicPlaybooksPagePresenter
 } from '$lib/area-public/PublicPlaybooksPage.presenter.svelte';
 
-import { GetFailedListingMutationPmStub } from '$tests/utils/GetFailedListingMutationPmStub';
-import { GetSuccessfulBookmarkListingsStub } from '$tests/utils/GetSuccessfulBookmarkListingsStub';
-import { GetSuccessfulListingCommentsStub } from '$tests/utils/GetSuccessfulListingCommentsStub';
-import { GetSuccessfulListingMutationPmStub } from '$tests/utils/GetSuccessfulListingMutationPmStub';
-import { GetSuccessfulStackDetailStub } from '$tests/utils/GetSuccessfulStackDetailStub';
-import { GetSuccessfulStacksHubStub } from '$tests/utils/GetSuccessfulStacksHubStub';
+import { GetFailedPlaybookMutationPmStub } from '$tests/utils/GetFailedPlaybookMutationPmStub';
+import { GetSuccessfulPlaybookBookmarksPmStub } from '$tests/utils/GetSuccessfulPlaybookBookmarksPmStub';
+import { GetSuccessfulPlaybookCommentsVmStub } from '$tests/utils/GetSuccessfulPlaybookCommentsVmStub';
+import { GetSuccessfulPlaybookDetailVmStub } from '$tests/utils/GetSuccessfulPlaybookDetailVmStub';
+import { GetSuccessfulPlaybookMutationPmStub } from '$tests/utils/GetSuccessfulPlaybookMutationPmStub';
+import { GetSuccessfulPlaybooksHubVmStub } from '$tests/utils/GetSuccessfulPlaybooksHubVmStub';
 
 describe('PublicPlaybooksPagePresenter', () => {
 	let extensionsHubPresenter: ExtensionsHubPresenter;
@@ -36,8 +36,8 @@ describe('PublicPlaybooksPagePresenter', () => {
 		presenter = new PublicPlaybooksPagePresenter(extensionsHubPresenter, extensionsHubRepository);
 	});
 
-	describe('parseFiltersFromUrl', () => {
-		it('should parse sort and search from query params', () => {
+	describe('when a visitor browses the playbooks catalog', () => {
+		it('should parse sort and search from the hub URL query', () => {
 			const filters = presenter.parseFiltersFromUrl(
 				new URLSearchParams('sort=popular&search=workflow')
 			);
@@ -45,15 +45,13 @@ describe('PublicPlaybooksPagePresenter', () => {
 			expect(filters).toEqual({ sort: 'popular', search: 'workflow' });
 		});
 
-		it('should default sort to newest when query param is invalid', () => {
+		it('should default sort to newest when the query param is invalid', () => {
 			const filters = presenter.parseFiltersFromUrl(new URLSearchParams('sort=invalid'));
 
 			expect(filters).toEqual({ sort: 'newest' });
 		});
-	});
 
-	describe('buildFilterUrl', () => {
-		it('should build category path with sort query', () => {
+		it('should build a category hub URL when the visitor changes sort', () => {
 			const url = presenter.buildFilterUrl(
 				{ sort: 'newest', category: 'automation' },
 				{ sort: 'popular' }
@@ -61,11 +59,9 @@ describe('PublicPlaybooksPagePresenter', () => {
 
 			expect(url).toBe('/playbooks/categories/automation?sort=popular');
 		});
-	});
 
-	describe('applyClientFilters', () => {
-		it('should delegate stack filtering to ExtensionsHubPresenter', () => {
-			const hubStub = GetSuccessfulStacksHubStub();
+		it('should delegate in-browser filtering to the extensions hub presenter', () => {
+			const hubStub = GetSuccessfulPlaybooksHubVmStub();
 			const filteredStacks = [hubStub.stacks[0]];
 
 			(extensionsHubPresenter.filterAndSortStacks as ReturnType<typeof vi.fn>).mockReturnValue(
@@ -82,11 +78,9 @@ describe('PublicPlaybooksPagePresenter', () => {
 			);
 			expect(result).toEqual(filteredStacks);
 		});
-	});
 
-	describe('loadPlaybooksHubStateless', () => {
-		it('should load playbooks hub data without mutating presenter state', async () => {
-			const hubStub = GetSuccessfulStacksHubStub();
+		it('should load hub data without mutating presenter state', async () => {
+			const hubStub = GetSuccessfulPlaybooksHubVmStub();
 
 			(extensionsHubPresenter.loadStacksHubStateless as ReturnType<typeof vi.fn>).mockResolvedValue(
 				hubStub
@@ -99,11 +93,9 @@ describe('PublicPlaybooksPagePresenter', () => {
 			expect(result.stacks).toHaveLength(2);
 			expect(result.totalCount).toBe(2);
 		});
-	});
 
-	describe('loadPublishedPlaybooksStateless', () => {
-		it('should map published stacks to playbooks payload', async () => {
-			const hubStub = GetSuccessfulStacksHubStub();
+		it('should load published playbooks for embeds and search', async () => {
+			const hubStub = GetSuccessfulPlaybooksHubVmStub();
 
 			(extensionsHubPresenter.loadPublishedStacksVm as ReturnType<typeof vi.fn>).mockResolvedValue({
 				stacks: hubStub.stacks,
@@ -124,7 +116,7 @@ describe('PublicPlaybooksPagePresenter', () => {
 			expect(result.count).toBe(2);
 		});
 
-		it('should default limit to 50 when not provided', async () => {
+		it('should default published list limit to 50 when omitted', async () => {
 			(extensionsHubPresenter.loadPublishedStacksVm as ReturnType<typeof vi.fn>).mockResolvedValue({
 				stacks: [],
 				count: 0
@@ -140,10 +132,10 @@ describe('PublicPlaybooksPagePresenter', () => {
 		});
 	});
 
-	describe('loadBookmarkedIdsMap', () => {
-		it('should return bookmark id map from repository listings', async () => {
+	describe('when a signed-in visitor bookmarks playbooks from the hub', () => {
+		it('should hydrate bookmark flags from the server list', async () => {
 			(extensionsHubRepository.getMyBookmarks as ReturnType<typeof vi.fn>).mockResolvedValue(
-				GetSuccessfulBookmarkListingsStub()
+				GetSuccessfulPlaybookBookmarksPmStub()
 			);
 
 			const result = await presenter.loadBookmarkedIdsMap();
@@ -154,12 +146,10 @@ describe('PublicPlaybooksPagePresenter', () => {
 				'stack-2': true
 			});
 		});
-	});
 
-	describe('toggleBookmark', () => {
-		it('should add bookmark and return success view model', async () => {
+		it('should add a bookmark and return success', async () => {
 			(extensionsHubRepository.addBookmark as ReturnType<typeof vi.fn>).mockResolvedValue(
-				GetSuccessfulListingMutationPmStub()
+				GetSuccessfulPlaybookMutationPmStub()
 			);
 
 			const result = await presenter.toggleBookmark('stack-1', true);
@@ -168,9 +158,9 @@ describe('PublicPlaybooksPagePresenter', () => {
 			expect(result).toEqual({ ok: true, bookmarked: true });
 		});
 
-		it('should remove bookmark and return success view model', async () => {
+		it('should remove a bookmark and return success', async () => {
 			(extensionsHubRepository.removeBookmark as ReturnType<typeof vi.fn>).mockResolvedValue(
-				GetSuccessfulListingMutationPmStub()
+				GetSuccessfulPlaybookMutationPmStub()
 			);
 
 			const result = await presenter.toggleBookmark('stack-1', false);
@@ -179,9 +169,9 @@ describe('PublicPlaybooksPagePresenter', () => {
 			expect(result).toEqual({ ok: true, bookmarked: false });
 		});
 
-		it('should map repository failure to error view model', async () => {
+		it('should surface repository errors when bookmarking fails', async () => {
 			(extensionsHubRepository.addBookmark as ReturnType<typeof vi.fn>).mockResolvedValue(
-				GetFailedListingMutationPmStub('Failed to bookmark extension.')
+				GetFailedPlaybookMutationPmStub('Failed to bookmark extension.')
 			);
 
 			const result = await presenter.toggleBookmark('stack-1', true);
@@ -214,9 +204,9 @@ describe('PublicPlaybookBySlugPagePresenter', () => {
 		presenter = new PublicPlaybookBySlugPagePresenter(extensionsHubPresenter, extensionsHubRepository);
 	});
 
-	describe('loadPlaybookBySlugStateless', () => {
+	describe('when a visitor opens a creator playbook', () => {
 		it('should load playbook detail by slug', async () => {
-			const playbookVm = GetSuccessfulStackDetailStub();
+			const playbookVm = GetSuccessfulPlaybookDetailVmStub();
 
 			(extensionsHubPresenter.loadPublishedStackBySlugVm as ReturnType<typeof vi.fn>).mockResolvedValue(
 				playbookVm
@@ -231,7 +221,7 @@ describe('PublicPlaybookBySlugPagePresenter', () => {
 			expect(result).toEqual(playbookVm);
 		});
 
-		it('should return null when slug is not found', async () => {
+		it('should return null when the slug does not exist', async () => {
 			(extensionsHubPresenter.loadPublishedStackBySlugVm as ReturnType<typeof vi.fn>).mockResolvedValue(
 				null
 			);
@@ -241,8 +231,8 @@ describe('PublicPlaybookBySlugPagePresenter', () => {
 			expect(result).toBeNull();
 		});
 
-		it('should return null when user slug does not match owner username', async () => {
-			const playbookVm = GetSuccessfulStackDetailStub();
+		it('should hide the playbook when the URL creator slug does not match the owner', async () => {
+			const playbookVm = GetSuccessfulPlaybookDetailVmStub();
 
 			(extensionsHubPresenter.loadPublishedStackBySlugVm as ReturnType<typeof vi.fn>).mockResolvedValue(
 				playbookVm
@@ -256,8 +246,8 @@ describe('PublicPlaybookBySlugPagePresenter', () => {
 			expect(result).toBeNull();
 		});
 
-		it('should return playbook when user slug matches owner username', async () => {
-			const playbookVm = GetSuccessfulStackDetailStub();
+		it('should show the playbook when the URL creator slug matches the owner', async () => {
+			const playbookVm = GetSuccessfulPlaybookDetailVmStub();
 
 			(extensionsHubPresenter.loadPublishedStackBySlugVm as ReturnType<typeof vi.fn>).mockResolvedValue(
 				playbookVm
@@ -272,10 +262,10 @@ describe('PublicPlaybookBySlugPagePresenter', () => {
 		});
 	});
 
-	describe('trackPlaybookView', () => {
-		it('should map successful view tracking to ok view model', async () => {
+	describe('when a visitor engages with a playbook', () => {
+		it('should record a view successfully', async () => {
 			(extensionsHubRepository.trackView as ReturnType<typeof vi.fn>).mockResolvedValue(
-				GetSuccessfulListingMutationPmStub()
+				GetSuccessfulPlaybookMutationPmStub()
 			);
 
 			const result = await presenter.trackPlaybookView('stack-1');
@@ -284,21 +274,19 @@ describe('PublicPlaybookBySlugPagePresenter', () => {
 			expect(result).toEqual({ ok: true });
 		});
 
-		it('should map failed view tracking to error view model', async () => {
+		it('should report errors when view tracking fails', async () => {
 			(extensionsHubRepository.trackView as ReturnType<typeof vi.fn>).mockResolvedValue(
-				GetFailedListingMutationPmStub('Failed to record view.')
+				GetFailedPlaybookMutationPmStub('Failed to record view.')
 			);
 
 			const result = await presenter.trackPlaybookView('stack-1');
 
 			expect(result).toEqual({ ok: false, error: 'Failed to record view.' });
 		});
-	});
 
-	describe('trackPlaybookLike', () => {
-		it('should toggle submittingLike while liking and return success view model', async () => {
+		it('should like a playbook and clear submitting state', async () => {
 			(extensionsHubRepository.incrementLikes as ReturnType<typeof vi.fn>).mockResolvedValue(
-				GetSuccessfulListingMutationPmStub()
+				GetSuccessfulPlaybookMutationPmStub()
 			);
 
 			const pending = presenter.trackPlaybookLike('stack-1');
@@ -312,9 +300,9 @@ describe('PublicPlaybookBySlugPagePresenter', () => {
 		});
 	});
 
-	describe('loadListingCommentsStateless', () => {
-		it('should load listing comments for a playbook', async () => {
-			const commentsVm = GetSuccessfulListingCommentsStub();
+	describe('when a visitor discusses a playbook', () => {
+		it('should load comments for the listing', async () => {
+			const commentsVm = GetSuccessfulPlaybookCommentsVmStub();
 
 			(extensionsHubPresenter.loadListingCommentsVm as ReturnType<typeof vi.fn>).mockResolvedValue(
 				commentsVm
@@ -326,12 +314,10 @@ describe('PublicPlaybookBySlugPagePresenter', () => {
 			expect(result).toEqual(commentsVm);
 			expect(result).toHaveLength(2);
 		});
-	});
 
-	describe('submitListingComment', () => {
-		it('should submit comment and return success view model', async () => {
+		it('should post a comment and clear submitting state', async () => {
 			(extensionsHubRepository.createListingComment as ReturnType<typeof vi.fn>).mockResolvedValue(
-				GetSuccessfulListingMutationPmStub()
+				GetSuccessfulPlaybookMutationPmStub()
 			);
 
 			const pending = presenter.submitListingComment({
@@ -351,12 +337,10 @@ describe('PublicPlaybookBySlugPagePresenter', () => {
 			});
 			expect(result).toEqual({ ok: true });
 		});
-	});
 
-	describe('submitListingRating', () => {
-		it('should submit rating and return success view model', async () => {
+		it('should submit a star rating and clear submitting state', async () => {
 			(extensionsHubRepository.upsertListingRating as ReturnType<typeof vi.fn>).mockResolvedValue(
-				GetSuccessfulListingMutationPmStub()
+				GetSuccessfulPlaybookMutationPmStub()
 			);
 
 			const pending = presenter.submitListingRating('stack-1', 5);
@@ -370,10 +354,10 @@ describe('PublicPlaybookBySlugPagePresenter', () => {
 		});
 	});
 
-	describe('toggleBookmark', () => {
-		it('should add bookmark and include bookmarked flag on success', async () => {
+	describe('when a visitor bookmarks a playbook from the detail page', () => {
+		it('should add a bookmark and include the bookmarked flag', async () => {
 			(extensionsHubRepository.addBookmark as ReturnType<typeof vi.fn>).mockResolvedValue(
-				GetSuccessfulListingMutationPmStub()
+				GetSuccessfulPlaybookMutationPmStub()
 			);
 
 			const pending = presenter.toggleBookmark('stack-1', true);
@@ -386,9 +370,9 @@ describe('PublicPlaybookBySlugPagePresenter', () => {
 			expect(result).toEqual({ ok: true, bookmarked: true });
 		});
 
-		it('should remove bookmark and include bookmarked flag on success', async () => {
+		it('should remove a bookmark and include the bookmarked flag', async () => {
 			(extensionsHubRepository.removeBookmark as ReturnType<typeof vi.fn>).mockResolvedValue(
-				GetSuccessfulListingMutationPmStub()
+				GetSuccessfulPlaybookMutationPmStub()
 			);
 
 			const result = await presenter.toggleBookmark('stack-1', false);
@@ -397,9 +381,9 @@ describe('PublicPlaybookBySlugPagePresenter', () => {
 			expect(result).toEqual({ ok: true, bookmarked: false });
 		});
 
-		it('should return error view model without bookmarked flag on failure', async () => {
+		it('should return an error without a bookmarked flag when bookmarking fails', async () => {
 			(extensionsHubRepository.addBookmark as ReturnType<typeof vi.fn>).mockResolvedValue(
-				GetFailedListingMutationPmStub('Failed to bookmark extension.')
+				GetFailedPlaybookMutationPmStub('Failed to bookmark extension.')
 			);
 
 			const result = await presenter.toggleBookmark('stack-1', true);

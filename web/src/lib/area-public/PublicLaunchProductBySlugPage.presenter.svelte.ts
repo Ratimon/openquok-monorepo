@@ -1,12 +1,22 @@
 import type { MetaTagsProps } from 'svelte-meta-tags';
 
+import { prepareBlogRichTextForDisplay } from '$lib/blogs/utils/blogContent';
+import { createPublicFaqSEOSchema } from '$lib/content/utils/createPublicFaqSEOSchema';
 import type { LaunchShowcaseCommunityPresenter } from '$lib/launch-showcase/LaunchShowcaseCommunity.presenter.svelte';
 import {
 	LaunchShowcasePostGroupCommunityPresenter,
 	type LaunchShowcasePostGroupCommunityHandlers,
 	type LaunchShowcasePostGroupCommunityPanelViewModel
 } from '$lib/launch-showcase/LaunchShowcasePostGroupCommunity.presenter.svelte';
+import type { LaunchShowcaseProductReviewsPageViewModel } from '$lib/launch-showcase/LaunchShowcaseProductReviews.presenter.svelte';
+import type { LaunchShowcaseProductUpdatesPageViewModel } from '$lib/launch-showcase/LaunchShowcaseProductUpdates.presenter.svelte';
 import type { LaunchShowcaseRepository } from '$lib/launch-showcase/LaunchShowcase.repository';
+import {
+	buildLaunchProductFaqIntroDescription,
+	buildLaunchProductFaqSectionTitle,
+	launchProductFaqItemsToPublicFaqItems,
+	resolveLaunchProductPageFaqItems
+} from '$lib/launch-showcase/utils/product/buildLaunchProductBasicFaq';
 import type { LaunchShowcaseNoteViewModel } from '$lib/launch-showcase/LaunchShowcaseCommunity.presenter.svelte';
 import type {
 	LaunchShowcaseEntryStatus,
@@ -20,7 +30,9 @@ import {
 import { CONFIG_SCHEMA_COMPANY } from '$lib/config/constants/config';
 import { createMetaData } from '$lib/seo/createMetaData';
 import { buildCanonicalUrl, withCanonicalMetaTags } from '$lib/seo/buildCanonicalUrl';
-import { createJsonLdGraph } from '$lib/seo/jsonLdSchema';
+import { createJsonLdGraph, filterNonEmptyJsonLdNodes } from '$lib/seo/jsonLdSchema';
+import type { PublicCmsFetchInput } from '$lib/public-cms';
+import { stripHtmlToPlainText } from '$lib/utils/plainTextFromHtml';
 import { authenticationRepository } from '$lib/user-auth/index';
 import { workspaceSettingsPresenter } from '$lib/settings';
 import { getRootPathPublicSubmit } from '$lib/area-public/constants/getRootPathPublicSubmit';
@@ -128,6 +140,16 @@ export type PublicLaunchProductBySlugOwnerPreviewLoadResult = {
 	productVm: LaunchShowcaseProductPageViewModel;
 	pageMetaTags: MetaTagsProps;
 	schemaData: Record<string, unknown>;
+};
+
+export type PublicLaunchProductBySlugPublicDetailLoadResult = {
+	productVm: LaunchShowcaseProductPageViewModel;
+	productReviewsVm: LaunchShowcaseProductReviewsPageViewModel | null;
+	productUpdatesVm: LaunchShowcaseProductUpdatesPageViewModel | null;
+	deferOwnerPreviewLoad: false;
+	pageMetaTags: MetaTagsProps;
+	schemaData: Record<string, unknown>;
+	noindex: boolean;
 };
 
 export type PublicLaunchProductPostGroupCommunityBindingViewModel = {
@@ -289,6 +311,149 @@ export class PublicLaunchProductBySlugPagePresenter {
 		);
 
 		return { productVm, pageMetaTags, schemaData };
+	}
+
+	async loadPublicProductDetailStateless(params: {
+		listingSlug: string;
+		fetch?: PublicCmsFetchInput;
+		requestUrl: URL;
+		companyInformationPm: { config?: { NAME?: string } } | null;
+		marketingInformationPm: unknown;
+	}): Promise<PublicLaunchProductBySlugPublicDetailLoadResult | null> {
+		const productVm = await this.launchShowcaseRepository.getProductBySlug(params.listingSlug, {
+			fetch: params.fetch
+		});
+		if (!productVm) return null;
+
+		const fetchOpts = params.fetch ? { fetch: params.fetch } : undefined;
+
+		const productReviewsVm =
+			productVm.status === 'approved' && !productVm.isSharePreview
+				? await this.launchShowcaseRepository.getProductReviews(params.listingSlug, fetchOpts)
+				: null;
+
+		const productUpdatesVm =
+			productVm.status === 'approved' && !productVm.isSharePreview
+				? await this.launchShowcaseRepository.getProductUpdates(params.listingSlug, {
+						...fetchOpts,
+						limit: 1,
+						offset: 0
+					})
+				: null;
+
+		const companyName =
+			params.companyInformationPm?.config?.NAME ?? CONFIG_SCHEMA_COMPANY.NAME.default;
+
+		const customTitle = productVm.profile.name;
+		const customDescription = resolveLaunchProductSeoDescription(productVm.profile);
+
+		const metaTags = await createMetaData({
+			companyInformation: params.companyInformationPm,
+			marketingInformation: params.marketingInformationPm,
+			customTitle: `${customTitle} | ${companyName}`,
+			customDescription,
+			customSlug: `products/${params.listingSlug}`,
+			requestUrl: params.requestUrl
+		});
+
+		const canonical = buildCanonicalUrl(params.requestUrl);
+		const robots =
+			productVm.isOwnerPreview || productVm.status !== 'approved'
+				? 'noindex, nofollow'
+				: 'index,follow';
+
+		const pageMetaTags = withCanonicalMetaTags(
+			{ ...metaTags, robots },
+			canonical,
+			{
+				openGraph: { title: customTitle, description: customDescription },
+				twitter: { title: customTitle, description: customDescription }
+			}
+		) satisfies MetaTagsProps;
+
+		const showProductFaqJsonLd =
+			productVm.status === 'approved' && !productVm.isSharePreview;
+
+		const reviewsSchemaInput =
+			productReviewsVm?.summary?.reviewCount && productReviewsVm.summary.reviewCount > 0
+				? {
+						summary: {
+							reviewCount: productReviewsVm.summary.reviewCount,
+							averageRating: productReviewsVm.summary.averageRating
+						},
+						reviews: productReviewsVm.reviews.map((row) => ({
+							id: row.id,
+							rating: row.rating,
+							body: row.body,
+							createdAt: row.createdAt,
+							author: {
+								fullName: row.author.fullName,
+								username: row.author.username
+							}
+						}))
+					}
+				: null;
+
+		const productFaqJsonLd = showProductFaqJsonLd
+			? (() => {
+					const { profile } = productVm;
+					const reviewsSummary =
+						productReviewsVm?.summary?.reviewCount
+							? {
+									reviewCount: productReviewsVm.summary.reviewCount,
+									averageRating: productReviewsVm.summary.averageRating
+								}
+							: null;
+					const faqItems = resolveLaunchProductPageFaqItems({
+						productName: profile.name,
+						slug: productVm.slug,
+						approvedAt: productVm.approvedAt,
+						websiteFollow: productVm.websiteFollow,
+						profile,
+						reviewsSummary,
+						savedFaqs: profile.productPageFaq
+					});
+					const introHtml = buildLaunchProductFaqIntroDescription({
+						productName: profile.name,
+						profile
+					});
+
+					return createPublicFaqSEOSchema({
+						pageUrl: `${canonical}#product-faq`,
+						name: buildLaunchProductFaqSectionTitle(profile.name),
+						description: stripHtmlToPlainText(
+							prepareBlogRichTextForDisplay(introHtml)
+						),
+						items: launchProductFaqItemsToPublicFaqItems(faqItems)
+					});
+				})()
+			: {};
+
+		const schemaData = createJsonLdGraph(
+			filterNonEmptyJsonLdNodes([
+				...createLaunchProductDetailSchema({
+					canonical,
+					origin: params.requestUrl.origin,
+					companyName,
+					pageTitle: customTitle,
+					pageDescription: customDescription,
+					productVm,
+					reviewsInput: reviewsSchemaInput,
+					hasFaqSection: showProductFaqJsonLd
+				}),
+				productFaqJsonLd
+			])
+		);
+
+		return {
+			productVm,
+			productReviewsVm,
+			productUpdatesVm,
+			deferOwnerPreviewLoad: false,
+			pageMetaTags,
+			schemaData,
+			noindex: productVm.isOwnerPreview || productVm.status !== 'approved'
+		};
 	}
 
 	syncPostGroupPanels(params: {

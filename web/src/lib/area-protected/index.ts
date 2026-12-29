@@ -26,6 +26,7 @@ import { ProtectedAnalyticsPagePresenter } from '$lib/area-protected/ProtectedAn
 import { ProtectedPlugsPagePresenter } from '$lib/area-protected/ProtectedPlugsPage.presenter.svelte';
 import { ProtectedTemplatesPagePresenter } from '$lib/area-protected/ProtectedTemplatesPage.presenter.svelte';
 import { ProtectedAccountProductsPagePresenter } from '$lib/area-protected/ProtectedAccountProductsPage.presenter.svelte';
+import { ProtectedAccountProductCoreDetailsPagePresenter } from '$lib/area-protected/ProtectedAccountProductCoreDetailsPage.presenter.svelte';
 import { ProtectedPayloadWizardPagePresenter } from '$lib/area-protected/ProtectedPayloadWizardPage.presenter.svelte';
 import { ProtectedBillingPagePresenter } from '$lib/area-protected/ProtectedBillingPage.presenter.svelte';
 import { ProtectedAccountBuildingBlocksPagePresenter } from '$lib/area-protected/ProtectedAccountBuildingBlocksPage.presenter.svelte';
@@ -180,6 +181,13 @@ const protectedAccountProductsPagePresenter = new ProtectedAccountProductsPagePr
 	launchShowcaseOwnerPresenter
 );
 
+const protectedAccountProductCoreDetailsPagePresenter =
+	new ProtectedAccountProductCoreDetailsPagePresenter(
+		autoLaunchProductsPresenter,
+		launchShowcaseOwnerPresenter,
+		workspaceSettingsPresenter
+	);
+
 const protectedPayloadWizardPagePresenter = new ProtectedPayloadWizardPagePresenter(
 	integrationsRepository,
 	workspaceSettingsPresenter,
@@ -285,6 +293,8 @@ export {
 	protectedMediaPagePresenter,
 	ProtectedAccountProductsPagePresenter,
 	protectedAccountProductsPagePresenter,
+	ProtectedAccountProductCoreDetailsPagePresenter,
+	protectedAccountProductCoreDetailsPagePresenter,
 	ProtectedPayloadWizardPagePresenter,
 	protectedPayloadWizardPagePresenter,
 	autoLaunchProductsPresenter,

@@ -3,38 +3,33 @@
 
 	import { onMount } from 'svelte';
 
-	import { autoLaunchProductsPresenter } from '$lib/area-protected';
-	import { launchShowcaseOwnerPresenter } from '$lib/launch-showcase/index';
+	import { protectedAccountProductCoreDetailsPagePresenter } from '$lib/area-protected';
 	import ProductProfileComposer from '$lib/ui/components/auto-launch/ProductProfileComposer.svelte';
 	import { toast } from '$lib/ui/sonner';
-	import { workspaceSettingsPresenter } from '$lib/settings';
 
-	const workspaceId = $derived(workspaceSettingsPresenter.currentWorkspaceId);
-	const overview = $derived(launchShowcaseOwnerPresenter.overview);
-	const profileId = $derived(overview?.entry.productProfileId ?? null);
-	const publicListingSlug = $derived(overview?.entry.slug ?? '');
-	const listingEntryStatus = $derived(overview?.entry.status ?? null);
-	const listingEntryId = $derived(overview?.entry.id ?? null);
-	const editingProfile = $derived(autoLaunchProductsPresenter.editingProfileVm);
-	const submitting = $derived(autoLaunchProductsPresenter.composerSubmitting);
+	const pagePresenter = protectedAccountProductCoreDetailsPagePresenter;
+
+	const listingContextVm = $derived(pagePresenter.coreDetailsListingContextVm);
+	const profileId = $derived(listingContextVm.profileId);
+	const publicListingSlug = $derived(listingContextVm.publicListingSlug);
+	const listingEntryStatus = $derived(listingContextVm.listingEntryStatus);
+	const listingEntryId = $derived(listingContextVm.listingEntryId);
+	const workspaceId = $derived(listingContextVm.workspaceId);
+	const editingProfile = $derived(pagePresenter.editingProfileVm);
+	const submitting = $derived(pagePresenter.submitting);
 
 	onMount(() => {
-		void autoLaunchProductsPresenter.loadProfiles();
+		pagePresenter.syncProfilesLoad();
 	});
 
 	$effect(() => {
-		const id = profileId;
-		if (!id) return;
-		autoLaunchProductsPresenter.selectProfileForEditing(id, 'general');
+		pagePresenter.syncEditingProfile(profileId);
 	});
 
 	async function onSubmit(values: AutoLaunchProfileSavePayload) {
-		const result = await autoLaunchProductsPresenter.saveProfile(values, async () => undefined);
+		const result = await pagePresenter.saveCoreDetails(values, async () => undefined);
 		if (result.ok) {
 			toast.success('Core details saved.');
-			if (workspaceId && overview?.entry.slug) {
-				void launchShowcaseOwnerPresenter.loadOverview(workspaceId, overview.entry.slug);
-			}
 		} else {
 			toast.error(result.error);
 		}
