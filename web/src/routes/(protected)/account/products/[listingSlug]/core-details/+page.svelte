@@ -13,6 +13,8 @@
 	const overview = $derived(launchShowcaseOwnerPresenter.overview);
 	const profileId = $derived(overview?.entry.productProfileId ?? null);
 	const publicListingSlug = $derived(overview?.entry.slug ?? '');
+	const listingEntryStatus = $derived(overview?.entry.status ?? null);
+	const listingEntryId = $derived(overview?.entry.id ?? null);
 	const editingProfile = $derived(autoLaunchProductsPresenter.editingProfileVm);
 	const submitting = $derived(autoLaunchProductsPresenter.composerSubmitting);
 
@@ -39,7 +41,9 @@
 	}
 </script>
 
-<h2 class="text-lg font-semibold">Core details</h2>
+<h2 class="text-lg font-semibold">
+	Core details
+</h2>
 <p class="mt-1 text-sm text-base-content/70">
 	These fields feed your leaderboard product page and connected launch profiles.
 </p>
@@ -53,6 +57,8 @@
 			organizationId={workspaceId}
 			initial={editingProfile}
 			publicListingSlug={publicListingSlug}
+			listingEntryStatus={listingEntryStatus}
+			listingEntryId={listingEntryId}
 			submitting={submitting}
 			title="Core details"
 			onSubmit={(values) => void onSubmit(values)}

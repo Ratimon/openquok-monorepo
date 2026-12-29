@@ -18,6 +18,17 @@ export function isLaunchListingResumable(
 	return status === 'draft' || status === 'rejected';
 }
 
+/**
+ * Whether `/submit/new?entryId=` (or `slug=`) may reopen step 4 for an existing listing row.
+ * Includes `queued` so owners can change the public slug before approval; draft checkout resume stays on
+ * {@link isLaunchListingResumable}.
+ */
+export function isSubmitWizardEntryResumable(
+	status: LaunchShowcaseWorkspaceEntryViewModel['status']
+): boolean {
+	return status === 'draft' || status === 'rejected' || status === 'queued';
+}
+
 /** User still needs Stripe (or bundled grant) before the entry can use Standard/Premium. */
 export function listingNeedsLaunchCheckout(
 	entry: Pick<LaunchShowcaseWorkspaceEntryViewModel, 'launchSku' | 'status' | 'targetLaunchSku'>,

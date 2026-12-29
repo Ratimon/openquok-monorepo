@@ -5,6 +5,7 @@
 		BusinessProfileDataFormInput,
 		BusinessProfileDataFormValues
 	} from '$lib/auto-launch/auto-launch.types';
+	import type { LaunchShowcaseEntryStatus } from '$lib/launch-showcase/launch-showcase.types';
 
 	import { autoLaunchProductProfileFormSchema } from '$lib/auto-launch';
 	import { parseBusinessProfileFormIssues } from '$lib/auto-launch/businessProfileFormValidation';
@@ -20,8 +21,16 @@
 	} from 'openquok-common';
 	import { BUSINESS_PROFILE_INCLUDED_ASSET_OPTIONS } from '$lib/auto-launch/utils/businessProfileIncludedAssetLabels';
 	import { resolveAutoLaunchProfileMediaStorageKey } from '$lib/auto-launch/utils/autoLaunchProfileMediaImages';
-	import { formatLaunchProductPublicUrlPreview } from '$lib/launch-showcase/utils/format/formatLaunchProductPublicUrlPreview';
+	import { getRootPathPublicSubmit } from '$lib/area-public/constants/getRootPathPublicSubmit';
+	import { submitWizardResumeSearchParams } from '$lib/launch-showcase/utils/product/accountProductsLaunchActions';
+	import { buildLiveProductHref } from '$lib/launch-showcase/utils/product/buildLaunchShowcaseProductHref';
+	import {
+		hasLaunchChartListing,
+		isLaunchListingPublicUrlLocked,
+		resolveLaunchProductPublicUrlPreview
+	} from '$lib/launch-showcase/utils/product/listingSlugUiPolicy';
 	import { suggestBusinessProfileSlug } from '$lib/auto-launch/utils/suggestBusinessProfileSlug';
+	import { route, url } from '$lib/utils/path';
 	import { icons } from '$data/icons';
 	import { toast } from '$lib/ui/sonner';
 	import { cn } from '$lib/ui/helpers/common';
@@ -37,7 +46,7 @@
 	import BusinessProfileSocialUrlField from '$lib/ui/components/auto-launch/BusinessProfileSocialUrlField.svelte';
 	import {
 		editorStateFromPricingPage,
-		pricingPageFromEditorState,
+		pricingPageFormInputFromEditorState,
 		type PricingPlanEditorRow,
 	} from '$lib/auto-launch/utils/businessProfilePricingPageForm';
 	import { Switch } from '$lib/ui/switch';
@@ -64,8 +73,12 @@
 		initial?: Partial<AutoLaunchProductProfileDto> | null;
 		/** Opens the composer on this tab when the dialog opens (e.g. Discovery readiness CTA). */
 		initialTab?: ComposerTab | null;
-		/** Product listing slug for `openquok.com/products/…` preview (account core-details). */
+		/** Chart listing slug for the public `/products/…` URL (account core-details). */
 		publicListingSlug?: string | null;
+		/** Listing status when editing from account product core-details. */
+		listingEntryStatus?: LaunchShowcaseEntryStatus | null;
+		/** Listing row id — used for submit-wizard resume when status is `queued`. */
+		listingEntryId?: string | null;
 		submitting?: boolean;
 		title?: string;
 		onSubmit: (values: SubmitValues) => void | Promise<void>;
@@ -83,6 +96,8 @@
 		initial = null,
 		initialTab = null,
 		publicListingSlug = null,
+		listingEntryStatus = null,
+		listingEntryId = null,
 		submitting = false,
 		title = 'Product profile',
 		onSubmit,
@@ -173,10 +188,32 @@
 
 	const profileId = $derived(initial?.id ?? null);
 	const isDirectoryVariant = $derived(initial?.profileKind === 'directory_variant');
-	const directorySlug = $derived(suggestBusinessProfileSlug(name));
-	const publicProductUrlPreview = $derived(
-		formatLaunchProductPublicUrlPreview(publicListingSlug ?? directorySlug)
+	const directoryFormSlug = $derived(suggestBusinessProfileSlug(name));
+	const hasChartListing = $derived(hasLaunchChartListing(publicListingSlug));
+	const publicUrlPreview = $derived(
+		resolveLaunchProductPublicUrlPreview({
+			publicListingSlug,
+			directoryFormSlug
+		})
 	);
+	const publicUrlLocked = $derived(
+		isLaunchListingPublicUrlLocked(publicListingSlug, listingEntryStatus)
+	);
+	const liveProductPageHref = $derived(
+		hasChartListing &&
+			listingEntryStatus === 'approved' &&
+			publicListingSlug?.trim()
+			? url(buildLiveProductHref(publicListingSlug.trim()))
+			: null
+	);
+	const submitWizardResumeHref = $derived.by(() => {
+		if (listingEntryStatus !== 'queued' || !listingEntryId?.trim()) return null;
+		return url(
+			route(
+				`${getRootPathPublicSubmit()}/new?${submitWizardResumeSearchParams({ entryId: listingEntryId })}`
+			)
+		);
+	});
 
 	let deleteVariantModalOpen = $state(false);
 	let deleteVariantModalData = $state<DeleteBusinessProfileModalData | null>(null);
@@ -202,13 +239,13 @@
 		const emptyToUndefined = (value: string) => (value.trim() ? value.trim() : undefined);
 		const syncedCategories = [...categories];
 		const primaryCategory = syncedCategories[0] ?? undefined;
-		const pricing_page = pricingPageFromEditorState({
+		const pricing_page = pricingPageFormInputFromEditorState({
 			summary: pricingPageSummary,
 			sourceUrl: pricingPageSourceUrl,
 			plans: pricingPagePlans,
 		});
 		return {
-			slug: directorySlug ? directorySlug : undefined,
+			slug: directoryFormSlug ? directoryFormSlug : undefined,
 			category: primaryCategory,
 			categories: syncedCategories,
 			use_cases: useCases,
@@ -733,31 +770,77 @@
 									</p>
 								{/if}
 							</label>
-							<label class="form-control w-full gap-1">
-								<div class="flex items-baseline justify-between gap-2">
-									<span class="text-sm font-medium text-base-content">Directory slug</span>
-									{#if publicProductUrlPreview}
-										<span
-											class="truncate font-mono text-xs text-base-content/55"
-											title={publicProductUrlPreview}
-										>
-											{publicProductUrlPreview}
-										</span>
-									{/if}
+							{#if hasChartListing}
+								<div class="form-control w-full gap-1 sm:col-span-2">
+									<span class="text-sm font-medium text-base-content">Public product URL</span>
+									<p class="text-xs text-base-content/60">
+										Live link from your listing slug.
+										{#if publicUrlLocked && listingEntryStatus === 'queued'}
+											During review, update it in the launch wizard.
+										{/if}
+									</p>
+									<input
+										class="input input-bordered input-disabled w-full font-mono text-sm"
+										type="text"
+										value={publicUrlPreview ?? ''}
+										disabled
+										readonly
+										tabindex={-1}
+										aria-readonly="true"
+									/>
+									<div class="flex flex-wrap items-center gap-2 pt-0.5">
+										{#if liveProductPageHref}
+											<Button
+												href={liveProductPageHref}
+												variant="link"
+												size="sm"
+												class="h-auto min-h-0 px-0 text-xs"
+												target="_blank"
+												rel="noopener noreferrer"
+											>
+												View public page
+											</Button>
+										{/if}
+										{#if submitWizardResumeHref}
+											<Button
+												href={submitWizardResumeHref}
+												variant="link"
+												size="sm"
+												class="h-auto min-h-0 px-0 text-xs"
+											>
+												Edit public URL in launch wizard
+											</Button>
+										{/if}
+									</div>
 								</div>
-								<p class="text-xs text-base-content/60">
-									From the product name for directory forms Updates when the name changes.
-								</p>
-								<input
-									class="input input-bordered input-disabled w-full font-mono text-sm"
-									type="text"
-									value={directorySlug}
-									disabled
-									readonly
-									tabindex={-1}
-									aria-readonly="true"
-								/>
-							</label>
+							{:else}
+								<label class="form-control w-full gap-1">
+									<div class="flex items-baseline justify-between gap-2">
+										<span class="text-sm font-medium text-base-content">Slug preview</span>
+										{#if publicUrlPreview}
+											<span
+												class="truncate font-mono text-xs text-base-content/55"
+												title={publicUrlPreview}
+											>
+												{publicUrlPreview}
+											</span>
+										{/if}
+									</div>
+									<p class="text-xs text-base-content/60">
+										From the product name. Your chart listing URL is chosen when you submit through
+										the launch wizard.
+									</p>
+									<input
+										class="input input-bordered input-disabled w-full font-mono text-sm"
+										type="text"
+										value={directoryFormSlug}
+										disabled
+										readonly
+										tabindex={-1}
+										aria-readonly="true"
+									/>
+								</label>
+							{/if}
 							<label class="form-control w-full gap-1">
 								<span class="text-sm font-medium text-base-content">Website URL</span>
 								<p class="text-xs text-base-content/60">

@@ -1,3 +1,5 @@
+import type { BusinessProfileDataFormInput } from '$lib/auto-launch/auto-launch.types';
+
 import {
 	BUSINESS_PROFILE_PRICING_PLAN_MAX_FEATURES,
 	type BusinessProfilePricingPage,
@@ -58,7 +60,7 @@ export function pricingPageFromEditorState(params: {
 				price_period: row.pricePeriod || null,
 				price_display: row.priceDisplay.trim() || null,
 				description: row.description.trim() || null,
-				features: features.length > 0 ? features : null,
+				features: features.length > 0 ? features : undefined,
 				highlighted: row.highlighted,
 				sort_order: index,
 			};
@@ -74,6 +76,31 @@ export function pricingPageFromEditorState(params: {
 		summary: summary.trim() || null,
 		source_url: sourceUrl.trim() || null,
 		plans: parsedPlans,
+	};
+}
+
+/** Maps editor output to `businessProfileDataFormSchema` input (`features` omits `null`). */
+export function pricingPageFormInputFromEditorState(
+	params: Parameters<typeof pricingPageFromEditorState>[0]
+): BusinessProfileDataFormInput['pricing_page'] {
+	const page = pricingPageFromEditorState(params);
+	if (!page) return undefined;
+	return {
+		summary: page.summary,
+		source_url: page.source_url,
+		verified_at: page.verified_at ?? undefined,
+		plans:
+			page.plans?.map((plan) => ({
+				name: plan.name,
+				price_amount: plan.price_amount,
+				price_currency: plan.price_currency,
+				price_period: plan.price_period ?? undefined,
+				price_display: plan.price_display,
+				description: plan.description,
+				features: plan.features ?? undefined,
+				highlighted: plan.highlighted,
+				sort_order: plan.sort_order,
+			})) ?? undefined,
 	};
 }
 

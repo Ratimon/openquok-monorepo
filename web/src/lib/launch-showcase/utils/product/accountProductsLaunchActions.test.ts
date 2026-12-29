@@ -5,6 +5,7 @@ import {
 	DEFAULT_SUBMIT_LAUNCH_SKU,
 	accountLaunchCheckoutHref,
 	isLaunchListingResumable,
+	isSubmitWizardEntryResumable,
 	listingNeedsLaunchCheckout,
 	submitWizardResumeSearchParams
 } from '$lib/launch-showcase/utils/product/accountProductsLaunchActions';
@@ -15,6 +16,13 @@ describe('accountProductsLaunchActions', () => {
 		expect(isLaunchListingResumable('rejected')).toBe(true);
 		expect(isLaunchListingResumable('approved')).toBe(false);
 		expect(isLaunchListingResumable('queued')).toBe(false);
+	});
+
+	it('allows submit wizard query resume for queued listings (slug edit on step 4)', () => {
+		expect(isSubmitWizardEntryResumable('draft')).toBe(true);
+		expect(isSubmitWizardEntryResumable('rejected')).toBe(true);
+		expect(isSubmitWizardEntryResumable('queued')).toBe(true);
+		expect(isSubmitWizardEntryResumable('approved')).toBe(false);
 	});
 
 	it('builds wizard resume query with entryId', () => {

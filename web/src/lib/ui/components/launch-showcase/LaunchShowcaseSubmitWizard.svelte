@@ -103,7 +103,7 @@
 		isSubmitWizardLeadPostCaptionUnresolved
 	} from '$lib/launch-showcase/utils/submit/buildSubmitWizardOwnListingLeadPost';
 	import type { SubmitCommunityOwnListingVm } from '$lib/launch-showcase/utils/submit/submitCommunityOwnListingVm';
-	import { isLaunchListingResumable } from '$lib/launch-showcase/utils/product/accountProductsLaunchActions';
+	import { isSubmitWizardEntryResumable } from '$lib/launch-showcase/utils/product/accountProductsLaunchActions';
 	import {
 		clearSubmitWizardOAuthResume,
 		peekSubmitWizardOAuthResume,
@@ -918,7 +918,7 @@
 			(entryId ? workspaceEntries.find((row) => row.id === entryId) : undefined) ??
 			(slug ? workspaceEntries.find((row) => row.slug === slug) : undefined);
 
-		if (!entry || !isLaunchListingResumable(entry.status)) {
+		if (!entry || !isSubmitWizardEntryResumable(entry.status)) {
 			toast.error('Could not resume that listing. Open it from Account → Products.');
 			return false;
 		}
@@ -927,7 +927,11 @@
 
 		const profileInList = mainProfiles.find((row) => row.id === entry.productProfileId);
 		if (profileInList) {
-			applyExistingProfile(entry.productProfileId);
+			profileSourceMode = 'existing';
+			selectedProfileId = entry.productProfileId;
+			listingBlocked = null;
+			autoLaunchProductsPresenter.selectProfileForEditing(entry.productProfileId);
+			syncPostUrlToPresenter();
 		} else {
 			toast.error('Link or finish your business profile from step 4 to continue this launch.');
 			step = TOTAL_STEPS;
