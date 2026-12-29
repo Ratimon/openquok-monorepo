@@ -36,6 +36,7 @@ import type {
 	LaunchShowcaseEntryPreviewShareRotateResultViewModel,
 	LaunchShowcaseEntryPreviewShareStatusViewModel,
 	LaunchShowcaseImportPostResultViewModel,
+	LaunchShowcaseOwnedPostPreviewViewModel,
 	LaunchShowcaseOwnerOverviewViewModel,
 	LaunchShowcaseWorkspaceEntryViewModel,
 	LaunchShowcaseWorkspaceSettingsViewModel
@@ -314,6 +315,44 @@ export class LaunchShowcaseRepository {
 			return this.normalizeWorkspaceEntry(upsertDto.data);
 		}
 		return null;
+	}
+
+	async previewOwnedPostForSubmit(params: {
+		organizationId: string;
+		postUrl: string;
+		integrationId: string;
+	}): Promise<
+		| { ok: true; preview: LaunchShowcaseOwnedPostPreviewViewModel }
+		| { ok: false; error: string }
+	> {
+		try {
+			const { data: previewDto, ok, message } = await this.httpGateway.request<
+				ApiResponseDto<LaunchShowcaseOwnedPostPreviewViewModel>
+			>({
+				method: HttpMethod.POST,
+				url: `${this.config.endpoints.previewOwnedPost}?organizationId=${encodeURIComponent(params.organizationId)}`,
+				data: {
+					postUrl: params.postUrl,
+					integrationId: params.integrationId
+				},
+				withCredentials: true
+			});
+			if (ok && previewDto?.success && previewDto.data) {
+				return { ok: true, preview: previewDto.data };
+			}
+			return {
+				ok: false,
+				error:
+					previewDto?.message?.trim() ||
+					message?.trim() ||
+					'Could not load post caption from your connected channel.'
+			};
+		} catch (error) {
+			return {
+				ok: false,
+				error: messageFromApiError(error, 'Could not load post caption from your connected channel.')
+			};
+		}
 	}
 
 	async importPostToWorkspaceEntry(params: {

@@ -40,7 +40,7 @@ describe("LaunchShowcaseEntriesService.importPostToWorkspaceEntry", () => {
         service = new LaunchShowcaseEntriesService(
             repository as never,
             {} as never,
-            { importNativePost, listOwnedPostsForIntegration: jest.fn() },
+            { importNativePost, listOwnedPostsForIntegration: jest.fn(), previewOwnedPost: jest.fn() },
             {} as never,
             { listNotesForPostGroups: jest.fn().mockResolvedValue(new Map()) },
             { listPublicSummaryByIds: jest.fn().mockResolvedValue([]) },

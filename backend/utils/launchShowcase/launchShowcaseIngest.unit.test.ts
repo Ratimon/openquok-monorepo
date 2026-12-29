@@ -28,6 +28,13 @@ describe("parseSocialPostUrl", () => {
             platform: "facebook",
             externalId: "555_777",
         });
+        const pfbidUrl =
+            "https://www.facebook.com/permalink.php?story_fbid=pfbid0kfVbUGrJDFJ&id=61591368794883";
+        expect(parseSocialPostUrl(pfbidUrl)).toEqual({
+            platform: "facebook",
+            externalId: pfbidUrl,
+            graphLookupUrl: pfbidUrl,
+        });
         expect(parseSocialPostUrl("https://www.facebook.com/stories/123")).toBeNull();
     });
 

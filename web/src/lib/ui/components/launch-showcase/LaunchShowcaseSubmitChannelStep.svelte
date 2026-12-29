@@ -10,6 +10,7 @@
 	import { cn } from '$lib/ui/helpers/common';
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
 	import IntegrationChannelPicture from '$lib/ui/components/posts/IntegrationChannelPicture.svelte';
+	import DeleteChannelModal from '$lib/ui/components/posts/DeleteChannelModal.svelte';
 
 	type Props = {
 		expectedPlatform: ShowcasePostPlatform | null;
@@ -19,6 +20,7 @@
 		filteredCatalogProviders: IntegrationCatalogItemProgrammerModel[];
 		onSelectIntegration: (integrationId: string) => void;
 		onPickProvider: (identifier: string) => void;
+		onRemoveChannel: (integrationId: string) => Promise<boolean>;
 	};
 
 	let {
@@ -28,8 +30,45 @@
 		selectedIntegrationId,
 		filteredCatalogProviders,
 		onSelectIntegration,
-		onPickProvider
+		onPickProvider,
+		onRemoveChannel
 	}: Props = $props();
+
+	let removeConfirmOpen = $state(false);
+	let removeBusy = $state(false);
+	let channelPendingRemove = $state<ConnectedIntegrationProgrammerModel | null>(null);
+
+	const channelPendingRemoveName = $derived(
+		channelPendingRemove?.display?.trim() || channelPendingRemove?.name?.trim() || 'this channel'
+	);
+
+	function openRemoveConfirm(channel: ConnectedIntegrationProgrammerModel, event: MouseEvent) {
+		event.preventDefault();
+		event.stopPropagation();
+		channelPendingRemove = channel;
+		removeConfirmOpen = true;
+	}
+
+	async function confirmRemoveChannel() {
+		const channel = channelPendingRemove;
+		if (!channel) return;
+		removeBusy = true;
+		try {
+			const ok = await onRemoveChannel(channel.id);
+			if (ok) {
+				removeConfirmOpen = false;
+				channelPendingRemove = null;
+			}
+		} finally {
+			removeBusy = false;
+		}
+	}
+
+	function cancelRemoveChannel() {
+		if (removeBusy) return;
+		removeConfirmOpen = false;
+		channelPendingRemove = null;
+	}
 </script>
 
 <section class="rounded-xl border border-base-300 bg-base-100 p-4 sm:p-6">
@@ -53,36 +92,52 @@
 			<fieldset class="mt-4 space-y-2">
 				<legend class="text-sm font-medium text-base-content">Connected accounts</legend>
 				{#each matchingConnectedChannels as channel (channel.id)}
-					<label
+					<div
 						class={cn(
-							'flex cursor-pointer items-center gap-3 rounded-lg border p-3 transition-colors',
+							'flex items-stretch overflow-hidden rounded-lg border transition-colors',
 							selectedIntegrationId === channel.id
 								? 'border-primary bg-primary/5'
 								: 'border-base-300 hover:border-base-content/20'
 						)}
 					>
-						<input
-							type="radio"
-							class="radio radio-primary radio-sm"
-							name="submit-channel"
-							checked={selectedIntegrationId === channel.id}
-							onchange={() => onSelectIntegration(channel.id)}
-						/>
-						<IntegrationChannelPicture
-							profilePictureUrl={channel.picture}
-							integrationId={channel.id}
-							alt=""
-							class="size-9 rounded-full object-cover"
-							fallbackIcon={socialProviderIcon(channel.identifier)}
-						/>
-						<span class="min-w-0 flex-1 truncate text-sm font-medium">{channel.display ?? channel.name}</span>
-						<AbstractIcon
-							name={socialProviderIcon(channel.identifier)}
-							class="size-4 shrink-0 opacity-70"
-							width="16"
-							height="16"
-						/>
-					</label>
+						<label class="flex min-w-0 flex-1 cursor-pointer items-center gap-3 p-3">
+							<input
+								type="radio"
+								class="radio radio-primary radio-sm"
+								name="submit-channel"
+								checked={selectedIntegrationId === channel.id}
+								onchange={() => onSelectIntegration(channel.id)}
+							/>
+							<IntegrationChannelPicture
+								profilePictureUrl={channel.picture}
+								integrationId={channel.id}
+								alt=""
+								class="size-9 rounded-full object-cover"
+								fallbackIcon={socialProviderIcon(channel.identifier)}
+							/>
+							<span class="min-w-0 flex-1 truncate text-sm font-medium">{channel.display ?? channel.name}</span>
+							<AbstractIcon
+								name={socialProviderIcon(channel.identifier)}
+								class="size-4 shrink-0 opacity-70"
+								width="16"
+								height="16"
+							/>
+						</label>
+						<button
+							type="button"
+							class="flex shrink-0 items-center border-l border-base-300 bg-transparent px-3 outline-none hover:bg-base-200/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary disabled:opacity-50"
+							disabled={removeBusy}
+							aria-label="Remove {channel.display ?? channel.name}"
+							onclick={(event) => openRemoveConfirm(channel, event)}
+						>
+							<AbstractIcon
+								name={icons.CircleX.name}
+								class="size-4 text-base-content/45"
+								width="16"
+								height="16"
+							/>
+						</button>
+					</div>
 				{/each}
 			</fieldset>
 		{:else}
@@ -108,3 +163,11 @@
 		</div>
 	{/if}
 </section>
+
+<DeleteChannelModal
+	bind:open={removeConfirmOpen}
+	channelName={channelPendingRemoveName}
+	busy={removeBusy}
+	onCancel={cancelRemoveChannel}
+	onConfirm={confirmRemoveChannel}
+/>

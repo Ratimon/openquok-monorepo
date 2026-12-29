@@ -21,6 +21,7 @@ import {
     launchShowcasePreviewShareTokenParamSchema,
     launchShowcaseUpsertEntryBodySchema,
     launchShowcaseImportPostBodySchema,
+    launchShowcasePreviewOwnedPostBodySchema,
     launchShowcaseProductReviewIdParamSchema,
     launchShowcaseProductReviewReplyBodySchema,
     launchShowcaseProductReviewReportBodySchema,
@@ -255,6 +256,16 @@ launchShowcaseRouter.put(
     auth,
     validateRequest({ query: organizationIdQuerySchema, body: launchShowcaseUpsertEntryBodySchema }),
     launchShowcaseController.upsertWorkspaceEntry
+);
+
+launchShowcaseRouter.post(
+    "/entries/preview-owned-post",
+    auth,
+    validateRequest({
+        query: organizationIdQuerySchema,
+        body: launchShowcasePreviewOwnedPostBodySchema,
+    }),
+    launchShowcaseController.previewOwnedPostForSubmit
 );
 
 launchShowcaseRouter.post(

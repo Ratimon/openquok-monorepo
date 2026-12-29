@@ -21,6 +21,20 @@ function hostOf(url: URL): string {
 	return url.hostname.replace(/^www\./, '').toLowerCase();
 }
 
+/** Page id from `permalink.php?id=` or `/123/posts/…` — used to pick the right Facebook Page channel. */
+export function facebookPageIdFromPermalinkUrl(url: string): string | null {
+	try {
+		const parsed = new URL(url.includes('://') ? url : `https://${url}`);
+		const fromQuery = parsed.searchParams.get('id')?.trim();
+		if (fromQuery) return fromQuery;
+		const pathPosts = parsed.pathname.match(/^\/(\d+)\/posts\/(\d+)/);
+		if (pathPosts?.[1]) return pathPosts[1];
+		return null;
+	} catch {
+		return null;
+	}
+}
+
 function parseFacebookUrl(url: URL, raw: string): ParsedSocialPostUrl | null {
 	if (url.pathname.toLowerCase().includes('/stories')) return null;
 
@@ -31,6 +45,14 @@ function parseFacebookUrl(url: URL, raw: string): ParsedSocialPostUrl | null {
 
 	const storyFbid = url.searchParams.get('story_fbid')?.trim();
 	const pageId = url.searchParams.get('id')?.trim();
+
+	if (
+		url.pathname.includes('permalink.php') ||
+		(storyFbid && storyFbid.toLowerCase().startsWith('pfbid'))
+	) {
+		return { platform: 'facebook', externalId: raw, graphLookupUrl: raw };
+	}
+
 	if (storyFbid && pageId) {
 		return { platform: 'facebook', externalId: `${pageId}_${storyFbid}` };
 	}
@@ -38,8 +60,7 @@ function parseFacebookUrl(url: URL, raw: string): ParsedSocialPostUrl | null {
 	if (
 		url.pathname.includes('/posts/') ||
 		url.pathname.includes('/videos/') ||
-		url.pathname.includes('/reel/') ||
-		url.pathname.includes('permalink.php')
+		url.pathname.includes('/reel/')
 	) {
 		return { platform: 'facebook', externalId: raw, graphLookupUrl: raw };
 	}

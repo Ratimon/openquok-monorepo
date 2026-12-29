@@ -30,6 +30,14 @@ export type LaunchShowcaseImportPostResultViewModel = {
 	postGroupId: string;
 };
 
+export type LaunchShowcaseOwnedPostPreviewViewModel = {
+	platform: LaunchShowcasePlatformFilter;
+	title: string | null;
+	caption: string;
+	postUrl: string;
+	mediaKind: 'video' | 'text' | 'image';
+};
+
 export type LaunchShowcaseWorkspaceSettingsViewModel = {
 	defaultImportProductProfileId: string | null;
 	creditBalance: number;

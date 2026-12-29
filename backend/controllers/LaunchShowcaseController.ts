@@ -19,6 +19,7 @@ import {
     launchShowcasePreviewShareTokenParamSchema,
     launchShowcaseUpsertEntryBodySchema,
     launchShowcaseImportPostBodySchema,
+    launchShowcasePreviewOwnedPostBodySchema,
     launchShowcaseProductReviewIdParamSchema,
     launchShowcaseProductReviewReplyBodySchema,
     launchShowcaseProductReviewReportBodySchema,
@@ -481,6 +482,37 @@ export class LaunchShowcaseController {
                 launchSku: body.data.launchSku,
             });
             res.status(200).json({ success: true, data: entry });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    previewOwnedPostForSubmit = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const body = launchShowcasePreviewOwnedPostBodySchema.safeParse(req.body);
+            if (!body.success) {
+                res.status(400).json({
+                    success: false,
+                    message: body.error.issues.map((i) => i.message).join(" "),
+                });
+                return;
+            }
+            const orgParsed = organizationIdQuerySchema.safeParse(req.query);
+            if (!orgParsed.success) {
+                return next(new UserValidationError("organizationId is required"));
+            }
+            await this.integrationConnectionService.assertOrganizationMember(
+                authReq.user.id,
+                orgParsed.data.organizationId
+            );
+            const preview = await this.launchShowcaseEntriesService.previewOwnedPostForSubmit({
+                organizationId: orgParsed.data.organizationId,
+                integrationId: body.data.integrationId,
+                postUrl: body.data.postUrl,
+            });
+            res.status(200).json({ success: true, data: preview });
         } catch (error) {
             next(error);
         }

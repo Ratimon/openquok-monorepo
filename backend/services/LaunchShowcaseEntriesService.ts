@@ -14,6 +14,8 @@ import type {
     LaunchShowcaseProductProfileJoin,
     LaunchShowcaseQualifyingNoteEvidence,
     LaunchShowcaseQualifyingRatingEvidence,
+    LaunchShowcaseMediaKind,
+    LaunchShowcasePlatform,
     LaunchShowcaseSku,
 } from "../data/types/launchShowcaseTypes";
 import { AppError } from "../errors/AppError";
@@ -145,6 +147,14 @@ export type LaunchShowcaseImportPostResultDto = {
     postGroupId: string;
 };
 
+export type LaunchShowcaseOwnedPostPreviewDto = {
+    platform: LaunchShowcasePlatform;
+    title: string | null;
+    caption: string;
+    postUrl: string;
+    mediaKind: LaunchShowcaseMediaKind;
+};
+
 export type LaunchShowcaseSubmitGateDto = {
     followSatisfied: boolean;
     noteSatisfied: boolean;
@@ -212,7 +222,7 @@ export class LaunchShowcaseEntriesService {
         private readonly autoLaunchRepository: AutoLaunchRepository,
         private readonly launchShowcaseIngestService: Pick<
             LaunchShowcaseIngestService,
-            "importNativePost" | "listOwnedPostsForIntegration"
+            "importNativePost" | "listOwnedPostsForIntegration" | "previewOwnedPost"
         >,
         private readonly launchShowcaseBillingService: Pick<
             LaunchShowcaseBillingService,
@@ -641,6 +651,18 @@ export class LaunchShowcaseEntriesService {
         }
 
         return this.toWorkspaceEntryDtoWithWeeklyStats(params.organizationId, entry, profile);
+    }
+
+    async previewOwnedPostForSubmit(params: {
+        organizationId: string;
+        integrationId: string;
+        postUrl: string;
+    }): Promise<LaunchShowcaseOwnedPostPreviewDto> {
+        return this.launchShowcaseIngestService.previewOwnedPost({
+            organizationId: params.organizationId,
+            integrationId: params.integrationId,
+            postUrl: params.postUrl,
+        });
     }
 
     async importPostToWorkspaceEntry(params: {

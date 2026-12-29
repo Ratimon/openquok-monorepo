@@ -1,9 +1,10 @@
 <script lang="ts">
 	import type {
 		LaunchShowcaseChartRowViewModel,
-		LaunchShowcaseSubmitGateViewModel
+		LaunchShowcaseSubmitGateViewModel,
 	} from '$lib/launch-showcase/launch-showcase.types';
 	import type { SubmitCommunityChartSort } from '$lib/launch-showcase/utils/chart/rankSubmitCommunityChartRows';
+	import type { SubmitCommunityOwnListingVm } from '$lib/launch-showcase/utils/submit/submitCommunityOwnListingVm';
 
 	import { icons } from '$data/icons';
 	import { getRootPathPublicCharts } from '$lib/area-public/constants/getRootPathPublicCharts';
@@ -16,6 +17,7 @@
 	import InternalLink from '$lib/ui/links/InternalLink.svelte';
 	import LaunchShowcaseCommunityNoteComposer from '$lib/ui/components/launch-showcase/LaunchShowcaseCommunityNoteComposer.svelte';
 	import { buildLaunchShowcaseLeadPostPreview } from '$lib/launch-showcase/utils/chart/launchShowcaseLeadPostPreview';
+	import { isSubmitWizardLeadPostCaptionUnresolved } from '$lib/launch-showcase/utils/submit/buildSubmitWizardOwnListingLeadPost';
 
 	import LaunchShowcaseSubmitCommunityRow from '$lib/ui/components/launch-showcase/LaunchShowcaseSubmitCommunityRow.svelte';
 
@@ -24,9 +26,11 @@
 		'Do both tasks below before you submit for review. Repeat them for each new review after your last submission.';
 	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_OWN_LISTING_TITLE = 'Your showcased post (this listing)';
 	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_OWN_LISTING_HINT =
-		'Post on the social post from step 1. Save a draft in step 4 first if this section is empty.';
+		'Post a community note on this showcase post once your listing draft is saved (step 4).';
+	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_OWN_LISTING_PREVIEW_ONLY_HINT =
+		'This is the post from step 1. Save a draft in step 4 to post a note here—or pick another launch below.';
 	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_OWN_LISTING_PENDING_HINT =
-		'Finish steps 1 and 2. Save a draft in step 4, then post a note here—or pick another launch below.';
+		'Add a post URL in step 1, then connect a channel in step 2—or pick another launch below.';
 	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_NOTE_DONE_RATE_CALLOUT =
 		'Community note complete. Rate someone else’s note on another launch to finish the gate.';
 	const LAUNCH_SHOWCASE_SUBMIT_GATE_CHECKLIST_NOTE =
@@ -34,11 +38,7 @@
 	const LAUNCH_SHOWCASE_SUBMIT_GATE_CHECKLIST_RATING =
 		'Rate another member’s note on a different workspace’s launch (Helpful, Somewhat helpful, or Not helpful)';
 	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_BROWSE_ALL_LAUNCHES_LABEL = 'Browse All Launches';
-
-	type OwnListingDraftVm = {
-		postGroupId: string;
-		businessName: string;
-	};
+	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_REFRESH_POST_PREVIEW_LABEL = 'Refresh post preview';
 
 	type Props = {
 		workspaceId: string | null;
@@ -49,7 +49,11 @@
 		onOpenBrowse: () => void;
 		submitGate: LaunchShowcaseSubmitGateViewModel | null;
 		onRefreshGate: () => Promise<void>;
-		ownListingDraft: OwnListingDraftVm | null;
+		ownListing: SubmitCommunityOwnListingVm | null;
+		ownListingPostUrl: string;
+		ownListingPreviewError: string | null;
+		ownListingPreviewRefreshing: boolean;
+		onRefreshOwnListingPreview: () => void;
 		hasResumableListing: boolean;
 	};
 
@@ -62,9 +66,30 @@
 		onOpenBrowse,
 		submitGate,
 		onRefreshGate,
-		ownListingDraft,
+		ownListing,
+		ownListingPostUrl,
+		ownListingPreviewError,
+		ownListingPreviewRefreshing,
+		onRefreshOwnListingPreview,
 		hasResumableListing
 	}: Props = $props();
+
+	const ownListingPreview = $derived(
+		ownListing
+			? buildLaunchShowcaseLeadPostPreview({
+					businessName: ownListing.businessName,
+					listingSlug: ownListing.listingSlug,
+					leadPost: ownListing.leadPost
+				})
+			: null
+	);
+
+	const ownListingCaptionUnresolved = $derived(
+		Boolean(
+			ownListing &&
+				isSubmitWizardLeadPostCaptionUnresolved(ownListingPostUrl, ownListing.leadPost)
+		)
+	);
 
 	let openPostGroupId = $state<string | undefined>(undefined);
 
@@ -152,17 +177,69 @@
 
 	<section class="mt-6 rounded-xl border border-base-300/80 bg-base-200/25 p-4">
 		<h3 class="text-sm font-semibold text-base-content">{LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_OWN_LISTING_TITLE}</h3>
-		{#if ownListingDraft}
-			<p class="mt-1 text-xs text-base-content/65">{LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_OWN_LISTING_HINT}</p>
-			<p class="mt-2 text-sm font-medium text-base-content">{ownListingDraft.businessName}</p>
-			<div class="mt-3">
-				<LaunchShowcaseCommunityNoteComposer
-					postGroupId={ownListingDraft.postGroupId}
-					{workspaceId}
-					disabled={submitGate?.waived === true}
-					onPosted={onOwnListingNotePosted}
-				/>
+		{#if ownListing && ownListingPreview}
+			<p class="mt-1 text-xs text-base-content/65">
+				{ownListing.postGroupId
+					? LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_OWN_LISTING_HINT
+					: LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_OWN_LISTING_PREVIEW_ONLY_HINT}
+			</p>
+			<div class="mt-3 rounded-lg border border-base-300/60 bg-base-100/80 p-3">
+				<p class="text-sm font-semibold text-base-content">{ownListing.businessName}</p>
+				{#if ownListingPreview.titleText !== ownListing.businessName}
+					<p class="mt-1 text-sm font-medium leading-snug text-base-content">
+						{ownListingPreview.titleText}
+					</p>
+				{/if}
+				{#if ownListingPreview.captionText}
+					<p
+						class={cn(
+							'line-clamp-6 text-sm leading-relaxed text-base-content/85',
+							ownListingPreview.titleText !== ownListing.businessName ? 'mt-2' : 'mt-1'
+						)}
+					>
+						{ownListingPreview.captionText}
+					</p>
+				{/if}
+				{#if ownListingPreview.platformLabel}
+					<p class="mt-2 text-xs text-base-content/55">{ownListingPreview.platformLabel}</p>
+				{/if}
 			</div>
+			{#if ownListingPreviewError}
+				<p class="mt-3 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-base-content/85">
+					{ownListingPreviewError}
+				</p>
+			{/if}
+			{#if ownListingCaptionUnresolved || ownListingPreviewError}
+				<div class="mt-3 flex flex-wrap items-center gap-2">
+					<Button
+						type="button"
+						variant="outline"
+						size="sm"
+						class="gap-2"
+						disabled={ownListingPreviewRefreshing || loading}
+						onclick={onRefreshOwnListingPreview}
+					>
+						<AbstractIcon
+							name={icons.RefreshCw.name}
+							class={cn('size-4', ownListingPreviewRefreshing && 'animate-spin')}
+							width="16"
+							height="16"
+							aria-hidden="true"
+						/>
+						{LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_REFRESH_POST_PREVIEW_LABEL}
+					</Button>
+				</div>
+			{/if}
+			{#if ownListing.postGroupId}
+				<div class="mt-3">
+					<LaunchShowcaseCommunityNoteComposer
+						postGroupId={ownListing.postGroupId}
+						{workspaceId}
+						disabled={submitGate?.waived === true}
+						onPosted={onOwnListingNotePosted}
+					/>
+				</div>
+			{/if}
 		{:else if hasResumableListing}
 			<p class="mt-2 text-sm text-base-content/70">
 				{LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_OWN_LISTING_HINT}

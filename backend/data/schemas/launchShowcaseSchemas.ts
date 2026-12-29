@@ -140,6 +140,8 @@ export const launchShowcaseImportPostBodySchema = z.object({
     integrationId: z.string().uuid(),
 });
 
+export const launchShowcasePreviewOwnedPostBodySchema = launchShowcaseImportPostBodySchema;
+
 export const launchShowcaseAdminReviewBodySchema = z.object({
     status: z.enum(["approved", "rejected"]),
     rejectionReason: z.string().trim().max(2000).optional(),

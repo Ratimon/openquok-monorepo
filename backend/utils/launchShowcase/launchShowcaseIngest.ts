@@ -25,13 +25,31 @@ function hostOf(url: URL): string {
 function parseFacebookUrl(url: URL, raw: string): ParsedSocialPostUrl | null {
     if (url.pathname.toLowerCase().includes("/stories")) return null;
 
-    const numericPosts = url.pathname.match(/^\/(\d+)\/posts\/(\d+)/);
+    const numericPosts = url.pathname.match(/^\/(\d+)\/posts\/(\d+)\/?$/);
     if (numericPosts?.[1] && numericPosts[2]) {
         return { platform: "facebook", externalId: `${numericPosts[1]}_${numericPosts[2]}` };
     }
 
+    const slugTrailPosts = url.pathname.match(/^\/(\d+)\/posts\/[^/]+\/(\d+)\/?$/);
+    if (slugTrailPosts?.[1] && slugTrailPosts[2]) {
+        return { platform: "facebook", externalId: raw, graphLookupUrl: raw };
+    }
+
+    const looseNumericPosts = url.pathname.match(/^\/(\d+)\/posts\/(\d+)/);
+    if (looseNumericPosts?.[1] && looseNumericPosts[2]) {
+        return { platform: "facebook", externalId: `${looseNumericPosts[1]}_${looseNumericPosts[2]}` };
+    }
+
     const storyFbid = url.searchParams.get("story_fbid")?.trim();
     const pageId = url.searchParams.get("id")?.trim();
+
+    if (
+        url.pathname.includes("permalink.php") ||
+        (storyFbid && storyFbid.toLowerCase().startsWith("pfbid"))
+    ) {
+        return { platform: "facebook", externalId: raw, graphLookupUrl: raw };
+    }
+
     if (storyFbid && pageId) {
         return { platform: "facebook", externalId: `${pageId}_${storyFbid}` };
     }
@@ -39,8 +57,7 @@ function parseFacebookUrl(url: URL, raw: string): ParsedSocialPostUrl | null {
     if (
         url.pathname.includes("/posts/") ||
         url.pathname.includes("/videos/") ||
-        url.pathname.includes("/reel/") ||
-        url.pathname.includes("permalink.php")
+        url.pathname.includes("/reel/")
     ) {
         return { platform: "facebook", externalId: raw, graphLookupUrl: raw };
     }

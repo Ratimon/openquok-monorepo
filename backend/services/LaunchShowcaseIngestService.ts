@@ -17,6 +17,10 @@ import type { SocialProvider } from "../integrations/social.integrations.interfa
 import dayjs from "dayjs";
 
 import {
+    facebookGraphPageIdsCompare,
+    facebookPageIdFromPermalinkUrl,
+    isFacebookPageChannelIntegration,
+    isFacebookUserProfileIntegration,
     fetchFacebookOwnedPostById,
     fetchFacebookShowcaseMetrics,
     listFacebookOwnedPosts,
@@ -27,7 +31,6 @@ import {
     instagramGraphRootForProvider,
     listInstagramOwnedPosts,
 } from "../integrations/providers/instagram/launchShowcaseOwnedPosts";
-import { metaFacebookGraphRoot } from "../integrations/providers/meta/metaGraphApi";
 import { metaGraphIdFromPublicUrl } from "../integrations/providers/meta/metaGraphPublicUrlLookup";
 import {
     fetchThreadsOwnedPostById,
@@ -147,27 +150,46 @@ export class LaunchShowcaseIngestService {
             throw new AppError("Unsupported or invalid post URL", 400);
         }
 
-        const integrationRow = await this.ensureFreshIntegration(params.organizationId, params.integrationId);
+        let integrationRow = await this.resolveIntegrationForShowcasePost({
+            organizationId: params.organizationId,
+            integrationId: params.integrationId,
+            platform: parsed.platform,
+            postUrl: params.postUrl,
+            graphLookupUrl: parsed.graphLookupUrl ?? null,
+        });
         const integrationPlatform = providerIdentifierToShowcasePlatform(integrationRow.provider_identifier);
         if (integrationPlatform && integrationPlatform !== parsed.platform) {
             throw new AppError("This URL does not match the connected channel type", 400);
         }
 
-        const owned = await this.resolveOwnedPost({
+        let owned = await this.resolveOwnedPost({
             organizationId: params.organizationId,
-            integrationId: params.integrationId,
+            integrationId: integrationRow.id,
             platform: parsed.platform,
             externalId: parsed.externalId,
             graphLookupUrl: parsed.graphLookupUrl ?? null,
         });
+        if (!owned && parsed.platform === "facebook") {
+            const retry = await this.resolveOwnedPostAcrossFacebookPageChannels({
+                organizationId: params.organizationId,
+                platform: parsed.platform,
+                externalId: parsed.externalId,
+                graphLookupUrl: parsed.graphLookupUrl ?? null,
+                postUrl: params.postUrl,
+            });
+            if (retry.owned) {
+                owned = retry.owned;
+                integrationRow = retry.integrationRow ?? integrationRow;
+            }
+        }
         if (!owned) {
-            throw new AppError("This post was not found on the connected account", 404);
+            throw this.facebookOwnedPostNotFoundError(integrationRow, parsed.platform, params.postUrl);
         }
 
         return this.persistShowcasePost({
             organizationId: params.organizationId,
             entryId: params.entryId,
-            integrationId: params.integrationId,
+            integrationId: integrationRow.id,
             owned,
             source: "native",
             schedulerPostGroup: null,
@@ -175,6 +197,82 @@ export class LaunchShowcaseIngestService {
             createdByUserId: params.createdByUserId ?? null,
             attachPostGroupId: params.postGroupId ?? null,
         });
+    }
+
+    /** Resolves caption/title via the connected channel without persisting showcase rows. */
+    async previewOwnedPost(params: {
+        organizationId: string;
+        integrationId: string;
+        postUrl: string;
+    }): Promise<{
+        platform: LaunchShowcasePlatform;
+        title: string | null;
+        caption: string;
+        postUrl: string;
+        mediaKind: LaunchShowcaseMediaKind;
+    }> {
+        const parsed = parseSocialPostUrl(params.postUrl);
+        if (!parsed) {
+            throw new AppError("Unsupported or invalid post URL", 400);
+        }
+
+        let integrationRow = await this.resolveIntegrationForShowcasePost({
+            organizationId: params.organizationId,
+            integrationId: params.integrationId,
+            platform: parsed.platform,
+            postUrl: params.postUrl,
+            graphLookupUrl: parsed.graphLookupUrl ?? null,
+        });
+        const integrationPlatform = providerIdentifierToShowcasePlatform(integrationRow.provider_identifier);
+        if (integrationPlatform && integrationPlatform !== parsed.platform) {
+            throw new AppError("This URL does not match the connected channel type", 400);
+        }
+
+        let owned: ShowcaseOwnedPost | null;
+        try {
+            owned = await this.resolveOwnedPost({
+                organizationId: params.organizationId,
+                integrationId: integrationRow.id,
+                platform: parsed.platform,
+                externalId: parsed.externalId,
+                graphLookupUrl: parsed.graphLookupUrl ?? null,
+            });
+        } catch (error) {
+            const message =
+                error instanceof Error && error.message.trim()
+                    ? error.message
+                    : "Could not load this post from your connected channel.";
+            throw new AppError(message, 400, { cause: error instanceof Error ? error : null });
+        }
+        if (!owned && parsed.platform === "facebook") {
+            const retry = await this.resolveOwnedPostAcrossFacebookPageChannels({
+                organizationId: params.organizationId,
+                platform: parsed.platform,
+                externalId: parsed.externalId,
+                graphLookupUrl: parsed.graphLookupUrl ?? null,
+                postUrl: params.postUrl,
+            });
+            if (retry.owned) {
+                owned = retry.owned;
+                integrationRow = retry.integrationRow ?? integrationRow;
+            }
+        }
+        if (!owned) {
+            throw this.facebookOwnedPostNotFoundError(integrationRow, parsed.platform, params.postUrl);
+        }
+
+        const caption = owned.caption?.trim() ?? "";
+        if (!caption) {
+            throw new AppError("Your channel connected, but this post has no readable caption text.", 404);
+        }
+
+        return {
+            platform: parsed.platform,
+            title: owned.title,
+            caption,
+            postUrl: owned.postUrl,
+            mediaKind: owned.mediaKind,
+        };
     }
 
     /**
@@ -479,13 +577,18 @@ export class LaunchShowcaseIngestService {
     }): Promise<ShowcaseOwnedPost | null> {
         const row = await this.ensureFreshIntegration(params.organizationId, params.integrationId);
         let externalId = params.externalId.trim();
-        if (params.graphLookupUrl) {
+        const skipFacebookGraphPreResolve =
+            params.platform === "facebook" &&
+            Boolean(
+                params.graphLookupUrl?.trim() ||
+                    externalId.startsWith("http://") ||
+                    externalId.startsWith("https://")
+            );
+        if (params.graphLookupUrl && !skipFacebookGraphPreResolve) {
             const graphRoot =
-                params.platform === "facebook"
-                    ? metaFacebookGraphRoot()
-                    : params.platform === "instagram"
-                      ? instagramGraphRootForProvider(row.provider_identifier)
-                      : null;
+                params.platform === "instagram"
+                    ? instagramGraphRootForProvider(row.provider_identifier)
+                    : null;
             if (graphRoot) {
                 const resolved = await metaGraphIdFromPublicUrl(graphRoot, row.token, params.graphLookupUrl);
                 if (resolved) externalId = resolved;
@@ -506,10 +609,16 @@ export class LaunchShowcaseIngestService {
             });
         }
         if (params.platform === "facebook") {
+            const permalinkUrl =
+                params.graphLookupUrl?.trim() ||
+                (externalId.startsWith("http://") || externalId.startsWith("https://")
+                    ? externalId
+                    : null);
             return fetchFacebookOwnedPostById({
                 accessToken: row.token,
                 pageId: row.internal_id,
                 postId: externalId,
+                permalinkUrl,
             });
         }
         if (params.platform === "instagram") {
@@ -582,6 +691,137 @@ export class LaunchShowcaseIngestService {
         if (has) return;
         const metrics = await this.fetchMetrics(organizationId, integrationId, platform, externalId);
         await this.deps.launchShowcaseRepository.upsertMetricSnapshot(showcasePostId, snapshotDate, metrics);
+    }
+
+    private async resolveIntegrationForShowcasePost(params: {
+        organizationId: string;
+        integrationId: string;
+        platform: LaunchShowcasePlatform;
+        postUrl: string;
+        graphLookupUrl: string | null;
+    }): Promise<IntegrationLike> {
+        const selected = await this.ensureFreshIntegration(params.organizationId, params.integrationId);
+        if (params.platform !== "facebook") {
+            return selected;
+        }
+
+        const permalink = params.graphLookupUrl ?? params.postUrl;
+        const urlPageId = facebookPageIdFromPermalinkUrl(permalink);
+        if (!urlPageId) {
+            return selected;
+        }
+
+        const allFacebook = await this.listActiveFacebookIntegrations(params.organizationId);
+
+        for (const row of allFacebook) {
+            if (row.internal_id?.trim() === urlPageId) {
+                return this.ensureFreshIntegration(params.organizationId, row.id);
+            }
+        }
+
+        const pageChannels = allFacebook.filter((row) => isFacebookPageChannelIntegration(row));
+
+        if (pageChannels.length === 1 && urlPageId !== pageChannels[0]!.internal_id?.trim()) {
+            const sole = pageChannels[0]!;
+            const fresh = await this.ensureFreshIntegration(params.organizationId, sole.id);
+            const compare = await facebookGraphPageIdsCompare(fresh.token, urlPageId, fresh.internal_id);
+            if (compare === "same" || compare === "unknown") {
+                return fresh;
+            }
+        }
+
+        for (const row of pageChannels) {
+            const fresh = await this.ensureFreshIntegration(params.organizationId, row.id);
+            const internal = fresh.internal_id?.trim() ?? "";
+            if (!internal) continue;
+            const compare = await facebookGraphPageIdsCompare(fresh.token, urlPageId, internal);
+            if (compare === "same") {
+                return fresh;
+            }
+        }
+
+        if (isFacebookPageChannelIntegration(selected)) {
+            return selected;
+        }
+
+        if (pageChannels.length > 0) {
+            return this.ensureFreshIntegration(params.organizationId, pageChannels[0]!.id);
+        }
+
+        return selected;
+    }
+
+    private async listActiveFacebookIntegrations(organizationId: string): Promise<IntegrationLike[]> {
+        const rows = await this.deps.integrationRepository.listByOrganization(organizationId);
+        return rows.filter(
+            (row) => !row.deleted_at && !row.disabled && row.provider_identifier === "facebook"
+        );
+    }
+
+    private async listActiveFacebookPageChannels(organizationId: string): Promise<IntegrationLike[]> {
+        const rows = await this.listActiveFacebookIntegrations(organizationId);
+        return rows.filter((row) => isFacebookPageChannelIntegration(row));
+    }
+
+    private async resolveOwnedPostAcrossFacebookPageChannels(params: {
+        organizationId: string;
+        platform: LaunchShowcasePlatform;
+        externalId: string;
+        graphLookupUrl: string | null;
+        postUrl: string;
+    }): Promise<{ owned: ShowcaseOwnedPost | null; integrationRow: IntegrationLike | null }> {
+        const permalink = params.graphLookupUrl ?? params.postUrl;
+        const urlPageId = facebookPageIdFromPermalinkUrl(permalink);
+        const allFacebook = await this.listActiveFacebookIntegrations(params.organizationId);
+        const candidateRows = allFacebook.filter(
+            (row) =>
+                isFacebookPageChannelIntegration(row) ||
+                (urlPageId ? row.internal_id?.trim() === urlPageId : false)
+        );
+        const ordered = [...candidateRows].sort((a, b) => {
+            const aExact = urlPageId && a.internal_id?.trim() === urlPageId ? 0 : 1;
+            const bExact = urlPageId && b.internal_id?.trim() === urlPageId ? 0 : 1;
+            return aExact - bExact;
+        });
+
+        for (const row of ordered) {
+            const fresh = await this.ensureFreshIntegration(params.organizationId, row.id);
+            if (urlPageId) {
+                const internal = fresh.internal_id?.trim() ?? "";
+                if (internal && internal !== urlPageId) {
+                    const compare = await facebookGraphPageIdsCompare(fresh.token, urlPageId, internal);
+                    if (compare === "different") {
+                        continue;
+                    }
+                }
+            }
+            const owned = await this.resolveOwnedPost({
+                organizationId: params.organizationId,
+                integrationId: fresh.id,
+                platform: params.platform,
+                externalId: params.externalId,
+                graphLookupUrl: params.graphLookupUrl,
+            });
+            if (owned) {
+                return { owned, integrationRow: fresh };
+            }
+        }
+
+        return { owned: null, integrationRow: null };
+    }
+
+    private facebookOwnedPostNotFoundError(
+        integrationRow: IntegrationLike,
+        platform: LaunchShowcasePlatform,
+        _postUrl: string
+    ): AppError {
+        if (platform === "facebook" && isFacebookUserProfileIntegration(integrationRow)) {
+            return new AppError(
+                "This Facebook connection is a personal profile, not a Facebook Page. In step 2, select your Page channel (for example Openquok) — Page posts cannot be loaded with a personal profile token.",
+                400
+            );
+        }
+        return new AppError("This post was not found on the connected account", 404);
     }
 
     private async ensureFreshIntegration(organizationId: string, integrationId: string): Promise<IntegrationLike> {

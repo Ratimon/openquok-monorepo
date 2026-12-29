@@ -11,6 +11,7 @@ export type LaunchShowcaseConfig = {
 		queueEntry: (entryId: string) => string;
 		deleteWorkspaceEntry: (entryId: string) => string;
 		importPostToEntry: (entryId: string) => string;
+		previewOwnedPost: string;
 		adminEntries: string;
 		adminReviewEntry: (entryId: string) => string;
 		followEntry: (entryId: string) => string;
@@ -55,6 +56,7 @@ export const launchShowcaseConfig: LaunchShowcaseConfig = {
 			`/api/v1/launch-showcase/entries/${encodeURIComponent(entryId)}`,
 		importPostToEntry: (entryId) =>
 			`/api/v1/launch-showcase/entries/${encodeURIComponent(entryId)}/import-post`,
+		previewOwnedPost: '/api/v1/launch-showcase/entries/preview-owned-post',
 		adminEntries: '/api/v1/launch-showcase/admin/entries',
 		adminReviewEntry: (entryId) =>
 			`/api/v1/launch-showcase/admin/entries/${encodeURIComponent(entryId)}/review`,

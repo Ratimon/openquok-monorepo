@@ -9,6 +9,13 @@ import { isPaidLaunchSku, submitLaunchUiState } from '$lib/launch-showcase/utils
 /** Primary footer action on steps 1–4 of `/submit/new`. */
 export const SUBMIT_WIZARD_SAVE_DRAFT_BUTTON_LABEL = 'Save Draft';
 
+export const SUBMIT_WIZARD_START_OVER_BUTTON_LABEL = 'Start over';
+
+export const SUBMIT_WIZARD_START_OVER_MODAL_TITLE = 'Start a new launch?';
+
+export const SUBMIT_WIZARD_START_OVER_MODAL_DESCRIPTION =
+	'This clears post URL, channel, and listing fields in this browser. It does not delete listings already saved in your workspace.';
+
 export const SUBMIT_WIZARD_SAVE_DRAFT_CHECKPOINT_TOAST =
 	'Draft saved on this device. Finish the business profile step to save your listing to your workspace.';
 

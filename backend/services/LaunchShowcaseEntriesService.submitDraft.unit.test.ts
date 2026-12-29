@@ -34,6 +34,7 @@ describe("LaunchShowcaseEntriesService submit draft columns", () => {
             {
                 importNativePost: jest.fn().mockResolvedValue({}),
                 listOwnedPostsForIntegration: jest.fn(),
+                previewOwnedPost: jest.fn(),
             } as never,
             {
                 resolvePaidLaunchSkuForQueue: jest.fn(),

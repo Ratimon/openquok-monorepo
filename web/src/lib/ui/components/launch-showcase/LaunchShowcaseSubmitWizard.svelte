@@ -17,12 +17,15 @@
 	import { formatBusinessProfileCompactLabel } from '$lib/auto-launch/utils/formatBusinessProfileCompactLabel';
 	import { suggestBusinessProfileSlug } from '$lib/auto-launch/utils/suggestBusinessProfileSlug';
 	import { integrationsRepository } from '$lib/integrations';
+	import { removeBrowserExtensionRefreshToken } from '$lib/integrations/browser-extension/extensionRefreshRegistration';
+	import { userFacingChannelDeleteError } from '$lib/integrations/utils/userFacingChannelDeleteError';
 	import { integrationOAuthCallbackPath } from '$lib/integrations/utils/oauthCallbackPath';
 	import {
 		launchShowcaseOwnerPresenter,
 		launchShowcaseRepository,
 		launchShowcaseSubmitPresenter
 	} from '$lib/launch-showcase/index';
+	import type { LaunchShowcaseChartPostViewModel } from '$lib/launch-showcase/LaunchShowcaseCommunity.presenter.svelte';
 	import {
 		rankSubmitCommunityChartRows,
 		takeTopSubmitCommunityRows,
@@ -75,6 +78,9 @@
 	import {
 		SUBMIT_WIZARD_BROWSER_PROGRESS_HINT,
 		SUBMIT_WIZARD_SAVE_DRAFT_CHECKPOINT_TOAST,
+		SUBMIT_WIZARD_START_OVER_BUTTON_LABEL,
+		SUBMIT_WIZARD_START_OVER_MODAL_DESCRIPTION,
+		SUBMIT_WIZARD_START_OVER_MODAL_TITLE,
 		SUBMIT_WIZARD_WORKSPACE_DRAFT_HINT,
 		submitLaunchPrimaryActionLabel,
 		submitLaunchStep4ListingActionHint
@@ -91,6 +97,13 @@
 		resolveDraftIntegrationIdForResume,
 		resolveLeadPostUrlForResume
 	} from '$lib/launch-showcase/utils/submit/submitWizardResumeHelpers';
+	import {
+		chartPostFromOwnedPostPreview,
+		chartPostFromProductPost,
+		chartPostFromWizardPostUrl,
+		isSubmitWizardLeadPostCaptionUnresolved
+	} from '$lib/launch-showcase/utils/submit/buildSubmitWizardOwnListingLeadPost';
+	import type { SubmitCommunityOwnListingVm } from '$lib/launch-showcase/utils/submit/submitCommunityOwnListingVm';
 	import { isLaunchListingResumable } from '$lib/launch-showcase/utils/product/accountProductsLaunchActions';
 	import {
 		clearSubmitWizardOAuthResume,
@@ -109,6 +122,7 @@
 	import LaunchShowcaseSubmitWizardFooter from '$lib/ui/components/launch-showcase/LaunchShowcaseSubmitWizardFooter.svelte';
 	import ProductProfileComposer from '$lib/ui/components/auto-launch/ProductProfileComposer.svelte';
 	import { cn } from '$lib/ui/helpers/common';
+	import Button from '$lib/ui/buttons/Button.svelte';
 	import ActionVerificationModal from '$lib/ui/modals/ActionVerificationModal.svelte';
 	import { toast } from '$lib/ui/sonner';
 	import { absoluteUrl, route, url } from '$lib/utils/path';
@@ -164,7 +178,10 @@
 	let communityChartLoading = $state(false);
 	let communitySort = $state<SubmitCommunityChartSort>('top');
 	let communityTopRows = $state<LaunchShowcaseChartRowViewModel[]>([]);
-	let communityOwnListingDraft = $state<{ postGroupId: string; businessName: string } | null>(null);
+	let communityOwnListingSaved = $state<SubmitCommunityOwnListingVm | null>(null);
+	let communityOwnListingPreviewError = $state<string | null>(null);
+	let communityOwnListingPreviewRefreshing = $state(false);
+	let startOverConfirmOpen = $state(false);
 	let communityBrowseOpen = $state(false);
 	let communityBrowseLoading = $state(false);
 	let communityBrowseRows = $state<LaunchShowcaseChartRowViewModel[]>([]);
@@ -175,6 +192,23 @@
 	let pendingComposerQueuePayload = $state<AutoLaunchProfileSavePayload | null>(null);
 
 	const communityOwnEntryIds = $derived(new Set(workspaceEntries.map((entry) => entry.id)));
+
+	function resolveSubmitWizardBusinessName(): string {
+		const fromEditing = editingProfile?.name?.trim();
+		if (fromEditing) return fromEditing;
+		const profile = mainProfiles.find((row) => row.id === selectedProfileId);
+		if (profile?.name?.trim()) return profile.name.trim();
+		const slug = listingSlug.trim();
+		if (slug) return slug;
+		return 'Your listing';
+	}
+
+	const communityOwnListingForStep = $derived.by((): SubmitCommunityOwnListingVm | null => {
+		if (communityOwnListingSaved) {
+			return communityOwnListingSaved;
+		}
+		return buildCommunityOwnListingSavedFromWizard();
+	});
 
 	function submitCommunityChartRankOptions():
 		| { preferRowsWithNotes: boolean }
@@ -384,8 +418,190 @@
 		return route(`${getRootPathAccount()}/products/${slug}`);
 	}
 
+	function resolveSubmitWizardLeadPostUrl(): string {
+		return (
+			postUrlInput.trim() ||
+			launchShowcaseSubmitPresenter.postUrlsText.trim() ||
+			launchShowcaseSubmitPresenter.lastSavedEntry?.draftLeadPostUrl?.trim() ||
+			''
+		);
+	}
+
+	function buildCommunityOwnListingSavedFromWizard(): SubmitCommunityOwnListingVm | null {
+		const url = resolveSubmitWizardLeadPostUrl();
+		if (!url) return null;
+		const slug =
+			listingSlug.trim() ||
+			launchShowcaseSubmitPresenter.lastSavedEntry?.slug?.trim() ||
+			'draft';
+		return {
+			businessName: resolveSubmitWizardBusinessName(),
+			listingSlug: slug,
+			postGroupId: null,
+			leadPost: chartPostFromWizardPostUrl(url, parseSocialPostUrl(url))
+		};
+	}
+
+	function ownListingPostNeedsImport(leadPost: LaunchShowcaseChartPostViewModel | null | undefined): boolean {
+		const url = resolveSubmitWizardLeadPostUrl();
+		if (!url || !leadPost) return Boolean(url);
+		const caption = leadPost.caption?.trim() ?? '';
+		return !caption || caption === url.trim();
+	}
+
+	async function tryImportLeadPostForSavedEntry(
+		organizationId: string,
+		entry: LaunchShowcaseWorkspaceEntryViewModel
+	): Promise<void> {
+		const url = resolveSubmitWizardLeadPostUrl();
+		const integrationId =
+			selectedIntegrationId.trim() ||
+			entry.draftIntegrationId?.trim() ||
+			launchShowcaseSubmitPresenter.integrationIds[0]?.trim() ||
+			'';
+		if (!url || !integrationId) return;
+		try {
+			await launchShowcaseRepository.importPostToWorkspaceEntry({
+				organizationId,
+				entryId: entry.id,
+				postUrl: url,
+				integrationId
+			});
+		} catch {
+			// Preview import is best-effort — step 4 save retries import.
+		}
+	}
+
+	function resolveSubmitWizardChannelIntegrationId(
+		entry?: LaunchShowcaseWorkspaceEntryViewModel | null
+	): string {
+		return (
+			selectedIntegrationId.trim() ||
+			entry?.draftIntegrationId?.trim() ||
+			launchShowcaseSubmitPresenter.integrationIds[0]?.trim() ||
+			''
+		);
+	}
+
+	async function hydrateCommunityOwnListingFromChannelPreview(
+		organizationId: string,
+		vm: SubmitCommunityOwnListingVm | null,
+		entry?: LaunchShowcaseWorkspaceEntryViewModel | null,
+		options?: { announceSuccess?: boolean }
+	): Promise<SubmitCommunityOwnListingVm | null> {
+		if (!vm || !ownListingPostNeedsImport(vm.leadPost)) {
+			communityOwnListingPreviewError = null;
+			return vm;
+		}
+		const postUrl = resolveSubmitWizardLeadPostUrl();
+		const integrationId = resolveSubmitWizardChannelIntegrationId(entry);
+		if (!postUrl) return vm;
+		if (!integrationId) {
+			communityOwnListingPreviewError =
+				'Connect the matching channel in step 2 to load your post caption.';
+			return vm;
+		}
+		const result = await launchShowcaseRepository.previewOwnedPostForSubmit({
+			organizationId,
+			postUrl,
+			integrationId
+		});
+		if (!result.ok) {
+			communityOwnListingPreviewError = result.error;
+			if (options?.announceSuccess) {
+				toast.error(result.error);
+			}
+			return vm;
+		}
+		const caption = result.preview.caption?.trim() ?? '';
+		if (!caption || isSubmitWizardLeadPostCaptionUnresolved(postUrl, chartPostFromOwnedPostPreview(result.preview))) {
+			communityOwnListingPreviewError =
+				'Your channel connected, but we could not read caption text for this post URL.';
+			return vm;
+		}
+		communityOwnListingPreviewError = null;
+		if (options?.announceSuccess) {
+			toast.success('Post preview updated.');
+		}
+		return {
+			...vm,
+			leadPost: chartPostFromOwnedPostPreview(result.preview)
+		};
+	}
+
+	async function refreshCommunityOwnListingPreview(): Promise<void> {
+		const orgId = workspaceId;
+		if (!orgId) {
+			toast.error('Select a workspace first.');
+			return;
+		}
+		communityOwnListingPreviewRefreshing = true;
+		try {
+			const base =
+				communityOwnListingSaved ?? buildCommunityOwnListingSavedFromWizard();
+			if (!base) {
+				communityOwnListingPreviewError = 'Add a post URL in step 1 first.';
+				return;
+			}
+			const updated = await hydrateCommunityOwnListingFromChannelPreview(
+				orgId,
+				base,
+				launchShowcaseSubmitPresenter.lastSavedEntry,
+				{ announceSuccess: true }
+			);
+			if (updated) {
+				communityOwnListingSaved = updated;
+			}
+		} finally {
+			communityOwnListingPreviewRefreshing = false;
+		}
+	}
+
+	async function loadSavedCommunityOwnListing(
+		organizationId: string,
+		savedEntry: LaunchShowcaseWorkspaceEntryViewModel
+	): Promise<SubmitCommunityOwnListingVm | null> {
+		let productVm = await launchShowcaseRepository.getProductBySlug(savedEntry.slug, {
+			organizationId,
+			fetch: { forwardSessionCredentials: true }
+		});
+		let leadGroup = productVm?.postGroups?.[0];
+		let firstPost = leadGroup?.posts?.[0];
+		if (ownListingPostNeedsImport(firstPost ? chartPostFromProductPost(firstPost) : null)) {
+			await tryImportLeadPostForSavedEntry(organizationId, savedEntry);
+			productVm = await launchShowcaseRepository.getProductBySlug(savedEntry.slug, {
+				organizationId,
+				fetch: { forwardSessionCredentials: true }
+			});
+			leadGroup = productVm?.postGroups?.[0];
+			firstPost = leadGroup?.posts?.[0];
+		}
+
+		const businessName = productVm?.profile.name?.trim() || savedEntry.slug;
+		if (leadGroup?.id) {
+			return {
+				postGroupId: leadGroup.id,
+				businessName,
+				listingSlug: savedEntry.slug,
+				leadPost: firstPost ? chartPostFromProductPost(firstPost) : null
+			};
+		}
+
+		const draftUrl = resolveLeadPostUrlForResume(savedEntry, firstShowcasePostUrlFromProduct(productVm));
+		if (draftUrl) {
+			return {
+				postGroupId: null,
+				businessName,
+				listingSlug: savedEntry.slug,
+				leadPost: chartPostFromWizardPostUrl(draftUrl, parseSocialPostUrl(draftUrl))
+			};
+		}
+		return null;
+	}
+
 	async function loadCommunityStep(): Promise<void> {
 		communityChartLoading = true;
+		communityOwnListingPreviewError = null;
 		try {
 			const chart = await launchShowcaseRepository.getChart({
 				windowDays: 7,
@@ -401,23 +617,24 @@
 				submitCommunityChartRankOptions()
 			);
 			communityTopRows = takeTopSubmitCommunityRows(ranked, 5);
-			communityOwnListingDraft = null;
+			communityOwnListingSaved = null;
 			const savedEntry = launchShowcaseSubmitPresenter.lastSavedEntry;
-			if (workspaceId) {
-				await launchShowcaseSubmitPresenter.refreshSubmitGate(workspaceId, savedEntry?.id);
+			const orgId = workspaceId;
+			if (orgId) {
+				await launchShowcaseSubmitPresenter.refreshSubmitGate(orgId, savedEntry?.id);
 			}
-			if (savedEntry?.slug && workspaceId) {
-				const productVm = await launchShowcaseRepository.getProductBySlug(savedEntry.slug, {
-					organizationId: workspaceId,
-					fetch: { forwardSessionCredentials: true }
-				});
-				const leadGroup = productVm?.postGroups?.[0];
-				if (leadGroup?.id) {
-					communityOwnListingDraft = {
-						postGroupId: leadGroup.id,
-						businessName: productVm?.profile.name?.trim() || savedEntry.slug
-					};
-				}
+			if (savedEntry?.slug && orgId) {
+				communityOwnListingSaved = await loadSavedCommunityOwnListing(orgId, savedEntry);
+			}
+			if (!communityOwnListingSaved) {
+				communityOwnListingSaved = buildCommunityOwnListingSavedFromWizard();
+			}
+			if (orgId && communityOwnListingSaved) {
+				communityOwnListingSaved = await hydrateCommunityOwnListingFromChannelPreview(
+					orgId,
+					communityOwnListingSaved,
+					savedEntry
+				);
 			}
 		} finally {
 			communityChartLoading = false;
@@ -572,6 +789,37 @@
 		return true;
 	}
 
+	async function removeSubmitWizardChannel(integrationId: string): Promise<boolean> {
+		const orgId = workspaceId;
+		if (!orgId) {
+			toast.error('Select a workspace first.');
+			return false;
+		}
+		const channel = connectedChannels.find((row) => row.id === integrationId);
+		if (channel?.identifier) {
+			await removeBrowserExtensionRefreshToken({
+				providerId: channel.identifier,
+				integrationId
+			});
+		}
+		const result = await integrationsRepository.deleteChannel({
+			organizationId: orgId,
+			integrationId
+		});
+		if (!result.ok) {
+			toast.error(userFacingChannelDeleteError(result.error));
+			return false;
+		}
+		if (selectedIntegrationId === integrationId) {
+			selectedIntegrationId = '';
+			launchShowcaseSubmitPresenter.integrationIds = [];
+		}
+		toast.success('Channel removed.');
+		await loadChannelContext();
+		autoSelectMatchingIntegration({ silent: true });
+		return true;
+	}
+
 	async function loadChannelContext(): Promise<void> {
 		const orgId = workspaceId;
 		if (!orgId) {
@@ -601,6 +849,7 @@
 			matchingChannels: matchingConnectedChannels,
 			selectedIntegrationId,
 			expectedPlatform,
+			postUrl: resolveSubmitWizardLeadPostUrl(),
 			applySelection: (id, opts) => applyIntegrationSelection(id, opts),
 			options,
 			onNoMatchWithOtherChannels: () => {
@@ -909,12 +1158,62 @@
 	}
 
 	function goBack() {
-		step = Math.max(1, step - 1);
+		const nextStep = Math.max(1, step - 1);
+		step = nextStep;
+		if (nextStep === 3) {
+			void loadCommunityStep();
+		}
+	}
+
+	function hasSubmitWizardLocalProgress(): boolean {
+		if (step > 1) return true;
+		if (postUrlInput.trim() || selectedIntegrationId.trim()) return true;
+		const orgId = workspaceId;
+		if (orgId && readSubmitWizardDraftCheckpoint(orgId)) return true;
+		return Boolean(launchShowcaseSubmitPresenter.lastSavedEntry);
+	}
+
+	function resetSubmitWizardToNewLaunch(): void {
+		step = 1;
+		postUrlInput = '';
+		parsedPost = null;
+		selectedIntegrationId = '';
+		profileSourceMode = null;
+		selectedProfileId = '';
+		listingBlocked = null;
+		slugCheckStatus = 'idle';
+		communityOwnListingSaved = null;
+		communityOwnListingPreviewError = null;
+		communityTopRows = [];
+		connectedChannels = [];
+		socialProviders = [];
+		launchShowcaseSubmitPresenter.resetListingDraftFields();
+		launchShowcaseSubmitPresenter.submitGate = null;
+		clearSubmitWizardDraftCheckpoint();
+		clearSubmitWizardOAuthResume();
+		stripChannelConnectedSearchParam();
+		void goto(absoluteUrl(route('submit/new')));
+	}
+
+	function requestStartSubmitWizardOver(): void {
+		if (!hasSubmitWizardLocalProgress()) {
+			resetSubmitWizardToNewLaunch();
+			return;
+		}
+		startOverConfirmOpen = true;
+	}
+
+	async function confirmStartSubmitWizardOver(): Promise<void> {
+		resetSubmitWizardToNewLaunch();
+		toast.success('Ready for a new launch.');
 	}
 
 	function goToStep(target: number) {
 		if (target < 1 || target > TOTAL_STEPS || target > step) return;
 		step = target;
+		if (target === 3) {
+			void loadCommunityStep();
+		}
 	}
 
 	function onStepKeydown(target: number, event: KeyboardEvent) {
@@ -987,6 +1286,11 @@
 		if (channelConnected) {
 			toast.success(`${socialProviderDisplayLabel(channelConnected)} connected.`);
 			stripChannelConnectedSearchParam();
+			const checkpoint = workspaceId ? readSubmitWizardDraftCheckpoint(workspaceId) : null;
+			if (checkpoint?.step === 3) {
+				step = 3;
+				await loadCommunityStep();
+			}
 		}
 	}
 
@@ -1377,9 +1681,14 @@
 
 <div class="space-y-6">
 	<div class="rounded-xl border border-base-300 bg-base-100 p-4 sm:p-5">
-		<p class="text-sm text-base-content/70">
-			Step {step} of {TOTAL_STEPS}
-		</p>
+		<div class="flex flex-wrap items-center justify-between gap-2">
+			<p class="text-sm text-base-content/70">
+				Step {step} of {TOTAL_STEPS}
+			</p>
+			<Button type="button" variant="ghost" size="sm" onclick={requestStartSubmitWizardOver}>
+				{SUBMIT_WIZARD_START_OVER_BUTTON_LABEL}
+			</Button>
+		</div>
 		<ul class="steps steps-vertical mt-4 w-full sm:steps-horizontal" aria-label="Launch submission progress">
 			{#each STEP_LABELS as label, index (label)}
 				{@const stepNumber = index + 1}
@@ -1429,6 +1738,7 @@
 			{filteredCatalogProviders}
 			onSelectIntegration={applyIntegrationSelection}
 			onPickProvider={onPickProvider}
+			onRemoveChannel={removeSubmitWizardChannel}
 		/>
 	{:else if step === 3}
 		<LaunchShowcaseSubmitCommunityStep
@@ -1440,7 +1750,11 @@
 			onOpenBrowse={openCommunityBrowse}
 			{submitGate}
 			onRefreshGate={refreshCommunitySubmitGate}
-			ownListingDraft={communityOwnListingDraft}
+			ownListing={communityOwnListingForStep}
+			ownListingPostUrl={resolveSubmitWizardLeadPostUrl()}
+			ownListingPreviewError={communityOwnListingPreviewError}
+			ownListingPreviewRefreshing={communityOwnListingPreviewRefreshing}
+			onRefreshOwnListingPreview={() => void refreshCommunityOwnListingPreview()}
 			hasResumableListing={Boolean(launchShowcaseSubmitPresenter.lastSavedEntry)}
 		/>
 	{:else if step === 4}
@@ -1519,6 +1833,17 @@
 	{submitGate}
 	onRefreshGate={refreshCommunitySubmitGate}
 	onRequestLoad={loadCommunityBrowse}
+/>
+
+<ActionVerificationModal
+	data={true}
+	bind:open={startOverConfirmOpen}
+	executionFunction={confirmStartSubmitWizardOver}
+	buttonIconName={icons.RefreshCw.name}
+	buttonText={SUBMIT_WIZARD_START_OVER_BUTTON_LABEL}
+	modalTitle={SUBMIT_WIZARD_START_OVER_MODAL_TITLE}
+	modalDescription={SUBMIT_WIZARD_START_OVER_MODAL_DESCRIPTION}
+	modalVerficationWithAnswer={false}
 />
 
 {#if submitReviewConfirmKind && submitReviewConfirmModalCopy}
