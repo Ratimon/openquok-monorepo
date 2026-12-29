@@ -38,9 +38,14 @@ export function facebookPageIdFromPermalinkUrl(url: string): string | null {
 function parseFacebookUrl(url: URL, raw: string): ParsedSocialPostUrl | null {
 	if (url.pathname.toLowerCase().includes('/stories')) return null;
 
-	const numericPosts = url.pathname.match(/^\/(\d+)\/posts\/(\d+)/);
+	const numericPosts = url.pathname.match(/^\/(\d+)\/posts\/(\d+)\/?$/);
 	if (numericPosts?.[1] && numericPosts[2]) {
 		return { platform: 'facebook', externalId: `${numericPosts[1]}_${numericPosts[2]}` };
+	}
+
+	const slugTrailPosts = url.pathname.match(/^\/(\d+)\/posts\/[^/]+\/(\d+)\/?$/);
+	if (slugTrailPosts?.[1] && slugTrailPosts[2]) {
+		return { platform: 'facebook', externalId: raw, graphLookupUrl: raw };
 	}
 
 	const storyFbid = url.searchParams.get('story_fbid')?.trim();

@@ -131,8 +131,6 @@ export function facebookGraphStorySuffixFromPostUrl(url: string): string | null 
         if (strictNumeric?.[2]) return strictNumeric[2];
         const slugTrail = parsed.pathname.match(/^\/(\d+)\/posts\/[^/]+\/(\d+)\/?$/);
         if (slugTrail?.[2]) return slugTrail[2];
-        const alternate = parsed.pathname.match(/^\/(\d+)\/posts\/(\d+)/);
-        if (alternate?.[2]) return alternate[2];
         return null;
     } catch {
         return null;
@@ -190,15 +188,6 @@ async function resolveFacebookPfbidPermalinkViaOpenGraph(input: {
         if (fromGraphId) return fromGraphId;
     }
     return null;
-}
-
-function facebookPfbidNeedleFromPermalinkUrl(url: string): string | null {
-    const raw = facebookStoryFbidRawFromPermalinkUrl(url);
-    if (raw?.toLowerCase().startsWith("pfbid")) {
-        return raw.toLowerCase();
-    }
-    const match = url.match(/pfbid[A-Za-z0-9]+/i);
-    return match ? match[0]!.toLowerCase() : null;
 }
 
 /** Legacy permalink shape `story_fbid=<numeric>&id=<page>` → Graph post id `page_numeric`. */
@@ -654,8 +643,6 @@ async function scanFacebookPagePostFeed(input: {
     let pages = 0;
     const pageEnc = input.pageId.trim();
     const resolvedNodeId = input.resolvedNodeId?.trim() || null;
-    const pfbidNeedle = facebookPfbidNeedleFromPermalinkUrl(permalink);
-
     while (nextUrl && pages < maxPages) {
         let listResult: GraphGetResult<FbListJson> = await tryGraphGetJson<FbListJson>(nextUrl);
         if (!listResult.ok && isFacebookGraphNonExistingFieldError(listResult.error)) {
@@ -678,10 +665,7 @@ async function scanFacebookPagePostFeed(input: {
                 resolvedNodeId &&
                 postId &&
                 facebookGraphPostIdsReferToSamePost(postId, resolvedNodeId, pageEnc);
-            const pfbidMatch =
-                pfbidNeedle &&
-                `${post.permalink_url ?? ""} ${postId}`.toLowerCase().includes(pfbidNeedle);
-            if (!permalinkMatch && !graphIdMatch && !pfbidMatch) continue;
+            if (!permalinkMatch && !graphIdMatch) continue;
             const owned = await finalizePostRow(post, input.accessToken, input.pageId, {
                 postUrlOverride: permalink,
                 fromPagePublishedFeed: true,
@@ -717,14 +701,6 @@ async function findFacebookOwnedPostByPermalinkUrl(input: {
 
     const rawStoryFbid = facebookStoryFbidRawFromPermalinkUrl(permalink);
     if (rawStoryFbid?.toLowerCase().startsWith("pfbid")) {
-        const pfbidOwned = await fetchOwnedPostForGraphNode({
-            accessToken: input.accessToken,
-            pageId: input.pageId,
-            nodeId: rawStoryFbid,
-            permalinkUrl: permalink,
-        });
-        if (pfbidOwned) return pfbidOwned;
-
         const fromOg = await resolveFacebookPfbidPermalinkViaOpenGraph({
             accessToken: input.accessToken,
             pageId: input.pageId,

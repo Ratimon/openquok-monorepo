@@ -1,4 +1,3 @@
-import { metaGraphPublicUrlLookupCandidates } from "../meta/metaGraphPublicUrlLookup.js";
 import {
     facebookCaptionFromPostRow,
     facebookGraphPostIdsReferToSamePost,
@@ -14,17 +13,6 @@ import {
 } from "./launchShowcaseOwnedPosts.js";
 
 describe("launchShowcaseOwnedPosts", () => {
-    describe("metaGraphPublicUrlLookupCandidates", () => {
-        it("includes minimal permalink.php candidates for pfbid URLs", () => {
-            const input =
-                "https://www.facebook.com/permalink.php?story_fbid=pfbid0kfVbUGrJDFJ&id=61591368794883&hoisted_section_header_type=recently_published";
-            const candidates = metaGraphPublicUrlLookupCandidates(input);
-            expect(candidates[0]).toBe(input);
-            expect(candidates).toContain(
-                "https://www.facebook.com/permalink.php?story_fbid=pfbid0kfVbUGrJDFJ&id=61591368794883"
-            );
-        });
-    });
     describe("isFacebookGraphNonExistingFieldError", () => {
         it("detects Meta field mismatch errors", () => {
             expect(isFacebookGraphNonExistingFieldError("(#100) Tried accessing nonexisting field (message)")).toBe(

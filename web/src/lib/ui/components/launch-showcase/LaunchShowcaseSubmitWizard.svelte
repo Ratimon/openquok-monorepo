@@ -444,9 +444,9 @@
 
 	function ownListingPostNeedsImport(leadPost: LaunchShowcaseChartPostViewModel | null | undefined): boolean {
 		const url = resolveSubmitWizardLeadPostUrl();
-		if (!url || !leadPost) return Boolean(url);
-		const caption = leadPost.caption?.trim() ?? '';
-		return !caption || caption === url.trim();
+		if (!url) return false;
+		if (!leadPost) return true;
+		return isSubmitWizardLeadPostCaptionUnresolved(url, leadPost);
 	}
 
 	async function tryImportLeadPostForSavedEntry(
@@ -1203,9 +1203,9 @@
 		startOverConfirmOpen = true;
 	}
 
-	async function confirmStartSubmitWizardOver(): Promise<void> {
+	async function confirmStartSubmitWizardOver(): Promise<{ success: boolean; message: string }> {
 		resetSubmitWizardToNewLaunch();
-		toast.success('Ready for a new launch.');
+		return { success: true, message: 'Ready for a new launch.' };
 	}
 
 	function goToStep(target: number) {

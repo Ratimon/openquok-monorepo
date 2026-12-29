@@ -35,11 +35,6 @@ function parseFacebookUrl(url: URL, raw: string): ParsedSocialPostUrl | null {
         return { platform: "facebook", externalId: raw, graphLookupUrl: raw };
     }
 
-    const looseNumericPosts = url.pathname.match(/^\/(\d+)\/posts\/(\d+)/);
-    if (looseNumericPosts?.[1] && looseNumericPosts[2]) {
-        return { platform: "facebook", externalId: `${looseNumericPosts[1]}_${looseNumericPosts[2]}` };
-    }
-
     const storyFbid = url.searchParams.get("story_fbid")?.trim();
     const pageId = url.searchParams.get("id")?.trim();
 

@@ -162,27 +162,16 @@ export class LaunchShowcaseIngestService {
             throw new AppError("This URL does not match the connected channel type", 400);
         }
 
-        let owned = await this.resolveOwnedPost({
+        const resolved = await this.resolveOwnedPostWithFacebookFallback({
             organizationId: params.organizationId,
-            integrationId: integrationRow.id,
+            integrationRow,
             platform: parsed.platform,
             externalId: parsed.externalId,
             graphLookupUrl: parsed.graphLookupUrl ?? null,
+            postUrl: params.postUrl,
         });
-        if (!owned && parsed.platform === "facebook") {
-            const retry = await this.resolveOwnedPostAcrossFacebookPageChannels({
-                organizationId: params.organizationId,
-                platform: parsed.platform,
-                externalId: parsed.externalId,
-                graphLookupUrl: parsed.graphLookupUrl ?? null,
-                postUrl: params.postUrl,
-            });
-            if (retry.owned) {
-                owned = retry.owned;
-                integrationRow = retry.integrationRow ?? integrationRow;
-            }
-        }
-        if (!owned) {
+        integrationRow = resolved.integrationRow;
+        if (!resolved.owned) {
             throw this.facebookOwnedPostNotFoundError(integrationRow, parsed.platform, params.postUrl);
         }
 
@@ -190,7 +179,7 @@ export class LaunchShowcaseIngestService {
             organizationId: params.organizationId,
             entryId: params.entryId,
             integrationId: integrationRow.id,
-            owned,
+            owned: resolved.owned,
             source: "native",
             schedulerPostGroup: null,
             existingSchedulerPostId: null,
@@ -230,32 +219,22 @@ export class LaunchShowcaseIngestService {
 
         let owned: ShowcaseOwnedPost | null;
         try {
-            owned = await this.resolveOwnedPost({
+            const resolved = await this.resolveOwnedPostWithFacebookFallback({
                 organizationId: params.organizationId,
-                integrationId: integrationRow.id,
+                integrationRow,
                 platform: parsed.platform,
                 externalId: parsed.externalId,
                 graphLookupUrl: parsed.graphLookupUrl ?? null,
+                postUrl: params.postUrl,
             });
+            integrationRow = resolved.integrationRow;
+            owned = resolved.owned;
         } catch (error) {
             const message =
                 error instanceof Error && error.message.trim()
                     ? error.message
                     : "Could not load this post from your connected channel.";
             throw new AppError(message, 400, { cause: error instanceof Error ? error : null });
-        }
-        if (!owned && parsed.platform === "facebook") {
-            const retry = await this.resolveOwnedPostAcrossFacebookPageChannels({
-                organizationId: params.organizationId,
-                platform: parsed.platform,
-                externalId: parsed.externalId,
-                graphLookupUrl: parsed.graphLookupUrl ?? null,
-                postUrl: params.postUrl,
-            });
-            if (retry.owned) {
-                owned = retry.owned;
-                integrationRow = retry.integrationRow ?? integrationRow;
-            }
         }
         if (!owned) {
             throw this.facebookOwnedPostNotFoundError(integrationRow, parsed.platform, params.postUrl);
@@ -744,11 +723,39 @@ export class LaunchShowcaseIngestService {
             return selected;
         }
 
-        if (pageChannels.length > 0) {
-            return this.ensureFreshIntegration(params.organizationId, pageChannels[0]!.id);
-        }
-
         return selected;
+    }
+
+    private async resolveOwnedPostWithFacebookFallback(params: {
+        organizationId: string;
+        integrationRow: IntegrationLike;
+        platform: LaunchShowcasePlatform;
+        externalId: string;
+        graphLookupUrl: string | null;
+        postUrl: string;
+    }): Promise<{ owned: ShowcaseOwnedPost | null; integrationRow: IntegrationLike }> {
+        let integrationRow = params.integrationRow;
+        let owned = await this.resolveOwnedPost({
+            organizationId: params.organizationId,
+            integrationId: integrationRow.id,
+            platform: params.platform,
+            externalId: params.externalId,
+            graphLookupUrl: params.graphLookupUrl,
+        });
+        if (!owned && params.platform === "facebook") {
+            const retry = await this.resolveOwnedPostAcrossFacebookPageChannels({
+                organizationId: params.organizationId,
+                platform: params.platform,
+                externalId: params.externalId,
+                graphLookupUrl: params.graphLookupUrl,
+                postUrl: params.postUrl,
+            });
+            if (retry.owned) {
+                owned = retry.owned;
+                integrationRow = retry.integrationRow ?? integrationRow;
+            }
+        }
+        return { owned, integrationRow };
     }
 
     private async listActiveFacebookIntegrations(organizationId: string): Promise<IntegrationLike[]> {
@@ -756,11 +763,6 @@ export class LaunchShowcaseIngestService {
         return rows.filter(
             (row) => !row.deleted_at && !row.disabled && row.provider_identifier === "facebook"
         );
-    }
-
-    private async listActiveFacebookPageChannels(organizationId: string): Promise<IntegrationLike[]> {
-        const rows = await this.listActiveFacebookIntegrations(organizationId);
-        return rows.filter((row) => isFacebookPageChannelIntegration(row));
     }
 
     private async resolveOwnedPostAcrossFacebookPageChannels(params: {
@@ -772,12 +774,10 @@ export class LaunchShowcaseIngestService {
     }): Promise<{ owned: ShowcaseOwnedPost | null; integrationRow: IntegrationLike | null }> {
         const permalink = params.graphLookupUrl ?? params.postUrl;
         const urlPageId = facebookPageIdFromPermalinkUrl(permalink);
-        const allFacebook = await this.listActiveFacebookIntegrations(params.organizationId);
-        const candidateRows = allFacebook.filter(
-            (row) =>
-                isFacebookPageChannelIntegration(row) ||
-                (urlPageId ? row.internal_id?.trim() === urlPageId : false)
+        const pageChannels = (await this.listActiveFacebookIntegrations(params.organizationId)).filter(
+            (row) => isFacebookPageChannelIntegration(row)
         );
+        const candidateRows = pageChannels;
         const ordered = [...candidateRows].sort((a, b) => {
             const aExact = urlPageId && a.internal_id?.trim() === urlPageId ? 0 : 1;
             const bExact = urlPageId && b.internal_id?.trim() === urlPageId ? 0 : 1;
