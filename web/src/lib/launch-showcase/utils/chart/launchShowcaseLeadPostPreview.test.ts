@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
+import { icons } from '$data/icons';
+
 import {
 	buildLaunchShowcaseLeadPostPreview,
+	resolveLaunchShowcaseLeadPostPlatformIconName,
 	resolveLaunchShowcaseLeadPostPlatformLabel
 } from '$lib/launch-showcase/utils/chart/launchShowcaseLeadPostPreview';
 
@@ -49,6 +52,9 @@ describe('launchShowcaseLeadPostPreview', () => {
 		});
 		expect(preview.captionText).toBe('Watch the demo');
 		expect(preview.platformLabel).toBe('YouTube');
+		expect(preview.platformIconName).toBe(icons.YouTube.name);
 		expect(resolveLaunchShowcaseLeadPostPlatformLabel(undefined)).toBeNull();
+		expect(resolveLaunchShowcaseLeadPostPlatformIconName('tiktok')).toBe(icons.TikTok.name);
+		expect(resolveLaunchShowcaseLeadPostPlatformIconName(undefined)).toBeNull();
 	});
 });

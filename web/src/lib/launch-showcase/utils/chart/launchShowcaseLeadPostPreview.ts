@@ -1,4 +1,9 @@
-import { SOCIAL_CHART_PLATFORM_OPTIONS } from '$lib/launch-showcase/utils/chart/platforms';
+import type { IconName } from '$data/icons';
+
+import {
+	socialChartPlatformIconName,
+	socialChartPlatformLabel
+} from '$lib/launch-showcase/utils/chart/platforms';
 import type {
 	LaunchShowcaseChartPostViewModel,
 	LaunchShowcasePlatformFilter
@@ -14,13 +19,19 @@ export type LaunchShowcaseLeadPostPreviewViewModel = {
 	titleText: string;
 	captionText: string;
 	platformLabel: string | null;
+	platformIconName: IconName | null;
 };
 
 export function resolveLaunchShowcaseLeadPostPlatformLabel(
 	platform: LaunchShowcasePlatformFilter | null | undefined
 ): string | null {
-	if (!platform) return null;
-	return SOCIAL_CHART_PLATFORM_OPTIONS.find((option) => option.id === platform)?.label ?? null;
+	return socialChartPlatformLabel(platform);
+}
+
+export function resolveLaunchShowcaseLeadPostPlatformIconName(
+	platform: LaunchShowcasePlatformFilter | null | undefined
+): IconName | null {
+	return socialChartPlatformIconName(platform);
 }
 
 export function buildLaunchShowcaseLeadPostPreview(
@@ -29,7 +40,9 @@ export function buildLaunchShowcaseLeadPostPreview(
 	const titleText =
 		source.leadPost?.title?.trim() || source.businessName || source.listingSlug;
 	const captionText = source.leadPost?.caption?.trim() ?? '';
-	const platformLabel = resolveLaunchShowcaseLeadPostPlatformLabel(source.leadPost?.platform);
+	const platform = source.leadPost?.platform;
+	const platformLabel = resolveLaunchShowcaseLeadPostPlatformLabel(platform);
+	const platformIconName = resolveLaunchShowcaseLeadPostPlatformIconName(platform);
 
-	return { titleText, captionText, platformLabel };
+	return { titleText, captionText, platformLabel, platformIconName };
 }

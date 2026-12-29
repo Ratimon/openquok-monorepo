@@ -2,10 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { LaunchShowcaseChartRowViewModel } from '$lib/launch-showcase/launch-showcase.types';
 
-import {
-	rankSubmitCommunityChartRows,
-	takeTopSubmitCommunityRows
-} from '$lib/launch-showcase/utils/chart/rankSubmitCommunityChartRows';
+import { rankSubmitCommunityChartRows } from '$lib/launch-showcase/utils/chart/rankSubmitCommunityChartRows';
 
 function row(
 	overrides: Partial<LaunchShowcaseChartRowViewModel> & Pick<LaunchShowcaseChartRowViewModel, 'entryId' | 'postGroupId'>
@@ -131,16 +128,5 @@ describe('rankSubmitCommunityChartRows', () => {
 		];
 		const ranked = rankSubmitCommunityChartRows(rows, new Set(), 'new');
 		expect(ranked.map((r) => r.entryId)).toEqual(['new', 'old', 'noted']);
-	});
-});
-
-describe('takeTopSubmitCommunityRows', () => {
-	it('returns the first n ranked rows', () => {
-		const ranked = [
-			row({ entryId: '1', postGroupId: 'g1' }),
-			row({ entryId: '2', postGroupId: 'g2' }),
-			row({ entryId: '3', postGroupId: 'g3' })
-		];
-		expect(takeTopSubmitCommunityRows(ranked, 2).map((r) => r.entryId)).toEqual(['1', '2']);
 	});
 });

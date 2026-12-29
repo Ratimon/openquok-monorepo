@@ -57,11 +57,3 @@ export function rankSubmitCommunityChartRows(
 	const eligible = rows.filter((row) => !isOwnSubmitCommunityRow(row, ownEntryIds));
 	return [...eligible].sort((a, b) => compareSubmitCommunityPriority(a, b, sort, options));
 }
-
-/** First `n` rows from an already-ranked list (default top 5 for the step accordion). */
-export function takeTopSubmitCommunityRows(
-	rows: LaunchShowcaseChartRowViewModel[],
-	n = 5
-): LaunchShowcaseChartRowViewModel[] {
-	return rows.slice(0, Math.max(0, n));
-}

@@ -10,25 +10,24 @@
 	import { getRootPathPublicCharts } from '$lib/area-public/constants/getRootPathPublicCharts';
 	import { cn } from '$lib/ui/helpers/common';
 	import { route } from '$lib/utils/path';
+	import { isSubmitWizardLeadPostCaptionUnresolved } from '$lib/launch-showcase/utils/submit/buildSubmitWizardOwnListingLeadPost';
 
-	import * as Accordion from '$lib/ui/accordion';
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import InternalLink from '$lib/ui/links/InternalLink.svelte';
-	import LaunchShowcaseCommunityNoteComposer from '$lib/ui/components/launch-showcase/LaunchShowcaseCommunityNoteComposer.svelte';
-	import { buildLaunchShowcaseLeadPostPreview } from '$lib/launch-showcase/utils/chart/launchShowcaseLeadPostPreview';
-	import { isSubmitWizardLeadPostCaptionUnresolved } from '$lib/launch-showcase/utils/submit/buildSubmitWizardOwnListingLeadPost';
-
-	import LaunchShowcaseSubmitCommunityRow from '$lib/ui/components/launch-showcase/LaunchShowcaseSubmitCommunityRow.svelte';
+	import LaunchShowcaseCommunityNoteModal from '$lib/ui/components/launch-showcase/LaunchShowcaseCommunityNoteModal.svelte';
+	import LaunchShowcaseSubmitCommunityGrid from '$lib/ui/components/launch-showcase/LaunchShowcaseSubmitCommunityGrid.svelte';
+	import LaunchShowcaseSubmitCommunityNotesModal from '$lib/ui/components/launch-showcase/LaunchShowcaseSubmitCommunityNotesModal.svelte';
+	import LaunchShowcaseSubmitCommunityPostCard from '$lib/ui/components/launch-showcase/LaunchShowcaseSubmitCommunityPostCard.svelte';
 
 	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_STEP_TITLE = 'Join the community';
 	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_STEP_INTRO =
 		'Do both tasks below before you submit for review. Repeat them for each new review after your last submission.';
 	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_OWN_LISTING_TITLE = 'Your showcased post (this listing)';
 	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_OWN_LISTING_HINT =
-		'Post a community note on this showcase post once your listing draft is saved (step 4).';
+		'Use Post note on your card below. If you have not saved a draft yet (step 4), the dialog will guide you there.';
 	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_OWN_LISTING_PREVIEW_ONLY_HINT =
-		'This is the post from step 1. Save a draft in step 4 to post a note here—or pick another launch below.';
+		'Use Post note on your card—save a draft in step 4 when prompted—or pick another launch in the grid below.';
 	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_OWN_LISTING_PENDING_HINT =
 		'Add a post URL in step 1, then connect a channel in step 2—or pick another launch below.';
 	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_NOTE_DONE_RATE_CALLOUT =
@@ -39,11 +38,18 @@
 		'Rate another member’s note on a different workspace’s launch (Helpful, Somewhat helpful, or Not helpful)';
 	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_BROWSE_ALL_LAUNCHES_LABEL = 'Browse All Launches';
 	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_REFRESH_POST_PREVIEW_LABEL = 'Refresh post preview';
+	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_GRID_EMPTY =
+		'No listed products on the chart yet. Browse all launches or check back soon.';
+	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_GRID_LOADING = 'Loading chart posts…';
+
+	const OWN_LISTING_PENDING_POST_GROUP_ID = 'wizard-own-listing-pending';
 
 	type Props = {
 		workspaceId: string | null;
 		loading: boolean;
 		chartRows: LaunchShowcaseChartRowViewModel[];
+		chartTotal: number;
+		onRequestChartLoad: (params: { page: number; itemsPerPage: number }) => void | Promise<void>;
 		sort: SubmitCommunityChartSort;
 		onSortChange: (sort: SubmitCommunityChartSort) => void;
 		onOpenBrowse: () => void;
@@ -55,12 +61,15 @@
 		ownListingPreviewRefreshing: boolean;
 		onRefreshOwnListingPreview: () => void;
 		hasResumableListing: boolean;
+		onGoToStep4: () => void;
 	};
 
 	let {
 		workspaceId,
 		loading,
 		chartRows,
+		chartTotal,
+		onRequestChartLoad,
 		sort,
 		onSortChange,
 		onOpenBrowse,
@@ -71,18 +80,9 @@
 		ownListingPreviewError,
 		ownListingPreviewRefreshing,
 		onRefreshOwnListingPreview,
-		hasResumableListing
+		hasResumableListing,
+		onGoToStep4,
 	}: Props = $props();
-
-	const ownListingPreview = $derived(
-		ownListing
-			? buildLaunchShowcaseLeadPostPreview({
-					businessName: ownListing.businessName,
-					listingSlug: ownListing.listingSlug,
-					leadPost: ownListing.leadPost
-				})
-			: null
-	);
 
 	const ownListingCaptionUnresolved = $derived(
 		Boolean(
@@ -91,7 +91,39 @@
 		)
 	);
 
-	let openPostGroupId = $state<string | undefined>(undefined);
+	const ownListingChartRow = $derived.by((): LaunchShowcaseChartRowViewModel | null => {
+		if (!ownListing) return null;
+		return {
+			postGroupId: ownListing.postGroupId ?? OWN_LISTING_PENDING_POST_GROUP_ID,
+			entryId: 'wizard-own-listing',
+			listingSlug: ownListing.listingSlug,
+			listingOrganizationId: workspaceId ?? '',
+			businessName: ownListing.businessName,
+			businessLogoUrl: null,
+			rank: 0,
+			rankDelta: null,
+			viewGain: 0,
+			commentGain: 0,
+			shareGain: 0,
+			likeGain: 0,
+			gainIsLifetime: false,
+			groupPublishedAt: '',
+			showShareMetric: false,
+			leadPost: ownListing.leadPost,
+			topNote: null,
+			communityNotes: [],
+			viewerIsOwner: true,
+			viewerIsFollowing: false,
+			weekCommunityNoteCount: 0,
+		};
+	});
+
+	let noteModalOpen = $state(false);
+	let notesModalOpen = $state(false);
+	let noteModalPostGroupId = $state<string | null>(null);
+	let noteModalBusinessName = $state('');
+	let notesModalRow = $state<LaunchShowcaseChartRowViewModel | null>(null);
+	let notesReloadNonce = $state(0);
 
 	const gateComplete = $derived(Boolean(submitGate?.waived || submitGate?.canQueue));
 	const noteDoneNeedsRating = $derived(
@@ -104,35 +136,36 @@
 		)
 	);
 	const chartsHomeHref = $derived(route(getRootPathPublicCharts()));
-
-	async function onOwnListingNotePosted(): Promise<void> {
-		await onRefreshGate();
-	}
+	const showChartDevEmptyState = $derived(!loading && chartTotal === 0);
 
 	function setSort(next: SubmitCommunityChartSort): void {
 		if (next === sort) return;
 		onSortChange(next);
 	}
 
-	function onAccordionOpenChange(postGroupId: string, nextOpen: boolean): void {
-		if (nextOpen) {
-			openPostGroupId = postGroupId;
-			return;
-		}
-		if (openPostGroupId === postGroupId) {
-			openPostGroupId = undefined;
-		}
+	function openPostNoteForRow(row: LaunchShowcaseChartRowViewModel): void {
+		noteModalBusinessName = row.businessName;
+		noteModalPostGroupId =
+			row.postGroupId === OWN_LISTING_PENDING_POST_GROUP_ID ? null : row.postGroupId;
+		noteModalOpen = true;
 	}
 
-	$effect(() => {
-		if (chartRows.length === 0) {
-			openPostGroupId = undefined;
-			return;
-		}
-		if (!openPostGroupId || !chartRows.some((row) => row.postGroupId === openPostGroupId)) {
-			openPostGroupId = chartRows[0]?.postGroupId;
-		}
-	});
+	function openPostNoteForOwnListing(): void {
+		if (!ownListing) return;
+		noteModalBusinessName = ownListing.businessName;
+		noteModalPostGroupId = ownListing.postGroupId;
+		noteModalOpen = true;
+	}
+
+	function openRateNotesForRow(row: LaunchShowcaseChartRowViewModel): void {
+		notesModalRow = row;
+		notesModalOpen = true;
+	}
+
+	async function onGateRefreshed(): Promise<void> {
+		await onRefreshGate();
+		notesReloadNonce += 1;
+	}
 </script>
 
 <section class="rounded-xl border border-base-300 bg-base-100 p-4 sm:p-6">
@@ -177,32 +210,21 @@
 
 	<section class="mt-6 rounded-xl border border-base-300/80 bg-base-200/25 p-4">
 		<h3 class="text-sm font-semibold text-base-content">{LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_OWN_LISTING_TITLE}</h3>
-		{#if ownListing && ownListingPreview}
+		{#if ownListing && ownListingChartRow}
 			<p class="mt-1 text-xs text-base-content/65">
 				{ownListing.postGroupId
 					? LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_OWN_LISTING_HINT
 					: LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_OWN_LISTING_PREVIEW_ONLY_HINT}
 			</p>
-			<div class="mt-3 rounded-lg border border-base-300/60 bg-base-100/80 p-3">
-				<p class="text-sm font-semibold text-base-content">{ownListing.businessName}</p>
-				{#if ownListingPreview.titleText !== ownListing.businessName}
-					<p class="mt-1 text-sm font-medium leading-snug text-base-content">
-						{ownListingPreview.titleText}
-					</p>
-				{/if}
-				{#if ownListingPreview.captionText}
-					<p
-						class={cn(
-							'line-clamp-6 text-sm leading-relaxed text-base-content/85',
-							ownListingPreview.titleText !== ownListing.businessName ? 'mt-2' : 'mt-1'
-						)}
-					>
-						{ownListingPreview.captionText}
-					</p>
-				{/if}
-				{#if ownListingPreview.platformLabel}
-					<p class="mt-2 text-xs text-base-content/55">{ownListingPreview.platformLabel}</p>
-				{/if}
+			<div class="mt-3">
+				<LaunchShowcaseSubmitCommunityPostCard
+					row={ownListingChartRow}
+					{workspaceId}
+					{submitGate}
+					variant="own"
+					onPostNote={openPostNoteForOwnListing}
+					onRateNotes={() => openRateNotesForRow(ownListingChartRow)}
+				/>
 			</div>
 			{#if ownListingPreviewError}
 				<p class="mt-3 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-base-content/85">
@@ -228,16 +250,6 @@
 						/>
 						{LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_REFRESH_POST_PREVIEW_LABEL}
 					</Button>
-				</div>
-			{/if}
-			{#if ownListing.postGroupId}
-				<div class="mt-3">
-					<LaunchShowcaseCommunityNoteComposer
-						postGroupId={ownListing.postGroupId}
-						{workspaceId}
-						disabled={submitGate?.waived === true}
-						onPosted={onOwnListingNotePosted}
-					/>
 				</div>
 			{/if}
 		{:else if hasResumableListing}
@@ -276,12 +288,7 @@
 		</Button>
 	</div>
 
-	{#if loading}
-		<p class="mt-6 flex items-center gap-2 text-sm text-base-content/70">
-			<AbstractIcon name={icons.LoaderCircle.name} class="size-4 animate-spin" width="16" height="16" />
-			Loading chart posts…
-		</p>
-	{:else if chartRows.length === 0}
+	{#if showChartDevEmptyState}
 		<div class="mt-6 rounded-lg border border-dashed border-base-300 bg-base-200/30 px-4 py-6 text-sm text-base-content/75">
 			<p class="font-medium text-base-content">No listed products on the chart yet</p>
 			<p class="mt-2">
@@ -296,59 +303,45 @@
 			</p>
 		</div>
 	{:else}
-		<Accordion.Root class="mt-6 space-y-2">
-			{#each chartRows as row (row.postGroupId)}
-				<Accordion.Item
-					class="rounded-xl border border-base-300/80 bg-base-200/25"
-					open={openPostGroupId === row.postGroupId}
-					onOpenChange={(next) => onAccordionOpenChange(row.postGroupId, next)}
-				>
-					<Accordion.Trigger class="flex items-center gap-2 px-4 py-3 text-left">
-						{@const preview = buildLaunchShowcaseLeadPostPreview({
-							leadPost: row.leadPost,
-							businessName: row.businessName,
-							listingSlug: row.listingSlug
-						})}
-						<span class="min-w-0 flex-1">
-							<span class="block truncate text-sm font-semibold text-base-content">{row.businessName}</span>
-							<span class="mt-0.5 block truncate text-sm font-medium text-base-content">
-								{preview.titleText}
-							</span>
-							{#if preview.captionText}
-								<span class="mt-0.5 line-clamp-1 block text-xs text-base-content/65">
-									{preview.captionText}
-								</span>
-							{/if}
-							{#if preview.platformLabel}
-								<span class="mt-0.5 block text-xs text-base-content/55">{preview.platformLabel}</span>
-							{/if}
-						</span>
-						{#if row.weekCommunityNoteCount === 0}
-							<span class="badge badge-warning badge-sm shrink-0">No notes this week</span>
-						{/if}
-						<AbstractIcon
-							name={openPostGroupId === row.postGroupId ? icons.Minus.name : icons.Plus.name}
-							class="size-4 shrink-0 text-base-content/50"
-							width="16"
-							height="16"
-							aria-hidden="true"
-						/>
-					</Accordion.Trigger>
-					<Accordion.Content class="border-t border-base-300/60 px-4 pb-4">
-						<LaunchShowcaseSubmitCommunityRow
-							{row}
-							{workspaceId}
-							{submitGate}
-							{onRefreshGate}
-							compact
-						/>
-					</Accordion.Content>
-				</Accordion.Item>
-			{/each}
-		</Accordion.Root>
+		<div class="mt-6">
+			{#key sort}
+				<LaunchShowcaseSubmitCommunityGrid
+					rows={chartRows}
+					totalItems={chartTotal}
+					{loading}
+					{workspaceId}
+					{submitGate}
+					onRefreshGate={onGateRefreshed}
+					onRequestLoad={onRequestChartLoad}
+					onPostNote={openPostNoteForRow}
+					onRateNotes={openRateNotesForRow}
+					emptyMessage={LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_GRID_EMPTY}
+					loadingMessage={LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_GRID_LOADING}
+				/>
+			{/key}
+		</div>
 	{/if}
 
 	{#if gateComplete}
 		<p class="mt-4 text-sm text-success">You can continue to your business profile and listing details.</p>
 	{/if}
 </section>
+
+<LaunchShowcaseCommunityNoteModal
+	bind:open={noteModalOpen}
+	businessName={noteModalBusinessName}
+	postGroupId={noteModalPostGroupId}
+	{workspaceId}
+	{submitGate}
+	onRefreshGate={onGateRefreshed}
+	{onGoToStep4}
+/>
+
+<LaunchShowcaseSubmitCommunityNotesModal
+	bind:open={notesModalOpen}
+	row={notesModalRow}
+	{workspaceId}
+	{submitGate}
+	onRefreshGate={onGateRefreshed}
+	reloadNonce={notesReloadNonce}
+/>

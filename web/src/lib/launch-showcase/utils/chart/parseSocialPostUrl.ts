@@ -1,3 +1,5 @@
+import { socialChartPlatformLabel } from '$lib/launch-showcase/utils/chart/platforms';
+
 /** Platforms supported for native post URL import on the social chart. */
 export type ShowcasePostPlatform = 'x' | 'youtube' | 'facebook' | 'instagram' | 'threads' | 'tiktok';
 
@@ -151,20 +153,5 @@ export function providerIdentifierToShowcasePlatform(identifier: string): Showca
 }
 
 export function showcasePlatformLabel(platform: ShowcasePostPlatform): string {
-	switch (platform) {
-		case 'x':
-			return 'X';
-		case 'youtube':
-			return 'YouTube';
-		case 'facebook':
-			return 'Facebook';
-		case 'instagram':
-			return 'Instagram';
-		case 'threads':
-			return 'Threads';
-		case 'tiktok':
-			return 'TikTok';
-		default:
-			return platform;
-	}
+	return socialChartPlatformLabel(platform) ?? platform;
 }

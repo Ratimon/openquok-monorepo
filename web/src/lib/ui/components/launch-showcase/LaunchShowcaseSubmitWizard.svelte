@@ -28,7 +28,6 @@
 	import type { LaunchShowcaseChartPostViewModel } from '$lib/launch-showcase/LaunchShowcaseCommunity.presenter.svelte';
 	import {
 		rankSubmitCommunityChartRows,
-		takeTopSubmitCommunityRows,
 		type SubmitCommunityChartSort
 	} from '$lib/launch-showcase/utils/chart/rankSubmitCommunityChartRows';
 	import {
@@ -175,9 +174,14 @@
 	let submitFlowError = $state<string | null>(null);
 	let submitProgressValue = $state(40);
 	let submitProgressTimer: ReturnType<typeof setInterval> | null = null;
+	const COMMUNITY_CHART_DEFAULT_ITEMS_PER_PAGE = 9;
+
 	let communityChartLoading = $state(false);
 	let communitySort = $state<SubmitCommunityChartSort>('top');
-	let communityTopRows = $state<LaunchShowcaseChartRowViewModel[]>([]);
+	let communityChartRows = $state<LaunchShowcaseChartRowViewModel[]>([]);
+	let communityChartTotal = $state(0);
+	let communityChartPage = $state(1);
+	let communityChartItemsPerPage = $state(COMMUNITY_CHART_DEFAULT_ITEMS_PER_PAGE);
 	let communityOwnListingSaved = $state<SubmitCommunityOwnListingVm | null>(null);
 	let communityOwnListingPreviewError = $state<string | null>(null);
 	let communityOwnListingPreviewRefreshing = $state(false);
@@ -599,24 +603,59 @@
 		return null;
 	}
 
+	async function fetchSubmitCommunityChart(params: {
+		page: number;
+		itemsPerPage: number;
+		sort: SubmitCommunityChartSort;
+		search?: string;
+	}): Promise<{ rows: LaunchShowcaseChartRowViewModel[]; totalCount: number }> {
+		const offset = (params.page - 1) * params.itemsPerPage;
+		const chart = await launchShowcaseRepository.getChart({
+			windowDays: 7,
+			tab: params.sort,
+			search: params.search || undefined,
+			limit: params.itemsPerPage,
+			offset,
+			fetch: { forwardSessionCredentials: true }
+		});
+		const rows = rankSubmitCommunityChartRows(
+			chart.rows,
+			communityOwnEntryIds,
+			params.sort,
+			submitCommunityChartRankOptions()
+		);
+		return { rows, totalCount: chart.totalCount };
+	}
+
+	async function loadCommunityStepChart(): Promise<void> {
+		const { rows, totalCount } = await fetchSubmitCommunityChart({
+			page: communityChartPage,
+			itemsPerPage: communityChartItemsPerPage,
+			sort: communitySort
+		});
+		communityChartRows = rows;
+		communityChartTotal = totalCount;
+	}
+
+	async function loadCommunityStepPage(params: {
+		page: number;
+		itemsPerPage: number;
+	}): Promise<void> {
+		communityChartPage = params.page;
+		communityChartItemsPerPage = params.itemsPerPage;
+		communityChartLoading = true;
+		try {
+			await loadCommunityStepChart();
+		} finally {
+			communityChartLoading = false;
+		}
+	}
+
 	async function loadCommunityStep(): Promise<void> {
 		communityChartLoading = true;
 		communityOwnListingPreviewError = null;
 		try {
-			const chart = await launchShowcaseRepository.getChart({
-				windowDays: 7,
-				tab: communitySort,
-				limit: 50,
-				offset: 0,
-				fetch: { forwardSessionCredentials: true }
-			});
-			const ranked = rankSubmitCommunityChartRows(
-				chart.rows,
-				communityOwnEntryIds,
-				communitySort,
-				submitCommunityChartRankOptions()
-			);
-			communityTopRows = takeTopSubmitCommunityRows(ranked, 5);
+			await loadCommunityStepChart();
 			communityOwnListingSaved = null;
 			const savedEntry = launchShowcaseSubmitPresenter.lastSavedEntry;
 			const orgId = workspaceId;
@@ -644,6 +683,7 @@
 	function onCommunitySortChange(sort: SubmitCommunityChartSort): void {
 		communitySort = sort;
 		communityBrowseSort = sort;
+		communityChartPage = 1;
 		void loadCommunityStep();
 	}
 
@@ -659,22 +699,14 @@
 	}): Promise<void> {
 		communityBrowseLoading = true;
 		try {
-			const offset = (params.page - 1) * params.itemsPerPage;
-			const chart = await launchShowcaseRepository.getChart({
-				windowDays: 7,
-				tab: params.sort,
-				search: params.search || undefined,
-				limit: params.itemsPerPage,
-				offset,
-				fetch: { forwardSessionCredentials: true }
+			const { rows, totalCount } = await fetchSubmitCommunityChart({
+				page: params.page,
+				itemsPerPage: params.itemsPerPage,
+				sort: params.sort,
+				search: params.search
 			});
-			communityBrowseRows = rankSubmitCommunityChartRows(
-				chart.rows,
-				communityOwnEntryIds,
-				params.sort,
-				submitCommunityChartRankOptions()
-			);
-			communityBrowseTotal = chart.totalCount;
+			communityBrowseRows = rows;
+			communityBrowseTotal = totalCount;
 		} finally {
 			communityBrowseLoading = false;
 		}
@@ -1157,6 +1189,17 @@
 		}
 	}
 
+	function goToStep4FromCommunity(): void {
+		step = 4;
+		initializeStep4ProfileSelection();
+		if (workspaceId) {
+			void launchShowcaseRepository.listWorkspaceEntries(workspaceId).then((entries) => {
+				workspaceEntries = entries;
+			});
+		}
+		persistSubmitWizardDraftCheckpointSilent();
+	}
+
 	function goBack() {
 		const nextStep = Math.max(1, step - 1);
 		step = nextStep;
@@ -1184,7 +1227,10 @@
 		slugCheckStatus = 'idle';
 		communityOwnListingSaved = null;
 		communityOwnListingPreviewError = null;
-		communityTopRows = [];
+		communityChartRows = [];
+		communityChartTotal = 0;
+		communityChartPage = 1;
+		communityChartItemsPerPage = COMMUNITY_CHART_DEFAULT_ITEMS_PER_PAGE;
 		connectedChannels = [];
 		socialProviders = [];
 		launchShowcaseSubmitPresenter.resetListingDraftFields();
@@ -1744,7 +1790,9 @@
 		<LaunchShowcaseSubmitCommunityStep
 			workspaceId={workspaceId}
 			loading={communityChartLoading}
-			chartRows={communityTopRows}
+			chartRows={communityChartRows}
+			chartTotal={communityChartTotal}
+			onRequestChartLoad={loadCommunityStepPage}
 			sort={communitySort}
 			onSortChange={onCommunitySortChange}
 			onOpenBrowse={openCommunityBrowse}
@@ -1756,6 +1804,7 @@
 			ownListingPreviewRefreshing={communityOwnListingPreviewRefreshing}
 			onRefreshOwnListingPreview={() => void refreshCommunityOwnListingPreview()}
 			hasResumableListing={Boolean(launchShowcaseSubmitPresenter.lastSavedEntry)}
+			onGoToStep4={goToStep4FromCommunity}
 		/>
 	{:else if step === 4}
 		<LaunchShowcaseSubmitProfileStep
