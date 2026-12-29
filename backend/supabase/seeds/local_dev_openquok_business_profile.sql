@@ -41,6 +41,7 @@ BEGIN
         IF v_entry_id IS NULL THEN
             RAISE WARNING 'local seed: chart demo listing RPC returned NULL for org %', v_org_id;
         END IF;
+        PERFORM public.launch_showcase_ensure_dev_submit_smoke_catalog(v_org_id);
     END IF;
 
     IF NOT public.auto_launch_dev_openquok_profile_seed_enabled() THEN

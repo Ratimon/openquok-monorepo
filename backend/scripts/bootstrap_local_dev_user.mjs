@@ -3,7 +3,7 @@
  * Local-only: create or refresh a dev login (Supabase Auth + public.users + default workspace).
  * Optional platform super admin — same RPC as promote_platform_admin.mjs.
  * Ensures the exemplar OpenQuok **main** business profile (My Products) on each workspace,
- * chart-demo workspace (org e2e04100-…) with /products/openquok-chart-demo owned by the primary dev user; peer community note by member@openquok.local,
+ * chart-demo workspace (org e2e04100-…) with /products/openquok-chart-demo plus smoke-* catalog listings owned by the primary dev user; peer community note by member@openquok.local,
  * matching backend/supabase/seeds/local_dev_openquok_business_profile.sql after db reset.
  *
  * Does not change app auth routes; uses service_role admin APIs only.
@@ -194,6 +194,47 @@ async function ensureChartDemoRateableCommunityNote(admin, peerNoteAuthorUserId,
     } else {
         logLine(
             "Chart demo peer community note skipped (listing missing or SEED_CHART_DEMO_LISTING_ON_LOCAL off)."
+        );
+    }
+}
+
+async function ensureSubmitSmokeCatalog(admin, chartDemoOrgId) {
+    const { data: seededCount, error: catalogErr } = await admin.rpc(
+        "launch_showcase_ensure_dev_submit_smoke_catalog",
+        { p_organization_id: chartDemoOrgId }
+    );
+    if (catalogErr) {
+        throw new Error(`Failed to seed submit smoke catalog: ${catalogErr.message}`);
+    }
+    const count = typeof seededCount === "number" ? seededCount : Number(seededCount ?? 0);
+    if (count > 0) {
+        logLine(
+            `Submit smoke catalog ready (${count} listings at /products/smoke-*; chart demo org ${chartDemoOrgId}).`
+        );
+    } else {
+        logLine(
+            "Submit smoke catalog skipped (SEED_CHART_DEMO_LISTING_ON_LOCAL off or chart demo org unavailable)."
+        );
+    }
+    return count;
+}
+
+async function ensureSubmitSmokeOwnerCommunityNotes(admin, listingOwnerUserId, listingOwnerEmail) {
+    const { data: noteCount, error: rpcErr } = await admin.rpc(
+        "launch_showcase_ensure_dev_submit_smoke_owner_notes",
+        { p_author_user_id: listingOwnerUserId }
+    );
+    if (rpcErr) {
+        throw new Error(`Failed to seed submit smoke owner community notes: ${rpcErr.message}`);
+    }
+    const count = typeof noteCount === "number" ? noteCount : Number(noteCount ?? 0);
+    if (count > 0) {
+        logLine(
+            `Submit smoke owner community notes ready (${count} post groups, author ${listingOwnerEmail}). Rate from your main workspace on /submit/new.`
+        );
+    } else {
+        logLine(
+            "Submit smoke owner notes skipped (smoke listings missing, owner missing, or SEED_CHART_DEMO_LISTING_ON_LOCAL off)."
         );
     }
 }
@@ -565,6 +606,8 @@ try {
     const chartDemoBase = await ensureChartDemoListingWorkspace(admin, authUserId, args.email);
     chartDemoResult = { ...chartDemoBase, peerNoteAuthorEmail: null };
 
+    await ensureSubmitSmokeCatalog(admin, chartDemoBase.chartDemoOrgId);
+
     logSection("OpenQuok main business profile");
     await ensureOpenQuokMainBusinessProfilesForUser(admin, authUserId);
 
@@ -596,6 +639,11 @@ try {
             testMemberResult.email
         );
         chartDemoResult.peerNoteAuthorEmail = testMemberResult.email;
+    }
+
+    if (chartDemoResult.listingEntryId) {
+        logSection("Submit smoke catalog (community targets)");
+        await ensureSubmitSmokeOwnerCommunityNotes(admin, authUserId, args.email);
     }
 } catch (err) {
     console.error(err instanceof Error ? err.message : String(err));

@@ -433,7 +433,7 @@ Notes are unlimited on every plan. They are the free path to dofollow and the re
 
 Followers do **not** get notified on every comment—only the listing workspace and the replied-to author.
 
-Local dev: when `SEED_CHART_DEMO_LISTING_ON_LOCAL` is on, bootstrap seeds one sample update on `/products/openquok-chart-demo` (listing owner as author) after the chart-demo listing RPC runs.
+Local dev: when `SEED_CHART_DEMO_LISTING_ON_LOCAL` is on, bootstrap seeds one sample update on `/products/openquok-chart-demo` (listing owner as author) after the chart-demo listing RPC runs. The same flag enables **submit smoke catalog** RPCs that add five more approved listings (`/products/smoke-signalboard`, `smoke-threadkit`, `smoke-indie-radar`, `smoke-launchbeam`, `smoke-metrics-mint`) with multi-platform showcased posts and listing-owner community notes for repeated submit-gate smoke tests.
 
 ---
 
