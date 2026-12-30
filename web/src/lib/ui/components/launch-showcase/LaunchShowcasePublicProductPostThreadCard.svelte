@@ -17,6 +17,7 @@
 	import LaunchShowcaseProductPostGroupCommunity from '$lib/ui/components/launch-showcase/LaunchShowcaseProductPostGroupCommunity.svelte';
 	import LaunchShowcasePostEmbed from '$lib/ui/components/launch-showcase/LaunchShowcasePostEmbed.svelte';
 	import { launchShowcaseProductPostHasStoredPreview } from '$lib/launch-showcase/utils/product/launchShowcaseProductPostStoredPreview';
+	import { resolveLaunchShowcasePreviewFrame } from '$lib/launch-showcase/utils/product/launchShowcasePreviewFrame';
 	import { cn } from '$lib/ui/helpers/common';
 
 	type PostGroupSlice = {
@@ -61,6 +62,7 @@
 	const hasStoredPreview = $derived(launchShowcaseProductPostHasStoredPreview(post));
 	const showPreviewImage = $derived(!useEmbed && hasStoredPreview);
 	const embedFallbackPreviewUrl = $derived(hasStoredPreview ? previewImageUrl : null);
+	const previewFrame = $derived(resolveLaunchShowcasePreviewFrame(post.platform));
 
 	const publishedLabel = $derived(
 		item.publishedAt
@@ -158,18 +160,13 @@
 			/>
 		{/if}
 		{#if showPreviewImage && previewImageUrl}
-			<div
-				class={cn(
-					'overflow-hidden rounded-xl border border-base-300/70 bg-base-200',
-					post.title?.trim() ? 'mt-3' : ''
-				)}
-			>
+			<div class={cn(previewFrame.containerClass, post.title?.trim() ? 'mt-3' : 'mt-0')}>
 				<img
 					src={previewImageUrl}
 					alt=""
-					width="640"
-					height="360"
-					class="max-h-80 w-full object-cover"
+					width={previewFrame.width}
+					height={previewFrame.height}
+					class={previewFrame.imageClass}
 					loading="lazy"
 					decoding="async"
 				/>

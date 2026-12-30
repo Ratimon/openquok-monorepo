@@ -3,13 +3,17 @@ import { describe, expect, it } from "@jest/globals";
 import { isAllowedExternalImageHost, isExternalCdnProfilePictureUrl } from "./allowedExternalImageHosts";
 
 describe("allowedExternalImageHosts", () => {
-    it("allows Instagram, Facebook, and LinkedIn CDN hosts", () => {
+    it("allows Instagram, Facebook, LinkedIn, TikTok, and YouTube CDN hosts", () => {
         expect(isAllowedExternalImageHost("scontent.cdninstagram.com")).toBe(true);
         expect(isAllowedExternalImageHost("cdninstagram.com")).toBe(true);
         expect(isAllowedExternalImageHost("scontent.xx.fbcdn.net")).toBe(true);
         expect(isAllowedExternalImageHost("platform-lookaside.fbsbx.com")).toBe(true);
         expect(isAllowedExternalImageHost("media.licdn.com")).toBe(true);
         expect(isAllowedExternalImageHost("media-exp1.licdn.com")).toBe(true);
+        expect(isAllowedExternalImageHost("p16-sign.tiktokcdn.com")).toBe(true);
+        expect(isAllowedExternalImageHost("p16-common-sign.tiktokcdn-us.com")).toBe(true);
+        expect(isAllowedExternalImageHost("p16-sign.tiktokcdn-eu.com")).toBe(true);
+        expect(isAllowedExternalImageHost("i.ytimg.com")).toBe(true);
     });
 
     it("rejects unrelated hosts", () => {

@@ -10,6 +10,7 @@
 	import LaunchShowcaseProductPostExportMenu from '$lib/ui/components/launch-showcase/LaunchShowcaseProductPostExportMenu.svelte';
 	import LaunchShowcasePostEmbed from '$lib/ui/components/launch-showcase/LaunchShowcasePostEmbed.svelte';
 	import { launchShowcaseProductPostHasStoredPreview } from '$lib/launch-showcase/utils/product/launchShowcaseProductPostStoredPreview';
+	import { resolveLaunchShowcasePreviewFrame } from '$lib/launch-showcase/utils/product/launchShowcasePreviewFrame';
 	import { cn } from '$lib/ui/helpers/common';
 
 	type Props = {
@@ -32,6 +33,7 @@
 	const hasStoredPreview = $derived(launchShowcaseProductPostHasStoredPreview(post));
 	const showPreviewImage = $derived(!useEmbed && hasStoredPreview);
 	const embedFallbackPreviewUrl = $derived(hasStoredPreview ? previewImageUrl : null);
+	const previewFrame = $derived(resolveLaunchShowcasePreviewFrame(post.platform));
 </script>
 
 <article
@@ -76,13 +78,13 @@
 	{/if}
 
 	{#if showPreviewImage && previewImageUrl}
-		<div class="mt-2 overflow-hidden rounded-lg border border-base-300/70 bg-base-200">
+		<div class={previewFrame.containerClass}>
 			<img
 				src={previewImageUrl}
 				alt=""
-				width="240"
-				height="135"
-				class="aspect-video w-full object-cover"
+				width={previewFrame.width}
+				height={previewFrame.height}
+				class={previewFrame.imageClass}
 				loading="lazy"
 				decoding="async"
 			/>

@@ -174,7 +174,7 @@ Parsing and defaults: `backend/utils/launchShowcase/launchShowcasePublicDisplayP
 | **Public product** | `normalizeLaunchShowcaseProductPageVm` + `publicLaunchShowcaseProductPostDisplayMode` set `displayMode`; `LaunchShowcasePublicProductPostCard` / `LaunchShowcasePublicProductPostThreadCard` render `LaunchShowcasePostEmbed` for Meta when mode is `embed` and suppress API caption / R2 thumb in that mode. |
 | **Meta oEmbed** | `GET /api/v1/launch-showcase/embed?url=` (no session required) — allowlisted showcase permalinks only; server fetch via `backend/integrations/providers/meta/metaOEmbed.ts`. |
 | **Owner submit wizard** | `previewOwnedPost` returns `previewImageUrl` (and optional `previewImageSourceUrl` when no R2 key yet); step 3 cards use R2 or proxied source for image/video thumbs. |
-| **Preview persist** | `persistShowcasePreviewImage` uses `fetchAllowlistedExternalImage` (Instagram Referer, allowlisted hosts) instead of bare timeout fetch. |
+| **Preview persist** | `persistShowcasePreviewImage` uses `fetchAllowlistedExternalImage` (platform CDN allowlist + Referer where required — Instagram, TikTok) instead of bare timeout fetch. |
 | **Behind login** | Owner/workspace APIs and submit preview keep full caption; redaction applies only to **anonymous** chart and public product surfaces. |
 
 ### Tests (representative)

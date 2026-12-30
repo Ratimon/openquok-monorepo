@@ -3,7 +3,7 @@ function hostnameIsOrUnder(hostname: string, root: string): boolean {
 }
 
 /**
- * Hostnames allowed for `/api/v1/image/external-proxy` (SSRF-safe allowlist).
+ * Hostnames allowed for `/api/v1/image/external-proxy` and showcase preview ingest (SSRF-safe allowlist).
  * Keep the web matcher in `Image.repository.svelte.ts` in sync.
  */
 export function isAllowedExternalImageHost(hostname: string): boolean {
@@ -12,7 +12,11 @@ export function isAllowedExternalImageHost(hostname: string): boolean {
         hostnameIsOrUnder(h, "cdninstagram.com") ||
         hostnameIsOrUnder(h, "fbcdn.net") ||
         hostnameIsOrUnder(h, "fbsbx.com") ||
-        hostnameIsOrUnder(h, "licdn.com")
+        hostnameIsOrUnder(h, "licdn.com") ||
+        hostnameIsOrUnder(h, "tiktokcdn.com") ||
+        hostnameIsOrUnder(h, "tiktokcdn-us.com") ||
+        hostnameIsOrUnder(h, "tiktokcdn-eu.com") ||
+        hostnameIsOrUnder(h, "ytimg.com")
     );
 }
 

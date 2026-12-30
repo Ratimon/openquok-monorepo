@@ -34,7 +34,9 @@
 				alt=""
 				width="64"
 				height="64"
-				class="h-full w-full object-cover"
+				class={post.platform === 'tiktok' || post.platform === 'instagram'
+					? 'h-full w-full object-contain'
+					: 'h-full w-full object-cover'}
 				loading="lazy"
 				decoding="async"
 				onerror={() => {

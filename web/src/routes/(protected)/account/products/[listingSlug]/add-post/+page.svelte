@@ -68,6 +68,7 @@
 			organizationId={workspaceId}
 			{entryId}
 			{listingSlug}
+			listingProductName={overview.entry.productName}
 			{oauthReturnTo}
 			onSuccess={onSuccess}
 			onCancel={goToOverview}

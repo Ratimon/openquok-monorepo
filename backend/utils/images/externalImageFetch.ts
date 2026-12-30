@@ -1,4 +1,5 @@
 import { isAllowedExternalImageHost } from "./allowedExternalImageHosts";
+import { resolveFetchedImageContentType } from "./sniffImageContentType";
 
 const FETCH_TIMEOUT_MS = 15_000;
 
@@ -29,6 +30,20 @@ export function externalCdnImageRequestHeaders(remoteUrl: string): Record<string
         ) {
             return { ...base, Referer: "https://www.instagram.com/" };
         }
+        if (
+            host === "tiktokcdn.com" ||
+            host.endsWith(".tiktokcdn.com") ||
+            host === "tiktokcdn-us.com" ||
+            host.endsWith(".tiktokcdn-us.com") ||
+            host === "tiktokcdn-eu.com" ||
+            host.endsWith(".tiktokcdn-eu.com")
+        ) {
+            return {
+                ...base,
+                Referer: "https://www.tiktok.com/",
+                Origin: "https://www.tiktok.com",
+            };
+        }
     } catch {
         /* omit Referer */
     }
@@ -51,7 +66,7 @@ export type FetchedExternalImage = {
 };
 
 /**
- * Fetches an allowlisted external image URL (Instagram / Meta / LinkedIn CDN).
+ * Fetches an allowlisted external image URL (Meta / LinkedIn / TikTok / YouTube CDN).
  * @throws {ExternalImageFetchError} when upstream fails or response is not an image
  */
 export async function fetchAllowlistedExternalImage(remoteUrl: string): Promise<FetchedExternalImage> {
@@ -81,13 +96,17 @@ export async function fetchAllowlistedExternalImage(remoteUrl: string): Promise<
             );
         }
 
-        const contentType = (response.headers.get("content-type") ?? "").split(";")[0]?.trim() ?? "";
-        if (!contentType.startsWith("image/")) {
+        const arrayBuffer = await response.arrayBuffer();
+        const buffer = Buffer.from(arrayBuffer);
+        const contentType = resolveFetchedImageContentType(
+            response.headers.get("content-type") ?? "",
+            buffer
+        );
+        if (!contentType) {
             throw new ExternalImageFetchError("URL does not point to a valid image", 400);
         }
 
-        const arrayBuffer = await response.arrayBuffer();
-        return { buffer: Buffer.from(arrayBuffer), contentType };
+        return { buffer, contentType };
     } catch (error) {
         if (error instanceof ExternalImageFetchError) {
             throw error;

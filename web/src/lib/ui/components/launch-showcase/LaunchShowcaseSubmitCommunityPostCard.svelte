@@ -18,6 +18,7 @@
 		submitWizardLeadPostShowsPreviewThumbnail,
 	} from '$lib/launch-showcase/utils/submit/submitWizardLeadPostPreviewImage';
 	import { fetchExternalProxiedImageBlobCached } from '$lib/images/proxiedImageBlobCache';
+	import { resolveLaunchShowcasePreviewFrame } from '$lib/launch-showcase/utils/product/launchShowcasePreviewFrame';
 	import { route } from '$lib/utils/path';
 
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
@@ -35,6 +36,8 @@
 		onPostNote: () => void;
 		onRateNotes: () => void;
 		variant?: 'chart' | 'own';
+		/** Hides community-note actions (add-post preview step). */
+		previewOnly?: boolean;
 		/** Bumps when owner refreshes post preview so proxied blob URLs are revoked. */
 		previewImageResetKey?: number;
 		onRefreshGate?: () => Promise<void>;
@@ -47,6 +50,7 @@
 		onPostNote,
 		onRateNotes,
 		variant = 'chart',
+		previewOnly = false,
 		previewImageResetKey = 0,
 		onRefreshGate
 	}: Props = $props();
@@ -59,7 +63,7 @@
 	let proxiedPreviewLoadVersion = 0;
 
 	const isOwner = $derived(row.viewerIsOwner === true);
-	const showNoNotesBadge = $derived(row.weekCommunityNoteCount === 0);
+	const showNoNotesBadge = $derived(!previewOnly && row.weekCommunityNoteCount === 0);
 	const noteCountBadge = $derived(
 		Math.max(row.weekCommunityNoteCount, row.communityNotes?.length ?? 0)
 	);
@@ -88,6 +92,7 @@
 	const showVideoPreviewBadge = $derived(
 		showLeadPostPreviewThumbnail && leadPost?.mediaKind === 'video'
 	);
+	const previewFrame = $derived(resolveLaunchShowcasePreviewFrame(leadPost?.platform));
 	const needsProxiedPreviewBlob = $derived(
 		variant === 'own' && submitWizardLeadPostNeedsProxiedPreviewBlob(leadPost)
 	);
@@ -209,21 +214,13 @@
 		{leadPostPreview.titleText}
 	</p>
 	{#if showLeadPostPreviewThumbnail && previewImageDisplayUrl}
-		<div
-			class={cn(
-				'relative mt-2 overflow-hidden rounded-lg border border-base-300/70 bg-base-200',
-				showVideoPreviewBadge && 'aspect-video'
-			)}
-		>
+		<div class={previewFrame.containerClass}>
 			<img
 				src={previewImageDisplayUrl}
 				alt=""
-				width="640"
-				height={showVideoPreviewBadge ? 360 : 320}
-				class={cn(
-					'w-full object-cover',
-					showVideoPreviewBadge ? 'max-h-44 aspect-video' : 'max-h-40'
-				)}
+				width={previewFrame.width}
+				height={previewFrame.height}
+				class={previewFrame.imageClass}
 				loading="lazy"
 				decoding="async"
 			/>
@@ -245,7 +242,10 @@
 		</div>
 	{:else if showOwnerPreviewImageLoading}
 		<div
-			class="mt-2 flex max-h-40 min-h-24 items-center justify-center gap-2 rounded-lg border border-base-300/70 bg-base-200/80 px-3 text-xs text-base-content/65"
+			class={cn(
+				'mt-2 flex items-center justify-center gap-2 rounded-lg border border-base-300/70 bg-base-200/80 px-3 text-xs text-base-content/65',
+				leadPost?.platform === 'tiktok' ? 'mx-auto min-h-48 max-w-[13.5rem]' : 'max-h-40 min-h-24'
+			)}
 			role="status"
 			aria-live="polite"
 		>
@@ -273,44 +273,46 @@
 		View product page
 	</InternalLink>
 
-	{#if variant === 'own'}
+	{#if variant === 'own' && !previewOnly}
 		<p class="mt-2 text-xs leading-snug text-base-content/55">
 			{LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_CHART_POST_SUBLABEL}
 		</p>
 	{/if}
 
-	<div
-		class="mt-3 flex flex-wrap items-center gap-2 border-t border-base-300/60 pt-3"
-		role="group"
-		aria-label="Community actions"
-	>
-		{#if showFollow}
+	{#if !previewOnly}
+		<div
+			class="mt-3 flex flex-wrap items-center gap-2 border-t border-base-300/60 pt-3"
+			role="group"
+			aria-label="Community actions"
+		>
+			{#if showFollow}
+				<Button
+					type="button"
+					variant={followed ? 'outline' : 'ghost'}
+					size="sm"
+					class="gap-1.5"
+					disabled={followBusy || isOwner}
+					onclick={() => void onFollowToggle()}
+				>
+					<AbstractIcon name={icons.UserPlus.name} width="14" height="14" aria-hidden="true" />
+					{followed ? 'Unfollow' : 'Follow'}
+				</Button>
+			{/if}
 			<Button
 				type="button"
-				variant={followed ? 'outline' : 'ghost'}
+				variant="primary"
 				size="sm"
-				class="gap-1.5"
-				disabled={followBusy || isOwner}
-				onclick={() => void onFollowToggle()}
+				disabled={submitGate?.waived === true}
+				onclick={onPostNote}
 			>
-				<AbstractIcon name={icons.UserPlus.name} width="14" height="14" aria-hidden="true" />
-				{followed ? 'Unfollow' : 'Follow'}
+				Post note
 			</Button>
-		{/if}
-		<Button
-			type="button"
-			variant="primary"
-			size="sm"
-			disabled={submitGate?.waived === true}
-			onclick={onPostNote}
-		>
-			Post note
-		</Button>
-		<Button type="button" variant="outline" size="sm" class="gap-1.5" onclick={onRateNotes}>
-			Rate notes
-			{#if noteCountBadge > 0}
-				<span class="badge badge-sm badge-ghost tabular-nums">{noteCountBadge}</span>
-			{/if}
-		</Button>
-	</div>
+			<Button type="button" variant="outline" size="sm" class="gap-1.5" onclick={onRateNotes}>
+				Rate notes
+				{#if noteCountBadge > 0}
+					<span class="badge badge-sm badge-ghost tabular-nums">{noteCountBadge}</span>
+				{/if}
+			</Button>
+		</div>
+	{/if}
 </article>

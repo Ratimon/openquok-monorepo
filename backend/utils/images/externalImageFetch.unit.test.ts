@@ -31,6 +31,34 @@ describe("externalImageFetch", () => {
         expect(externalCdnImageRequestHeaders("https://media.licdn.com/dms/image/x.jpg").Referer).toBeUndefined();
     });
 
+    it("sets TikTok referer and origin for tiktokcdn hosts", () => {
+        const headers = externalCdnImageRequestHeaders("https://p16-sign.tiktokcdn.com/cover.jpeg");
+        expect(headers.Referer).toBe("https://www.tiktok.com/");
+        expect(headers.Origin).toBe("https://www.tiktok.com");
+        const usHeaders = externalCdnImageRequestHeaders(
+            "https://p16-common-sign.tiktokcdn-us.com/cover.jpeg"
+        );
+        expect(usHeaders.Referer).toBe("https://www.tiktok.com/");
+        expect(usHeaders.Origin).toBe("https://www.tiktok.com");
+    });
+
+    it("accepts TikTok CDN bodies advertised as application/octet-stream when bytes are JPEG", async () => {
+        const bytes = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]);
+        jest.mocked(global.fetch).mockResolvedValue({
+            ok: true,
+            status: 200,
+            statusText: "OK",
+            headers: { get: (name: string) => (name === "content-type" ? "application/octet-stream" : null) },
+            arrayBuffer: async () => bytes.buffer,
+        } as unknown as Response);
+
+        const result = await fetchAllowlistedExternalImage(
+            "https://p16-common-sign.tiktokcdn-us.com/cover.jpeg"
+        );
+        expect(result.contentType).toBe("image/jpeg");
+        expect(result.buffer.equals(Buffer.from(bytes))).toBe(true);
+    });
+
     it("returns image buffer on success", async () => {
         const bytes = new Uint8Array([0xff, 0xd8, 0xff]);
         jest.mocked(global.fetch).mockResolvedValue({

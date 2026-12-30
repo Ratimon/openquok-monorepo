@@ -10,7 +10,10 @@
 	import { socialProviderDisplayLabel, socialProviderIcon } from '$data/social-providers';
 	import { integrationsRepository } from '$lib/integrations';
 	import { integrationOAuthCallbackPath } from '$lib/integrations/utils/oauthCallbackPath';
-	import { launchShowcaseOwnerPresenter } from '$lib/launch-showcase/index';
+	import type { LaunchShowcaseChartPostViewModel } from '$lib/launch-showcase/LaunchShowcaseCommunity.presenter.svelte';
+	import type { LaunchShowcaseChartRowViewModel } from '$lib/launch-showcase/launch-showcase.types';
+
+	import { launchShowcaseOwnerPresenter, launchShowcaseRepository } from '$lib/launch-showcase/index';
 	import {
 		parseSocialPostUrl,
 		providerIdentifierToShowcasePlatform,
@@ -25,9 +28,15 @@
 		createLaunchShowcaseChannelContextFlight,
 		runLaunchShowcaseChannelContextLoad
 	} from '$lib/launch-showcase/utils/submit/loadLaunchShowcaseChannelContext';
+	import { loadOwnedPostPreviewFromChannel } from '$lib/launch-showcase/utils/submit/loadOwnedPostPreviewFromChannel';
+	import {
+		submitWizardLeadPostMissingPreviewImageFields,
+		submitWizardLeadPostNeedsProxiedPreviewBlob
+	} from '$lib/launch-showcase/utils/submit/submitWizardLeadPostPreviewImage';
 	import { cn } from '$lib/ui/helpers/common';
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
 	import IntegrationChannelPicture from '$lib/ui/components/posts/IntegrationChannelPicture.svelte';
+	import LaunchShowcaseSubmitCommunityPostCard from '$lib/ui/components/launch-showcase/LaunchShowcaseSubmitCommunityPostCard.svelte';
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import OnboardingChannelStep from '$lib/ui/components/onboarding/OnboardingChannelStep.svelte';
 	import { toast } from '$lib/ui/sonner';
@@ -37,14 +46,24 @@
 		organizationId: string;
 		entryId: string;
 		listingSlug: string;
+		listingProductName?: string | null;
 		oauthReturnTo: string;
 		onSuccess?: () => void;
 		onCancel?: () => void;
 	};
 
-	let { organizationId, entryId, listingSlug, oauthReturnTo, onSuccess, onCancel }: Props = $props();
+	let {
+		organizationId,
+		entryId,
+		listingSlug,
+		listingProductName = null,
+		oauthReturnTo,
+		onSuccess,
+		onCancel
+	}: Props = $props();
 
-	const STEP_LABELS = ['Post URL', 'Connect channel'] as const;
+	const STEP_LABELS = ['Post URL', 'Connect channel', 'Confirm preview'] as const;
+	const ADD_POST_PREVIEW_PENDING_GROUP_ID = 'add-post-preview-pending';
 	const TOTAL_STEPS = STEP_LABELS.length;
 
 	const importing = $derived(launchShowcaseOwnerPresenter.importingPost);
@@ -81,7 +100,49 @@
 		matchingConnectedChannels.find((row) => row.id === selectedIntegrationId) ?? null
 	);
 
-	const formDisabled = $derived(importing);
+	let previewLeadPost = $state<LaunchShowcaseChartPostViewModel | null>(null);
+	let previewLoading = $state(false);
+	let previewError = $state<string | null>(null);
+	let previewRefreshing = $state(false);
+	let previewImageResetKey = $state(0);
+
+	const formDisabled = $derived(importing || previewLoading || previewRefreshing);
+
+	const previewChartRow = $derived.by((): LaunchShowcaseChartRowViewModel | null => {
+		if (!previewLeadPost) return null;
+		const businessName = listingProductName?.trim() || listingSlug;
+		return {
+			postGroupId: ADD_POST_PREVIEW_PENDING_GROUP_ID,
+			entryId,
+			listingSlug,
+			listingOrganizationId: organizationId,
+			businessName,
+			businessLogoUrl: null,
+			rank: 0,
+			rankDelta: null,
+			viewGain: 0,
+			commentGain: 0,
+			shareGain: 0,
+			likeGain: 0,
+			gainIsLifetime: false,
+			groupPublishedAt: '',
+			showShareMetric: false,
+			leadPost: previewLeadPost,
+			topNote: null,
+			communityNotes: [],
+			viewerIsOwner: true,
+			viewerIsFollowing: false,
+			weekCommunityNoteCount: 0
+		};
+	});
+
+	const showPreviewRefresh = $derived(
+		Boolean(
+			previewError ||
+				(previewLeadPost && submitWizardLeadPostMissingPreviewImageFields(previewLeadPost)) ||
+				(previewLeadPost && submitWizardLeadPostNeedsProxiedPreviewBlob(previewLeadPost))
+		)
+	);
 
 	function integrationMatchesExpected(integration: ConnectedIntegrationProgrammerModel): boolean {
 		const platform = expectedPlatform;
@@ -180,12 +241,71 @@
 		return true;
 	}
 
+	async function loadPostPreview(options?: { announce?: boolean }): Promise<boolean> {
+		if (!validateStep2()) return false;
+		previewLoading = true;
+		previewError = null;
+		try {
+			const result = await loadOwnedPostPreviewFromChannel({
+				organizationId,
+				postUrl: postUrlInput.trim(),
+				integrationId: selectedIntegrationId,
+				previewOwnedPostForSubmit: (input) =>
+					launchShowcaseRepository.previewOwnedPostForSubmit(input)
+			});
+			if (!result.ok) {
+				previewError = result.error;
+				previewLeadPost = null;
+				if (options?.announce) toast.error(result.error);
+				return false;
+			}
+			previewLeadPost = result.leadPost;
+			previewError = null;
+			if (options?.announce) {
+				if (result.missingPreviewImage) {
+					toast.warning('Post caption loaded. Your channel did not return a preview image for this post.');
+				} else {
+					toast.success('Post preview updated.');
+				}
+			}
+			return true;
+		} finally {
+			previewLoading = false;
+		}
+	}
+
+	async function refreshPostPreview(): Promise<void> {
+		previewImageResetKey += 1;
+		previewRefreshing = true;
+		try {
+			await loadPostPreview({ announce: true });
+		} finally {
+			previewRefreshing = false;
+		}
+	}
+
+	function validateStep3(): boolean {
+		if (!previewLeadPost) {
+			toast.error(previewError ?? 'Load a post preview before adding this post.');
+			return false;
+		}
+		return true;
+	}
+
 	async function goNext() {
 		if (step === 1) {
 			if (!validateStep1()) return;
 			step = 2;
 			await loadChannelContext();
 			autoSelectMatchingIntegration();
+			return;
+		}
+		if (step === 2) {
+			if (!validateStep2()) return;
+			step = 3;
+			previewLeadPost = null;
+			previewError = null;
+			await loadPostPreview();
 			return;
 		}
 	}
@@ -271,10 +391,17 @@
 			toast.success(`${socialProviderDisplayLabel(channelConnected)} connected.`);
 			stripChannelConnectedSearchParam();
 		}
+
+		if (selectedIntegrationId) {
+			step = 3;
+			previewLeadPost = null;
+			previewError = null;
+			await loadPostPreview();
+		}
 	}
 
 	async function submitImport() {
-		if (!validateStep2()) return;
+		if (!validateStep2() || !validateStep3()) return;
 		const result = await launchShowcaseOwnerPresenter.importPostToWorkspaceEntry({
 			organizationId,
 			entryId,
@@ -433,6 +560,61 @@
 							This platform is not available for OAuth connect in your workspace right now.
 						</p>
 					{/if}
+				</div>
+			{/if}
+		</section>
+	{:else if step === 3}
+		<section class="rounded-xl border border-base-300 bg-base-100 p-4 sm:p-6">
+			<h2 class="text-lg font-semibold text-base-content">Confirm preview</h2>
+			<p class="mt-1 text-sm text-base-content/70">
+				Check caption and thumbnail from your connected channel before this post is added to your listing.
+			</p>
+
+			{#if previewLoading && !previewLeadPost}
+				<p class="mt-4 flex items-center gap-2 text-sm text-base-content/70">
+					<AbstractIcon name={icons.LoaderCircle.name} class="size-4 animate-spin" width="16" height="16" />
+					Loading post preview…
+				</p>
+			{:else if previewChartRow}
+				<div class="mt-4">
+					<LaunchShowcaseSubmitCommunityPostCard
+						row={previewChartRow}
+						workspaceId={organizationId}
+						submitGate={null}
+						variant="own"
+						previewOnly
+						previewImageResetKey={previewImageResetKey}
+						onPostNote={() => {}}
+						onRateNotes={() => {}}
+					/>
+				</div>
+			{/if}
+
+			{#if previewError}
+				<p class="mt-3 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-base-content/85">
+					{previewError}
+				</p>
+			{/if}
+
+			{#if showPreviewRefresh}
+				<div class="mt-3">
+					<Button
+						type="button"
+						variant="outline"
+						size="sm"
+						class="gap-2"
+						disabled={formDisabled}
+						onclick={() => void refreshPostPreview()}
+					>
+						<AbstractIcon
+							name={icons.RefreshCw.name}
+							class={cn('size-4', previewRefreshing && 'animate-spin')}
+							width="16"
+							height="16"
+							aria-hidden="true"
+						/>
+						Refresh post preview
+					</Button>
 				</div>
 			{/if}
 		</section>
