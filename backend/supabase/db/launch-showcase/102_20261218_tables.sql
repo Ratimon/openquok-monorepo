@@ -51,12 +51,18 @@ CREATE TABLE IF NOT EXISTS public.launch_showcase_entries (
     draft_lead_post_url TEXT,
     draft_integration_id UUID REFERENCES public.integrations(id) ON DELETE SET NULL,
     draft_updated_at TIMESTAMPTZ,
+    last_rejection_reason TEXT,
+    last_rejected_at TIMESTAMPTZ,
+    last_rejected_by_user_id UUID REFERENCES public.users(id) ON DELETE SET NULL,
     created_by_user_id UUID REFERENCES public.users(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     CONSTRAINT uq_launch_showcase_entries_slug UNIQUE (slug),
     CONSTRAINT launch_showcase_entries_draft_lead_post_url_len CHECK (
         draft_lead_post_url IS NULL OR char_length(trim(draft_lead_post_url)) <= 2000
+    ),
+    CONSTRAINT launch_showcase_entries_last_rejection_reason_len CHECK (
+        last_rejection_reason IS NULL OR char_length(trim(last_rejection_reason)) <= 2000
     ),
     CONSTRAINT uq_launch_showcase_entries_product_profile UNIQUE (product_profile_id)
 );
@@ -87,6 +93,12 @@ COMMENT ON COLUMN public.launch_showcase_entries.preview_share_enabled IS
     'When true, GET /products/preview/:token resolves to this entry (never chart-listed).';
 COMMENT ON COLUMN public.launch_showcase_entries.preview_share_rotated_at IS
     'Last time the share-preview token was created or rotated.';
+COMMENT ON COLUMN public.launch_showcase_entries.last_rejection_reason IS
+    'Latest secret-admin rejection message for the submitter; cleared on approve.';
+COMMENT ON COLUMN public.launch_showcase_entries.last_rejected_at IS
+    'When the listing was last rejected; cleared on approve.';
+COMMENT ON COLUMN public.launch_showcase_entries.last_rejected_by_user_id IS
+    'Secret-admin user who last rejected; cleared on approve.';
 
 CREATE TABLE IF NOT EXISTS public.launch_showcase_profile_integrations (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -134,6 +146,7 @@ CREATE TABLE IF NOT EXISTS public.launch_showcase_posts (
     title TEXT,
     caption TEXT,
     post_url TEXT NOT NULL,
+    preview_storage_key TEXT,
     published_at TIMESTAMPTZ NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -144,6 +157,8 @@ COMMENT ON TABLE public.launch_showcase_posts IS
     'One platform post in a showcase group; optional FK to public.posts for scheduler and calendar continuity.';
 COMMENT ON COLUMN public.launch_showcase_posts.post_id IS
     'Links native or OpenQuok scheduler rows in public.posts when present.';
+COMMENT ON COLUMN public.launch_showcase_posts.preview_storage_key IS
+    'Stable object-store key for a compressed post preview image copied at ingest; video posts use a thumbnail frame only.';
 
 CREATE TABLE IF NOT EXISTS public.launch_showcase_metric_snapshots (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

@@ -19,6 +19,7 @@ import type {
 } from '$lib/launch-showcase/LaunchShowcaseClaimsAdmin.presenter.svelte';
 import type { LaunchShowcaseAdminCreateClaimFormValues } from '$lib/launch-showcase/launch-showcase.types';
 import type {
+	LaunchShowcaseChartRowViewModel,
 	LaunchShowcaseChartViewModel,
 	LaunchShowcaseNoteRating,
 	LaunchShowcaseNoteViewModel
@@ -56,7 +57,6 @@ import type {
 	LaunchShowcaseProductTagViewModel
 } from '$lib/area-public/PublicLaunchProductsHubPage.presenter.svelte';
 import type { LaunchShowcaseProductPageViewModel } from '$lib/area-public/PublicLaunchProductBySlugPage.presenter.svelte';
-import { normalizeLaunchShowcaseChartViewModel } from '$lib/launch-showcase/utils/chart/normalizeLaunchShowcaseChartVm';
 import { normalizeLaunchShowcaseProductPageViewModel } from '$lib/launch-showcase/utils/product/normalizeLaunchShowcaseProductPageVm';
 
 type ApiResponseDto<T> = {
@@ -76,6 +76,39 @@ export type GetLaunchShowcaseChartParams = {
 	limit?: number;
 	offset?: number;
 };
+
+function normalizeChartLeadPost(
+	raw: LaunchShowcaseChartRowViewModel['leadPost']
+): LaunchShowcaseChartRowViewModel['leadPost'] {
+	if (!raw) return null;
+	return {
+		...raw,
+		previewImageUrl: raw.previewImageUrl?.trim() || null
+	};
+}
+
+function normalizeChartRow(raw: LaunchShowcaseChartRowViewModel): LaunchShowcaseChartRowViewModel {
+	return {
+		...raw,
+		leadPost: normalizeChartLeadPost(raw.leadPost),
+		listingOrganizationId: raw.listingOrganizationId ?? '',
+		communityNotes: Array.isArray(raw.communityNotes) ? raw.communityNotes : [],
+		viewerIsOwner: raw.viewerIsOwner === true,
+		viewerIsFollowing: raw.viewerIsFollowing === true,
+		weekCommunityNoteCount: Number(raw.weekCommunityNoteCount ?? 0)
+	};
+}
+
+function normalizeLaunchShowcaseChartViewModel(
+	raw: LaunchShowcaseChartViewModel
+): LaunchShowcaseChartViewModel {
+	const rows = (raw.rows ?? []).map(normalizeChartRow);
+	return {
+		...raw,
+		rows,
+		totalCount: Number(raw.totalCount ?? rows.length)
+	};
+}
 
 export class LaunchShowcaseRepository {
 	constructor(
@@ -137,6 +170,30 @@ export class LaunchShowcaseRepository {
 			}
 			return null;
 		}, null);
+	}
+
+	async fetchPostEmbed(
+		publicUrl: string,
+		options?: { fetch?: PublicCmsFetchInput }
+	): Promise<{ html: string; providerName: string } | null> {
+		const trimmed = publicUrl.trim();
+		if (!trimmed) return null;
+		const url = `${this.config.endpoints.postEmbed}?url=${encodeURIComponent(trimmed)}`;
+		const reqOpts = {
+			timeout: 20_000,
+			...(options?.fetch ? publicCmsServerRequestOptions(options.fetch) : {})
+		};
+		try {
+			const { data: embedDto, ok } = await this.httpGateway.get<
+				ApiResponseDto<{ html: string; providerName: string }>
+			>(url, undefined, reqOpts);
+			if (ok && embedDto?.success && embedDto.data?.html?.trim()) {
+				return embedDto.data;
+			}
+			return null;
+		} catch {
+			return null;
+		}
 	}
 
 	async listPublicProducts(
@@ -376,6 +433,29 @@ export class LaunchShowcaseRepository {
 			return importDto.data;
 		}
 		return null;
+	}
+
+	async deleteListedShowcasePost(params: {
+		organizationId: string;
+		entryId: string;
+		showcasePostId: string;
+	}): Promise<{ ok: true } | { ok: false; error: string }> {
+		try {
+			const { data: deleteDto, ok, message } = await this.httpGateway.request<ApiResponseDto<unknown>>({
+				method: HttpMethod.DELETE,
+				url: `${this.config.endpoints.deleteListedShowcasePost(params.entryId, params.showcasePostId)}?organizationId=${encodeURIComponent(params.organizationId)}`,
+				withCredentials: true
+			});
+			if (ok && deleteDto?.success) {
+				return { ok: true };
+			}
+			return {
+				ok: false,
+				error: deleteDto?.message ?? message ?? 'Could not remove listed post.'
+			};
+		} catch (error) {
+			return { ok: false, error: messageFromApiError(error, 'Could not remove listed post.') };
+		}
 	}
 
 	async deleteWorkspaceEntry(

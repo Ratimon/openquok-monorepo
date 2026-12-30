@@ -20,16 +20,12 @@ import {
     tagsFromProfileData,
     type LaunchShowcaseCommunityNotePromptKey,
 } from "../utils/launchShowcase/launchShowcaseCommunity";
+import type { LaunchShowcaseChartPostDto } from "../utils/launchShowcase/launchShowcasePublicPostDto";
+import { toLaunchShowcasePublicChartPostDto } from "../utils/launchShowcase/launchShowcasePublicDisplayPolicy";
 
 const SHARE_HIDDEN_PLATFORMS = new Set<LaunchShowcasePlatform>(["youtube", "threads"]);
 
-export type LaunchShowcaseChartPostDto = {
-    platform: LaunchShowcasePlatform;
-    title: string | null;
-    caption: string | null;
-    postUrl: string;
-    mediaKind: LaunchShowcasePostRow["media_kind"];
-};
+export type { LaunchShowcaseChartPostDto };
 
 export type LaunchShowcaseChartTopNoteDto = {
     id: string;
@@ -341,15 +337,7 @@ export class LaunchShowcaseService {
             gainIsLifetime: row.gain_is_lifetime,
             groupPublishedAt: row.group_published_at,
             showShareMetric,
-            leadPost: lead
-                ? {
-                      platform: lead.platform,
-                      title: lead.title,
-                      caption: lead.caption,
-                      postUrl: lead.post_url,
-                      mediaKind: lead.media_kind,
-                  }
-                : null,
+            leadPost: lead ? toLaunchShowcasePublicChartPostDto(lead) : null,
             topNote,
             communityNotes: [],
             viewerIsOwner: false,

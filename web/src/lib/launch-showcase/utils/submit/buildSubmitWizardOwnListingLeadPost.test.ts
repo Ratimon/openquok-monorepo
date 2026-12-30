@@ -11,11 +11,13 @@ describe('buildSubmitWizardOwnListingLeadPost', () => {
 	it('maps product post fields for community preview', () => {
 		expect(
 			chartPostFromProductPost({
+				id: 'post-1',
 				platform: 'x',
 				title: 'Launch day',
 				caption: 'We shipped v2 today.',
 				postUrl: 'https://x.com/acme/status/1',
 				mediaKind: 'text',
+				previewImageUrl: 'https://cdn.example/preview.webp',
 			})
 		).toEqual({
 			platform: 'x',
@@ -23,6 +25,7 @@ describe('buildSubmitWizardOwnListingLeadPost', () => {
 			caption: 'We shipped v2 today.',
 			postUrl: 'https://x.com/acme/status/1',
 			mediaKind: 'text',
+			previewImageUrl: 'https://cdn.example/preview.webp',
 		});
 	});
 
@@ -34,6 +37,7 @@ describe('buildSubmitWizardOwnListingLeadPost', () => {
 			caption: url,
 			postUrl: url,
 			mediaKind: 'text',
+			previewImageUrl: null,
 		});
 	});
 
@@ -46,6 +50,7 @@ describe('buildSubmitWizardOwnListingLeadPost', () => {
 				caption: url,
 				postUrl: url,
 				mediaKind: 'text',
+				previewImageUrl: null,
 			})
 		).toBe(true);
 		expect(
@@ -55,6 +60,7 @@ describe('buildSubmitWizardOwnListingLeadPost', () => {
 				caption: 'ThinkRail + OpenQuok',
 				postUrl: url,
 				mediaKind: 'text',
+				previewImageUrl: null,
 			})
 		).toBe(false);
 	});
@@ -69,5 +75,39 @@ describe('buildSubmitWizardOwnListingLeadPost', () => {
 				mediaKind: 'text',
 			}).caption
 		).toBe('ThinkRail + OpenQuok: hello');
+	});
+
+	it('maps previewImageUrl from owned-post preview for step 3 thumbnail', () => {
+		expect(
+			chartPostFromOwnedPostPreview({
+				platform: 'instagram',
+				title: null,
+				caption: 'Launch day reel',
+				postUrl: 'https://www.instagram.com/reel/abc/',
+				mediaKind: 'video',
+				previewImageUrl: 'https://cdn.example.test/launch-showcase/org/preview.webp',
+				previewImageSourceUrl: 'https://scontent.cdninstagram.com/ephemeral.jpg',
+			})
+		).toMatchObject({
+			previewImageUrl: 'https://cdn.example.test/launch-showcase/org/preview.webp',
+			previewImageSourceUrl: null,
+		});
+	});
+
+	it('maps previewImageSourceUrl when persisted preview is missing', () => {
+		expect(
+			chartPostFromOwnedPostPreview({
+				platform: 'instagram',
+				title: null,
+				caption: 'Launch day reel',
+				postUrl: 'https://www.instagram.com/reel/abc/',
+				mediaKind: 'video',
+				previewImageUrl: null,
+				previewImageSourceUrl: 'https://scontent.cdninstagram.com/ephemeral.jpg',
+			})
+		).toMatchObject({
+			previewImageUrl: null,
+			previewImageSourceUrl: 'https://scontent.cdninstagram.com/ephemeral.jpg',
+		});
 	});
 });

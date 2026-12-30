@@ -38,6 +38,7 @@
 	);
 	const titleText = $derived(leadPostPreview.titleText);
 	const captionText = $derived(leadPostPreview.captionText);
+	const leadPreviewImageUrl = $derived(row.leadPost?.previewImageUrl?.trim() || null);
 	const rankDeltaLabel = $derived(formatSocialChartRankDelta(row.rankDelta));
 	const gainLabel = $derived(row.gainIsLifetime ? 'Lifetime views' : 'View gain');
 </script>
@@ -64,23 +65,41 @@
 	</div>
 
 	<div class="flex w-full min-w-0 flex-1 gap-3 items-start">
-		<div
-			class="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-base-200 ring-1 ring-base-300/60"
-		>
-			{#if row.businessLogoUrl}
-				<img
-					src={row.businessLogoUrl}
-					alt=""
-					width="48"
-					height="48"
-					class="size-full object-cover"
-					loading="lazy"
-					decoding="async"
-				/>
-			{:else}
-				<span class="text-lg font-bold text-base-content/40" aria-hidden="true">
-					{row.businessName.slice(0, 1).toUpperCase()}
-				</span>
+		<div class="flex shrink-0 items-start gap-2">
+			<div
+				class="flex size-12 items-center justify-center overflow-hidden rounded-xl bg-base-200 ring-1 ring-base-300/60"
+			>
+				{#if row.businessLogoUrl}
+					<img
+						src={row.businessLogoUrl}
+						alt=""
+						width="48"
+						height="48"
+						class="size-full object-cover"
+						loading="lazy"
+						decoding="async"
+					/>
+				{:else}
+					<span class="text-lg font-bold text-base-content/40" aria-hidden="true">
+						{row.businessName.slice(0, 1).toUpperCase()}
+					</span>
+				{/if}
+			</div>
+			{#if leadPreviewImageUrl}
+				<div
+					class="size-12 shrink-0 overflow-hidden rounded-xl bg-base-200 ring-1 ring-base-300/60"
+					title="Post preview"
+				>
+					<img
+						src={leadPreviewImageUrl}
+						alt=""
+						width="48"
+						height="48"
+						class="size-full object-cover"
+						loading="lazy"
+						decoding="async"
+					/>
+				</div>
 			{/if}
 		</div>
 

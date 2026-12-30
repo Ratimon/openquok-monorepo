@@ -15,11 +15,17 @@ import {
 
 const APPROVED_CHART_URL = new URL('https://www.openquok.com/products/openquok-chart-demo');
 
+const authState = {
+	currentUser: null as { id: string } | null
+};
+
 vi.mock('$lib/user-auth/index', () => ({
 	authenticationRepository: {
 		checkAuth: vi.fn(),
 		isAuthenticated: vi.fn(),
-		currentUser: null
+		get currentUser() {
+			return authState.currentUser;
+		}
 	}
 }));
 
@@ -57,6 +63,7 @@ describe('PublicLaunchProductBySlugPagePresenter', () => {
 		vi.mocked(launchShowcaseRepository.getProductReviews).mockReset();
 		vi.mocked(launchShowcaseRepository.getProductUpdates).mockReset();
 		workspaceSettingsPresenter.currentWorkspaceId = null;
+		authState.currentUser = null;
 		presenter.resetOwnerPreviewClientState();
 	});
 
@@ -201,10 +208,13 @@ describe('PublicLaunchProductBySlugPagePresenter', () => {
 	});
 
 	describe('when an approved listing has two Facebook chart posts', () => {
-		it('should sync isolated community note panels per post group for the listing owner', () => {
-			const productVm = GetLaunchProductPageWithSecondFacebookPostGroupStub({
+		const twoGroupVm = () =>
+			GetLaunchProductPageWithSecondFacebookPostGroupStub({
 				listingOrganizationId: 'org-owner-1'
 			});
+
+		it('should sync isolated community note panels per post group for the listing owner', () => {
+			const productVm = twoGroupVm();
 			workspaceSettingsPresenter.currentWorkspaceId = 'org-owner-1';
 			presenter.setLoggedInContext(true);
 
@@ -229,6 +239,96 @@ describe('PublicLaunchProductBySlugPagePresenter', () => {
 				'post-group-fb-follow-up',
 				'post-group-fb-launch'
 			]);
+		});
+
+		it('should hydrate each panel from that post group communityNotes only', () => {
+			const productVm = twoGroupVm();
+			workspaceSettingsPresenter.currentWorkspaceId = 'org-visitor';
+			authState.currentUser = { id: 'visitor-user' };
+			presenter.setLoggedInContext(true);
+
+			presenter.syncPostGroupPanels({
+				productVm,
+				isLoggedIn: true,
+				signInReturnPath: '/products/openquok-chart-demo',
+				showComposer: true
+			});
+
+			const launchHero = presenter.postGroupCommunityPanel('post-group-fb-launch')?.hero;
+			const followUpHero = presenter.postGroupCommunityPanel('post-group-fb-follow-up')?.hero;
+			expect(launchHero?.id).toBe('note-on-fb-launch-group');
+			expect(followUpHero?.id).toBe('note-on-fb-follow-up-group');
+			expect(launchHero?.body).toContain('first Facebook chart post group');
+			expect(followUpHero?.body).toContain('second Facebook chart post group');
+		});
+
+		it('should let a visitor compose a note and rate peers when showComposer is enabled', () => {
+			const productVm = twoGroupVm();
+			workspaceSettingsPresenter.currentWorkspaceId = 'org-visitor';
+			authState.currentUser = { id: 'visitor-user' };
+			presenter.setLoggedInContext(true);
+
+			presenter.syncPostGroupPanels({
+				productVm,
+				isLoggedIn: true,
+				signInReturnPath: '/products/openquok-chart-demo',
+				showComposer: true
+			});
+
+			const followUpPanel = presenter.postGroupCommunityPanel('post-group-fb-follow-up');
+			expect(followUpPanel?.canShowComposerLoggedIn).toBe(true);
+			expect(followUpPanel?.canShowComposerOwnListingMessage).toBe(false);
+			const peerNote = followUpPanel?.hero;
+			expect(peerNote).toBeDefined();
+			if (!peerNote) return;
+			expect(
+				presenter.postGroupCommunityHandlers('post-group-fb-follow-up')?.canRateNote(peerNote)
+			).toBe(true);
+		});
+
+		it('should hide the composer when showComposer is false', () => {
+			const productVm = twoGroupVm();
+			workspaceSettingsPresenter.currentWorkspaceId = 'org-visitor';
+			presenter.setLoggedInContext(true);
+
+			presenter.syncPostGroupPanels({
+				productVm,
+				isLoggedIn: true,
+				signInReturnPath: '/products/preview/token',
+				showComposer: false
+			});
+
+			const panel = presenter.postGroupCommunityPanel('post-group-fb-launch');
+			expect(panel?.canShowComposerLoggedIn).toBe(false);
+			expect(panel?.canShowComposerSignInPrompt).toBe(false);
+			expect(panel?.canShowComposerOwnListingMessage).toBe(false);
+		});
+
+		it('should drop bindings for post groups removed from the product VM', () => {
+			const productVm = twoGroupVm();
+			presenter.syncPostGroupPanels({
+				productVm,
+				isLoggedIn: false,
+				signInReturnPath: '/products/openquok-chart-demo',
+				showComposer: true
+			});
+			expect(Object.keys(presenter.postGroupCommunityBindingsByPostGroupId)).toHaveLength(2);
+
+			const singleGroupVm = GetLaunchProductPageWithSecondFacebookPostGroupStub({
+				listingOrganizationId: 'org-owner-1',
+				postGroups: [twoGroupVm().postGroups[0]!]
+			});
+			presenter.syncPostGroupPanels({
+				productVm: singleGroupVm,
+				isLoggedIn: false,
+				signInReturnPath: '/products/openquok-chart-demo',
+				showComposer: true
+			});
+
+			expect(Object.keys(presenter.postGroupCommunityBindingsByPostGroupId)).toEqual([
+				'post-group-fb-launch'
+			]);
+			expect(presenter.postGroupCommunityPanel('post-group-fb-follow-up')).toBeNull();
 		});
 	});
 

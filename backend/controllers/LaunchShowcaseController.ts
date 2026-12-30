@@ -30,7 +30,11 @@ import {
     launchShowcaseCreateProductUpdateBodySchema,
     launchShowcasePatchProductUpdateBodySchema,
     launchShowcaseProductUpdateCommentBodySchema,
+    launchShowcaseEmbedQuerySchema,
+    launchShowcaseShowcasePostIdParamSchema,
+    launchShowcaseEntryShowcasePostParamSchema,
 } from "../data/schemas/launchShowcaseSchemas";
+import { MetaOEmbedError, fetchMetaOEmbed } from "../integrations/providers/meta/metaOEmbed";
 import type { AuthenticatedRequest } from "../guards";
 import type { LaunchShowcaseCommunityService } from "../services/LaunchShowcaseCommunityService";
 import type { LaunchShowcaseEntriesService } from "../services/LaunchShowcaseEntriesService";
@@ -141,6 +145,65 @@ export class LaunchShowcaseController {
                 success: true,
                 data: chart,
             });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    getPostEmbed = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const parsed = launchShowcaseEmbedQuerySchema.safeParse(req.query);
+            if (!parsed.success) {
+                res.status(400).json({
+                    success: false,
+                    message: parsed.error.issues.map((i) => i.message).join(" "),
+                });
+                return;
+            }
+
+            try {
+                const embed = await fetchMetaOEmbed(parsed.data.url);
+                res.status(200).json({
+                    success: true,
+                    data: embed,
+                });
+            } catch (error) {
+                if (error instanceof MetaOEmbedError) {
+                    const status =
+                        error.code === "invalid_url" || error.code === "unsupported_platform" ? 400 : 502;
+                    res.status(status).json({ success: false, message: error.message });
+                    return;
+                }
+                throw error;
+            }
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    getShowcasePostPreviewImage = async (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ): Promise<void> => {
+        try {
+            const parsed = launchShowcaseShowcasePostIdParamSchema.safeParse(req.params);
+            if (!parsed.success) {
+                res.status(400).json({ success: false, message: "Invalid post id" });
+                return;
+            }
+
+            const preview = await this.launchShowcaseEntriesService.loadPublicShowcasePostPreviewBuffer(
+                parsed.data.postId
+            );
+            if (!preview) {
+                res.status(404).json({ success: false, message: "Preview not found" });
+                return;
+            }
+
+            res.setHeader("Content-Type", preview.contentType);
+            res.setHeader("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
+            res.status(200).send(preview.buffer);
         } catch (error) {
             next(error);
         }
@@ -551,6 +614,34 @@ export class LaunchShowcaseController {
                 postUrl: body.data.postUrl,
             });
             res.status(200).json({ success: true, data: result });
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    deleteListedShowcasePost = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const authReq = req as AuthenticatedRequest;
+            if (!authReq.user?.id) return next(new UserAuthorizationError("Not authenticated"));
+            const params = launchShowcaseEntryShowcasePostParamSchema.safeParse(req.params);
+            if (!params.success) {
+                res.status(400).json({ success: false, message: "Invalid entry or post id" });
+                return;
+            }
+            const orgParsed = organizationIdQuerySchema.safeParse(req.query);
+            if (!orgParsed.success) {
+                return next(new UserValidationError("organizationId is required"));
+            }
+            await this.integrationConnectionService.assertOrganizationMember(
+                authReq.user.id,
+                orgParsed.data.organizationId
+            );
+            await this.launchShowcaseEntriesService.deleteListedShowcasePost(
+                orgParsed.data.organizationId,
+                params.data.entryId,
+                params.data.showcasePostId
+            );
+            res.status(200).json({ success: true });
         } catch (error) {
             next(error);
         }

@@ -235,6 +235,22 @@ export type ResponseInterceptor = <T>(response: ApiResponse<T>) => Promise<ApiRe
 
 export type ErrorInterceptor = (error: ApiError) => Promise<ApiResponse | ApiError> | ApiResponse | ApiError;
 
+/** Merge optional caller `signal` with a request timeout for `fetch`. */
+export function resolveRequestAbortSignal(options: {
+	signal?: AbortSignal;
+	timeout?: number;
+}): AbortSignal | undefined {
+	const { signal, timeout } = options;
+	if (timeout !== undefined && timeout > 0) {
+		const timeoutSignal = AbortSignal.timeout(timeout);
+		if (signal) {
+			return AbortSignal.any([signal, timeoutSignal]);
+		}
+		return timeoutSignal;
+	}
+	return signal;
+}
+
 export class HttpGateway {
 	private baseUrl: string;
 	private defaultOptions: Partial<ApiRequestOptions>;
@@ -275,7 +291,17 @@ export class HttpGateway {
 	}
 
 	private async executeRequest<T = unknown>(options: ApiRequestOptions): Promise<ApiResponse<T>> {
-		const { url, method, data, params, withCredentials, responseType, fetch: customFetch } = options;
+		const {
+			url,
+			method,
+			data,
+			params,
+			withCredentials,
+			responseType,
+			fetch: customFetch,
+			signal,
+			timeout
+		} = options;
 		const headers: Record<string, string> = { ...(options.headers ?? {}) };
 
 		// Multipart uploads: default Content-Type is application/json; if we keep it, fetch may not
@@ -294,6 +320,10 @@ export class HttpGateway {
 		};
 		if (options.cache !== undefined) {
 			fetchOptions.cache = options.cache;
+		}
+		const abortSignal = resolveRequestAbortSignal({ signal, timeout });
+		if (abortSignal) {
+			fetchOptions.signal = abortSignal;
 		}
 		if (method !== HttpMethod.GET && data !== undefined) {
 			if (data instanceof FormData) {

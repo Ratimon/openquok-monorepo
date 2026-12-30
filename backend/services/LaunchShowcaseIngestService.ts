@@ -64,6 +64,11 @@ import {
     isLaunchShowcaseAttachBillingFailure,
     LAUNCH_SHOWCASE_ATTACH_FAILED_ACCOUNT_PATH,
 } from "../utils/notifications/buildLaunchShowcaseAttachFailedNotification";
+import { persistShowcasePreviewImage } from "../utils/launchShowcase/persistShowcasePreviewImage";
+import { resolveOwnedPostPreviewImageFields } from "../utils/launchShowcase/launchShowcasePublicPostDto";
+import type { LaunchShowcaseOwnedPostPreviewDto } from "./LaunchShowcaseEntriesService";
+import { resolveOnChartForPlatform } from "../utils/launchShowcase/launchShowcasePublicDisplayPolicy";
+import { storageR2Repository } from "../repositories/index";
 
 export type LaunchShowcaseIngestServiceDeps = {
     launchShowcaseRepository: LaunchShowcaseRepository;
@@ -193,13 +198,7 @@ export class LaunchShowcaseIngestService {
         organizationId: string;
         integrationId: string;
         postUrl: string;
-    }): Promise<{
-        platform: LaunchShowcasePlatform;
-        title: string | null;
-        caption: string;
-        postUrl: string;
-        mediaKind: LaunchShowcaseMediaKind;
-    }> {
+    }): Promise<LaunchShowcaseOwnedPostPreviewDto> {
         const parsed = parseSocialPostUrl(params.postUrl);
         if (!parsed) {
             throw new AppError("Unsupported or invalid post URL", 400);
@@ -245,12 +244,24 @@ export class LaunchShowcaseIngestService {
             throw new AppError("Your channel connected, but this post has no readable caption text.", 404);
         }
 
+        const existingShowcasePost =
+            await this.deps.launchShowcaseRepository.findShowcasePostByIntegrationExternal(
+                integrationRow.id,
+                owned.externalId
+            );
+        const { previewImageUrl, previewImageSourceUrl } = resolveOwnedPostPreviewImageFields({
+            existingShowcasePost,
+            owned,
+        });
+
         return {
             platform: parsed.platform,
             title: owned.title,
             caption,
             postUrl: owned.postUrl,
             mediaKind: owned.mediaKind,
+            previewImageUrl,
+            previewImageSourceUrl,
         };
     }
 
@@ -388,6 +399,14 @@ export class LaunchShowcaseIngestService {
             }
         }
 
+        const integrationRow = await this.deps.integrationRepository.getById(
+            params.organizationId,
+            params.integrationId
+        );
+        const platform =
+            providerIdentifierToShowcasePlatform(integrationRow?.provider_identifier ?? "") ??
+            (params.owned.mediaKind === "video" ? "youtube" : "x");
+
         let postGroupId = params.attachPostGroupId;
 
         if (!postGroupId && params.schedulerPostGroup) {
@@ -437,7 +456,7 @@ export class LaunchShowcaseIngestService {
             const group = await this.deps.launchShowcaseRepository.insertPostGroup({
                 entryId: entry.id,
                 schedulerPostGroup: params.schedulerPostGroup,
-                onChart: true,
+                onChart: resolveOnChartForPlatform(platform),
                 publishedAt: params.owned.publishedAt,
             });
             postGroupId = group.id;
@@ -453,11 +472,6 @@ export class LaunchShowcaseIngestService {
             });
             schedulerPostId = inserted.id;
         }
-
-        const integrationRow = await this.deps.integrationRepository.getById(params.organizationId, params.integrationId);
-        const platform =
-            providerIdentifierToShowcasePlatform(integrationRow?.provider_identifier ?? "") ??
-            (params.owned.mediaKind === "video" ? "youtube" : "x");
 
         if (!createdNewGroup && params.source === "openquok") {
             await this.deps.launchShowcaseBillingService.requireCreditForNewShowcasePost({
@@ -489,6 +503,12 @@ export class LaunchShowcaseIngestService {
             params.owned.metrics
         );
 
+        await this.maybePersistShowcasePreview({
+            organizationId: params.organizationId,
+            showcasePostId: showcasePost.id,
+            previewSourceUrl: params.owned.previewSourceUrl,
+        });
+
         if (createdNewGroup) {
             logger.info({
                 msg: "[LaunchShowcase] new chart row",
@@ -511,6 +531,34 @@ export class LaunchShowcaseIngestService {
         }
 
         return { showcasePostId: showcasePost.id, postGroupId: postGroupId! };
+    }
+
+    /** Best-effort copy of ephemeral platform preview URLs into R2; import still succeeds on failure. */
+    private async maybePersistShowcasePreview(params: {
+        organizationId: string;
+        showcasePostId: string;
+        previewSourceUrl?: string | null;
+    }): Promise<void> {
+        const sourceUrl = params.previewSourceUrl?.trim();
+        if (!sourceUrl) return;
+
+        try {
+            const key = await persistShowcasePreviewImage({
+                organizationId: params.organizationId,
+                showcasePostId: params.showcasePostId,
+                previewSourceUrl: sourceUrl,
+                storageR2Repository,
+            });
+            if (key) {
+                await this.deps.launchShowcaseRepository.updateShowcasePostPreviewKey(params.showcasePostId, key);
+            }
+        } catch (err) {
+            logger.warn({
+                msg: "[LaunchShowcase] preview image persist failed",
+                showcasePostId: params.showcasePostId,
+                error: err instanceof Error ? err.message : String(err),
+            });
+        }
     }
 
     private async insertNativeCalendarPost(params: {
@@ -606,6 +654,7 @@ export class LaunchShowcaseIngestService {
                 igUserId: row.internal_id,
                 mediaId: externalId,
                 providerIdentifier: row.provider_identifier,
+                permalinkUrl: params.graphLookupUrl?.trim() || null,
             });
         }
         if (params.platform === "threads") {

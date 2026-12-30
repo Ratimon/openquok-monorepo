@@ -5,6 +5,15 @@ jest.mock("../config/GlobalConfig", () => ({
     config: {
         auth: { securitySecret: "unit-test-secret" },
         server: { frontendDomainUrl: "https://www.example.test" },
+        launchShowcase: {
+            publicDisplay: {
+                chartEligiblePlatforms: ["x", "youtube"],
+                redactPlatformCaptionOnPublicChart: true,
+                redactPlatformPreviewImageOnPublicChart: true,
+                productEmbedPlatforms: ["instagram", "facebook", "threads"],
+                redactProductCaptionWhenEmbed: true,
+            },
+        },
     },
 }));
 
@@ -165,6 +174,9 @@ describe("LaunchShowcaseIngestService.persistShowcasePost native re-import", () 
         });
 
         expect(insertPostGroup).toHaveBeenCalledTimes(1);
+        expect(insertPostGroup).toHaveBeenCalledWith(
+            expect.objectContaining({ entryId: "entry-1", onChart: true })
+        );
         expect(insertPostGroupPosts).toHaveBeenCalledTimes(1);
         expect(upsertShowcasePost).toHaveBeenCalledWith(
             expect.objectContaining({ postGroupId: "group-new" })

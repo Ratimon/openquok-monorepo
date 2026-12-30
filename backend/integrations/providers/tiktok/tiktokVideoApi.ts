@@ -7,6 +7,8 @@ export type TiktokListedVideo = {
     id: string;
     cover_image_url?: string;
     title?: string;
+    /** Unix seconds from `video.list` / `video.query`. */
+    create_time?: number;
 };
 
 export type TiktokVideoMetrics = {
@@ -17,7 +19,23 @@ export type TiktokVideoMetrics = {
     share_count?: number;
 };
 
+/** Full `video/query` row: listing fields plus caption, publish time, cover, and engagement counts. */
+export type TiktokQueriedVideo = TiktokListedVideo & {
+    video_description?: string;
+    create_time?: number;
+    view_count?: number;
+    like_count?: number;
+    comment_count?: number;
+    share_count?: number;
+};
+
 const RECENT_VIDEO_LIST_MAX = 20;
+
+const VIDEO_QUERY_METRICS_FIELDS = "id,like_count,comment_count,share_count,view_count";
+
+/** Fields for owned-post ingest and showcase preview (`cover_image_url` expires ~6h). */
+export const TIKTOK_VIDEO_QUERY_FULL_FIELDS =
+    "id,title,video_description,create_time,cover_image_url,view_count,like_count,comment_count,share_count";
 
 function readVideoArray(data: Record<string, unknown>): unknown[] {
     const videos = data.videos;
@@ -33,7 +51,12 @@ function readListedVideo(raw: unknown): TiktokListedVideo | null {
         id,
         cover_image_url: typeof row.cover_image_url === "string" ? row.cover_image_url : undefined,
         title: typeof row.title === "string" ? row.title : undefined,
+        create_time: readFiniteNumber(row.create_time),
     };
+}
+
+function readFiniteNumber(value: unknown): number | undefined {
+    return typeof value === "number" && Number.isFinite(value) ? value : undefined;
 }
 
 function readVideoMetrics(raw: unknown): TiktokVideoMetrics | null {
@@ -41,10 +64,7 @@ function readVideoMetrics(raw: unknown): TiktokVideoMetrics | null {
     const row = raw as Record<string, unknown>;
     const id = row.id != null ? String(row.id).trim() : "";
     if (!id) return null;
-    const num = (key: string) => {
-        const value = row[key];
-        return typeof value === "number" && Number.isFinite(value) ? value : undefined;
-    };
+    const num = (key: string) => readFiniteNumber(row[key]);
     return {
         id,
         view_count: num("view_count"),
@@ -52,6 +72,41 @@ function readVideoMetrics(raw: unknown): TiktokVideoMetrics | null {
         comment_count: num("comment_count"),
         share_count: num("share_count"),
     };
+}
+
+function readQueriedVideo(raw: unknown): TiktokQueriedVideo | null {
+    const listed = readListedVideo(raw);
+    if (!listed) return null;
+    const row = raw as Record<string, unknown>;
+    const metrics = readVideoMetrics(raw);
+    return {
+        ...listed,
+        video_description: typeof row.video_description === "string" ? row.video_description : undefined,
+        create_time: readFiniteNumber(row.create_time),
+        view_count: metrics?.view_count,
+        like_count: metrics?.like_count,
+        comment_count: metrics?.comment_count,
+        share_count: metrics?.share_count,
+    };
+}
+
+function normalizeVideoIds(videoIds: string[]): string[] {
+    return [...new Set(videoIds.map((id) => id.trim()).filter(Boolean))];
+}
+
+async function postTiktokVideoQuery(
+    accessToken: string,
+    videoIds: string[],
+    fields: string
+): Promise<unknown[]> {
+    const ids = normalizeVideoIds(videoIds);
+    if (!ids.length) return [];
+
+    const envelope = await tiktokApiPost(accessToken, `/v2/video/query/?fields=${encodeURIComponent(fields)}`, {
+        filters: { video_ids: ids },
+    });
+    if (!envelope.ok) return [];
+    return readVideoArray(envelope.data);
 }
 
 /** Lists recent videos (`video.list` scope). */
@@ -72,23 +127,28 @@ export async function listTiktokVideos(
     return out;
 }
 
+/**
+ * Queries metadata, cover, and engagement for known video ids (`video.list` scope).
+ */
+export async function queryTiktokVideosById(
+    accessToken: string,
+    videoIds: string[]
+): Promise<TiktokQueriedVideo[]> {
+    const out: TiktokQueriedVideo[] = [];
+    for (const raw of await postTiktokVideoQuery(accessToken, videoIds, TIKTOK_VIDEO_QUERY_FULL_FIELDS)) {
+        const video = readQueriedVideo(raw);
+        if (video) out.push(video);
+    }
+    return out;
+}
+
 /** Queries engagement metrics for known video ids (`video.list` scope). */
 export async function queryTiktokVideoMetrics(
     accessToken: string,
     videoIds: string[]
 ): Promise<TiktokVideoMetrics[]> {
-    const ids = [...new Set(videoIds.map((id) => id.trim()).filter(Boolean))];
-    if (!ids.length) return [];
-
-    const envelope = await tiktokApiPost(
-        accessToken,
-        "/v2/video/query/?fields=id,like_count,comment_count,share_count,view_count",
-        { filters: { video_ids: ids } }
-    );
-    if (!envelope.ok) return [];
-
     const out: TiktokVideoMetrics[] = [];
-    for (const raw of readVideoArray(envelope.data)) {
+    for (const raw of await postTiktokVideoQuery(accessToken, videoIds, VIDEO_QUERY_METRICS_FIELDS)) {
         const metrics = readVideoMetrics(raw);
         if (metrics) out.push(metrics);
     }

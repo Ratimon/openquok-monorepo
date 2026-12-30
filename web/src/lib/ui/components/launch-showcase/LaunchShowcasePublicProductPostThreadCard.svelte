@@ -15,6 +15,8 @@
 	import LaunchShowcaseCommunityNoteCard from '$lib/ui/components/launch-showcase/LaunchShowcaseCommunityNoteCard.svelte';
 	import LaunchShowcaseProductPostExportMenu from '$lib/ui/components/launch-showcase/LaunchShowcaseProductPostExportMenu.svelte';
 	import LaunchShowcaseProductPostGroupCommunity from '$lib/ui/components/launch-showcase/LaunchShowcaseProductPostGroupCommunity.svelte';
+	import LaunchShowcasePostEmbed from '$lib/ui/components/launch-showcase/LaunchShowcasePostEmbed.svelte';
+	import { launchShowcaseProductPostHasStoredPreview } from '$lib/launch-showcase/utils/product/launchShowcaseProductPostStoredPreview';
 	import { cn } from '$lib/ui/helpers/common';
 
 	type PostGroupSlice = {
@@ -54,6 +56,11 @@
 	);
 	const providerIcon = $derived(socialProviderIcon(channelIdentifier || post.platform));
 	const captionPlain = $derived(post.caption?.trim() ?? '');
+	const previewImageUrl = $derived(post.previewImageUrl?.trim() || null);
+	const useEmbed = $derived(post.displayMode === 'embed');
+	const hasStoredPreview = $derived(launchShowcaseProductPostHasStoredPreview(post));
+	const showPreviewImage = $derived(!useEmbed && hasStoredPreview);
+	const embedFallbackPreviewUrl = $derived(hasStoredPreview ? previewImageUrl : null);
 
 	const publishedLabel = $derived(
 		item.publishedAt
@@ -141,7 +148,34 @@
 		{#if post.title?.trim()}
 			<h3 class="text-base font-bold leading-snug text-base-content">{post.title.trim()}</h3>
 		{/if}
-		{#if captionPlain}
+		{#if useEmbed}
+			<LaunchShowcasePostEmbed
+				postUrl={post.postUrl}
+				platform={post.platform}
+				displayMode={post.displayMode}
+				fallbackPreviewImageUrl={embedFallbackPreviewUrl}
+				class={post.title?.trim() ? 'mt-3' : ''}
+			/>
+		{/if}
+		{#if showPreviewImage && previewImageUrl}
+			<div
+				class={cn(
+					'overflow-hidden rounded-xl border border-base-300/70 bg-base-200',
+					post.title?.trim() ? 'mt-3' : ''
+				)}
+			>
+				<img
+					src={previewImageUrl}
+					alt=""
+					width="640"
+					height="360"
+					class="max-h-80 w-full object-cover"
+					loading="lazy"
+					decoding="async"
+				/>
+			</div>
+		{/if}
+		{#if !useEmbed && captionPlain}
 			<p class={cn('text-base leading-relaxed text-base-content/90', post.title?.trim() && 'mt-2')}>
 				{captionPlain}
 			</p>

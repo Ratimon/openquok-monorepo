@@ -12,7 +12,8 @@ const post = {
 	title: 'Launch video',
 	caption: 'Demo caption',
 	postUrl: 'https://www.youtube.com/watch?v=demo',
-	mediaKind: 'video' as const
+	mediaKind: 'video' as const,
+	previewImageUrl: null
 };
 
 const context = {

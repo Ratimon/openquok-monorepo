@@ -32,6 +32,9 @@ import {
     launchShowcaseCreateProductUpdateBodySchema,
     launchShowcasePatchProductUpdateBodySchema,
     launchShowcaseProductUpdateCommentBodySchema,
+    launchShowcaseEmbedQuerySchema,
+    launchShowcaseShowcasePostIdParamSchema,
+    launchShowcaseEntryShowcasePostParamSchema,
 } from "../data/schemas/launchShowcaseSchemas";
 import { z } from "zod";
 
@@ -48,6 +51,18 @@ const organizationIdQuerySchema = z.object({
 });
 
 launchShowcaseRouter.get("/chart", optionalAuth, launchShowcaseController.getChart);
+
+launchShowcaseRouter.get(
+    "/embed",
+    validateRequest({ query: launchShowcaseEmbedQuerySchema }),
+    launchShowcaseController.getPostEmbed
+);
+
+launchShowcaseRouter.get(
+    "/posts/:postId/preview-image",
+    validateRequest({ params: launchShowcaseShowcasePostIdParamSchema }),
+    launchShowcaseController.getShowcasePostPreviewImage
+);
 
 launchShowcaseRouter.get(
     "/claims/:claimId",
@@ -288,6 +303,16 @@ launchShowcaseRouter.post(
         body: launchShowcaseImportPostBodySchema,
     }),
     launchShowcaseController.importPostToWorkspaceEntry
+);
+
+launchShowcaseRouter.delete(
+    "/entries/:entryId/showcase-posts/:showcasePostId",
+    auth,
+    validateRequest({
+        params: launchShowcaseEntryShowcasePostParamSchema,
+        query: organizationIdQuerySchema,
+    }),
+    launchShowcaseController.deleteListedShowcasePost
 );
 
 launchShowcaseRouter.get(

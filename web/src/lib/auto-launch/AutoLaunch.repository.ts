@@ -1,5 +1,5 @@
 import type { HttpGateway } from '$lib/core/HttpGateway';
-import { HttpMethod, userFacingApiErrorMessage } from '$lib/core/HttpGateway';
+import { apiErrorHttpStatus, HttpMethod, userFacingApiErrorMessage } from '$lib/core/HttpGateway';
 
 import type { AutoLaunchConfig } from '$lib/auto-launch/constants/config';
 import type {
@@ -166,21 +166,28 @@ export class AutoLaunchRepository {
 		organizationId: string,
 		filters?: { productProfileId?: string; destinationId?: string }
 	): Promise<AutoLaunchSubmissionDto[]> {
-		const { data: submissionsDto, ok } = await this.httpGateway.get<
-			ListResponseDto<AutoLaunchSubmissionDto[]>
-		>(
-			this.config.endpoints.submissions,
-			{
-				organizationId,
-				...(filters?.productProfileId ? { productProfileId: filters.productProfileId } : {}),
-				...(filters?.destinationId ? { destinationId: filters.destinationId } : {})
-			},
-			{ withCredentials: true }
-		);
-		if (ok && submissionsDto?.data) {
-			return submissionsDto.data.map((row) => this.normalizeSubmission(row));
+		try {
+			const { data: submissionsDto, ok } = await this.httpGateway.get<
+				ListResponseDto<AutoLaunchSubmissionDto[]>
+			>(
+				this.config.endpoints.submissions,
+				{
+					organizationId,
+					...(filters?.productProfileId ? { productProfileId: filters.productProfileId } : {}),
+					...(filters?.destinationId ? { destinationId: filters.destinationId } : {})
+				},
+				{ withCredentials: true }
+			);
+			if (ok && submissionsDto?.data) {
+				return submissionsDto.data.map((row) => this.normalizeSubmission(row));
+			}
+			return [];
+		} catch (error) {
+			if (apiErrorHttpStatus(error) === 402) {
+				return [];
+			}
+			throw error;
 		}
-		return [];
 	}
 
 	async createSubmissionIntent(payload: {

@@ -150,6 +150,7 @@ export type {
 	LaunchShowcaseProductPricingPlanViewModel,
 	LaunchShowcaseProductPricingPageViewModel,
 	LaunchShowcaseProductPublicProfileViewModel,
+	LaunchShowcaseProductPostDisplayMode,
 	LaunchShowcaseProductPostViewModel,
 	LaunchShowcaseProductPageViewModel
 } from '$lib/area-public/PublicLaunchProductBySlugPage.presenter.svelte';

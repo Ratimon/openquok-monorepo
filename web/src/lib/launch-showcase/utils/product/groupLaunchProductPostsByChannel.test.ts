@@ -13,7 +13,9 @@ function post(
 		title: null,
 		caption: 'Caption',
 		postUrl: `https://example.com/${id}`,
-		mediaKind: 'text'
+		mediaKind: 'text',
+		previewImageUrl: null,
+		displayMode: 'apiFallback'
 	};
 }
 

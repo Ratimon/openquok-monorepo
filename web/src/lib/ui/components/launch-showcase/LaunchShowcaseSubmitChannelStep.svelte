@@ -10,28 +10,33 @@
 	import { cn } from '$lib/ui/helpers/common';
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
 	import IntegrationChannelPicture from '$lib/ui/components/posts/IntegrationChannelPicture.svelte';
+	import Button from '$lib/ui/buttons/Button.svelte';
 	import DeleteChannelModal from '$lib/ui/components/posts/DeleteChannelModal.svelte';
 
 	type Props = {
 		expectedPlatform: ShowcasePostPlatform | null;
 		channelCatalogLoading: boolean;
+		channelLoadError?: string | null;
 		matchingConnectedChannels: ConnectedIntegrationProgrammerModel[];
 		selectedIntegrationId: string;
 		filteredCatalogProviders: IntegrationCatalogItemProgrammerModel[];
 		onSelectIntegration: (integrationId: string) => void;
 		onPickProvider: (identifier: string) => void;
 		onRemoveChannel: (integrationId: string) => Promise<boolean>;
+		onRetryChannelLoad?: () => void;
 	};
 
 	let {
 		expectedPlatform,
 		channelCatalogLoading,
+		channelLoadError = null,
 		matchingConnectedChannels,
 		selectedIntegrationId,
 		filteredCatalogProviders,
 		onSelectIntegration,
 		onPickProvider,
-		onRemoveChannel
+		onRemoveChannel,
+		onRetryChannelLoad
 	}: Props = $props();
 
 	let removeConfirmOpen = $state(false);
@@ -87,6 +92,15 @@
 			<AbstractIcon name={icons.LoaderCircle.name} class="size-4 animate-spin" width="16" height="16" />
 			Loading channels…
 		</p>
+	{:else if channelLoadError}
+		<div class="mt-4 rounded-lg border border-error/30 bg-error/5 p-4">
+			<p class="text-sm text-base-content">{channelLoadError}</p>
+			{#if onRetryChannelLoad}
+				<Button type="button" variant="outline" size="sm" class="mt-3" onclick={onRetryChannelLoad}>
+					Retry
+				</Button>
+			{/if}
+		</div>
 	{:else if expectedPlatform}
 		{#if matchingConnectedChannels.length > 0}
 			<fieldset class="mt-4 space-y-2">

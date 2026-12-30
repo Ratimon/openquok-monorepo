@@ -14,7 +14,11 @@
 
 	const toastOptions = $derived({
 		...userToastOptions,
-		descriptionClass: cn('!text-inherit opacity-90', userToastOptions?.descriptionClass)
+		descriptionClass: cn('!text-inherit opacity-90', userToastOptions?.descriptionClass),
+		classNames: {
+			...userToastOptions?.classNames,
+			toast: cn('pointer-events-auto', userToastOptions?.classNames?.toast)
+		}
 	});
 
 	/** Match surface tokens — avoid painting every toast with primary (reads as a giant green slab if layout breaks). */
@@ -46,7 +50,7 @@
 	richColors
 	closeButton
 	duration={4000}
-	class={cn('sonner-toaster group pointer-events-auto z-[100]', className)}
+	class={cn('sonner-toaster group pointer-events-none z-[100]', className)}
 	style={surfaceVarStyle}
 >
 	{#snippet loadingIcon()}
@@ -77,6 +81,7 @@
 		height: auto !important;
 		max-height: none !important;
 		background: transparent !important;
+		pointer-events: none !important;
 	}
 
 	/* Desktop center only — Sonner drops translateX under 600px and uses left/right offsets. */
@@ -100,6 +105,7 @@
 		flex: none !important;
 		width: var(--width, 356px) !important;
 		min-width: min(356px, calc(100vw - 2rem));
+		pointer-events: auto !important;
 	}
 
 	/* Keep title/icon readable even if a parent utility fights Sonner colors. */

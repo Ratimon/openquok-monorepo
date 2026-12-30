@@ -28,6 +28,9 @@ export const LAUNCH_SHOWCASE_PRODUCT_UPDATES_GET_PATH =
     /^\/launch-showcase\/products\/(?!preview\/|tags$)[^/]+\/updates$/;
 export const LAUNCH_SHOWCASE_PRODUCT_PREVIEW_GET_PATH =
     /^\/launch-showcase\/products\/preview\/[^/]+$/;
+export const LAUNCH_SHOWCASE_EMBED_GET_PATH = /^\/launch-showcase\/embed$/;
+export const LAUNCH_SHOWCASE_POST_PREVIEW_IMAGE_GET_PATH =
+    /^\/launch-showcase\/posts\/[0-9a-f-]{36}\/preview-image$/i;
 
 export const PUBLIC_PATH_PREFIXES = [
     "/auth",
@@ -194,6 +197,14 @@ export const isAuthExemptRoute = (req: Request, routePath: string): boolean => {
     }
 
     if (req.method === "GET" && LAUNCH_SHOWCASE_PRODUCT_UPDATES_GET_PATH.test(routePath)) {
+        return true;
+    }
+
+    if (req.method === "GET" && LAUNCH_SHOWCASE_EMBED_GET_PATH.test(routePath)) {
+        return true;
+    }
+
+    if (req.method === "GET" && LAUNCH_SHOWCASE_POST_PREVIEW_IMAGE_GET_PATH.test(routePath)) {
         return true;
     }
 

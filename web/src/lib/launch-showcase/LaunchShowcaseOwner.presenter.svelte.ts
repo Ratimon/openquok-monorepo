@@ -36,6 +36,8 @@ export type LaunchShowcaseOwnedPostPreviewViewModel = {
 	caption: string;
 	postUrl: string;
 	mediaKind: 'video' | 'text' | 'image';
+	previewImageUrl: string | null;
+	previewImageSourceUrl: string | null;
 };
 
 export type LaunchShowcaseWorkspaceSettingsViewModel = {
@@ -73,6 +75,7 @@ export type LaunchShowcaseOwnerOverviewViewModel = {
 		slug: string;
 		status: LaunchShowcaseEntryStatus;
 		launchSku: LaunchShowcaseSku;
+		targetLaunchSku: LaunchShowcaseSku;
 		productProfileId: string;
 		productName: string | null;
 		approvedAt: string | null;

@@ -21,6 +21,10 @@
 		peekAddPostOAuthResume,
 		persistAddPostOAuthResume
 	} from '$lib/launch-showcase/utils/submit/addPostOAuthStorage';
+	import {
+		createLaunchShowcaseChannelContextFlight,
+		runLaunchShowcaseChannelContextLoad
+	} from '$lib/launch-showcase/utils/submit/loadLaunchShowcaseChannelContext';
 	import { cn } from '$lib/ui/helpers/common';
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
 	import IntegrationChannelPicture from '$lib/ui/components/posts/IntegrationChannelPicture.svelte';
@@ -50,9 +54,12 @@
 	let parsedPost = $state<ReturnType<typeof parseSocialPostUrl>>(null);
 
 	let channelCatalogLoading = $state(false);
+	let channelLoadError = $state<string | null>(null);
 	let socialProviders = $state<IntegrationCatalogItemProgrammerModel[]>([]);
 	let connectedChannels = $state<ConnectedIntegrationProgrammerModel[]>([]);
 	let selectedIntegrationId = $state('');
+
+	const channelContextFlight = createLaunchShowcaseChannelContextFlight();
 
 	const expectedPlatform = $derived(parsedPost?.platform ?? null);
 
@@ -101,26 +108,25 @@
 	}
 
 	async function loadChannelContext(): Promise<void> {
-		if (!organizationId) {
-			connectedChannels = [];
-			socialProviders = [];
-			return;
-		}
-		channelCatalogLoading = true;
-		try {
-			const [catalog, connected] = await Promise.all([
-				integrationsRepository.getCatalog(),
-				integrationsRepository.listConnectedIntegrations(organizationId)
-			]);
-			socialProviders = catalog;
-			connectedChannels = connected.filter((row) => !row.disabled && !row.inBetweenSteps);
-		} catch {
-			socialProviders = [];
-			connectedChannels = [];
-			toast.error('Could not load connected channels.');
-		} finally {
-			channelCatalogLoading = false;
-		}
+		await runLaunchShowcaseChannelContextLoad({
+			organizationId,
+			integrationsRepository,
+			flight: channelContextFlight,
+			setLoading: (loading) => {
+				channelCatalogLoading = loading;
+			},
+			setLoadError: (error) => {
+				channelLoadError = error;
+			},
+			applySuccess: ({ socialProviders: catalog, connectedChannels: connected }) => {
+				socialProviders = catalog;
+				connectedChannels = connected;
+			}
+		});
+	}
+
+	function retryChannelLoad(): void {
+		void loadChannelContext().then(() => autoSelectMatchingIntegration());
 	}
 
 	function autoSelectMatchingIntegration(options?: { toastOnMismatch?: boolean }): void {
@@ -362,6 +368,13 @@
 					<AbstractIcon name={icons.LoaderCircle.name} class="size-4 animate-spin" width="16" height="16" />
 					Loading channels…
 				</p>
+			{:else if channelLoadError}
+				<div class="mt-4 rounded-lg border border-error/30 bg-error/5 p-4">
+					<p class="text-sm text-base-content">{channelLoadError}</p>
+					<Button type="button" variant="outline" size="sm" class="mt-3" onclick={retryChannelLoad}>
+						Retry
+					</Button>
+				</div>
 			{:else if expectedPlatform}
 				{#if matchingConnectedChannels.length > 0}
 					<fieldset class="mt-4 space-y-2">

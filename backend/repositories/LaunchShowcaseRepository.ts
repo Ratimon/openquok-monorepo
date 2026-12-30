@@ -76,7 +76,7 @@ const GATE_EVIDENCE_ENTRY_COLS =
 const GATE_EVIDENCE_NOTE_SNIPPET_MAX = 200;
 const GROUP_COLS = "id, entry_id, scheduler_post_group, on_chart, published_at";
 const POST_COLS =
-    "id, post_group_id, integration_id, external_id, post_id, source, media_kind, platform, title, caption, post_url, published_at";
+    "id, post_group_id, integration_id, external_id, post_id, source, media_kind, platform, title, caption, post_url, published_at, preview_storage_key";
 
 type GateEvidenceEntryJoin = {
     organization_id: string;
@@ -492,25 +492,27 @@ export class LaunchShowcaseRepository {
         caption: string | null;
         postUrl: string;
         publishedAt: string;
+        previewStorageKey?: string | null;
     }): Promise<LaunchShowcasePostRow> {
+        const row: Record<string, unknown> = {
+            post_group_id: input.postGroupId,
+            integration_id: input.integrationId,
+            external_id: input.externalId,
+            post_id: input.postId,
+            source: input.source,
+            media_kind: input.mediaKind,
+            platform: input.platform,
+            title: input.title,
+            caption: input.caption,
+            post_url: input.postUrl,
+            published_at: input.publishedAt,
+        };
+        if (input.previewStorageKey !== undefined) {
+            row.preview_storage_key = input.previewStorageKey;
+        }
         const { data, error } = await this.supabase
             .from(POSTS)
-            .upsert(
-                {
-                    post_group_id: input.postGroupId,
-                    integration_id: input.integrationId,
-                    external_id: input.externalId,
-                    post_id: input.postId,
-                    source: input.source,
-                    media_kind: input.mediaKind,
-                    platform: input.platform,
-                    title: input.title,
-                    caption: input.caption,
-                    post_url: input.postUrl,
-                    published_at: input.publishedAt,
-                },
-                { onConflict: "integration_id,external_id" }
-            )
+            .upsert(row, { onConflict: "integration_id,external_id" })
             .select(POST_COLS)
             .single();
         if (error || !data) {
@@ -521,6 +523,68 @@ export class LaunchShowcaseRepository {
             });
         }
         return data as LaunchShowcasePostRow;
+    }
+
+    async updateShowcasePostPreviewKey(showcasePostId: string, previewStorageKey: string): Promise<LaunchShowcasePostRow> {
+        const key = previewStorageKey.trim();
+        if (!key) {
+            throw new DatabaseError("Preview storage key is required", {
+                operation: "update",
+                resource: { type: "table", name: POSTS },
+            });
+        }
+        const { data, error } = await this.supabase
+            .from(POSTS)
+            .update({ preview_storage_key: key })
+            .eq("id", showcasePostId)
+            .select(POST_COLS)
+            .single();
+        if (error || !data) {
+            throw new DatabaseError("Failed to update showcase post preview key", {
+                cause: error as unknown as Error,
+                operation: "update",
+                resource: { type: "table", name: POSTS },
+            });
+        }
+        return data as LaunchShowcasePostRow;
+    }
+
+    async deleteShowcasePostById(showcasePostId: string): Promise<void> {
+        const { error } = await this.supabase.from(POSTS).delete().eq("id", showcasePostId);
+        if (error) {
+            throw new DatabaseError("Failed to delete showcase post", {
+                cause: error as unknown as Error,
+                operation: "delete",
+                resource: { type: "table", name: POSTS },
+            });
+        }
+    }
+
+    async deletePostGroupById(postGroupId: string): Promise<void> {
+        const { error } = await this.supabase.from(GROUPS).delete().eq("id", postGroupId);
+        if (error) {
+            throw new DatabaseError("Failed to delete showcase post group", {
+                cause: error as unknown as Error,
+                operation: "delete",
+                resource: { type: "table", name: GROUPS },
+            });
+        }
+    }
+
+    async findShowcasePostById(showcasePostId: string): Promise<LaunchShowcasePostRow | null> {
+        const { data, error } = await this.supabase
+            .from(POSTS)
+            .select(POST_COLS)
+            .eq("id", showcasePostId)
+            .maybeSingle();
+        if (error) {
+            throw new DatabaseError("Failed to load showcase post", {
+                cause: error as unknown as Error,
+                operation: "select",
+                resource: { type: "table", name: POSTS },
+            });
+        }
+        return (data as LaunchShowcasePostRow | null) ?? null;
     }
 
     async findShowcasePostBySchedulerPostId(postId: string): Promise<LaunchShowcasePostRow | null> {
@@ -717,6 +781,7 @@ export class LaunchShowcaseRepository {
                 caption: raw.caption,
                 post_url: raw.post_url,
                 published_at: raw.published_at,
+                preview_storage_key: raw.preview_storage_key ?? null,
                 organization_id: entry.organization_id,
                 entry_id: group.entry_id,
                 provider_identifier: provider,

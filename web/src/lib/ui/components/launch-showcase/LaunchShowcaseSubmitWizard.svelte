@@ -66,6 +66,10 @@
 		type SubmitWizardCheckpointApplyHandlers
 	} from '$lib/launch-showcase/utils/submit/submitWizardCheckpointOps';
 	import { runSubmitWizardAutoSelectIntegration } from '$lib/launch-showcase/utils/submit/submitWizardChannel';
+	import {
+		createLaunchShowcaseChannelContextFlight,
+		runLaunchShowcaseChannelContextLoad
+	} from '$lib/launch-showcase/utils/submit/loadLaunchShowcaseChannelContext';
 	import { savePayloadFromBusinessProfile } from '$lib/launch-showcase/utils/submit/submitWizardProfilePayload';
 	import {
 		parseSubmitWizardPostUrl,
@@ -103,6 +107,10 @@
 		isSubmitWizardLeadPostCaptionUnresolved
 	} from '$lib/launch-showcase/utils/submit/buildSubmitWizardOwnListingLeadPost';
 	import type { SubmitCommunityOwnListingVm } from '$lib/launch-showcase/utils/submit/submitCommunityOwnListingVm';
+	import {
+		submitWizardLeadPostHasPreviewImageFields,
+		submitWizardLeadPostMissingPreviewImageFields
+	} from '$lib/launch-showcase/utils/submit/submitWizardLeadPostPreviewImage';
 	import { isSubmitWizardEntryResumable } from '$lib/launch-showcase/utils/product/accountProductsLaunchActions';
 	import {
 		clearSubmitWizardOAuthResume,
@@ -130,6 +138,7 @@
 
 	const STEP_LABELS = ['Post URL', 'Connect channel', 'Helpful note', 'Business profile'] as const;
 	const TOTAL_STEPS = STEP_LABELS.length;
+	const SUBMIT_WIZARD_POST_PREVIEW_TOAST_ID = 'submit-wizard-post-preview';
 
 	const workspaceId = $derived(workspaceSettingsPresenter.currentWorkspaceId);
 	const composerSubmitting = $derived(autoLaunchProductsPresenter.composerSubmitting);
@@ -147,9 +156,12 @@
 	let parsedPost = $state<ReturnType<typeof parseSocialPostUrl>>(null);
 
 	let channelCatalogLoading = $state(false);
+	let channelLoadError = $state<string | null>(null);
 	let socialProviders = $state<IntegrationCatalogItemProgrammerModel[]>([]);
 	let connectedChannels = $state<ConnectedIntegrationProgrammerModel[]>([]);
 	let selectedIntegrationId = $state('');
+
+	const channelContextFlight = createLaunchShowcaseChannelContextFlight();
 
 	let profilesLoading = $state(true);
 	let workspaceEntries = $state<LaunchShowcaseWorkspaceEntryViewModel[]>([]);
@@ -185,6 +197,7 @@
 	let communityOwnListingSaved = $state<SubmitCommunityOwnListingVm | null>(null);
 	let communityOwnListingPreviewError = $state<string | null>(null);
 	let communityOwnListingPreviewRefreshing = $state(false);
+	let communityOwnListingPreviewImageResetKey = $state(0);
 	let startOverConfirmOpen = $state(false);
 	let communityBrowseOpen = $state(false);
 	let communityBrowseLoading = $state(false);
@@ -491,9 +504,11 @@
 		organizationId: string,
 		vm: SubmitCommunityOwnListingVm | null,
 		entry?: LaunchShowcaseWorkspaceEntryViewModel | null,
-		options?: { announceSuccess?: boolean }
+		options?: { announceSuccess?: boolean; alwaysFetch?: boolean }
 	): Promise<SubmitCommunityOwnListingVm | null> {
-		if (!vm || !ownListingPostNeedsImport(vm.leadPost)) {
+		if (!vm) return vm;
+		const needsCaptionImport = ownListingPostNeedsImport(vm.leadPost);
+		if (!needsCaptionImport && !options?.alwaysFetch) {
 			communityOwnListingPreviewError = null;
 			return vm;
 		}
@@ -513,7 +528,7 @@
 		if (!result.ok) {
 			communityOwnListingPreviewError = result.error;
 			if (options?.announceSuccess) {
-				toast.error(result.error);
+				toast.error(result.error, { id: SUBMIT_WIZARD_POST_PREVIEW_TOAST_ID });
 			}
 			return vm;
 		}
@@ -524,12 +539,23 @@
 			return vm;
 		}
 		communityOwnListingPreviewError = null;
+		const nextLeadPost = chartPostFromOwnedPostPreview(result.preview);
 		if (options?.announceSuccess) {
-			toast.success('Post preview updated.');
+			const toastOpts = { id: SUBMIT_WIZARD_POST_PREVIEW_TOAST_ID };
+			if (submitWizardLeadPostMissingPreviewImageFields(nextLeadPost)) {
+				toast.warning(
+					'Post caption updated. Your channel did not return a preview image for this post.',
+					toastOpts
+				);
+			} else if (submitWizardLeadPostHasPreviewImageFields(nextLeadPost)) {
+				toast.success('Post preview updated.', toastOpts);
+			} else {
+				toast.success('Post caption updated.', toastOpts);
+			}
 		}
 		return {
 			...vm,
-			leadPost: chartPostFromOwnedPostPreview(result.preview)
+			leadPost: nextLeadPost
 		};
 	}
 
@@ -539,6 +565,7 @@
 			toast.error('Select a workspace first.');
 			return;
 		}
+		communityOwnListingPreviewImageResetKey += 1;
 		communityOwnListingPreviewRefreshing = true;
 		try {
 			const base =
@@ -551,7 +578,7 @@
 				orgId,
 				base,
 				launchShowcaseSubmitPresenter.lastSavedEntry,
-				{ announceSuccess: true }
+				{ announceSuccess: true, alwaysFetch: true }
 			);
 			if (updated) {
 				communityOwnListingSaved = updated;
@@ -853,27 +880,25 @@
 	}
 
 	async function loadChannelContext(): Promise<void> {
-		const orgId = workspaceId;
-		if (!orgId) {
-			connectedChannels = [];
-			socialProviders = [];
-			return;
-		}
-		channelCatalogLoading = true;
-		try {
-			const [catalog, connected] = await Promise.all([
-				integrationsRepository.getCatalog(),
-				integrationsRepository.listConnectedIntegrations(orgId)
-			]);
-			socialProviders = catalog;
-			connectedChannels = connected.filter((row) => !row.disabled && !row.inBetweenSteps);
-		} catch {
-			socialProviders = [];
-			connectedChannels = [];
-			toast.error('Could not load connected channels.');
-		} finally {
-			channelCatalogLoading = false;
-		}
+		await runLaunchShowcaseChannelContextLoad({
+			organizationId: workspaceId,
+			integrationsRepository,
+			flight: channelContextFlight,
+			setLoading: (loading) => {
+				channelCatalogLoading = loading;
+			},
+			setLoadError: (error) => {
+				channelLoadError = error;
+			},
+			applySuccess: ({ socialProviders: catalog, connectedChannels: connected }) => {
+				socialProviders = catalog;
+				connectedChannels = connected;
+			}
+		});
+	}
+
+	function retryChannelLoad(): void {
+		void loadChannelContext().then(() => autoSelectMatchingIntegration({ silent: true }));
 	}
 
 	function autoSelectMatchingIntegration(options?: { toastOnMismatch?: boolean; silent?: boolean }): void {
@@ -1206,7 +1231,11 @@
 
 	function goBack() {
 		const nextStep = Math.max(1, step - 1);
+		if (step === 3 && nextStep !== 3) {
+			toast.dismiss(SUBMIT_WIZARD_POST_PREVIEW_TOAST_ID);
+		}
 		step = nextStep;
+		persistSubmitWizardDraftCheckpointSilent();
 		if (nextStep === 3) {
 			void loadCommunityStep();
 		}
@@ -1336,13 +1365,19 @@
 		if (channelConnected) {
 			toast.success(`${socialProviderDisplayLabel(channelConnected)} connected.`);
 			stripChannelConnectedSearchParam();
-			const checkpoint = workspaceId ? readSubmitWizardDraftCheckpoint(workspaceId) : null;
-			if (checkpoint?.step === 3) {
-				step = 3;
-				await loadCommunityStep();
-			}
+			persistSubmitWizardDraftCheckpointSilent();
 		}
 	}
+
+	/** Dismiss step-3 preview toast when leaving that step (avoids a stale toast over step 2). */
+	$effect(() => {
+		const currentStep = step;
+		return () => {
+			if (currentStep === 3) {
+				toast.dismiss(SUBMIT_WIZARD_POST_PREVIEW_TOAST_ID);
+			}
+		};
+	});
 
 	$effect(() => {
 		const orgId = workspaceId;
@@ -1783,12 +1818,14 @@
 		<LaunchShowcaseSubmitChannelStep
 			{expectedPlatform}
 			{channelCatalogLoading}
+			channelLoadError={channelLoadError}
 			{matchingConnectedChannels}
 			{selectedIntegrationId}
 			{filteredCatalogProviders}
 			onSelectIntegration={applyIntegrationSelection}
 			onPickProvider={onPickProvider}
 			onRemoveChannel={removeSubmitWizardChannel}
+			onRetryChannelLoad={retryChannelLoad}
 		/>
 	{:else if step === 3}
 		<LaunchShowcaseSubmitCommunityStep
@@ -1806,6 +1843,7 @@
 			ownListingPostUrl={resolveSubmitWizardLeadPostUrl()}
 			ownListingPreviewError={communityOwnListingPreviewError}
 			ownListingPreviewRefreshing={communityOwnListingPreviewRefreshing}
+			ownListingPreviewImageResetKey={communityOwnListingPreviewImageResetKey}
 			onRefreshOwnListingPreview={() => void refreshCommunityOwnListingPreview()}
 			hasResumableListing={Boolean(launchShowcaseSubmitPresenter.lastSavedEntry)}
 			onGoToStep4={goToStep4FromCommunity}

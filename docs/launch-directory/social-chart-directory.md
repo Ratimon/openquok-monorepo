@@ -519,6 +519,35 @@ Backend:
 - Session routes for submit, notes, ratings, follows, claims. Public read routes for the chart and product page.
 - If a route is mounted at `/api/v1/public/*`, update Swagger, SDK, docs, and CLI in the same change. Prefer session routes for owner writes. Public chart reads can be unauthenticated GETs and then follow the public-API sync rule if they live on that surface.
 
+**Local showcase ingest trace (Facebook + Instagram + TikTok):** After `pnpm --filter backend build`, run from `backend/` with `.env.development.local` loaded (same Supabase + token encryption as the API). These scripts mirror the native-import path: URL parse → Graph id resolve (Instagram) or permalink lookup (Facebook) or TikTok video id from URL → owned-post fetch.
+
+```bash
+# Facebook — integration id from the dashboard channel row, or page id + page access token
+node scripts/trace_facebook_showcase_post_from_integration.mjs <integration-id> <post-url>
+node scripts/trace_facebook_showcase_post_from_integration.mjs <page-id> <page-access-token> <post-url>
+
+# Instagram — integration id, or IG user id + token; optional provider slug (default instagram-business)
+node scripts/trace_instagram_showcase_post_from_integration.mjs <integration-id> <post-url>
+node scripts/trace_instagram_showcase_post_from_integration.mjs <ig-user-id> <access-token> <post-url> [provider-identifier]
+
+# TikTok — integration id (UUID), or user access token + post URL; optional @-less username for canonical post URL
+node scripts/trace_tiktok_showcase_post_from_integration.mjs <integration-id> <post-url>
+node scripts/trace_tiktok_showcase_post_from_integration.mjs <access-token> <post-url> [username-without-@]
+```
+
+Exit code `2` means URL parse failed, Graph could not resolve the media id (Instagram), or the post is not owned by the connected account. Exit code `1` is usage or integration lookup failure.
+
+**Preview image ingest (Instagram + YouTube + TikTok):** At native import, the API copies a platform preview URL into R2 (`launch_showcase_posts.preview_storage_key`, object key `launch-showcase/{organizationId}/{showcasePostId}/preview.webp`). Instagram `media_url` / `thumbnail_url` and TikTok `cover_image_url` (from `video/query` / `video.list`) expire in a few hours — public chart and product pages must use the stored key, not hotlinks. **Public display:** anonymous chart DTOs redact caption and preview URLs by default; owner submit preview and workspace flows keep thumbs; Meta product pages prefer oEmbed over R2 thumbs — see [platform-compliance-production.md](./platform-compliance-production.md). Public chart **display** for TikTok stays off per [platform-go-live-todos.md](./platform-go-live-todos.md) until Display API review passes; preview storage still applies for owner flows and future go-live.
+
+Manual verification after a successful add-post or trace:
+
+1. Trace output should include `previewSourceUrl` on the owned-post JSON when the platform returns a preview URL (Instagram `media_url` / `thumbnail_url`, TikTok `cover_image_url`, YouTube thumbnail).
+2. Import the post from `/account/products/{slug}/add-post` with a connected channel that owns the URL.
+3. Confirm the row in Supabase: `select id, preview_storage_key from launch_showcase_posts where post_url ilike '%<video-id-or-shortcode>%';` — non-null key after import (TikTok: match the numeric id from `https://www.tiktok.com/@…/video/{id}`).
+4. Open `/` or `/products/{slug}` and confirm the chart row or post card shows the preview (CDN URL from the key) on networks already enabled on the public chart.
+
+Unit tests: `backend/utils/launchShowcase/instagramPreviewSourceUrl.unit.test.ts`, `backend/integrations/providers/instagram/launchShowcaseOwnedPosts.unit.test.ts`, `backend/utils/launchShowcase/tiktokPreviewSourceUrl.unit.test.ts`, `backend/integrations/providers/tiktok/launchShowcaseOwnedPosts.unit.test.ts`, `backend/integrations/providers/tiktok/tiktokVideoApi.unit.test.ts`, `backend/utils/launchShowcase/persistShowcasePreviewImage.unit.test.ts`.
+
 Billing env keys to add beside the existing monthly price ids:
 
 ```

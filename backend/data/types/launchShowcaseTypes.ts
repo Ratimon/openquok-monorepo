@@ -118,6 +118,7 @@ export type LaunchShowcasePostRow = {
     caption: string | null;
     post_url: string;
     published_at: string;
+    preview_storage_key: string | null;
 };
 
 export type LaunchShowcaseClaimPrefill = {
@@ -155,6 +156,8 @@ export type ShowcaseOwnedPost = {
     publishedAt: string;
     mediaKind: LaunchShowcaseMediaKind;
     metrics: ShowcasePostMetrics;
+    /** Ephemeral platform URL for ingest-time preview copy; not for hotlinking on public pages. */
+    previewSourceUrl?: string | null;
 };
 
 export type ShowcasePostSnapshotTarget = LaunchShowcasePostRow & {

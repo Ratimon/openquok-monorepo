@@ -245,7 +245,8 @@ export class ImageRepository {
 				{ url: remoteUrl },
 				{
 					responseType: 'blob',
-					headers: { Accept: '*/*' }
+					headers: { Accept: '*/*' },
+					timeout: 20_000
 				}
 			);
 

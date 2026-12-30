@@ -4,7 +4,9 @@ import {
     buildTiktokPostAnalyticsRows,
     listTiktokVideos,
     queryTiktokVideoMetrics,
+    queryTiktokVideosById,
     resolveTiktokPublicVideoId,
+    TIKTOK_VIDEO_QUERY_FULL_FIELDS,
 } from "./tiktokVideoApi.js";
 
 const originalFetch = global.fetch;
@@ -58,6 +60,58 @@ describe("listTiktokVideos", () => {
         ]);
 
         await expect(listTiktokVideos("token", { fields: "id" })).resolves.toEqual([]);
+    });
+});
+
+describe("queryTiktokVideosById", () => {
+    it("queries metadata, cover, and metrics for provided ids", async () => {
+        mockFetchSequence([
+            {
+                body: {
+                    data: {
+                        videos: [
+                            {
+                                id: "99",
+                                title: "Title",
+                                video_description: "Caption text",
+                                create_time: 1_700_000_000,
+                                cover_image_url: "https://cdn.example.com/cover.jpg",
+                                view_count: 1000,
+                                like_count: 50,
+                                comment_count: 4,
+                                share_count: 2,
+                            },
+                        ],
+                    },
+                    error: { code: "ok" },
+                },
+            },
+        ]);
+
+        await expect(queryTiktokVideosById("token", ["99"])).resolves.toEqual([
+            {
+                id: "99",
+                title: "Title",
+                video_description: "Caption text",
+                create_time: 1_700_000_000,
+                cover_image_url: "https://cdn.example.com/cover.jpg",
+                view_count: 1000,
+                like_count: 50,
+                comment_count: 4,
+                share_count: 2,
+            },
+        ]);
+
+        const fetchMock = global.fetch as jest.Mock;
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        const [url] = fetchMock.mock.calls[0] as [string];
+        expect(url).toContain(encodeURIComponent(TIKTOK_VIDEO_QUERY_FULL_FIELDS));
+    });
+
+    it("returns [] when video ids are empty", async () => {
+        global.fetch = jest.fn();
+        await expect(queryTiktokVideosById("token", ["", "  "])).resolves.toEqual([]);
+        expect(global.fetch).not.toHaveBeenCalled();
     });
 });
 

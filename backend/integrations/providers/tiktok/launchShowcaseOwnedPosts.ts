@@ -1,10 +1,14 @@
 import type { ShowcaseOwnedPost } from "../../../data/types/launchShowcaseTypes";
 import { showcaseMetricsFromAnalytics } from "../../../utils/launchShowcase/launchShowcaseIngest";
+import { tiktokPreviewSourceUrlFromCover } from "../../../utils/launchShowcase/tiktokPreviewSourceUrl";
 import {
     buildTiktokPostAnalyticsRows,
     listTiktokVideos,
     queryTiktokVideoMetrics,
+    queryTiktokVideosById,
     tiktokAnalyticsToday,
+    type TiktokListedVideo,
+    type TiktokQueriedVideo,
 } from "./tiktokVideoApi";
 
 function tiktokVideoUrl(videoId: string, title?: string): string {
@@ -15,6 +19,19 @@ function tiktokVideoUrl(videoId: string, title?: string): string {
         }
     }
     return `https://www.tiktok.com/video/${encodeURIComponent(videoId)}`;
+}
+
+function tiktokPublishedAtFromCreateTime(create_time?: number): string {
+    if (create_time != null && Number.isFinite(create_time) && create_time > 0) {
+        return new Date(create_time * 1000).toISOString();
+    }
+    return new Date().toISOString();
+}
+
+function tiktokCaptionFromVideo(video: Pick<TiktokListedVideo & TiktokQueriedVideo, "title" | "video_description">) {
+    const fromDescription = video.video_description?.trim();
+    if (fromDescription) return fromDescription;
+    return video.title?.trim() ?? "";
 }
 
 function metricsToShowcase(metrics: {
@@ -60,8 +77,8 @@ export async function listTiktokOwnedPosts(input: {
         const id = video.id.trim();
         if (!id) return [];
         const metrics = metricsById.get(id);
-        const publishedAt = new Date().toISOString();
-        const caption = video.title?.trim() ?? "";
+        const caption = tiktokCaptionFromVideo(video);
+        const publishedAt = tiktokPublishedAtFromCreateTime(video.create_time);
         return [
             {
                 externalId: id,
@@ -70,6 +87,7 @@ export async function listTiktokOwnedPosts(input: {
                 caption,
                 publishedAt,
                 mediaKind: "video" as const,
+                previewSourceUrl: tiktokPreviewSourceUrlFromCover(video.cover_image_url),
                 metrics: metricsToShowcase(metrics ?? {}),
             },
         ];
@@ -83,19 +101,20 @@ export async function fetchTiktokOwnedPostById(input: {
 }): Promise<ShowcaseOwnedPost | null> {
     const videoId = input.videoId.trim();
     if (!videoId) return null;
-    const metricsRows = await queryTiktokVideoMetrics(input.accessToken, [videoId]);
-    const metrics = metricsRows[0];
-    if (!metrics) return null;
+    const queried = await queryTiktokVideosById(input.accessToken, [videoId]);
+    const video = queried[0];
+    if (!video) return null;
 
-    const caption = "";
+    const caption = tiktokCaptionFromVideo(video);
     return {
         externalId: videoId,
         postUrl: tiktokVideoUrl(videoId, input.username ?? undefined),
-        title: null,
+        title: caption || null,
         caption,
-        publishedAt: new Date().toISOString(),
+        publishedAt: tiktokPublishedAtFromCreateTime(video.create_time),
         mediaKind: "video",
-        metrics: metricsToShowcase(metrics),
+        previewSourceUrl: tiktokPreviewSourceUrlFromCover(video.cover_image_url),
+        metrics: metricsToShowcase(video),
     };
 }
 

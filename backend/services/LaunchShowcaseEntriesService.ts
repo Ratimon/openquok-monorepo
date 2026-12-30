@@ -33,8 +33,13 @@ import {
     buildLaunchShowcasePublicConnectedChannels,
     buildLaunchShowcasePublicProductProfileFields,
 } from "../utils/launchShowcase/launchShowcasePublicListing";
+import {
+    type LaunchShowcasePublicProductPostDto,
+    toLaunchShowcasePublicProductPostDto,
+} from "../utils/launchShowcase/launchShowcasePublicPostDto";
 import type { IntegrationService } from "./IntegrationService";
 import type { LaunchShowcaseListingReviewNotificationService } from "./LaunchShowcaseListingReviewNotificationService";
+import { storageR2Repository } from "../repositories/index";
 
 const LAUNCH_SHOWCASE_REJECTION_REASON_MIN_LENGTH = 10;
 
@@ -87,10 +92,12 @@ export type LaunchShowcaseProductPageDto = {
         id: string;
         onChart: boolean;
         publishedAt: string;
-        posts: LaunchShowcasePostRow[];
+        posts: LaunchShowcasePublicProductPostDto[];
         communityNotes: LaunchShowcaseNotePublicDto[];
     }>;
 };
+
+export type { LaunchShowcasePublicProductPostDto } from "../utils/launchShowcase/launchShowcasePublicPostDto";
 
 export type LaunchShowcaseWorkspaceEntryDto = {
     id: string;
@@ -153,6 +160,9 @@ export type LaunchShowcaseOwnedPostPreviewDto = {
     caption: string;
     postUrl: string;
     mediaKind: LaunchShowcaseMediaKind;
+    previewImageUrl: string | null;
+    /** Ephemeral platform CDN URL for owner-session proxied thumbnail when R2 preview is not stored yet. */
+    previewImageSourceUrl: string | null;
 };
 
 export type LaunchShowcaseSubmitGateDto = {
@@ -559,7 +569,7 @@ export class LaunchShowcaseEntriesService {
                 id: g.id,
                 onChart: g.on_chart,
                 publishedAt: g.published_at,
-                posts: postsByGroup.get(g.id) ?? [],
+                posts: (postsByGroup.get(g.id) ?? []).map(toLaunchShowcasePublicProductPostDto),
                 communityNotes: notesByGroup.get(g.id) ?? [],
             })),
         };
@@ -926,5 +936,52 @@ export class LaunchShowcaseEntriesService {
             productName,
             rejectionReason,
         });
+    }
+
+    /** Remove one listed showcase post from a workspace entry; drops the post group when empty. */
+    async deleteListedShowcasePost(
+        organizationId: string,
+        entryId: string,
+        showcasePostId: string
+    ): Promise<void> {
+        await this.requireEntryInOrganization(entryId, organizationId);
+        const post = await this.launchShowcaseRepository.findShowcasePostById(showcasePostId);
+        if (!post) {
+            throw new AppError("Showcase post not found", 404);
+        }
+        const group = await this.launchShowcaseRepository.findPostGroupById(post.post_group_id);
+        if (!group || group.entry_id !== entryId) {
+            throw new AppError("Showcase post not found", 404);
+        }
+
+        const postGroupId = post.post_group_id;
+        await this.launchShowcaseRepository.deleteShowcasePostById(showcasePostId);
+
+        const remaining = await this.launchShowcaseRepository.listPostsForPostGroups([postGroupId]);
+        if (remaining.length === 0) {
+            await this.launchShowcaseRepository.deletePostGroupById(postGroupId);
+        }
+
+        await this.launchShowcaseRepository.deleteEmptyPostGroupsForEntry(entryId);
+    }
+
+    /** Public preview bytes for an approved listing post (R2 `preview_storage_key`). */
+    async loadPublicShowcasePostPreviewBuffer(
+        showcasePostId: string
+    ): Promise<{ buffer: Buffer; contentType: string } | null> {
+        const post = await this.launchShowcaseRepository.findShowcasePostById(showcasePostId);
+        if (!post) return null;
+        const key = post.preview_storage_key?.trim();
+        if (!key) return null;
+
+        const group = await this.launchShowcaseRepository.findPostGroupById(post.post_group_id);
+        if (!group) return null;
+        const entry = await this.launchShowcaseRepository.findEntryById(group.entry_id);
+        if (!entry || entry.status !== "approved") return null;
+
+        if (!storageR2Repository.isConfigured()) return null;
+        const { data } = await storageR2Repository.downloadObject(key);
+        const bytes = Buffer.from(await data.arrayBuffer());
+        return { buffer: bytes, contentType: data.type?.trim() || "image/webp" };
     }
 }

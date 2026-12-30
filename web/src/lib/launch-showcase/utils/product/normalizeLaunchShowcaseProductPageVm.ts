@@ -1,5 +1,9 @@
-import type { LaunchShowcaseProductPageViewModel } from '$lib/launch-showcase/launch-showcase.types';
+import type {
+	LaunchShowcaseProductPageViewModel,
+	LaunchShowcaseProductPostViewModel
+} from '$lib/launch-showcase/launch-showcase.types';
 import { emptyLaunchProductPricingPageVm } from '$lib/launch-showcase/utils/product/launchProductPricingPage';
+import { publicLaunchShowcaseProductPostDisplayMode } from '$lib/launch-showcase/utils/product/publicLaunchShowcaseProductPostDisplayMode';
 
 const emptyProfileFields = {
 	launchVideoUrl: null,
@@ -20,11 +24,30 @@ const emptyProfileFields = {
 	pricingPage: emptyLaunchProductPricingPageVm()
 };
 
+type RawLaunchShowcaseProductPost = Omit<LaunchShowcaseProductPostViewModel, 'displayMode'> & {
+	displayMode?: LaunchShowcaseProductPostViewModel['displayMode'];
+};
+
+function normalizeProductPost(
+	post: RawLaunchShowcaseProductPost,
+	preferApiFallback: boolean
+): LaunchShowcaseProductPostViewModel {
+	const displayMode = publicLaunchShowcaseProductPostDisplayMode(post.platform, {
+		preferApiFallback
+	});
+	return {
+		...post,
+		previewImageUrl: post.previewImageUrl?.trim() || null,
+		displayMode
+	};
+}
+
 /** Guard public product page rendering when API fields are partial. */
 export function normalizeLaunchShowcaseProductPageViewModel(
 	raw: LaunchShowcaseProductPageViewModel
 ): LaunchShowcaseProductPageViewModel {
 	const profile = raw.profile ?? ({} as LaunchShowcaseProductPageViewModel['profile']);
+	const preferApiFallback = raw.isOwnerPreview === true;
 	return {
 		...raw,
 		connectedChannels: Array.isArray(raw.connectedChannels)
@@ -75,7 +98,9 @@ export function normalizeLaunchShowcaseProductPageViewModel(
 		postGroups: Array.isArray(raw.postGroups)
 			? raw.postGroups.map((group) => ({
 					...group,
-					posts: Array.isArray(group.posts) ? group.posts : [],
+					posts: Array.isArray(group.posts)
+						? group.posts.map((post) => normalizeProductPost(post, preferApiFallback))
+						: [],
 					communityNotes: Array.isArray(group.communityNotes) ? group.communityNotes : []
 				}))
 			: []

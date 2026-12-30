@@ -164,17 +164,51 @@ export interface IntegrationsConfig {
 	};
 }
 
+/** Hung catalog/list reads should fail fast (launch showcase channel step). */
+const INTEGRATIONS_READ_TIMEOUT_MS = 30_000;
+
+export type IntegrationsCatalogReadOptions = {
+	timeoutMs?: number;
+	/** When true, reject instead of returning an empty list (launch showcase channel loader). */
+	throwOnError?: boolean;
+};
+
+function integrationsReadTimeoutMs(options?: IntegrationsCatalogReadOptions): number {
+	return options?.timeoutMs ?? INTEGRATIONS_READ_TIMEOUT_MS;
+}
+
+function rejectIntegrationsReadIfRequested(
+	options: IntegrationsCatalogReadOptions | undefined,
+	error: unknown
+): never | void {
+	if (options?.throwOnError) {
+		throw error;
+	}
+}
+
+function rejectIntegrationsReadWithMessage(
+	options: IntegrationsCatalogReadOptions | undefined,
+	message: string
+): never | void {
+	if (options?.throwOnError) {
+		throw new Error(message);
+	}
+}
+
 export class IntegrationsRepository {
 	constructor(
 		private readonly httpGateway: HttpGateway,
 		private readonly config: IntegrationsConfig
 	) {}
 
-	public async getCatalog(): Promise<IntegrationCatalogItemProgrammerModel[]> {
+	public async getCatalog(
+		options?: IntegrationsCatalogReadOptions
+	): Promise<IntegrationCatalogItemProgrammerModel[]> {
 		try {
 			const { ok, data: dto } =
 				await this.httpGateway.get<GetIntegrationsCatalogResponseDto>(this.config.endpoints.catalog, undefined, {
-					withCredentials: true
+					withCredentials: true,
+					timeout: integrationsReadTimeoutMs(options)
 				});
 			if (ok) {
 				const withCustomFields = (
@@ -198,8 +232,10 @@ export class IntegrationsRepository {
 					);
 				}
 			}
+			rejectIntegrationsReadWithMessage(options, 'Failed to load integration catalog.');
 			return [];
-		} catch {
+		} catch (error) {
+			rejectIntegrationsReadIfRequested(options, error);
 			return [];
 		}
 	}
@@ -287,13 +323,16 @@ export class IntegrationsRepository {
 		}
 	}
 
-	public async listConnectedIntegrations(organizationId: string): Promise<ConnectedIntegrationProgrammerModel[]> {
+	public async listConnectedIntegrations(
+		organizationId: string,
+		options?: IntegrationsCatalogReadOptions
+	): Promise<ConnectedIntegrationProgrammerModel[]> {
 		try {
 			const { ok, data: dto } =
 				await this.httpGateway.get<GetIntegrationListResponseDto>(
 					this.config.endpoints.listByOrganization,
 					{ organizationId },
-					{ withCredentials: true }
+					{ withCredentials: true, timeout: integrationsReadTimeoutMs(options) }
 				);
 			const list = dto?.data?.integrations;
 			if (ok && dto?.success === true && Array.isArray(list)) {
@@ -311,8 +350,10 @@ export class IntegrationsRepository {
 					} satisfies ConnectedIntegrationProgrammerModel;
 				});
 			}
+			rejectIntegrationsReadWithMessage(options, 'Failed to load connected integrations.');
 			return [];
-		} catch {
+		} catch (error) {
+			rejectIntegrationsReadIfRequested(options, error);
 			return [];
 		}
 	}

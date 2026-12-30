@@ -67,6 +67,16 @@ describe("publicRouteRegistry", () => {
             ).toBe(false);
         });
 
+        it("exempts launch showcase Meta embed and post preview image GET", () => {
+            expect(isAuthExemptRoute(asReq({ method: "GET" }), "/launch-showcase/embed")).toBe(true);
+            expect(
+                isAuthExemptRoute(
+                    asReq({ method: "GET" }),
+                    "/launch-showcase/posts/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee/preview-image"
+                )
+            ).toBe(true);
+        });
+
         it("exempts blog posts by slug on GET only", () => {
             expect(
                 isAuthExemptRoute(

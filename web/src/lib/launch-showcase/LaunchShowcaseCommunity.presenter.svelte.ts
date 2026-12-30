@@ -33,6 +33,9 @@ export type LaunchShowcaseChartPostViewModel = {
 	caption: string | null;
 	postUrl: string;
 	mediaKind: 'video' | 'text' | 'image';
+	previewImageUrl: string | null;
+	/** Owner preview only — proxied in session; never use as public `<img src>`. */
+	previewImageSourceUrl?: string | null;
 };
 
 export type LaunchShowcaseChartTopNoteViewModel = {

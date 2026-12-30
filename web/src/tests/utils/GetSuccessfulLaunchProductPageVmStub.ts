@@ -3,6 +3,8 @@ import type {
 	LaunchShowcaseProductPublicProfileViewModel
 } from '$lib/launch-showcase/launch-showcase.types';
 
+import { GetSuccessfulLaunchShowcaseNoteVmStub } from '$tests/utils/GetSuccessfulLaunchShowcaseNoteVmStub';
+
 /** Full public profile for the approved `openquok-chart-demo` chart listing. */
 export function GetSuccessfulLaunchProductPageProfileVmStub(
 	overrides: Partial<LaunchShowcaseProductPublicProfileViewModel> = {}
@@ -164,7 +166,9 @@ export function GetSuccessfulLaunchProductPageVmStub(
 						title: 'Chart launch',
 						caption: 'OpenQuok is live on the product chart.',
 						postUrl: 'https://x.com/openquok/status/chart-launch',
-						mediaKind: 'text'
+						mediaKind: 'text',
+						previewImageUrl: null,
+						displayMode: 'apiFallback'
 					},
 					{
 						id: 'post-launch-demo',
@@ -172,7 +176,9 @@ export function GetSuccessfulLaunchProductPageVmStub(
 						title: 'Product walkthrough',
 						caption: null,
 						postUrl: 'https://www.youtube.com/watch?v=iKNimZ9FBu8',
-						mediaKind: 'video'
+						mediaKind: 'video',
+						previewImageUrl: null,
+						displayMode: 'apiFallback'
 					}
 				],
 				communityNotes: []
@@ -188,7 +194,59 @@ export function GetSuccessfulLaunchProductPageVmStub(
 export function GetLaunchProductPageWithSecondFacebookPostGroupStub(
 	overrides: Partial<LaunchShowcaseProductPageViewModel> = {}
 ): LaunchShowcaseProductPageViewModel {
-	const { profile: profileOverrides, ...restOverrides } = overrides;
+	const { profile: profileOverrides, postGroups: postGroupOverrides, ...restOverrides } =
+		overrides;
+
+	const defaultPostGroups: LaunchShowcaseProductPageViewModel['postGroups'] = [
+		{
+			id: 'post-group-fb-launch',
+			onChart: true,
+			publishedAt: '2026-03-01T12:00:00.000Z',
+			posts: [
+				{
+					id: 'post-fb-launch',
+					platform: 'facebook',
+					title: null,
+					caption: 'ThinkRail + OpenQuok: we shipped the chart.',
+					postUrl:
+						'https://www.facebook.com/permalink.php?story_fbid=pfbidLaunch&id=61591368794883',
+					mediaKind: 'text',
+					previewImageUrl: null,
+					displayMode: 'embed'
+				}
+			],
+			communityNotes: [
+				GetSuccessfulLaunchShowcaseNoteVmStub({
+					id: 'note-on-fb-launch-group',
+					body: 'Community note on the first Facebook chart post group for tests.'
+				})
+			]
+		},
+		{
+			id: 'post-group-fb-follow-up',
+			onChart: true,
+			publishedAt: '2026-03-15T09:00:00.000Z',
+			posts: [
+				{
+					id: 'post-fb-follow-up',
+					platform: 'facebook',
+					title: null,
+					caption: 'Second Facebook update after approval.',
+					postUrl:
+						'https://www.facebook.com/permalink.php?story_fbid=pfbidFollowUp&id=61591368794883',
+					mediaKind: 'image',
+					previewImageUrl: 'https://cdn.example.com/fb-follow-up-preview.jpg',
+					displayMode: 'embed'
+				}
+			],
+			communityNotes: [
+				GetSuccessfulLaunchShowcaseNoteVmStub({
+					id: 'note-on-fb-follow-up-group',
+					body: 'Community note on the second Facebook chart post group for tests.'
+				})
+			]
+		}
+	];
 
 	return GetSuccessfulLaunchProductPageVmStub({
 		connectedChannels: [
@@ -201,42 +259,7 @@ export function GetLaunchProductPageWithSecondFacebookPostGroupStub(
 				pictureUrl: null
 			}
 		],
-		postGroups: [
-			{
-				id: 'post-group-fb-launch',
-				onChart: true,
-				publishedAt: '2026-03-01T12:00:00.000Z',
-				posts: [
-					{
-						id: 'post-fb-launch',
-						platform: 'facebook',
-						title: null,
-						caption: 'ThinkRail + OpenQuok: we shipped the chart.',
-						postUrl:
-							'https://www.facebook.com/permalink.php?story_fbid=pfbidLaunch&id=61591368794883',
-						mediaKind: 'text'
-					}
-				],
-				communityNotes: []
-			},
-			{
-				id: 'post-group-fb-follow-up',
-				onChart: true,
-				publishedAt: '2026-03-15T09:00:00.000Z',
-				posts: [
-					{
-						id: 'post-fb-follow-up',
-						platform: 'facebook',
-						title: null,
-						caption: 'Second Facebook update after approval.',
-						postUrl:
-							'https://www.facebook.com/permalink.php?story_fbid=pfbidFollowUp&id=61591368794883',
-						mediaKind: 'text'
-					}
-				],
-				communityNotes: []
-			}
-		],
+		postGroups: postGroupOverrides ?? defaultPostGroups,
 		profile: GetSuccessfulLaunchProductPageProfileVmStub(profileOverrides),
 		...restOverrides
 	});

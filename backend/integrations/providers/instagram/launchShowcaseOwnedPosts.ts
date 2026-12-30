@@ -1,7 +1,13 @@
 import type { LaunchShowcaseMediaKind, ShowcaseOwnedPost } from "../../../data/types/launchShowcaseTypes";
 import { throwIfMetaGraphInvalidAccessToken } from "../../../errors/metaGraphTokenError";
+import {
+    instagramPermalinksReferToSamePost,
+    isInstagramGraphMediaId,
+} from "../../../utils/launchShowcase/instagramLaunchShowcasePermalink";
+import { instagramPreviewSourceUrlFromMediaRow } from "../../../utils/launchShowcase/instagramPreviewSourceUrl";
 import { showcaseMetricsFromAnalytics } from "../../../utils/launchShowcase/launchShowcaseIngest";
 import { metaFacebookGraphRoot, metaInstagramGraphRoot } from "../meta/metaGraphApi";
+import { metaGraphIdFromPublicUrl } from "../meta/metaGraphPublicUrlLookup";
 import { fetchInstagramMediaInsights } from "./instagramInsightsAnalytics";
 
 type IgMediaRow = {
@@ -13,10 +19,13 @@ type IgMediaRow = {
     permalink?: string;
     like_count?: number;
     comments_count?: number;
+    media_url?: string;
+    thumbnail_url?: string;
 };
 
 type IgListJson = {
     data?: IgMediaRow[];
+    paging?: { next?: string };
     error?: { message?: string };
 };
 
@@ -88,6 +97,7 @@ async function rowToOwned(
         publishedAt,
         mediaKind: instagramMediaKind(row),
         metrics,
+        previewSourceUrl: instagramPreviewSourceUrlFromMediaRow(row),
     };
 }
 
@@ -100,7 +110,8 @@ export async function listInstagramOwnedPosts(input: {
 }): Promise<ShowcaseOwnedPost[]> {
     const graphRoot = instagramGraphRootForProvider(input.providerIdentifier);
     const limit = Math.min(Math.max(input.maxResults ?? 50, 1), 50);
-    const fields = "id,caption,media_type,media_product_type,timestamp,permalink,like_count,comments_count";
+    const fields =
+        "id,caption,media_type,media_product_type,timestamp,permalink,like_count,comments_count,media_url,thumbnail_url";
     const enc = encodeURIComponent(input.accessToken);
     const json = (await graphGetJson(
         `${graphRoot}/${encodeURIComponent(input.igUserId)}/media?fields=${fields}&limit=${limit}&access_token=${enc}`
@@ -115,23 +126,132 @@ export async function listInstagramOwnedPosts(input: {
     return out;
 }
 
-export async function fetchInstagramOwnedPostById(input: {
+async function fetchInstagramOwnedPostByGraphMediaId(input: {
     accessToken: string;
     igUserId: string;
     mediaId: string;
     providerIdentifier: string;
 }): Promise<ShowcaseOwnedPost | null> {
+    const mediaId = input.mediaId.trim();
+    if (!isInstagramGraphMediaId(mediaId)) return null;
+
     const graphRoot = instagramGraphRootForProvider(input.providerIdentifier);
-    const fields = "id,caption,media_type,media_product_type,timestamp,permalink,like_count,comments_count,owner";
+    const fields =
+        "id,caption,media_type,media_product_type,timestamp,permalink,like_count,comments_count,owner,media_url,thumbnail_url";
     const enc = encodeURIComponent(input.accessToken);
     const json = (await graphGetJson(
-        `${graphRoot}/${encodeURIComponent(input.mediaId)}?fields=${fields}&access_token=${enc}`
+        `${graphRoot}/${encodeURIComponent(mediaId)}?fields=${fields}&access_token=${enc}`
     )) as IgMediaRow & { owner?: { id?: string } };
 
     if (!json.id?.trim() || isInstagramStory(json)) return null;
     const ownerId = json.owner?.id?.trim();
     if (ownerId && ownerId !== input.igUserId.trim()) return null;
     return rowToOwned(graphRoot, input.accessToken, json);
+}
+
+async function scanInstagramMediaFeedForPermalink(input: {
+    accessToken: string;
+    igUserId: string;
+    providerIdentifier: string;
+    permalinkUrl: string;
+    resolvedMediaId: string | null;
+    maxPages?: number;
+}): Promise<ShowcaseOwnedPost | null> {
+    const permalink = input.permalinkUrl.trim();
+    if (!permalink) return null;
+
+    const graphRoot = instagramGraphRootForProvider(input.providerIdentifier);
+    const fields =
+        "id,caption,media_type,media_product_type,timestamp,permalink,like_count,comments_count,media_url,thumbnail_url";
+    const enc = encodeURIComponent(input.accessToken);
+    const maxPages = Math.min(Math.max(input.maxPages ?? 10, 1), 20);
+    let nextUrl: string | null =
+        `${graphRoot}/${encodeURIComponent(input.igUserId)}/media?fields=${fields}&limit=50&access_token=${enc}`;
+    const resolvedId = input.resolvedMediaId?.trim() || null;
+    let pages = 0;
+
+    while (nextUrl && pages < maxPages) {
+        const json = (await graphGetJson(nextUrl)) as IgListJson;
+        const rows = json.data ?? [];
+        for (const row of rows) {
+            if (isInstagramStory(row)) continue;
+            const rowId = row.id?.trim() ?? "";
+            const permalinkMatch =
+                Boolean(row.permalink) && instagramPermalinksReferToSamePost(permalink, row.permalink!);
+            const graphIdMatch = Boolean(resolvedId && rowId && rowId === resolvedId);
+            if (!permalinkMatch && !graphIdMatch) continue;
+            const owned = await rowToOwned(graphRoot, input.accessToken, row);
+            if (owned) return owned;
+        }
+        nextUrl = json.paging?.next?.trim() || null;
+        pages += 1;
+    }
+
+    return null;
+}
+
+async function findInstagramOwnedPostByPermalinkUrl(input: {
+    accessToken: string;
+    igUserId: string;
+    providerIdentifier: string;
+    permalinkUrl: string;
+    maxPages?: number;
+}): Promise<ShowcaseOwnedPost | null> {
+    const permalink = input.permalinkUrl.trim();
+    if (!permalink) return null;
+
+    const graphRoot = instagramGraphRootForProvider(input.providerIdentifier);
+    let resolvedMediaId: string | null = null;
+    try {
+        resolvedMediaId = await metaGraphIdFromPublicUrl(graphRoot, input.accessToken, permalink);
+    } catch {
+        resolvedMediaId = null;
+    }
+    if (resolvedMediaId && isInstagramGraphMediaId(resolvedMediaId)) {
+        const direct = await fetchInstagramOwnedPostByGraphMediaId({
+            accessToken: input.accessToken,
+            igUserId: input.igUserId,
+            mediaId: resolvedMediaId,
+            providerIdentifier: input.providerIdentifier,
+        });
+        if (direct) return direct;
+    }
+
+    return scanInstagramMediaFeedForPermalink({
+        accessToken: input.accessToken,
+        igUserId: input.igUserId,
+        providerIdentifier: input.providerIdentifier,
+        permalinkUrl: permalink,
+        resolvedMediaId,
+        maxPages: input.maxPages,
+    });
+}
+
+export async function fetchInstagramOwnedPostById(input: {
+    accessToken: string;
+    igUserId: string;
+    mediaId: string;
+    providerIdentifier: string;
+    permalinkUrl?: string | null;
+}): Promise<ShowcaseOwnedPost | null> {
+    const permalinkUrl = input.permalinkUrl?.trim() || null;
+
+    if (permalinkUrl) {
+        const fromPermalink = await findInstagramOwnedPostByPermalinkUrl({
+            accessToken: input.accessToken,
+            igUserId: input.igUserId,
+            providerIdentifier: input.providerIdentifier,
+            permalinkUrl,
+        });
+        if (fromPermalink) return fromPermalink;
+    }
+
+    return fetchInstagramOwnedPostByGraphMediaId({
+        accessToken: input.accessToken,
+        igUserId: input.igUserId,
+        mediaId: input.mediaId,
+        providerIdentifier: input.providerIdentifier,
+    });
 }
 
 export async function fetchInstagramShowcaseMetrics(

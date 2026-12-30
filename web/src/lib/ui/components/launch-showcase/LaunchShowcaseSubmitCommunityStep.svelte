@@ -11,6 +11,10 @@
 	import { cn } from '$lib/ui/helpers/common';
 	import { route } from '$lib/utils/path';
 	import { isSubmitWizardLeadPostCaptionUnresolved } from '$lib/launch-showcase/utils/submit/buildSubmitWizardOwnListingLeadPost';
+	import {
+		submitWizardLeadPostMissingPreviewImageFields,
+		submitWizardLeadPostNeedsProxiedPreviewBlob
+	} from '$lib/launch-showcase/utils/submit/submitWizardLeadPostPreviewImage';
 
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
 	import Button from '$lib/ui/buttons/Button.svelte';
@@ -59,6 +63,7 @@
 		ownListingPostUrl: string;
 		ownListingPreviewError: string | null;
 		ownListingPreviewRefreshing: boolean;
+		ownListingPreviewImageResetKey?: number;
 		onRefreshOwnListingPreview: () => void;
 		hasResumableListing: boolean;
 		onGoToStep4: () => void;
@@ -79,6 +84,7 @@
 		ownListingPostUrl,
 		ownListingPreviewError,
 		ownListingPreviewRefreshing,
+		ownListingPreviewImageResetKey = 0,
 		onRefreshOwnListingPreview,
 		hasResumableListing,
 		onGoToStep4,
@@ -89,6 +95,17 @@
 			ownListing &&
 				isSubmitWizardLeadPostCaptionUnresolved(ownListingPostUrl, ownListing.leadPost)
 		)
+	);
+	const ownListingPreviewImageMissing = $derived(
+		Boolean(ownListing && submitWizardLeadPostMissingPreviewImageFields(ownListing.leadPost))
+	);
+	const showOwnListingPreviewRefresh = $derived(
+		ownListingCaptionUnresolved ||
+			Boolean(ownListingPreviewError) ||
+			ownListingPreviewImageMissing ||
+			Boolean(
+				ownListing && submitWizardLeadPostNeedsProxiedPreviewBlob(ownListing.leadPost)
+			)
 	);
 
 	const ownListingChartRow = $derived.by((): LaunchShowcaseChartRowViewModel | null => {
@@ -222,6 +239,7 @@
 					{workspaceId}
 					{submitGate}
 					variant="own"
+					previewImageResetKey={ownListingPreviewImageResetKey}
 					onPostNote={openPostNoteForOwnListing}
 					onRateNotes={() => openRateNotesForRow(ownListingChartRow)}
 				/>
@@ -231,7 +249,7 @@
 					{ownListingPreviewError}
 				</p>
 			{/if}
-			{#if ownListingCaptionUnresolved || ownListingPreviewError}
+			{#if showOwnListingPreviewRefresh}
 				<div class="mt-3 flex flex-wrap items-center gap-2">
 					<Button
 						type="button"

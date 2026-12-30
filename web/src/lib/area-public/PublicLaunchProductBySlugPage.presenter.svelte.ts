@@ -104,6 +104,8 @@ export type LaunchShowcaseProductPublicProfileViewModel = {
 	productPageFaq: LaunchShowcaseProductPageFaqItemViewModel[];
 };
 
+export type LaunchShowcaseProductPostDisplayMode = 'embed' | 'apiFallback';
+
 export type LaunchShowcaseProductPostViewModel = {
 	id: string;
 	platform: LaunchShowcasePlatformFilter;
@@ -111,6 +113,8 @@ export type LaunchShowcaseProductPostViewModel = {
 	caption: string | null;
 	postUrl: string;
 	mediaKind: 'video' | 'text' | 'image';
+	previewImageUrl: string | null;
+	displayMode: LaunchShowcaseProductPostDisplayMode;
 };
 
 export type LaunchShowcaseProductPageViewModel = {

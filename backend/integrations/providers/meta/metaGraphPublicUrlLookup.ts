@@ -19,6 +19,17 @@ export function metaGraphPublicUrlLookupCandidates(publicUrl: string): string[] 
     add(publicUrl);
     try {
         const parsed = new URL(publicUrl.includes("://") ? publicUrl : `https://${publicUrl}`);
+        const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
+        if (host === "instagram.com") {
+            const m = parsed.pathname.match(/\/(p|reel|tv)\/([^/?#]+)/i);
+            if (m?.[1] && m?.[2]) {
+                const kind = m[1].toLowerCase();
+                const code = m[2];
+                add(`https://www.instagram.com/${kind}/${code}/`);
+                add(`https://www.instagram.com/${kind}/${code}`);
+                add(`https://instagram.com/${kind}/${code}/`);
+            }
+        }
         const storyFbid = parsed.searchParams.get("story_fbid")?.trim();
         const pageId = parsed.searchParams.get("id")?.trim();
         if (storyFbid && pageId) {

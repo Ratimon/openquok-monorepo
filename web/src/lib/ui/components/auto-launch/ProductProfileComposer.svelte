@@ -95,8 +95,13 @@
 
 	const isInline = $derived(variant === 'inline');
 
-	const defaultPresenter = $state.raw(new ProductProfileComposerPresenter());
-	const composer = $derived(presenterProp ?? defaultPresenter);
+	const defaultPresenter = new ProductProfileComposerPresenter();
+	let composer = $state(defaultPresenter);
+
+	$effect.pre(() => {
+		composer = presenterProp ?? defaultPresenter;
+	});
+
 	const publicUrlVm = $derived(composer.publicUrlSectionVm);
 
 	function notifyValidationError(message: string): void {

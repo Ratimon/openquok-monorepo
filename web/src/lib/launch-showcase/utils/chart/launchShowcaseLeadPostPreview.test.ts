@@ -16,7 +16,8 @@ describe('launchShowcaseLeadPostPreview', () => {
 				title: '  Hook line  ',
 				caption: null,
 				postUrl: 'https://x.com/a',
-				mediaKind: 'text'
+				mediaKind: 'text',
+				previewImageUrl: null
 			},
 			businessName: 'Acme',
 			listingSlug: 'acme'
@@ -24,7 +25,14 @@ describe('launchShowcaseLeadPostPreview', () => {
 		expect(withTitle.titleText).toBe('Hook line');
 
 		const fallbackName = buildLaunchShowcaseLeadPostPreview({
-			leadPost: { platform: 'tiktok', title: '  ', caption: null, postUrl: 'https://t', mediaKind: 'video' },
+			leadPost: {
+				platform: 'tiktok',
+				title: '  ',
+				caption: null,
+				postUrl: 'https://t',
+				mediaKind: 'video',
+				previewImageUrl: null
+			},
 			businessName: 'Acme',
 			listingSlug: 'acme-slug'
 		});
@@ -45,7 +53,8 @@ describe('launchShowcaseLeadPostPreview', () => {
 				title: null,
 				caption: '  Watch the demo  ',
 				postUrl: 'https://youtube.com/watch',
-				mediaKind: 'video'
+				mediaKind: 'video',
+				previewImageUrl: null
 			},
 			businessName: 'Acme',
 			listingSlug: 'acme'

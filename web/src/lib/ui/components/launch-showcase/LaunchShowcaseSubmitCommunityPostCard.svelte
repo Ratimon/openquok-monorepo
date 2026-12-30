@@ -4,15 +4,26 @@
 		LaunchShowcaseSubmitGateViewModel
 	} from '$lib/launch-showcase/launch-showcase.types';
 
+	import { onDestroy, untrack } from 'svelte';
+
 	import { icons } from '$data/icons';
 	import { buildLaunchShowcaseLeadPostPreview } from '$lib/launch-showcase/utils/chart/launchShowcaseLeadPostPreview';
 	import { launchShowcaseCommunityPresenter } from '$lib/launch-showcase/index';
 	import { getRootPathPublicProducts } from '$lib/area-public/constants/getRootPathPublicProducts';
+	import {
+		resolveSubmitWizardLeadPostPreviewDisplayUrl,
+		resolveSubmitWizardLeadPostPersistedPreviewUrl,
+		resolveSubmitWizardLeadPostProxiedSourceUrl,
+		submitWizardLeadPostNeedsProxiedPreviewBlob,
+		submitWizardLeadPostShowsPreviewThumbnail,
+	} from '$lib/launch-showcase/utils/submit/submitWizardLeadPostPreviewImage';
+	import { fetchExternalProxiedImageBlobCached } from '$lib/images/proxiedImageBlobCache';
 	import { route } from '$lib/utils/path';
 
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import InternalLink from '$lib/ui/links/InternalLink.svelte';
+	import { cn } from '$lib/ui/helpers/common';
 
 	const LAUNCH_SHOWCASE_SUBMIT_COMMUNITY_CHART_POST_SUBLABEL =
 		'Community note applies to this showcased social post, not the business profile page.';
@@ -24,6 +35,8 @@
 		onPostNote: () => void;
 		onRateNotes: () => void;
 		variant?: 'chart' | 'own';
+		/** Bumps when owner refreshes post preview so proxied blob URLs are revoked. */
+		previewImageResetKey?: number;
 		onRefreshGate?: () => Promise<void>;
 	};
 
@@ -34,11 +47,16 @@
 		onPostNote,
 		onRateNotes,
 		variant = 'chart',
+		previewImageResetKey = 0,
 		onRefreshGate
 	}: Props = $props();
 
 	let followBusy = $state(false);
 	let followed = $state(false);
+	let proxiedPreviewBlobUrl = $state<string | null>(null);
+	let proxiedPreviewLoading = $state(false);
+	let proxiedPreviewFailed = $state(false);
+	let proxiedPreviewLoadVersion = 0;
 
 	const isOwner = $derived(row.viewerIsOwner === true);
 	const showNoNotesBadge = $derived(row.weekCommunityNoteCount === 0);
@@ -54,9 +72,94 @@
 		})
 	);
 	const showFollow = $derived(variant === 'chart');
+	const leadPost = $derived(row.leadPost);
+	const persistedPreviewUrl = $derived(resolveSubmitWizardLeadPostPersistedPreviewUrl(leadPost));
+	const previewImageDisplayUrl = $derived(
+		resolveSubmitWizardLeadPostPreviewDisplayUrl(leadPost, proxiedPreviewBlobUrl)
+	);
+	const showLeadPostPreviewThumbnail = $derived(
+		variant === 'own'
+			? submitWizardLeadPostShowsPreviewThumbnail(leadPost, proxiedPreviewBlobUrl)
+			: Boolean(
+					persistedPreviewUrl &&
+						(leadPost?.mediaKind === 'image' || leadPost?.mediaKind === 'video')
+				)
+	);
+	const showVideoPreviewBadge = $derived(
+		showLeadPostPreviewThumbnail && leadPost?.mediaKind === 'video'
+	);
+	const needsProxiedPreviewBlob = $derived(
+		variant === 'own' && submitWizardLeadPostNeedsProxiedPreviewBlob(leadPost)
+	);
+	const showOwnerPreviewImageLoading = $derived(needsProxiedPreviewBlob && proxiedPreviewLoading);
+	const showOwnerPreviewImageProxyFailed = $derived(
+		needsProxiedPreviewBlob && proxiedPreviewFailed && !proxiedPreviewLoading
+	);
+
+	function revokeProxiedPreviewBlobUrl(): void {
+		untrack(() => {
+			const url = proxiedPreviewBlobUrl;
+			if (url?.startsWith('blob:')) {
+				URL.revokeObjectURL(url);
+			}
+			proxiedPreviewBlobUrl = null;
+		});
+	}
 
 	$effect(() => {
 		followed = row.viewerIsFollowing === true;
+	});
+
+	$effect(() => {
+		void previewImageResetKey;
+		const isOwn = variant === 'own';
+		const mediaKind = leadPost?.mediaKind;
+		const previewImageUrl = leadPost?.previewImageUrl?.trim() || null;
+		const previewImageSourceUrl = leadPost?.previewImageSourceUrl?.trim() || null;
+		const shouldProxy =
+			isOwn &&
+			submitWizardLeadPostNeedsProxiedPreviewBlob(
+				leadPost
+					? { mediaKind: mediaKind ?? 'text', previewImageUrl, previewImageSourceUrl }
+					: null
+			);
+		const sourceUrl = shouldProxy ? previewImageSourceUrl : null;
+
+		revokeProxiedPreviewBlobUrl();
+		proxiedPreviewFailed = false;
+		proxiedPreviewLoading = false;
+		if (!sourceUrl) return;
+
+		proxiedPreviewLoading = true;
+		const loadVersion = ++proxiedPreviewLoadVersion;
+		let cancelled = false;
+
+		void (async () => {
+			try {
+				const blob = await fetchExternalProxiedImageBlobCached(sourceUrl);
+				if (cancelled || loadVersion !== proxiedPreviewLoadVersion) return;
+				if (!blob) {
+					proxiedPreviewFailed = true;
+					return;
+				}
+				proxiedPreviewFailed = false;
+				proxiedPreviewBlobUrl = URL.createObjectURL(blob);
+			} finally {
+				if (!cancelled && loadVersion === proxiedPreviewLoadVersion) {
+					proxiedPreviewLoading = false;
+				}
+			}
+		})();
+
+		return () => {
+			cancelled = true;
+			proxiedPreviewLoading = false;
+			revokeProxiedPreviewBlobUrl();
+		};
+	});
+
+	onDestroy(() => {
+		revokeProxiedPreviewBlobUrl();
 	});
 
 	async function onFollowToggle() {
@@ -105,6 +208,61 @@
 	<p class="mt-2 text-sm font-medium leading-snug text-base-content line-clamp-2">
 		{leadPostPreview.titleText}
 	</p>
+	{#if showLeadPostPreviewThumbnail && previewImageDisplayUrl}
+		<div
+			class={cn(
+				'relative mt-2 overflow-hidden rounded-lg border border-base-300/70 bg-base-200',
+				showVideoPreviewBadge && 'aspect-video'
+			)}
+		>
+			<img
+				src={previewImageDisplayUrl}
+				alt=""
+				width="640"
+				height={showVideoPreviewBadge ? 360 : 320}
+				class={cn(
+					'w-full object-cover',
+					showVideoPreviewBadge ? 'max-h-44 aspect-video' : 'max-h-40'
+				)}
+				loading="lazy"
+				decoding="async"
+			/>
+			{#if showVideoPreviewBadge}
+				<span
+					class="pointer-events-none absolute inset-0 flex items-center justify-center bg-base-content/15"
+					aria-hidden="true"
+				>
+					<span class="flex size-10 items-center justify-center rounded-full bg-base-100/90 shadow-sm">
+						<AbstractIcon
+							name={icons.ClapperBoard.name}
+							class="size-5 text-base-content"
+							width="20"
+							height="20"
+						/>
+					</span>
+				</span>
+			{/if}
+		</div>
+	{:else if showOwnerPreviewImageLoading}
+		<div
+			class="mt-2 flex max-h-40 min-h-24 items-center justify-center gap-2 rounded-lg border border-base-300/70 bg-base-200/80 px-3 text-xs text-base-content/65"
+			role="status"
+			aria-live="polite"
+		>
+			<AbstractIcon
+				name={icons.LoaderCircle.name}
+				class="size-4 shrink-0 animate-spin"
+				width="16"
+				height="16"
+				aria-hidden="true"
+			/>
+			Loading preview image…
+		</div>
+	{:else if showOwnerPreviewImageProxyFailed}
+		<p class="mt-2 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-base-content/85">
+			Preview image could not load from your channel. Try Refresh post preview again.
+		</p>
+	{/if}
 	{#if leadPostPreview.captionText}
 		<p class="mt-1 line-clamp-3 text-sm leading-relaxed text-base-content/85">
 			{leadPostPreview.captionText}

@@ -42,6 +42,7 @@ export type LaunchShowcaseOwnerOverviewDto = {
         slug: string;
         status: LaunchShowcaseEntryRow["status"];
         launchSku: LaunchShowcaseSku;
+        targetLaunchSku: LaunchShowcaseSku;
         productProfileId: string;
         productName: string | null;
         approvedAt: string | null;
@@ -226,6 +227,7 @@ export class LaunchShowcaseWorkspaceService {
                 slug: entry.slug,
                 status: entry.status,
                 launchSku: entry.launch_sku,
+                targetLaunchSku: entry.target_launch_sku ?? entry.launch_sku,
                 productProfileId: entry.product_profile_id,
                 productName: profile?.name ?? null,
                 approvedAt: entry.approved_at,

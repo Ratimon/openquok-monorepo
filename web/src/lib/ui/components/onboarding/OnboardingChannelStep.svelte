@@ -44,6 +44,7 @@
 	}
 </script>
 
+<Tooltip.Provider delayDuration={200}>
 <div class="px-6 py-6">
 	<p class="mb-4 text-sm text-base-content/70">Click a channel to add it.</p>
 	{#if loading}
@@ -194,3 +195,4 @@
 		{/if}
 	{/if}
 </div>
+</Tooltip.Provider>

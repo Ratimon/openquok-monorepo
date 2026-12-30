@@ -5,6 +5,7 @@
 import * as Sentry from "@sentry/node";
 
 import { config } from "../../config/GlobalConfig.js";
+import { redactSecretsInText } from "../../utils/http/redactUrlSecrets.js";
 
 const sentryConfig = config.sentry as { dsn?: string; enabled?: boolean } | undefined;
 const serverConfig = config.server as { nodeEnv?: string } | undefined;
@@ -43,6 +44,16 @@ if (dsn && sentryEnabled && !Sentry.isInitialized()) {
         transport: createLoggingTransport,
         integrations: [Sentry.expressIntegration()],
         beforeSend(event, hint) {
+            if (event.message) {
+                event.message = redactSecretsInText(event.message);
+            }
+            if (event.exception?.values) {
+                for (const ex of event.exception.values) {
+                    if (typeof ex.value === "string") {
+                        ex.value = redactSecretsInText(ex.value);
+                    }
+                }
+            }
             if (serverConfig?.nodeEnv === "development") {
                 const msg =
                     event.message ??

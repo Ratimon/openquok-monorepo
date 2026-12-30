@@ -14,6 +14,7 @@ export function chartPostFromProductPost(
 		caption: post.caption,
 		postUrl: post.postUrl,
 		mediaKind: post.mediaKind,
+		previewImageUrl: post.previewImageUrl?.trim() || null,
 	};
 }
 
@@ -30,6 +31,7 @@ export function chartPostFromWizardPostUrl(
 		caption: trimmed,
 		postUrl: trimmed,
 		mediaKind: 'text',
+		previewImageUrl: null,
 	};
 }
 
@@ -39,17 +41,23 @@ export type OwnedPostPreviewForSubmit = {
 	caption: string;
 	postUrl: string;
 	mediaKind: LaunchShowcaseChartPostViewModel['mediaKind'];
+	previewImageUrl?: string | null;
+	previewImageSourceUrl?: string | null;
 };
 
 export function chartPostFromOwnedPostPreview(
 	preview: OwnedPostPreviewForSubmit
 ): LaunchShowcaseChartPostViewModel {
+	const previewImageUrl = preview.previewImageUrl?.trim() || null;
+	const previewImageSourceUrl = preview.previewImageSourceUrl?.trim() || null;
 	return {
 		platform: preview.platform,
 		title: preview.title,
 		caption: preview.caption,
 		postUrl: preview.postUrl,
 		mediaKind: preview.mediaKind,
+		previewImageUrl,
+		previewImageSourceUrl: previewImageUrl ? null : previewImageSourceUrl,
 	};
 }
 

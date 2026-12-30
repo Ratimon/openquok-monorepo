@@ -2,6 +2,7 @@ import { google } from "googleapis";
 
 import type { ShowcaseOwnedPost } from "../../../data/types/launchShowcaseTypes";
 import { youtubeStatisticsToShowcase } from "../../../utils/launchShowcase/launchShowcaseIngest";
+import { youtubePreviewSourceUrlFromThumbnails } from "../../../utils/launchShowcase/youtubePreviewSourceUrl";
 
 function youtubeVideoUrl(videoId: string): string {
     return `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
@@ -68,6 +69,7 @@ export async function listYoutubeOwnedPosts(input: {
                 publishedAt,
                 mediaKind: "video" as const,
                 metrics: youtubeStatisticsToShowcase(video.statistics ?? {}),
+                previewSourceUrl: youtubePreviewSourceUrlFromThumbnails(snippet?.thumbnails ?? undefined),
             },
         ];
     });
@@ -99,6 +101,7 @@ export async function fetchYoutubeOwnedPostById(input: {
         publishedAt,
         mediaKind: "video",
         metrics: youtubeStatisticsToShowcase(video.statistics ?? {}),
+        previewSourceUrl: youtubePreviewSourceUrlFromThumbnails(snippet?.thumbnails ?? undefined),
     };
 }
 

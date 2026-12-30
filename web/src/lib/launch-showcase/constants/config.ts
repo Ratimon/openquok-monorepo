@@ -11,6 +11,7 @@ export type LaunchShowcaseConfig = {
 		queueEntry: (entryId: string) => string;
 		deleteWorkspaceEntry: (entryId: string) => string;
 		importPostToEntry: (entryId: string) => string;
+		deleteListedShowcasePost: (entryId: string, showcasePostId: string) => string;
 		previewOwnedPost: string;
 		adminEntries: string;
 		adminReviewEntry: (entryId: string) => string;
@@ -37,6 +38,7 @@ export type LaunchShowcaseConfig = {
 		createProductUpdateComment: (updateId: string) => string;
 		createProductUpdateCommentReply: (commentId: string) => string;
 		likeProductUpdateComment: (commentId: string) => string;
+		postEmbed: string;
 	};
 };
 
@@ -56,6 +58,8 @@ export const launchShowcaseConfig: LaunchShowcaseConfig = {
 			`/api/v1/launch-showcase/entries/${encodeURIComponent(entryId)}`,
 		importPostToEntry: (entryId) =>
 			`/api/v1/launch-showcase/entries/${encodeURIComponent(entryId)}/import-post`,
+		deleteListedShowcasePost: (entryId, showcasePostId) =>
+			`/api/v1/launch-showcase/entries/${encodeURIComponent(entryId)}/showcase-posts/${encodeURIComponent(showcasePostId)}`,
 		previewOwnedPost: '/api/v1/launch-showcase/entries/preview-owned-post',
 		adminEntries: '/api/v1/launch-showcase/admin/entries',
 		adminReviewEntry: (entryId) =>
@@ -102,6 +106,7 @@ export const launchShowcaseConfig: LaunchShowcaseConfig = {
 		createProductUpdateCommentReply: (commentId) =>
 			`/api/v1/launch-showcase/product-update-comments/${encodeURIComponent(commentId)}/replies`,
 		likeProductUpdateComment: (commentId) =>
-			`/api/v1/launch-showcase/product-update-comments/${encodeURIComponent(commentId)}/like`
+			`/api/v1/launch-showcase/product-update-comments/${encodeURIComponent(commentId)}/like`,
+		postEmbed: '/api/v1/launch-showcase/embed'
 	}
 };

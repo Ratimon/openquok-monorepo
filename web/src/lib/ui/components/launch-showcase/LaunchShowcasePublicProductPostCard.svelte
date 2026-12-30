@@ -8,6 +8,8 @@
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
 	import ExternalLink from '$lib/ui/links/ExternalLink.svelte';
 	import LaunchShowcaseProductPostExportMenu from '$lib/ui/components/launch-showcase/LaunchShowcaseProductPostExportMenu.svelte';
+	import LaunchShowcasePostEmbed from '$lib/ui/components/launch-showcase/LaunchShowcasePostEmbed.svelte';
+	import { launchShowcaseProductPostHasStoredPreview } from '$lib/launch-showcase/utils/product/launchShowcaseProductPostStoredPreview';
 	import { cn } from '$lib/ui/helpers/common';
 
 	type Props = {
@@ -25,6 +27,11 @@
 	const titleText = $derived(post.title?.trim() || platformLabel);
 
 	const captionPlain = $derived(post.caption?.trim() ?? '');
+	const previewImageUrl = $derived(post.previewImageUrl?.trim() || null);
+	const useEmbed = $derived(post.displayMode === 'embed');
+	const hasStoredPreview = $derived(launchShowcaseProductPostHasStoredPreview(post));
+	const showPreviewImage = $derived(!useEmbed && hasStoredPreview);
+	const embedFallbackPreviewUrl = $derived(hasStoredPreview ? previewImageUrl : null);
 </script>
 
 <article
@@ -58,7 +65,31 @@
 
 	<p class="mt-1 text-xs font-medium tracking-wide text-base-content/55 uppercase">{platformLabel}</p>
 
-	{#if captionPlain}
+	{#if useEmbed}
+		<LaunchShowcasePostEmbed
+			postUrl={post.postUrl}
+			platform={post.platform}
+			displayMode={post.displayMode}
+			fallbackPreviewImageUrl={embedFallbackPreviewUrl}
+			class="mt-2"
+		/>
+	{/if}
+
+	{#if showPreviewImage && previewImageUrl}
+		<div class="mt-2 overflow-hidden rounded-lg border border-base-300/70 bg-base-200">
+			<img
+				src={previewImageUrl}
+				alt=""
+				width="240"
+				height="135"
+				class="aspect-video w-full object-cover"
+				loading="lazy"
+				decoding="async"
+			/>
+		</div>
+	{/if}
+
+	{#if !useEmbed && captionPlain}
 		<p class="mt-2 line-clamp-4 flex-1 text-base leading-relaxed text-base-content/90 sm:text-lg">
 			{captionPlain}
 		</p>

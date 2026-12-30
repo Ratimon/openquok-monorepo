@@ -252,4 +252,17 @@ export const launchShowcaseAdminCreateClaimBodySchema = z.object({
     expiresAt: z.string().datetime().optional(),
 });
 
+export const launchShowcaseEmbedQuerySchema = z.object({
+    url: z.string().trim().min(1).max(2048).url({ message: "url must be a valid http(s) permalink" }),
+});
+
+export const launchShowcaseShowcasePostIdParamSchema = z.object({
+    postId: z.string().uuid(),
+});
+
+export const launchShowcaseEntryShowcasePostParamSchema = z.object({
+    entryId: z.string().uuid(),
+    showcasePostId: z.string().uuid(),
+});
+
 export type LaunchShowcaseUpsertEntryBodySchemaType = z.infer<typeof launchShowcaseUpsertEntryBodySchema>;

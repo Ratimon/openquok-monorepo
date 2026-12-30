@@ -41,7 +41,9 @@
 
 {#if draftResumeCard}
 	<div class="mb-6 rounded-xl border border-primary/30 bg-primary/5 p-4 sm:p-5">
-		<h3 class="text-base font-semibold">Finish your launch</h3>
+		<h3 class="text-base font-semibold">
+			Finish your launch
+		</h3>
 		<p class="mt-1 max-w-2xl text-sm text-base-content/70">
 			This product is still a draft. Resume the launch wizard to review your profile and posts, or
 			complete checkout if you left during payment.
@@ -63,7 +65,7 @@
 	<div class="min-w-0 space-y-1">
 		<h2 class="text-lg font-semibold">Overview</h2>
 		<p class="max-w-2xl text-sm text-base-content/70">
-			Add social posts here to grow this product page. For another brand or slug,
+			Add social posts here to grow this product page. For another product page or brand,
 			<a href={submitNewHref} class="link link-primary">launch a new product</a>.
 		</p>
 	</div>

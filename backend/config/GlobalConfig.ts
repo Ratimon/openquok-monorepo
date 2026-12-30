@@ -7,6 +7,12 @@ import * as loadBackendDotenvCjs from "./loadBackendDotenv.cjs";
 
 const { loadBackendDotenv } = loadBackendDotenvCjs as { loadBackendDotenv: () => void };
 import { flowcraftBullmqDefaults, orchestratorFlows, type OrchestrationTransport } from "./orchestratorFlows";
+import {
+    DEFAULT_LAUNCH_SHOWCASE_PUBLIC_CHART_ELIGIBLE_PLATFORMS_DEVELOPMENT,
+    DEFAULT_LAUNCH_SHOWCASE_PUBLIC_CHART_ELIGIBLE_PLATFORMS_PRODUCTION,
+    DEFAULT_LAUNCH_SHOWCASE_PUBLIC_PRODUCT_EMBED_PLATFORMS,
+    parseLaunchShowcasePlatformList,
+} from "../utils/launchShowcase/launchShowcasePublicDisplayPolicyParsing";
 
 /** Strips BOM, quotes (bad dashboard paste), trailing slashes — browser `Origin` must match exactly. */
 const normalizeOrigin = (origin: string): string => {
@@ -540,6 +546,35 @@ export const config: ConfigObject = {
         ),
         dailyDofollowRefreshEnabled: getEnvBoolean("LAUNCH_SHOWCASE_DAILY_DOFOLLOW_REFRESH_ENABLED", true),
         xOwnedPostsMaxResults: getEnvNumber("LAUNCH_SHOWCASE_X_OWNED_POSTS_MAX_RESULTS", 100),
+        /** Public chart + product page display compliance (see docs/launch-directory/platform-compliance-production.md). */
+        publicDisplay: {
+            chartEligiblePlatforms: parseLaunchShowcasePlatformList(
+                getEnvTrimmed(
+                    "LAUNCH_SHOWCASE_PUBLIC_CHART_ELIGIBLE_PLATFORMS",
+                    isProductionEnv
+                        ? DEFAULT_LAUNCH_SHOWCASE_PUBLIC_CHART_ELIGIBLE_PLATFORMS_PRODUCTION
+                        : DEFAULT_LAUNCH_SHOWCASE_PUBLIC_CHART_ELIGIBLE_PLATFORMS_DEVELOPMENT
+                )
+            ),
+            redactPlatformCaptionOnPublicChart: getEnvBoolean(
+                "LAUNCH_SHOWCASE_PUBLIC_REDACT_PLATFORM_CAPTION",
+                true
+            ),
+            redactPlatformPreviewImageOnPublicChart: getEnvBoolean(
+                "LAUNCH_SHOWCASE_PUBLIC_REDACT_PLATFORM_PREVIEW_IMAGE",
+                true
+            ),
+            productEmbedPlatforms: parseLaunchShowcasePlatformList(
+                getEnvTrimmed(
+                    "LAUNCH_SHOWCASE_PUBLIC_PRODUCT_EMBED_PLATFORMS",
+                    DEFAULT_LAUNCH_SHOWCASE_PUBLIC_PRODUCT_EMBED_PLATFORMS
+                )
+            ),
+            redactProductCaptionWhenEmbed: getEnvBoolean(
+                "LAUNCH_SHOWCASE_PUBLIC_PRODUCT_REDACT_CAPTION_WHEN_EMBED",
+                true
+            ),
+        },
     },
 
     directorySeo: {
