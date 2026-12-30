@@ -18,7 +18,10 @@
 		submitWizardLeadPostShowsPreviewThumbnail,
 	} from '$lib/launch-showcase/utils/submit/submitWizardLeadPostPreviewImage';
 	import { fetchExternalProxiedImageBlobCached } from '$lib/images/proxiedImageBlobCache';
-	import { resolveLaunchShowcasePreviewFrame } from '$lib/launch-showcase/utils/product/launchShowcasePreviewFrame';
+	import {
+		resolveLaunchShowcasePreviewFrame,
+		resolveLaunchShowcasePreviewLoadingContainerClass
+	} from '$lib/launch-showcase/utils/product/launchShowcasePreviewFrame';
 	import { route } from '$lib/utils/path';
 
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
@@ -92,7 +95,16 @@
 	const showVideoPreviewBadge = $derived(
 		showLeadPostPreviewThumbnail && leadPost?.mediaKind === 'video'
 	);
-	const previewFrame = $derived(resolveLaunchShowcasePreviewFrame(leadPost?.platform));
+	const previewFrame = $derived(
+		resolveLaunchShowcasePreviewFrame(leadPost?.platform, {
+			mediaKind: leadPost?.mediaKind
+		})
+	);
+	const previewLoadingContainerClass = $derived(
+		resolveLaunchShowcasePreviewLoadingContainerClass(leadPost?.platform, {
+			mediaKind: leadPost?.mediaKind
+		})
+	);
 	const needsProxiedPreviewBlob = $derived(
 		variant === 'own' && submitWizardLeadPostNeedsProxiedPreviewBlob(leadPost)
 	);
@@ -244,7 +256,7 @@
 		<div
 			class={cn(
 				'mt-2 flex items-center justify-center gap-2 rounded-lg border border-base-300/70 bg-base-200/80 px-3 text-xs text-base-content/65',
-				leadPost?.platform === 'tiktok' ? 'mx-auto min-h-48 max-w-[13.5rem]' : 'max-h-40 min-h-24'
+				previewLoadingContainerClass
 			)}
 			role="status"
 			aria-live="polite"

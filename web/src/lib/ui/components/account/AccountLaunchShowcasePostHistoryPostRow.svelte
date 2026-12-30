@@ -2,6 +2,7 @@
 	import type { LaunchShowcaseProductPostViewModel } from '$lib/launch-showcase/launch-showcase.types';
 	import { resolveLaunchShowcaseLeadPostPlatformLabel } from '$lib/launch-showcase/utils/chart/launchShowcaseLeadPostPreview';
 	import { launchShowcaseProductPostHasStoredPreview } from '$lib/launch-showcase/utils/product/launchShowcaseProductPostStoredPreview';
+	import { launchShowcaseListThumbImageClass } from '$lib/social/platformMediaLayout';
 
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import ExternalLink from '$lib/ui/links/ExternalLink.svelte';
@@ -34,9 +35,7 @@
 				alt=""
 				width="64"
 				height="64"
-				class={post.platform === 'tiktok' || post.platform === 'instagram'
-					? 'h-full w-full object-contain'
-					: 'h-full w-full object-cover'}
+				class={launchShowcaseListThumbImageClass()}
 				loading="lazy"
 				decoding="async"
 				onerror={() => {

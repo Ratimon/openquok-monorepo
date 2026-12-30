@@ -1,4 +1,13 @@
 import type { LaunchShowcasePlatformFilter } from '$lib/launch-showcase/launch-showcase.types';
+import {
+	aspectRatioIsPortrait,
+	intrinsicSizeAtWidth,
+	LAUNCH_SHOWCASE_IMPORTED_THUMB_IMAGE_CLASS,
+	normalizeLaunchShowcasePlatform,
+	resolveShowcaseAspectPreset,
+	type ShowcasePreviewHints,
+	tailwindAspectClassForPreset
+} from '$lib/social/platformMediaLayout';
 
 export type LaunchShowcasePreviewFrame = {
 	containerClass: string;
@@ -7,50 +16,63 @@ export type LaunchShowcasePreviewFrame = {
 	height: number;
 };
 
+const FRAME_CHROME =
+	'relative mt-2 overflow-hidden rounded-lg border border-base-300/70 bg-base-200';
+
 /**
- * Preview frames follow each network’s typical media shape.
- * `object-contain` keeps the full thumbnail visible instead of cropping to 16:9.
+ * Preview frames follow each network’s typical media shape (`platformMediaLayout` preset map).
+ * `object-contain` keeps imported thumbnails fully visible.
  */
 export function resolveLaunchShowcasePreviewFrame(
-	platform: LaunchShowcasePlatformFilter | string | null | undefined
+	platform: LaunchShowcasePlatformFilter | string | null | undefined,
+	hints?: ShowcasePreviewHints
 ): LaunchShowcasePreviewFrame {
-	const id = platform?.trim().toLowerCase() ?? '';
+	const normalized = normalizeLaunchShowcasePlatform(platform);
+	const preset = resolveShowcaseAspectPreset(platform, hints);
+	const contain = LAUNCH_SHOWCASE_IMPORTED_THUMB_IMAGE_CLASS;
 
-	if (id === 'tiktok') {
+	if (normalized === 'tiktok') {
+		const size = intrinsicSizeAtWidth(preset, 270);
 		return {
-			containerClass:
-				'relative mx-auto mt-2 flex w-full max-w-[13.5rem] justify-center overflow-hidden rounded-lg border border-base-300/70 bg-base-200',
-			imageClass: 'h-auto max-h-[24rem] w-full object-contain',
-			width: 270,
-			height: 480
+			containerClass: `${FRAME_CHROME} mx-auto flex w-full max-w-[13.5rem] justify-center`,
+			imageClass: `h-auto max-h-[24rem] w-full ${contain}`,
+			...size
 		};
 	}
 
-	if (id === 'youtube') {
+	if (normalized === 'instagram') {
+		const size = intrinsicSizeAtWidth(preset, 320);
 		return {
-			containerClass:
-				'relative mt-2 aspect-video w-full overflow-hidden rounded-lg border border-base-300/70 bg-base-200',
-			imageClass: 'h-full w-full object-contain',
-			width: 640,
-			height: 360
+			containerClass: `${FRAME_CHROME} mx-auto flex w-full max-w-[16rem] justify-center`,
+			imageClass: `h-auto max-h-[22rem] w-full ${contain}`,
+			...size
 		};
 	}
 
-	if (id === 'instagram') {
-		return {
-			containerClass:
-				'relative mx-auto mt-2 flex w-full max-w-[16rem] justify-center overflow-hidden rounded-lg border border-base-300/70 bg-base-200',
-			imageClass: 'h-auto max-h-[22rem] w-full object-contain',
-			width: 320,
-			height: 400
-		};
-	}
-
+	const size = intrinsicSizeAtWidth(preset, 640);
+	const aspectClass = tailwindAspectClassForPreset(preset);
 	return {
-		containerClass:
-			'relative mt-2 flex w-full justify-center overflow-hidden rounded-lg border border-base-300/70 bg-base-200',
-		imageClass: 'h-auto max-h-80 w-full object-contain',
-		width: 640,
-		height: 360
+		containerClass: `${FRAME_CHROME} ${aspectClass} w-full`,
+		imageClass: `h-full w-full ${contain}`,
+		...size
 	};
+}
+
+/** Loading placeholder shell aligned with {@link resolveLaunchShowcasePreviewFrame}. */
+export function resolveLaunchShowcasePreviewLoadingContainerClass(
+	platform: LaunchShowcasePlatformFilter | string | null | undefined,
+	hints?: ShowcasePreviewHints
+): string {
+	const normalized = normalizeLaunchShowcasePlatform(platform);
+	if (normalized === 'tiktok') {
+		return 'mx-auto min-h-48 max-w-[13.5rem]';
+	}
+	if (normalized === 'instagram') {
+		return 'mx-auto min-h-52 max-w-[16rem]';
+	}
+	const preset = resolveShowcaseAspectPreset(platform, hints);
+	if (aspectRatioIsPortrait(preset)) {
+		return 'mx-auto min-h-48 max-w-[13.5rem]';
+	}
+	return 'max-h-40 min-h-24';
 }

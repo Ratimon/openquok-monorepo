@@ -3,11 +3,11 @@
 	import type { CreateSocialPostChannelViewModel } from '$lib/channels';
 	import type { SetRowViewModel, SetSnapshotViewModel } from '$lib/sets';
 	import type { PostsLimitContext } from '$lib/ui/components/posts/postsLimitContext';
-	import type { AccountHomeDashboardTab } from '$lib/ui/components/home/AccountHomeDashboardTabs.svelte';
 	import {
 		ACCOUNT_HOME_DASHBOARD_TAB_AUTO_SUBMIT,
 		isLegacyAutoSubmitTabQuery,
-		parseAccountHomeDashboardTab
+		parseAccountHomeDashboardTab,
+		type AccountHomeDashboardTab
 	} from '$lib/ui/components/home/accountHomeDashboardTab';
 	import type {
 		AutoLaunchProfileMediaPatch,
