@@ -182,6 +182,66 @@ export function GetSuccessfulLaunchProductPageVmStub(
 	};
 }
 
+/**
+ * Approved listing with an initial Facebook chart post and a second follow-up Facebook post group.
+ */
+export function GetLaunchProductPageWithSecondFacebookPostGroupStub(
+	overrides: Partial<LaunchShowcaseProductPageViewModel> = {}
+): LaunchShowcaseProductPageViewModel {
+	const { profile: profileOverrides, ...restOverrides } = overrides;
+
+	return GetSuccessfulLaunchProductPageVmStub({
+		connectedChannels: [
+			{
+				identifier: 'integration-facebook-openquok',
+				platform: 'facebook',
+				label: 'OpenQuok on Facebook',
+				displayHandle: null,
+				profileUrl: 'https://www.facebook.com/openquok',
+				pictureUrl: null
+			}
+		],
+		postGroups: [
+			{
+				id: 'post-group-fb-launch',
+				onChart: true,
+				publishedAt: '2026-03-01T12:00:00.000Z',
+				posts: [
+					{
+						id: 'post-fb-launch',
+						platform: 'facebook',
+						title: null,
+						caption: 'ThinkRail + OpenQuok: we shipped the chart.',
+						postUrl:
+							'https://www.facebook.com/permalink.php?story_fbid=pfbidLaunch&id=61591368794883',
+						mediaKind: 'text'
+					}
+				],
+				communityNotes: []
+			},
+			{
+				id: 'post-group-fb-follow-up',
+				onChart: true,
+				publishedAt: '2026-03-15T09:00:00.000Z',
+				posts: [
+					{
+						id: 'post-fb-follow-up',
+						platform: 'facebook',
+						title: null,
+						caption: 'Second Facebook update after approval.',
+						postUrl:
+							'https://www.facebook.com/permalink.php?story_fbid=pfbidFollowUp&id=61591368794883',
+						mediaKind: 'text'
+					}
+				],
+				communityNotes: []
+			}
+		],
+		profile: GetSuccessfulLaunchProductPageProfileVmStub(profileOverrides),
+		...restOverrides
+	});
+}
+
 /** Queued / pre-approval listing — noindex paths, sparse discovery, no connected posts. */
 export function GetQueuedLaunchProductPageVmStub(
 	overrides: Partial<LaunchShowcaseProductPageViewModel> = {}

@@ -55,13 +55,18 @@ export class LaunchShowcaseTestHelper {
         createdByUserId: string;
         slug?: string;
         caption?: string;
+        platform?: string;
+        providerIdentifier?: string;
     }): Promise<LaunchShowcaseApprovedFixture> {
         const slug =
             params.slug ??
             `ls-${faker.string.alphanumeric(10).toLowerCase()}`.replace(/[^a-z0-9-]/g, "a");
         const { integrationId } = await insertTestSocialIntegration(
             this.adminSupabase,
-            params.organizationId
+            params.organizationId,
+            {
+                providerIdentifier: params.providerIdentifier ?? "threads",
+            }
         );
         this.integrationIds.push(integrationId);
 
@@ -105,7 +110,7 @@ export class LaunchShowcaseTestHelper {
             external_id: `ext-${faker.string.alphanumeric(16)}`,
             source: "native",
             media_kind: "text",
-            platform: "threads",
+            platform: params.platform ?? "threads",
             caption: params.caption ?? "Integration test chart post caption",
             post_url: `https://example.com/posts/${faker.string.alphanumeric(12)}`,
             published_at: now,
@@ -217,6 +222,49 @@ export class LaunchShowcaseTestHelper {
         if (error) {
             throw new Error(`setSubmitGateWaived failed: ${error.message}`);
         }
+    }
+
+    /**
+     * Additional on-chart post group for an approved listing (e.g. owner imports a second Facebook post).
+     */
+    async addOnChartPostGroupToEntry(params: {
+        entryId: string;
+        integrationId: string;
+        platform?: string;
+        caption?: string;
+        publishedAt?: string;
+        postUrl?: string;
+    }): Promise<string> {
+        const postGroupId = uuidv4();
+        const publishedAt = params.publishedAt ?? new Date().toISOString();
+        const { error: groupError } = await this.adminSupabase.from("launch_showcase_post_groups").insert({
+            id: postGroupId,
+            entry_id: params.entryId,
+            on_chart: true,
+            published_at: publishedAt,
+        });
+        if (groupError) {
+            throw new Error(`addOnChartPostGroupToEntry post group failed: ${groupError.message}`);
+        }
+
+        const { error: postError } = await this.adminSupabase.from("launch_showcase_posts").insert({
+            id: uuidv4(),
+            post_group_id: postGroupId,
+            integration_id: params.integrationId,
+            external_id: `ext-${faker.string.alphanumeric(16)}`,
+            source: "native",
+            media_kind: "text",
+            platform: params.platform ?? "facebook",
+            caption: params.caption ?? "Second chart post caption for integration tests",
+            post_url:
+                params.postUrl ??
+                `https://www.facebook.com/permalink.php?story_fbid=pfbid${faker.string.alphanumeric(8)}&id=61591368794883`,
+            published_at: publishedAt,
+        });
+        if (postError) {
+            throw new Error(`addOnChartPostGroupToEntry post failed: ${postError.message}`);
+        }
+        return postGroupId;
     }
 
     /** Post group on a non-approved entry (draft listing) — notes must not be accepted. */

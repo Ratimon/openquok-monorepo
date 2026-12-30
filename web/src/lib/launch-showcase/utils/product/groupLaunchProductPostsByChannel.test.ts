@@ -59,4 +59,43 @@ describe('groupLaunchProductPostsByChannel', () => {
 		expect(xSection?.items[0]?.isNotesAnchor).toBe(false);
 		expect(xSection?.items[0]?.notesAnchorPostId).toBe('p-fb');
 	});
+
+	it('lists two Facebook items with distinct note anchors when the owner adds a second chart post', () => {
+		const sections = groupLaunchProductPostsByChannel({
+			connectedChannels: [
+				{
+					identifier: 'facebook',
+					platform: 'facebook',
+					label: 'OpenQuok',
+					displayHandle: null,
+					profileUrl: 'https://facebook.com/openquok',
+					pictureUrl: null
+				}
+			],
+			postGroups: [
+				{
+					id: 'g-launch',
+					onChart: true,
+					publishedAt: '2026-03-01T12:00:00.000Z',
+					posts: [post('p-fb-launch', 'facebook')],
+					communityNotes: []
+				},
+				{
+					id: 'g-follow-up',
+					onChart: true,
+					publishedAt: '2026-03-15T09:00:00.000Z',
+					posts: [post('p-fb-follow-up', 'facebook')],
+					communityNotes: []
+				}
+			]
+		});
+
+		const fb = sections.find((s) => s.platform === 'facebook');
+		expect(fb?.items).toHaveLength(2);
+		expect(fb?.items[0]?.post.id).toBe('p-fb-follow-up');
+		expect(fb?.items[0]?.postGroupId).toBe('g-follow-up');
+		expect(fb?.items[0]?.isNotesAnchor).toBe(true);
+		expect(fb?.items[1]?.postGroupId).toBe('g-launch');
+		expect(fb?.items[1]?.isNotesAnchor).toBe(true);
+	});
 });

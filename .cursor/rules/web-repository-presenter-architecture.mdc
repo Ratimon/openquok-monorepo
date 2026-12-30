@@ -147,7 +147,7 @@ Vitest targets **view models and presenter logic**, not Svelte DOM. Keep tests f
 
 ### Stubs and mocks
 
-- **Shared fixtures** for realistic **`*ViewModel`** / PM payloads live under **`web/src/tests/utils/`** as **`Get*Stub.ts`** factories (e.g. `GetSuccessfulLaunchProductPageVmStub`, `GetSuccessfulPlaybookCommentsVmStub`, `GetSuccessfulPlaybookMutationPmStub`). Import from `$tests/utils/...` in presenter tests; **promote** duplicate inline factories from colocated tests into a stub rather than copying defaults.
+- **Shared fixtures** for realistic **`*ViewModel`** / PM payloads live under **`web/src/tests/utils/`** as **`Get*Stub.ts`** factories (e.g. `GetSuccessfulLaunchProductPageVmStub`, `GetSuccessfulLaunchShowcaseNoteVmStub`, `GetSuccessfulLaunchShowcaseSubmitGateVmStub`, `GetSuccessfulPlaybookCommentsVmStub`, `GetSuccessfulPlaybookMutationPmStub`). Import from `$tests/utils/...` in presenter tests; **promote** duplicate inline factories from colocated tests into a stub rather than copying defaults.
 - **Repositories / gateways**: stub at the presenter boundary (`as unknown as ListingRepository` + `vi.mocked(...).mockResolvedValue(...)`) — do not boot `HttpGateway` in unit tests unless the test is explicitly an integration test.
 
 ### Fat `$lib/ui` components

@@ -8,6 +8,7 @@ import { authenticationRepository } from '$lib/user-auth/index';
 import { workspaceSettingsPresenter } from '$lib/settings';
 
 import {
+	GetLaunchProductPageWithSecondFacebookPostGroupStub,
 	GetQueuedLaunchProductPageVmStub,
 	GetSuccessfulLaunchProductPageVmStub
 } from '$tests/utils/GetSuccessfulLaunchProductPageVmStub';
@@ -196,6 +197,38 @@ describe('PublicLaunchProductBySlugPagePresenter', () => {
 			presenter.setLoggedInContext(false);
 
 			expect(presenter.viewerOwnsListingFor(productVm)).toBe(false);
+		});
+	});
+
+	describe('when an approved listing has two Facebook chart posts', () => {
+		it('should sync isolated community note panels per post group for the listing owner', () => {
+			const productVm = GetLaunchProductPageWithSecondFacebookPostGroupStub({
+				listingOrganizationId: 'org-owner-1'
+			});
+			workspaceSettingsPresenter.currentWorkspaceId = 'org-owner-1';
+			presenter.setLoggedInContext(true);
+
+			presenter.syncPostGroupPanels({
+				productVm,
+				isLoggedIn: true,
+				signInReturnPath: '/products/openquok-chart-demo',
+				showComposer: true
+			});
+
+			const launchPanel = presenter.postGroupCommunityPanel('post-group-fb-launch');
+			const followUpPanel = presenter.postGroupCommunityPanel('post-group-fb-follow-up');
+			expect(launchPanel?.postGroupId).toBe('post-group-fb-launch');
+			expect(followUpPanel?.postGroupId).toBe('post-group-fb-follow-up');
+			expect(launchPanel?.canShowComposerOwnListingMessage).toBe(true);
+			expect(followUpPanel?.canShowComposerOwnListingMessage).toBe(true);
+			expect(launchPanel?.canShowComposerLoggedIn).toBe(false);
+			expect(followUpPanel?.canShowComposerLoggedIn).toBe(false);
+
+			const bindings = presenter.postGroupCommunityBindingsByPostGroupId;
+			expect(Object.keys(bindings).sort()).toEqual([
+				'post-group-fb-follow-up',
+				'post-group-fb-launch'
+			]);
 		});
 	});
 

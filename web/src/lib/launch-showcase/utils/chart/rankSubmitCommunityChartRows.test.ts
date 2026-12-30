@@ -129,4 +129,24 @@ describe('rankSubmitCommunityChartRows', () => {
 		const ranked = rankSubmitCommunityChartRows(rows, new Set(), 'new');
 		expect(ranked.map((r) => r.entryId)).toEqual(['new', 'old', 'noted']);
 	});
+
+	it('excludes each on-chart row for the listing owner when the product has multiple post groups', () => {
+		const rows = [
+			row({
+				entryId: 'owner-entry',
+				postGroupId: 'g-first-fb',
+				viewerIsOwner: true,
+				groupPublishedAt: '2026-03-01T12:00:00.000Z'
+			}),
+			row({
+				entryId: 'owner-entry',
+				postGroupId: 'g-second-fb',
+				viewerIsOwner: true,
+				groupPublishedAt: '2026-03-15T09:00:00.000Z'
+			}),
+			row({ entryId: 'peer', postGroupId: 'g-peer' })
+		];
+		const ranked = rankSubmitCommunityChartRows(rows, new Set(), 'new');
+		expect(ranked.map((r) => r.postGroupId)).toEqual(['g-peer']);
+	});
 });
