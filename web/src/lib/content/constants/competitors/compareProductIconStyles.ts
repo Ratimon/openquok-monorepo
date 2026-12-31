@@ -163,6 +163,12 @@ const BASE = {
 		cardContainerClass:
 			'bg-linear-to-br from-stone-600/28 via-stone-500/20 to-amber-200/16 text-stone-50 ring-stone-400/32'
 	},
+	posthive: {
+		heroContainerClass:
+			'bg-linear-to-br from-indigo-500/32 via-violet-400/22 to-blue-400/20 text-indigo-50 ring-indigo-400/35',
+		cardContainerClass:
+			'bg-linear-to-br from-indigo-500/24 via-violet-400/18 to-blue-400/16 text-indigo-50 ring-indigo-400/28'
+	},
 	postiz: {
 		heroContainerClass:
 			'bg-linear-to-br from-violet-400/30 via-purple-300/20 to-fuchsia-300/20 text-violet-100 ring-violet-300/35',

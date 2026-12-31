@@ -39,6 +39,7 @@ import { postBridgeCompareProduct } from '$lib/content/constants/competitors/sch
 import { postfastCompareProduct } from '$lib/content/constants/competitors/scheduler/postfast';
 import { post2allCompareProduct } from '$lib/content/constants/competitors/scheduler/post2all';
 import { postpeerCompareProduct } from '$lib/content/constants/competitors/scheduler/postpeer';
+import { posthiveCompareProduct } from '$lib/content/constants/competitors/scheduler/posthive';
 import { postizCompareProduct } from '$lib/content/constants/competitors/scheduler/postiz';
 import { postkingCompareProduct } from '$lib/content/constants/competitors/scheduler/postking';
 import { postponeCompareProduct } from '$lib/content/constants/competitors/scheduler/postpone';
@@ -97,6 +98,7 @@ export { postBridgeCompareProduct } from '$lib/content/constants/competitors/sch
 export { postfastCompareProduct } from '$lib/content/constants/competitors/scheduler/postfast';
 export { post2allCompareProduct } from '$lib/content/constants/competitors/scheduler/post2all';
 export { postpeerCompareProduct } from '$lib/content/constants/competitors/scheduler/postpeer';
+export { posthiveCompareProduct } from '$lib/content/constants/competitors/scheduler/posthive';
 export { postizCompareProduct } from '$lib/content/constants/competitors/scheduler/postiz';
 export { postkingCompareProduct } from '$lib/content/constants/competitors/scheduler/postking';
 export { postponeCompareProduct } from '$lib/content/constants/competitors/scheduler/postpone';
@@ -134,6 +136,7 @@ export const PUBLIC_COMPARE_PRODUCTS: readonly CompareProduct[] = [
 	postfastCompareProduct,
 	postpeerCompareProduct,
 	post2allCompareProduct,
+	posthiveCompareProduct,
 	postizCompareProduct,
 	postkingCompareProduct,
 	postponeCompareProduct,
