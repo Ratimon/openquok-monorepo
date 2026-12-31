@@ -20,6 +20,10 @@ import { ProviderAccessTokenExpiredError } from "../../../errors/ProviderIntegra
 import { throwIfMetaGraphInvalidAccessToken } from "../../../errors/metaGraphTokenError";
 import { logger } from "../../../utils/Logger";
 import { stripComposerBodyForEditor } from "../../../utils/content/stripComposerBodyForEditor.js";
+import {
+    appendThreadsMadeWithAiToForm,
+    resolveThreadsPublishSettings,
+} from "./resolveThreadsPublishSettings.js";
 
 type ThreadsMediaItem = { path: string; bucket?: string };
 type ThreadsSettingsWithMedia = { media?: { items?: ThreadsMediaItem[] } | ThreadsMediaItem[] };
@@ -168,6 +172,7 @@ export class ThreadsProvider implements SocialProvider {
         if (!postDetails.length) return [];
 
         const [first] = postDetails;
+        const { made_with_ai: madeWithAi } = resolveThreadsPublishSettings(first.settings);
         const message = first.message ?? "";
         const media = this.extractMedia(first.settings as ThreadsSettingsWithMedia).map((m) => ({
             ...m,
@@ -186,10 +191,18 @@ export class ThreadsProvider implements SocialProvider {
 
         const creationId =
             media.length === 0
-                ? await this.createTextContent(userId, accessToken, message)
+                ? await this.createTextContent(userId, accessToken, message, undefined, madeWithAi)
                 : media.length === 1
-                  ? await this.createSingleMediaContent(userId, accessToken, media[0], message)
-                  : await this.createCarouselContent(userId, accessToken, media, message);
+                  ? await this.createSingleMediaContent(
+                        userId,
+                        accessToken,
+                        media[0],
+                        message,
+                        false,
+                        undefined,
+                        madeWithAi
+                    )
+                  : await this.createCarouselContent(userId, accessToken, media, message, undefined, madeWithAi);
 
         const { threadId, permalink } = await this.publishThread(userId, accessToken, creationId);
 
@@ -220,6 +233,7 @@ export class ThreadsProvider implements SocialProvider {
     ): Promise<PostResponse[]> {
         if (!postDetails.length) return [];
         const [first] = postDetails;
+        const { made_with_ai: madeWithAi } = resolveThreadsPublishSettings(first.settings);
         const message = stripComposerBodyForEditor("normal", first.message ?? "");
         const replyToId = (lastCommentId ?? postId ?? "").trim();
 
@@ -247,10 +261,18 @@ export class ThreadsProvider implements SocialProvider {
 
         const creationId =
             media.length === 0
-                ? await this.createTextContent(userId, accessToken, message, replyToId)
+                ? await this.createTextContent(userId, accessToken, message, replyToId, madeWithAi)
                 : media.length === 1
-                  ? await this.createSingleMediaContent(userId, accessToken, media[0], message, false, replyToId)
-                  : await this.createCarouselContent(userId, accessToken, media, message, replyToId);
+                  ? await this.createSingleMediaContent(
+                        userId,
+                        accessToken,
+                        media[0],
+                        message,
+                        false,
+                        replyToId,
+                        madeWithAi
+                    )
+                  : await this.createCarouselContent(userId, accessToken, media, message, replyToId, madeWithAi);
 
         // goes straight to publish after create; `publishThread` polls `checkLoaded` until FINISHED.
         const { threadId, permalink } = await this.publishThread(userId, accessToken, creationId);
@@ -567,7 +589,8 @@ export class ThreadsProvider implements SocialProvider {
         userId: string,
         accessToken: string,
         message: string,
-        replyToId?: string
+        replyToId?: string,
+        madeWithAi = false
     ): Promise<string> {
         const form = new FormData();
         form.append("media_type", "TEXT");
@@ -575,6 +598,7 @@ export class ThreadsProvider implements SocialProvider {
         if (replyToId && replyToId.trim().length > 0) {
             form.append("reply_to_id", replyToId.trim());
         }
+        appendThreadsMadeWithAiToForm(form, { enabled: madeWithAi, isCarouselChild: false });
         form.append("access_token", accessToken);
 
         const res = await this.formPostThreads(userId, form);
@@ -591,7 +615,8 @@ export class ThreadsProvider implements SocialProvider {
         media: ThreadsMediaItem,
         message: string,
         isCarouselItem = false,
-        replyToId?: string
+        replyToId?: string,
+        madeWithAi = false
     ): Promise<string> {
         const isVideo = media.path.toLowerCase().includes(".mp4");
         // Use multipart `FormData` like `createTextContent` (proven in app); Meta also accepts x-www-form-urlencoded in curl.
@@ -609,6 +634,7 @@ export class ThreadsProvider implements SocialProvider {
             form.append("reply_to_id", replyToId.trim());
         }
         form.append("text", message);
+        appendThreadsMadeWithAiToForm(form, { enabled: madeWithAi, isCarouselChild: isCarouselItem });
         form.append("access_token", accessToken);
 
         const res = await this.formPostThreads(userId, form);
@@ -624,11 +650,20 @@ export class ThreadsProvider implements SocialProvider {
         accessToken: string,
         media: ThreadsMediaItem[],
         message: string,
-        replyToId?: string
+        replyToId?: string,
+        madeWithAi = false
     ): Promise<string> {
         const mediaIds: string[] = [];
         for (const item of media) {
-            const mediaId = await this.createSingleMediaContent(userId, accessToken, item, message, true);
+            const mediaId = await this.createSingleMediaContent(
+                userId,
+                accessToken,
+                item,
+                message,
+                true,
+                undefined,
+                madeWithAi
+            );
             mediaIds.push(mediaId);
         }
 
@@ -641,6 +676,7 @@ export class ThreadsProvider implements SocialProvider {
         if (replyToId && replyToId.trim().length > 0) {
             form.append("reply_to_id", replyToId.trim());
         }
+        appendThreadsMadeWithAiToForm(form, { enabled: madeWithAi, isCarouselChild: false });
         form.append("access_token", accessToken);
 
         const res = await this.formPostThreads(userId, form);

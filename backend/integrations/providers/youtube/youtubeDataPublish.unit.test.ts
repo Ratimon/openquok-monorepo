@@ -5,6 +5,30 @@ import {
     validateYoutubeVideoMedia,
     YOUTUBE_THUMBNAIL_MAX_BYTES,
 } from "./youtubePublishValidation.js";
+import { buildYoutubeVideoInsertStatus } from "./youtubeVideoInsertStatus.js";
+
+describe("buildYoutubeVideoInsertStatus", () => {
+    const base = {
+        privacyStatus: "public" as const,
+        selfDeclaredMadeForKids: false,
+        made_with_ai: false,
+    };
+
+    it("omits containsSyntheticMedia when made_with_ai is false", () => {
+        expect(buildYoutubeVideoInsertStatus(base)).toEqual({
+            privacyStatus: "public",
+            selfDeclaredMadeForKids: false,
+        });
+    });
+
+    it("sets containsSyntheticMedia when made_with_ai is true", () => {
+        expect(buildYoutubeVideoInsertStatus({ ...base, made_with_ai: true })).toEqual({
+            privacyStatus: "public",
+            selfDeclaredMadeForKids: false,
+            containsSyntheticMedia: true,
+        });
+    });
+});
 
 describe("extractYoutubeMediaFromSettings", () => {
     it("reads media.items worker shape", () => {

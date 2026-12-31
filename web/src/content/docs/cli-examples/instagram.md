@@ -2,7 +2,7 @@
 title: Instagram
 description: OpenQuok CLI examples for Instagram (Business and Standalone Accounts) — feed posts, auto-detected reels, carousels, and scheduled reply chains.
 order: 2
-lastUpdated: 2026-06-06
+lastUpdated: 2026-12-31
 ---
 
 <script>
@@ -114,6 +114,35 @@ openquok posts:create \
   -m "$MEDIA"
 ```
 
+## AI disclosure on feed, Reel, carousel, or Story
+
+Pass flat <Badge text="is_ai_generated" variant="param" /> or nested <Badge text="instagram.isAiGenerated" variant="param" />. OpenQuok sets Meta’s flag on the **media container** at create time (carousel: **parent** only; each Story container when you post multiple Stories in one run).
+
+```bash
+MEDIA=$(openquok upload ./reel.mp4 | jq -c '[{id: .data.id, path: .data.filePath}]')
+
+openquok posts:create \
+  -s "2026-01-15T10:00:00Z" \
+  -t schedule \
+  -c "Made with AI — see the label on Instagram" \
+  -i "$INSTAGRAM_ID" \
+  -m "$MEDIA" \
+  --settings '{"is_ai_generated":true}'
+```
+
+Nested bucket alternative:
+
+```bash
+openquok posts:create \
+  -s "2026-01-15T10:00:00Z" \
+  -t schedule \
+  -c "Made with AI — see the label on Instagram" \
+  -i "$INSTAGRAM_ID" \
+  -m "$MEDIA" \
+  --providerSettingsByIntegrationId "$(jq -nc --arg id "$INSTAGRAM_ID" \
+    '{($id): {instagram: {isAiGenerated: true}}}')"
+```
+
 ## Scheduled reply chain
 
 <Badge text="providerSettings.instagram.replies[]" variant="param" /> carries follow-up comments that are published from the same account after the main post. Pass them on <Badge text="posts:create" variant="param" /> with <Badge text="--providerSettingsByIntegrationId" variant="param" />:
@@ -212,6 +241,7 @@ Configure per integration in the web composer **Settings** panel, or pass flat k
 | Trial Reel | `is_trial_reel` | `trialReel` | `true` / `false` |
 | Graduation strategy | `graduation_strategy` | `graduationStrategy` | `MANUAL` or `SS_PERFORMANCE` |
 | Collaborators | `collaborators` | `collaborators` | Up to 3 usernames (no `@` required) |
+| AI disclosure | `is_ai_generated` | `isAiGenerated` | `true` — Meta “AI info” at container create (carousel parent; Stories included) |
 | Delayed replies | `replies` | `replies` | `[{ "message": "…", "delaySeconds": 60 }]` |
 
 <Callout type="note" title="Carousel in the composer">

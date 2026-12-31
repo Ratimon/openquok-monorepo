@@ -9,6 +9,18 @@ lastUpdated: 2026-09-01
 import { Badge, Callout } from '$lib/ui/components/docs/mdx/index.js';
 </script>
 
+## AI disclosure on a feed post
+
+```bash
+openquok posts:create \
+  -c "Product update — visuals made with AI" \
+  -s "2026-01-01T12:00:00Z" \
+  -i "<facebook-page-integration-id>" \
+  --providerSettingsByIntegrationId '{"<facebook-page-integration-id>":{"facebook":{"isAiGenerated":true}}}'
+```
+
+Flat key alternative: `--settings '{"is_ai_generated":true}'`.
+
 ## Text-only Page post
 
 ```bash
@@ -155,6 +167,7 @@ Configure per integration in the web composer **Settings** panel, or pass flat k
 | --- | --- | --- | --- |
 | Post type | `post_type` | `postType` | `post` (feed/Reel) or `story` |
 | Link preview URL | `url` | `url` | `https://…` (text-only feed posts) |
+| AI disclosure | `is_ai_generated` | `isAiGenerated` | `true` — Meta “AI info” on feed posts and Reels (not Stories) |
 | Follow-up comments | `replies` (nested under `facebook`) | `replies` | `[{ "message": "…", "delaySeconds": 60 }]` (feed posts only) |
 
 <Callout type="note" title="App mode">

@@ -5,7 +5,7 @@
 **Topic:** [Educational Guides](https://www.openquok.com/blog/topic/educationalguides) (`educationalguides`, id `d5f7a000-0000-4000-a000-000000000201`).  
 **Rule:** FAQ, HowTo, Product, and **Audience card** live in **form fields only**. Do not paste them again into `content` HTML ([web-seo-blog](../../.cursor/rules/web-seo-blog.mdc)).  
 **Voice:** ASD-STE100. Short sentences. Active voice.  
-**Related blog:** [How to warm up a TikTok account to reach a US audience](/blog/how-to-warm-up-a-tiktok-account-to-reach-a-us-audience) — device, VPN, and week-one behavior before automation.  
+**Related blog:** [How to warm up a TikTok account to reach a US audience](/blog/how-to-warm-up-a-tiktok-account-to-reach-a-us-audience) — device, VPN, and week-one behavior before automation. Warm-up pack: [how-to-warm-up-a-tiktok-account-to-reach-a-us-audience-blog-manager-copy-paste.md](./how-to-warm-up-a-tiktok-account-to-reach-a-us-audience-blog-manager-copy-paste.md) (**Live OK** FAQ 1–11, 2026-12-21).  
 **Related blog:** [Why Facebook banned my Reel Page or channel (and what to change)](/blog/why-facebook-banned-my-reel-page-or-channel-and-what-to-change) — parallel trust and official-API rules on Meta Reels.  
 **Related blog:** [Schedule Facebook Page posts, Reels, Stories, and comments with OpenQuok](/blog/schedule-facebook-page-posts-reels-stories-and-comments-with-openquok) — Graph API scheduling with human approval.  
 **Cover (live):** `aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.842870534854822.jpg` (hero only — not duplicated in `content`).  

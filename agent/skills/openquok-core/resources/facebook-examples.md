@@ -48,6 +48,7 @@ Flat JSON on `--settings` or inside `--providerSettingsByIntegrationId` for the 
 | `facebook.postType` | `post` or `story` | Same as `post_type` (web composer bucket; API accepts both) |
 | `url` | `https://…` string | Text-only post with link-preview card |
 | `facebook.url` | `https://…` | Same as `url` (web composer bucket; API accepts both) |
+| `is_ai_generated` / `facebook.isAiGenerated` | `true` | Meta “AI info” self-disclosure on feed posts and Reels (not Stories) |
 | `facebook.replies` | `[{ "id": "…", "message": "…", "delaySeconds": 60, "media": [...] }]` | Follow-up comments after publish (feed posts only; nested bucket in JSON) |
 
 **Rules:** Link `url` applies only when **no** media is attached and post type is `post`. With `-m`, the post uses attached photos or video instead of a link card. **Stories** require at least one image or MP4; each attachment publishes as its own Story. Follow-up `replies` are not supported for Stories.

@@ -26,7 +26,7 @@ OpenQuok reads credentials only through <DocsExternalLink href="https://github.c
 - <Badge text="FACEBOOK_APP_ID" variant="envBackend" />
 - <Badge text="FACEBOOK_APP_SECRET" variant="envBackend" />
 
-Graph API version for OAuth, token exchange, publishing, and insights defaults to <Badge text="v26.0" variant="new" />. If connect fails because your Meta app no longer supports that version, edit <DocsExternalLink href="https://github.com/Ratimon/openquok-monorepo/blob/main/backend/integrations/providers/facebook/metaGraphApiVersion.ts"><Badge text="backend/integrations/providers/facebook/metaGraphApiVersion.ts" variant="path" /></DocsExternalLink> and restart the backend.
+Graph API version for OAuth, token exchange, publishing, and insights defaults to <Badge text="v27.0" variant="new" />. AI self-disclosure on Page posts uses Graph API v27+ <Badge text="is_ai_generated" variant="param" />. If connect fails because your Meta app no longer supports that version, edit <DocsExternalLink href="https://github.com/Ratimon/openquok-monorepo/blob/main/backend/integrations/providers/facebook/metaGraphApiVersion.ts"><Badge text="backend/integrations/providers/facebook/metaGraphApiVersion.ts" variant="path" /></DocsExternalLink> and restart the backend.
 
 Copy from <DocsExternalLink href="https://github.com/Ratimon/openquok-monorepo/blob/main/backend/.env.development.example"><Badge text="backend/.env.development.example" variant="envBackend" /></DocsExternalLink> into <Badge text="backend/.env.development.local" variant="envBackend" />, then restart the backend.
 
@@ -165,6 +165,7 @@ Restart the backend. Otherwise, the backend may not pick up your new environment
 | Video posts | Single <Badge text=".mp4" variant="param" /> attachment published as a Page video |
 | Stories | Set post type to Story; image or <Badge text=".mp4" variant="param" /> required; each attachment publishes as its own Story |
 | Follow-up comments | Text replies after the main post; one image attachment per comment (feed posts only — not Stories) |
+| AI disclosure | Optional <Badge text="is_ai_generated" variant="param" /> / <Badge text="facebook.isAiGenerated" variant="param" /> self-disclosure on feed posts and Reels |
 | Page analytics | Account-level and per-post insights when <Badge text="read_insights" variant="default" /> is granted |
 
 Set <Badge text="post_type: story" variant="param" /> (CLI/API) or <Badge text="facebook.postType: story" variant="param" /> to publish to the Story surface. Link URLs are ignored for Stories.

@@ -86,8 +86,9 @@ const config = {
 				}
 				throw new Error(message);
 			},
-			// Default Kit concurrency is 1; docs `entries()` are hundreds of pages.
-			concurrency: 4
+			// Keep at 1: parallel prerender can interleave section hubs with nested leaves and
+			// trigger extensionless `…/section` files vs `…/section/…` directory conflicts on Linux.
+			concurrency: 1
 		},
 		alias: {
 			'web-config': './src/web-config.json',

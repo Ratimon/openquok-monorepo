@@ -6,7 +6,7 @@ export const PUBLIC_LANDING_MAIN_HERO_TITLE_CLASS =
 	'text-4xl font-black tracking-tight text-balance sm:text-5xl lg:text-6xl';
 
 /**
- * Two stacked title lines for `/social-media-management` (Postiz-style).
+ * Two stacked title lines for `/social-media-management`.
  * Lines wrap on narrow viewports; `sm+` keeps each config line on one row when it fits.
  */
 export const PUBLIC_SOCIAL_AUTOPILOT_HERO_TITLE_CLASS =
@@ -78,7 +78,7 @@ export const LANDING_HERO_SOCIAL_AGENT_ROTATE_LABELS = LANDING_HERO_SOCIAL_AGENT
 );
 
 /**
- * Token in `hero.title` (e.g. `autopilot with agenthost`) — renders icon + rotating agent label (Postiz-style).
+ * Token in `hero.title` (e.g. `autopilot with agenthost`) — renders icon + rotating agent label.
  */
 export const LANDING_HERO_SOCIAL_AGENT_ROTATE_TITLE_LINE = 'agenthost';
 

@@ -11,9 +11,18 @@ export type YoutubeResolvedPublishSettings = {
     description: string;
     privacyStatus: YoutubePrivacyStatus;
     selfDeclaredMadeForKids: boolean;
+    made_with_ai: boolean;
     tags: string[];
     thumbnailPath?: string;
 };
+
+function readBool(source: Record<string, unknown>, ...keys: string[]): boolean {
+    for (const key of keys) {
+        const value = source[key];
+        if (value === true || value === "true") return true;
+    }
+    return false;
+}
 
 const DEFAULT_PRIVACY: YoutubePrivacyStatus = "public";
 
@@ -78,6 +87,7 @@ export function resolveYoutubeSettings(postDetailsSettings: unknown, message = "
             description,
             privacyStatus: DEFAULT_PRIVACY,
             selfDeclaredMadeForKids: false,
+            made_with_ai: false,
             tags: [],
         };
     }
@@ -100,6 +110,7 @@ export function resolveYoutubeSettings(postDetailsSettings: unknown, message = "
         description,
         privacyStatus: readPrivacyStatus(source),
         selfDeclaredMadeForKids: readMadeForKids(source),
+        made_with_ai: readBool(source, "made_with_ai", "madeWithAi"),
         tags: normalizeTags(source.tags),
         thumbnailPath: readThumbnailPath(source),
     };

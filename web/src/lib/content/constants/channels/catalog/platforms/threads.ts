@@ -160,6 +160,11 @@ export const threadsChannel = {
 				`Yes. Add follow-up replies in the composer (or pass threads.replies via the API or CLI). Each reply publishes from the same account after the delay you set once the main post goes live. See ${faqLink(publicFaqHref.cliThreads, 'Threads CLI examples')}.`
 		},
 		{
+			title: 'Can I disclose AI-generated Threads content?',
+			description:
+				`Yes. Turn on Made with AI in channel Settings when you compose a post, or pass made_with_ai / threads.madeWithAi via the API or CLI. OpenQuok sets Meta is_made_with_ai on the root container (carousel parent, not carousel children). See ${faqLink(faqHrefDocs('platforms/per-channel-settings'), 'per-channel settings')} and ${faqLink(publicFaqHref.cliThreads, 'Threads CLI examples')}.`
+		},
+		{
 			title: 'Can another Threads account comment on my scheduled post?',
 			description:
 				`Yes. Open channel Settings on the publishing Threads channel, enable Add comments by other accounts, select another connected Threads profile, and set comment text plus delay. OpenQuok publishes the main thread first, then posts the cross-account comment from the acting account. See ${faqLink(faqHrefDocs('automations/cross-account-plugs'), 'Cross-account plugs')} or ${faqLink(publicFaqHref.cliThreads, 'Threads CLI examples')} for crossAccountPlugs.`

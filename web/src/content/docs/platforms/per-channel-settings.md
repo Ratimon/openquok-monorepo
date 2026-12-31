@@ -2,7 +2,7 @@
 title: Per-channel settings
 description: Composer Settings for social networks — and where directory launch stores per-site fields instead.
 order: 3
-lastUpdated: 2026-12-08
+lastUpdated: 2026-12-31
 sidebar:
   label: Per-channel settings
 ---
@@ -88,6 +88,7 @@ Channel keys: <Badge text="instagram-business" variant="param" />, <Badge text="
 | **Trial reel** | Single-video trial reel (not combinable with Story) |
 | **Graduation strategy** | How a trial reel graduates when performance thresholds are met |
 | **Collaborators** | Invite collaborators on feed posts (not on Story or carousel) |
+| **AI disclosure** | Self-disclose AI-generated or AI-edited content on feed posts, Reels, Stories, and carousels (carousel parent only — not per slide) |
 
 <Callout type="warning">
 Instagram (Business) connects through Meta and requires a linked Facebook Page during OAuth. Instagram (Standalone) uses Instagram Login with a separate developer app on self-host.
@@ -116,6 +117,7 @@ Channel key: <Badge text="youtube" variant="param" />
 | **Title** | **2–100** characters (required) |
 | **Privacy** | Public, unlisted, or private |
 | **Made for kids** | COPPA self-declaration |
+| **Made with AI** | Disclosure for realistic altered or synthetic video (YouTube <Badge text="containsSyntheticMedia" variant="param" /> on upload) |
 | **Tags** | Optional video tags |
 | **Custom thumbnail** | Optional still image (Settings — not the media strip) |
 
@@ -131,6 +133,7 @@ Channel key: <Badge text="facebook" variant="param" />
 | --- | --- |
 | **Embedded URL** | Optional link preview on **text-only** posts (ignored when photos or video are attached) |
 | **Post type** | Feed post or **Story** |
+| **AI disclosure** | Self-disclose AI-generated or AI-edited content on feed posts and Reels (not Stories) |
 
 <Callout type="note">
 Follow-up comments support <strong>one image</strong> each (no video). OpenQuok does <strong>not</strong>  ship coloured background text posts.
@@ -141,6 +144,10 @@ Follow-up comments support <strong>one image</strong> each (no video). OpenQuok 
 Channel key: <Badge text="threads" variant="param" />
 
 Thread finisher, delayed engagement reply, and plug options live in Settings. See <a href="/docs/creating-posts/threads-and-comments">Threads and comments</a>.
+
+| Setting | Purpose |
+| --- | --- |
+| **Made with AI** | Self-disclose AI-generated or AI-edited content on the root post and carousels (Meta <Badge text="is_made_with_ai" variant="param" /> on container create; not on carousel item children). Follow-up parts inherit the same flag when the root post had disclosure enabled. |
 
 ### Bluesky
 

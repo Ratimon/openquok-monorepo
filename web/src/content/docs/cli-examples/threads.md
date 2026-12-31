@@ -2,7 +2,7 @@
 title: Meta Threads
 description: CLI examples for Meta Threads in OpenQuok.
 order: 3
-lastUpdated: 2026-09-10
+lastUpdated: 2026-12-31
 ---
 
 <script>
@@ -51,6 +51,35 @@ openquok posts:create \
 <Callout type="note">
 <p>Threads caps every caption at <strong>500</strong> characters — main post, follow-up <Badge text="threads.replies[].message" variant="param" />, thread finisher, engagement plug, and cross-account comment text. <Badge text="posts:create" variant="default" /> with <Badge text="-t schedule" variant="param" /> returns <strong>400</strong> when any of those fields exceed the cap (for example <code>Threads caption exceeds 500 characters (523/500).</code>). Use <Badge text="-t draft" variant="param" /> to save longer copy programmatically.</p>
 </Callout>
+
+## Made with AI disclosure
+
+Enable Meta’s AI self-disclosure on the root Threads container with flat <Badge text="made_with_ai" variant="param" /> or nested <Badge text="threads.madeWithAi" variant="param" />:
+
+```bash
+openquok posts:create \
+  -s "2026-01-15T10:00:00Z" \
+  -c "Weekly recap — visuals made with AI" \
+  -i "$THREADS_ID" \
+  --settings '{"made_with_ai": true}'
+```
+
+```bash
+openquok posts:create \
+  -s "2026-01-15T10:00:00Z" \
+  -c "Carousel with AI disclosure on the parent only" \
+  -i "$THREADS_ID" \
+  -m "$MEDIA" \
+  --providerSettingsByIntegrationId "$(jq -nc --arg id "$THREADS_ID" '
+    { ($id): { threads: { madeWithAi: true } } }
+  ')"
+```
+
+| OpenQuok key | Maps to Threads Graph |
+| --- | --- |
+| <Badge text="made_with_ai" variant="param" /> / <Badge text="threads.madeWithAi" variant="param" /> | <Badge text="is_made_with_ai" variant="param" /> on container create (carousel parent, not children) |
+
+Details: <a href="/docs/public-api-providers/threads#ai-disclosure">Threads Settings → AI disclosure</a>.
 
 ## Scheduled reply chain (thread + follow-ups)
 

@@ -25,6 +25,7 @@ JSON recipes: [examples/EXAMPLES.md](./examples/EXAMPLES.md#threads).
 | Missing `release_id` recovery | Yes | `posts:missing` → `posts:connect` |
 | Channel / post analytics | Yes | `analytics:platform`, `analytics:post` |
 | Cross-post to other channels | Yes | Separate `-i` UUIDs and per-channel settings |
+| Made with AI disclosure | Yes | Flat `made_with_ai` or `threads.madeWithAi` → Graph `is_made_with_ai` on container create (carousel parent only); follow-ups inherit when root had disclosure |
 
 ## Agent tasks
 
@@ -54,6 +55,7 @@ Use nested keys under `threads` in `--providerSettingsByIntegrationId` (matches 
 | `threads.message` | string | Finisher text when `enabled` is true |
 | `threads.internalEngagementPlug` | `{ "enabled": true, "message": "…", "delaySeconds": 300 }` | Same-account engagement reply after replies + finisher |
 | `threads.crossAccountPlugs` | `[{ "plugName": "threads-cross-account-comment", "enabled": true, "delayMs": 120000, "integrationIds": ["<other-integration-id>"], "fields": { "comment": "…" } }]` | Comments from other Threads channels in the workspace |
+| `made_with_ai` / `threads.madeWithAi` | `true` | Meta AI self-disclosure on container create (not carousel children). Same flat key as X. |
 
 **Cross-account mentions scope:** When the acting channel differs from the publisher, OpenQuok publishes the comment using **`threads_manage_mentions`** on every acting channel (add in Meta app + reconnect after adding the scope). Default **`delayMs`** in the web composer is two minutes (`120000`). **Advanced Access** via Meta App Review is required for production cross-account comments; until approved, replies involving non-tester accounts may fail.
 

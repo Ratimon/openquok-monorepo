@@ -147,6 +147,11 @@ export const instagramChannel = {
 				`Yes. Enable Trial Reel on a single MP4 feed post and choose manual or performance-based graduation. Add up to three collaborator usernames on single-media feed or Reel posts — not on carousels or Stories. See ${faqLink(faqHrefDocs('platforms/per-channel-settings'), 'Instagram per-channel settings')} and ${faqLink(publicFaqHref.cliInstagram, 'Instagram CLI examples')}.`
 		},
 		{
+			title: 'Can I add an AI disclosure label to Instagram posts?',
+			description:
+				`Yes. Turn on AI disclosure in the composer, or pass is_ai_generated or instagram.isAiGenerated in the API or CLI. OpenQuok sets Meta’s label when it creates the media container. See ${faqLink(faqHrefDocs('platforms/per-channel-settings'), 'Instagram per-channel settings')} and ${faqLink(faqHrefDocs('public-api-providers/instagram-business'), 'Instagram API settings')}.`
+		},
+		{
 			title: 'Can I schedule text follow-up comments on Instagram?',
 			description:
 				`Yes. Add follow-up comment in the post editor (or pass instagram.replies via the API). Each comment publishes as text after the delay you set once the main post goes live. See ${faqLink(faqHrefDocs('creating-posts/threads-and-comments'), 'follow-up comments guide')} and ${faqLink(publicFaqHref.cliInstagram, 'Instagram CLI examples')}.`
@@ -158,7 +163,7 @@ export const instagramChannel = {
 				cliExamplesHref: publicFaqHref.cliInstagram,
 				cliExamplesLabel: 'Instagram CLI examples',
 				suffix:
-					'Pass providerSettings for post type, trial reel, collaborators, and follow-up comments.'
+					'Pass providerSettings for post type, trial reel, collaborators, AI disclosure, and follow-up comments.'
 			})
 		},
 		{

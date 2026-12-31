@@ -36,6 +36,7 @@
 	import TiktokSettings from '$lib/ui/components/posts/providers/tiktok/TiktokSettings.svelte';
 	import XSettings from '$lib/ui/components/posts/providers/x/XSettings.svelte';
 	import BlueskySettings from '$lib/ui/components/posts/providers/bluesky/BlueskySettings.svelte';
+	import ThreadsAiDisclosure from '$lib/ui/components/posts/providers/threads/ThreadsAiDisclosure.svelte';
 
 	type ProviderSettings = {
 		threads: {
@@ -49,16 +50,19 @@
 				integrationId: string;
 			};
 			crossAccountPlugs?: CrossAccountPlugState[];
+			madeWithAi?: boolean;
 		};
 		instagram: {
 			postType: 'post' | 'story';
 			collaborators: string[];
 			trialReel: boolean;
 			graduationStrategy: 'MANUAL' | 'SS_PERFORMANCE';
+			isAiGenerated?: boolean;
 		};
 		facebook: {
 			postType: 'post' | 'story';
 			url?: string;
+			isAiGenerated?: boolean;
 		};
 		youtube: {
 			title: string;
@@ -66,6 +70,7 @@
 			selfDeclaredMadeForKids: 'yes' | 'no';
 			tags: YoutubeTagOption[];
 			thumbnail?: { path: string };
+			madeWithAi?: boolean;
 		};
 		tiktok: {
 			privacy_level: TiktokPrivacyLevel;
@@ -186,6 +191,7 @@
 
 	let threadsEnabled = $state(false);
 	let threadsMessage = $state("That's a wrap!");
+	let threadsMadeWithAi = $state(false);
 	let igPlugEnabled = $state(false);
 	let igPlugDelaySeconds = $state(120);
 	let igPlugMessage = $state('');
@@ -194,13 +200,16 @@
 	let igCollaborators = $state<string[]>([]);
 	let igTrialReel = $state(false);
 	let igGraduationStrategy = $state<'MANUAL' | 'SS_PERFORMANCE'>('MANUAL');
+	let igIsAiGenerated = $state(false);
 
 	let fbPostType = $state<'post' | 'story'>('post');
 	let fbUrl = $state('');
+	let fbIsAiGenerated = $state(false);
 
 	let ytTitle = $state('');
 	let ytType = $state<'public' | 'private' | 'unlisted'>('public');
 	let ytMadeForKids = $state<'yes' | 'no'>('no');
+	let ytMadeWithAi = $state(false);
 	let ytTags = $state<YoutubeTagOption[]>([]);
 	let ytThumbnail = $state<{ path: string } | undefined>(undefined);
 
@@ -303,6 +312,19 @@
 			threadsCrossAccountPlugs = Array.isArray(s.threads.crossAccountPlugs)
 				? (s.threads.crossAccountPlugs as CrossAccountPlugState[])
 				: [];
+			const thAi = s.threads as {
+				madeWithAi?: unknown;
+				made_with_ai?: unknown;
+			};
+			threadsMadeWithAi =
+				thAi.madeWithAi === true ||
+				thAi.made_with_ai === true ||
+				(s as { made_with_ai?: unknown }).made_with_ai === true ||
+				(s as { madeWithAi?: unknown }).madeWithAi === true;
+		} else if (identifier === 'threads') {
+			threadsMadeWithAi =
+				(s as { made_with_ai?: unknown }).made_with_ai === true ||
+				(s as { madeWithAi?: unknown }).madeWithAi === true;
 		}
 		if (s.instagram) {
 			const pt = (s.instagram as any).postType;
@@ -318,11 +340,23 @@
 			igTrialReel = s.instagram.trialReel === true;
 			const gs = (s.instagram as { graduationStrategy?: unknown }).graduationStrategy;
 			igGraduationStrategy = gs === 'SS_PERFORMANCE' ? 'SS_PERFORMANCE' : 'MANUAL';
+			const igAi = s.instagram as {
+				isAiGenerated?: unknown;
+				is_ai_generated?: unknown;
+			};
+			igIsAiGenerated = igAi.isAiGenerated === true || igAi.is_ai_generated === true;
 		}
 		if (s.facebook && typeof s.facebook === 'object') {
-			const pt = (s.facebook as { postType?: unknown }).postType;
+			const fb = s.facebook as {
+				postType?: unknown;
+				url?: unknown;
+				isAiGenerated?: unknown;
+				is_ai_generated?: unknown;
+			};
+			const pt = fb.postType;
 			fbPostType = pt === 'story' ? 'story' : 'post';
-			fbUrl = typeof s.facebook.url === 'string' ? s.facebook.url : '';
+			fbUrl = typeof fb.url === 'string' ? fb.url : '';
+			fbIsAiGenerated = fb.isAiGenerated === true || fb.is_ai_generated === true;
 		} else if (typeof (s as { url?: unknown }).url === 'string') {
 			fbUrl = (s as { url: string }).url;
 		} else {
@@ -333,11 +367,24 @@
 		if (!(s.facebook && typeof s.facebook === 'object')) {
 			fbPostType = flatPostType === 'story' ? 'story' : 'post';
 		}
+		const flatAi =
+			(s as { isAiGenerated?: unknown; is_ai_generated?: unknown }).isAiGenerated === true ||
+			(s as { is_ai_generated?: unknown }).is_ai_generated === true;
+		if (flatAi) fbIsAiGenerated = true;
 		if (s.youtube && typeof s.youtube === 'object') {
 			ytTitle = typeof s.youtube.title === 'string' ? s.youtube.title : '';
 			const pt = s.youtube.type;
 			ytType = pt === 'private' || pt === 'unlisted' ? pt : 'public';
 			ytMadeForKids = s.youtube.selfDeclaredMadeForKids === 'yes' ? 'yes' : 'no';
+			const ytAi = s.youtube as {
+				madeWithAi?: unknown;
+				made_with_ai?: unknown;
+			};
+			ytMadeWithAi =
+				ytAi.madeWithAi === true ||
+				ytAi.made_with_ai === true ||
+				(s as { made_with_ai?: unknown }).made_with_ai === true ||
+				(s as { madeWithAi?: unknown }).madeWithAi === true;
 			ytTags = Array.isArray(s.youtube.tags) ? s.youtube.tags : [];
 			ytThumbnail =
 				s.youtube.thumbnail &&
@@ -358,6 +405,9 @@
 			const flatThumb = (s as { thumbnail?: { path?: string } }).thumbnail;
 			ytThumbnail =
 				flatThumb && typeof flatThumb.path === 'string' ? { path: flatThumb.path } : undefined;
+			ytMadeWithAi =
+				(s as { made_with_ai?: unknown }).made_with_ai === true ||
+				(s as { madeWithAi?: unknown }).madeWithAi === true;
 		}
 		if (s.tiktok && typeof s.tiktok === 'object') {
 			const pl = s.tiktok.privacy_level;
@@ -574,7 +624,8 @@
 						plugName: 'threads-internal-follow-up',
 						integrationId: channel.id
 					},
-					...(activeThreadsCrossPlugs.length ? { crossAccountPlugs: activeThreadsCrossPlugs } : {})
+					...(activeThreadsCrossPlugs.length ? { crossAccountPlugs: activeThreadsCrossPlugs } : {}),
+					...(threadsMadeWithAi ? { madeWithAi: true } : {})
 				}
 			};
 		} else if (identifier.startsWith('instagram')) {
@@ -583,7 +634,8 @@
 					postType: igPostType,
 					collaborators: igCollaborators,
 					trialReel: igTrialReel,
-					graduationStrategy: igGraduationStrategy
+					graduationStrategy: igGraduationStrategy,
+					...(igIsAiGenerated ? { isAiGenerated: true } : {})
 				}
 			};
 		} else if (identifier === 'facebook') {
@@ -591,6 +643,7 @@
 				facebook: {
 					postType: fbPostType,
 					...(fbPostType !== 'story' ? { url: fbUrl.trim() } : {}),
+					...(fbPostType !== 'story' && fbIsAiGenerated ? { isAiGenerated: true } : {}),
 					...(fbPostType === 'story' ? { replies: [] } : {})
 				}
 			};
@@ -601,7 +654,8 @@
 					type: ytType,
 					selfDeclaredMadeForKids: ytMadeForKids,
 					tags: ytTags,
-					...(ytThumbnail?.path ? { thumbnail: ytThumbnail } : {})
+					...(ytThumbnail?.path ? { thumbnail: ytThumbnail } : {}),
+					...(ytMadeWithAi ? { madeWithAi: true } : {})
 				}
 			};
 		} else if (identifier === 'tiktok') {
@@ -745,6 +799,7 @@
 				{disabled}
 				compact={compactEditors}
 			/>
+			<ThreadsAiDisclosure bind:madeWithAi={threadsMadeWithAi} {disabled} />
 		{/if}
 		<CrossAccountPlugs
 			currentChannel={channel}
@@ -760,14 +815,22 @@
 			bind:collaborators={igCollaborators}
 			bind:trialReel={igTrialReel}
 			bind:graduationStrategy={igGraduationStrategy}
+			bind:isAiGenerated={igIsAiGenerated}
+			{disabled}
 		/>
 	{:else if identifier === 'facebook'}
-		<FacebookSettings bind:postType={fbPostType} bind:url={fbUrl} />
+		<FacebookSettings
+			bind:postType={fbPostType}
+			bind:url={fbUrl}
+			bind:isAiGenerated={fbIsAiGenerated}
+			{disabled}
+		/>
 	{:else if identifier === 'youtube'}
 		<YoutubeSettings
 			bind:title={ytTitle}
 			bind:type={ytType}
 			bind:selfDeclaredMadeForKids={ytMadeForKids}
+			bind:madeWithAi={ytMadeWithAi}
 			bind:tags={ytTags}
 			bind:thumbnail={ytThumbnail}
 			{organizationId}

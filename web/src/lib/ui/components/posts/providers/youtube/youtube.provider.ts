@@ -58,12 +58,19 @@ export function readYoutubeLaunchSettings(
 				? { path: flatThumb.path }
 				: undefined;
 
+	const nestedMadeWithAi = bucket?.madeWithAi === true;
+	const flatMadeWithAi =
+		settings.made_with_ai === true ||
+		settings.madeWithAi === true ||
+		nestedMadeWithAi;
+
 	return {
 		title,
 		type,
 		selfDeclaredMadeForKids,
 		tags,
-		thumbnail
+		thumbnail,
+		...(flatMadeWithAi ? { madeWithAi: true } : {})
 	};
 }
 

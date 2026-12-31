@@ -49,6 +49,7 @@ Shared recipes — use the same JSON with `instagram-standalone` or `instagram-b
 | [instagram-feed-post.json](./instagram-feed-post.json) | Feed image |
 | [instagram-carousel.json](./instagram-carousel.json) | Multi-image carousel |
 | [instagram-reel.json](./instagram-reel.json) | Reel (MP4) |
+| [instagram-reel-ai-disclosure.json](./instagram-reel-ai-disclosure.json) | Reel with `is_ai_generated` |
 | [instagram-story.json](./instagram-story.json) | Story |
 | [instagram-trial-reel.json](./instagram-trial-reel.json) | Trial Reel + collaborators |
 | [instagram-follow-up-comments.json](./instagram-follow-up-comments.json) | Text follow-ups via `instagram.replies` |

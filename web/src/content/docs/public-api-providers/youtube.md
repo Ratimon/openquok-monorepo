@@ -2,7 +2,7 @@
 title: YouTube Settings
 description: OpenQuok public API provider settings for YouTube — title, privacy, tags, made-for-kids, and custom thumbnail on video uploads.
 order: 8
-lastUpdated: 2026-09-14
+lastUpdated: 2026-12-31
 sidebar:
   label: YouTube Settings
 ---
@@ -36,6 +36,7 @@ Flat keys and the <Badge text="youtube" variant="default" /> nested bucket are b
 | <Badge text="selfDeclaredMadeForKids" variant="param" /> | <Badge text="youtube.selfDeclaredMadeForKids" variant="param" /> | <Badge text="yes" variant="default" /> or <Badge text="no" variant="default" /> |
 | <Badge text="tags" variant="param" /> | <Badge text="youtube.tags" variant="param" /> | Snippet tags (strings or <Badge text="&#123; value, label &#125;" variant="param" /> objects) |
 | <Badge text="thumbnail" variant="param" /> / <Badge text="thumbnailPath" variant="param" /> | <Badge text="youtube.thumbnail" variant="param" /> | Custom thumbnail <Badge text="&#123; path &#125;" variant="param" /> from upload |
+| <Badge text="made_with_ai" variant="param" /> | <Badge text="youtube.madeWithAi" variant="param" /> | Made with AI disclosure (realistic altered or synthetic video). See <a href="#ai-disclosure">AI disclosure</a>. |
 
 ```json
 {
@@ -60,6 +61,41 @@ Flat keys and the <Badge text="youtube" variant="default" /> nested bucket are b
 | <Badge text="selfDeclaredMadeForKids" variant="param" /> | string | No | COPPA declaration: <Badge text="yes" variant="default" /> or <Badge text="no" variant="default" /> |
 | <Badge text="tags" variant="param" /> / <Badge text="youtube.tags" variant="param" /> | array | No | Optional video tags |
 | <Badge text="thumbnail" variant="param" /> / <Badge text="thumbnailPath" variant="param" /> | object or string | No | Storage path from <Badge text="POST /api/v1/public/upload" variant="path" /> |
+| <Badge text="made_with_ai" variant="param" /> / <Badge text="youtube.madeWithAi" variant="param" /> | boolean | No | Realistic altered or synthetic video disclosure. See <a href="#ai-disclosure">AI disclosure</a>. |
+
+## AI disclosure
+
+Turn this on when the upload is **realistic altered or synthetic** footage and YouTube’s altered-content rules apply. OpenQuok sets <Badge text="status.containsSyntheticMedia" variant="param" /> to <Badge text="true" variant="default" /> on <Badge text="videos.insert" variant="param" /> when disclosure is enabled. Use the same flat keys as <a href="/docs/public-api-providers/x">X</a> and <a href="/docs/public-api-providers/threads">Threads</a> (<Badge text="made_with_ai" variant="param" /> / nested camelCase) — not Meta <Badge text="is_ai_generated" variant="param" />.
+
+Flat API key:
+
+```json
+{
+  "providerSettingsByIntegrationId": {
+    "<youtube-integration-id>": {
+      "made_with_ai": true
+    }
+  }
+}
+```
+
+Nested composer bucket (same behavior):
+
+```json
+{
+  "providerSettingsByIntegrationId": {
+    "<youtube-integration-id>": {
+      "youtube": {
+        "madeWithAi": true
+      }
+    }
+  }
+}
+```
+
+<Callout type="note">
+<p>YouTube disclosure targets <strong>realistic</strong> synthetic or altered video. Obvious animation, screen capture, and production tools alone usually do not require it. If you are unsure, enable <Badge text="made_with_ai" variant="param" /> — disclosure does not limit reach.</p>
+</Callout>
 
 ## Complete example
 
