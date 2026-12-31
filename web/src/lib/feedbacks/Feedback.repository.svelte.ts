@@ -2,11 +2,14 @@ import type { HttpGateway } from '$lib/core/HttpGateway';
 import { HttpMethod } from '$lib/core/HttpGateway';
 import { ApiError } from '$lib/core/HttpGateway';
 
+import type { FeedbackClientContextRequestDto } from '$lib/observability/mapClientIncidentToFeedbackContext';
+
 export interface CreateFeedbackRequestDto {
 	feedback_type: 'propose' | 'report' | 'feedback';
 	url: string;
 	description: string;
 	email?: string;
+	client_context?: FeedbackClientContextRequestDto;
 }
 
 export interface CreateFeedbackResponseDto {

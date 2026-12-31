@@ -2,7 +2,7 @@
 title: Configuration - Backend
 description: Getting Started to Backend configuration and its services in OpenQuok.
 order: 0
-lastUpdated: 2026-09-25
+lastUpdated: 2027-01-01
 sidebar:
   label: Overview
 ---
@@ -61,12 +61,13 @@ Configure Redis, Sentry (optional), Google OAuth (optional), email (Resend in pr
 <LinkCard title="Redis cache" description="Switch cache provider to Redis and configure REDIS_* variables" href="/docs/configuration-backend/redis" />
 <LinkCard title="Cache design" description="Where data lives, how caching works, and stale public pages after edits." href="/docs/configuration-backend/cache-design" />
 <LinkCard title="Sentry" description="Enable error monitoring with SENTRY_DSN" href="/docs/configuration-backend/sentry" />
-<LinkCard title="Rate limiting" description="Traffic caps for sign-in, the workspace, public pages, and API keys." href="/docs/configuration-backend/rate-limiting" />
-<LinkCard title="Google OAuth" description="Supabase Auth, Google Cloud, and backend callback URLs" href="/docs/configuration-backend/google-oauth" />
+<LinkCard title="Observability" description="Request ids, log drains, and ops email for production" href="/docs/configuration-backend/observability" />
+<LinkCard title="Cloudflare R2" description="S3-compatible storage for social composer and canvas exports" href="/docs/configuration-backend/cloudflare-r2" />
 <LinkCard title="Database & migrations" description="Supabase CLI, migrations, cron extension, and type generation" href="/docs/configuration-backend/database" />
+<LinkCard title="Google OAuth" description="Supabase Auth, Google Cloud, and backend callback URLs" href="/docs/configuration-backend/google-oauth" />
 <LinkCard title="Supabase backup" description="Backup layers, and freeze-before-dump cutover runbook" href="/docs/configuration-backend/supabase-backup" />
 <LinkCard title="Email (Resend / local)" description="Supabase email confirmations, local inbox, and Resend production setup" href="/docs/configuration-backend/resend" />
-<LinkCard title="Cloudflare R2" description="S3-compatible storage for social composer and canvas exports" href="/docs/configuration-backend/cloudflare-r2" />
+<LinkCard title="Rate limiting" description="Traffic caps for sign-in, the workspace, public pages, and API keys." href="/docs/configuration-backend/rate-limiting" />
 <LinkCard title="Stripe billing" description="Workspace subscriptions, webhooks, and media storage quotas" href="/docs/configuration-backend/stripe" />
 <LinkCard title="Directory SEO" description="DATAFORSEO_API_KEY, cache TTL, and metric tables" href="/docs/configuration-backend/directory-seo" />
 </CardGrid>

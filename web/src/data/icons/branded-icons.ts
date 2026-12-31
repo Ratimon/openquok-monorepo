@@ -91,6 +91,7 @@ export type BrandedIconName =
     | "PostPeer"
     | "PeerPush"
     | "Post2all"
+    | "Posthive"
     | "Postiz"
     | "PostKing"
     | "Postpone"
@@ -789,6 +790,13 @@ export const brandedIcons = {
         box: 24,
         fill: true,
         svg: `<rect width="24" height="24" rx="4.5" fill="#07121E"/><path fill="#fff" d="M12.5 4h2.5v.5H12.5V4zM7 4.5h4v.5H7v-.5zM11.5 4.5h4v.5h-4v-.5zM7 5h4v.5H7V5zM11.5 5h4.5v.5h-4.5V5zM7 5.5h9.5v.5H7v-.5zM7 6h9.5v.5H7V6zM7.5 6.5h9.5v.5H7.5v-.5zM7.5 7h3.5v.5H7.5V7zM13 7h4v.5h-4V7zM7.5 7.5h3.5v.5H7.5v-.5zM13 7.5h4v.5h-4v-.5zM7.5 8h3.5v.5H7.5V8zM13 8h4v.5h-4V8zM7.5 8.5h3.5v.5H7.5v-.5zM13 8.5h4v.5h-4v-.5zM7.5 9h3.5v.5H7.5V9zM13 9h4v.5h-4V9zM7.5 9.5h3.5v.5H7.5v-.5zM13 9.5h4v.5h-4v-.5zM7.5 10h3.5v.5H7.5v-.5zM13 10h4v.5h-4v-.5zM7.5 10.5h3.5v.5H7.5v-.5zM13 10.5h4v.5h-4v-.5zM7.5 11h3.5v.5H7.5v-.5zM13 11h4v.5h-4v-.5zM7.5 11.5h3.5v.5H7.5v-.5zM13 11.5h4v.5h-4v-.5zM7.5 12h3.5v.5H7.5v-.5zM12.5 12h4.5v.5h-4.5v-.5zM7.5 12.5h9v.5h-9v-.5zM7.5 13h9v.5h-9v-.5zM7.5 13.5h9v.5h-9v-.5zM7.5 14h3v.5h-3V14zM11 14h5v.5h-5v-.5zM7.5 14.5h3v.5h-3v-.5zM11.5 14.5h4v.5h-4v-.5zM7.5 15h3v.5h-3V15zM11.5 15h4v.5h-4V15zM7.5 15.5h3v.5h-3v-.5zM12 15.5h2.5v.5H12v-.5zM7.5 16h3v.5h-3V16zM7.5 16.5h3.5v.5h-3.5v-.5zM7.5 17h3.5v.5h-3.5V17zM7.5 17.5h3.5v.5h-3.5v-.5zM7.5 18h3.5v.5h-3.5V18zM7.5 18.5h3.5v.5h-3.5v-.5zM7 19h4v.5H7V19zM7.5 19.5h3.5v.5h-3.5v-.5z"/>`
+    },
+    /** Posthive product mark (from posthive.co/posthivemain.png). Posthive is a trademark of its respective owner. */
+    Posthive: {
+        name: "Posthive",
+        box: 24,
+        fill: true,
+        svg: `<rect width="24" height="24" rx="6" fill="#5B63D3"/><image href="/icons/posthive.png" x="3" y="3" width="18" height="18"/>`
     },
     /** Postiz product mark. Postiz is a trademark of its respective owner. */
     Postiz: {

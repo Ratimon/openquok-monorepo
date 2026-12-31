@@ -7,6 +7,7 @@
 
 	import Button from '$lib/ui/buttons/Button.svelte';
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
+	import { Checkbox } from '$lib/ui/checkbox';
 
 	type Props = Omit<FeedbackPopoverViewModel, 'description' | 'open'> & {
 		description: string;
@@ -19,8 +20,12 @@
 		isSubmitting,
 		isSuccess,
 		successMessage,
+		showIncludeTechnicalDetails = true,
+		includeTechnicalDetailsDefault = true,
 		onSubmit
 	}: Props = $props();
+
+	let includeTechnicalDetails = $state(includeTechnicalDetailsDefault);
 
 	async function handleSubmit(e: Event) {
 		e.preventDefault();
@@ -29,8 +34,14 @@
 			toast.error(result.error.issues.map((i) => i.message).join(' '));
 			return;
 		}
-		await onSubmit(result.data);
+		await onSubmit(result.data, includeTechnicalDetails);
 	}
+
+	$effect(() => {
+		if (!open) {
+			includeTechnicalDetails = includeTechnicalDetailsDefault;
+		}
+	});
 </script>
 
 <Popover.Root bind:open>
@@ -59,6 +70,12 @@
 						class="w-full resize-none rounded-md border border-base-300 bg-base-100 px-3 py-2 text-sm text-base-content placeholder:text-base-content/50 outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-base-100"
 						disabled={isSubmitting}
 					></textarea>
+					{#if showIncludeTechnicalDetails}
+						<label class="flex cursor-pointer items-start gap-2 text-sm text-base-content/80">
+							<Checkbox bind:checked={includeTechnicalDetails} disabled={isSubmitting} />
+							<span>Include technical details from your last failed request (helps us debug).</span>
+						</label>
+					{/if}
 					<p class="text-xs text-base-content/60">
 						We don't respond to submissions, but we read all of them carefully.
 					</p>

@@ -181,6 +181,39 @@ describe("InternalOpsEmailService", () => {
             expect(emailService.sendPlain).not.toHaveBeenCalled();
         });
 
+        it("appends agent bundle when clientContext is present", async () => {
+            opsHolder.alertEmail = "ops@example.com";
+            const requestId = faker.string.uuid();
+            const occurredAt = new Date().toISOString();
+
+            service().notifyFeedbackCreated({
+                feedbackType: "feedback",
+                url: "https://app.example.com/account",
+                description: "Something broke on billing",
+                email: "user@example.com",
+                clientContext: {
+                    occurred_at: occurredAt,
+                    status: 500,
+                    method: "GET",
+                    url: `https://api.example.com/api/v1/billing?id=${requestId}`,
+                    request_id: requestId,
+                    message: "Internal server error",
+                },
+            });
+            await flushAsyncOps();
+
+            expect(emailService.sendPlain).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    text: expect.stringContaining("OPENQUOK_AGENT_BUNDLE"),
+                })
+            );
+            expect(emailService.sendPlain).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    text: expect.stringContaining(`"request_id": "${requestId}"`),
+                })
+            );
+        });
+
         it("does not throw when email delivery fails (best-effort)", async () => {
             opsHolder.alertEmail = "ops@example.com";
             emailService.sendPlain.mockRejectedValue(new Error("smtp down"));
@@ -197,6 +230,44 @@ describe("InternalOpsEmailService", () => {
             await flushAsyncOps();
 
             expect(emailService.sendPlain).toHaveBeenCalled();
+        });
+    });
+
+    describe("notifyClientIncident", () => {
+        beforeEach(() => {
+            opsHolder.alertEmail = "ops@example.com";
+        });
+
+        it("sends incident subject, agent bundle, and replyTo user email", async () => {
+            const requestId = faker.string.uuid();
+            const userEmail = faker.internet.email();
+            const occurredAtUtc = new Date().toISOString();
+
+            service().notifyClientIncident({
+                requestId,
+                method: "POST",
+                path: "/api/v1/posts",
+                pathTemplate: "/posts",
+                status: 500,
+                errorMessage: "Unexpected failure",
+                apiErrorType: "InfraError",
+                userEmail,
+                occurredAtUtc,
+            });
+            await flushAsyncOps();
+
+            expect(emailService.sendPlain).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    subject: "OpenQuok incident: 500 POST /api/v1/posts",
+                    replyTo: userEmail,
+                    text: expect.stringContaining("OPENQUOK_AGENT_BUNDLE"),
+                })
+            );
+            expect(emailService.sendPlain).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    text: expect.stringContaining(`"request_id": "${requestId}"`),
+                })
+            );
         });
     });
 

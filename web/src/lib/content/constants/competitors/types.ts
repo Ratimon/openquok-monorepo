@@ -27,6 +27,7 @@ export type CompareProductSlug =
 	| 'postfast'
 	| 'postpeer'
 	| 'post2all'
+	| 'posthive'
 	| 'postiz'
 	| 'postking'
 	| 'postpone'

@@ -33,9 +33,12 @@
 		feedbackType: 'propose' | 'report' | 'feedback',
 		url: string,
 		description: string,
-		email: string
+		email: string,
+		includeTechnicalDetails: boolean
 	) {
-		return docsPageFeedbackPresenter.createFeedback(feedbackType, url, description, email);
+		return docsPageFeedbackPresenter.createFeedback(feedbackType, url, description, email, {
+			includeTechnicalDetails
+		});
 	}
 
 	function handleResetFeedback() {
@@ -97,6 +100,8 @@
 	status={status}
 	feedbackType="feedback"
 	{isLoggedIn}
+	showIncludeTechnicalDetails={isLoggedIn}
+	includeTechnicalDetailsDefault={isLoggedIn}
 	{toastMessage}
 	feedbackTitle="Sign in to rate this page"
 	feedbackDescription="Sign in so we can record whether this documentation page was helpful. You can also send detailed feedback after signing in."

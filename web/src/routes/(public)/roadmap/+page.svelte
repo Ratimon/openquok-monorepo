@@ -47,9 +47,16 @@
 		feedbackType: 'propose' | 'report' | 'feedback',
 		url: string,
 		description: string,
-		email: string
+		email: string,
+		includeTechnicalDetails: boolean
 	) {
-		return publicRoadmapPagePresenter.createFeedback(feedbackType, url, description, email);
+		return publicRoadmapPagePresenter.createFeedback(
+			feedbackType,
+			url,
+			description,
+			email,
+			includeTechnicalDetails
+		);
 	}
 
 	function handleResetFeedback() {
@@ -101,6 +108,8 @@
 	feedbackType="propose"
 	fixed={true}
 	{isLoggedIn}
+	showIncludeTechnicalDetails={isLoggedIn}
+	includeTechnicalDetailsDefault={isLoggedIn}
 	toastMessage={feedbackToastMessage}
 	feedbackTitle="Propose a feature"
 	feedbackDescription="Tell us what you would like to see on the roadmap."

@@ -1,7 +1,7 @@
 ---
 title: Rate limiting
 description: How OpenQuok caps traffic so sign-in, your workspace, and public pages stay reliable.
-order: 9
+order: 12
 lastUpdated: 2026-10-06
 ---
 

@@ -39,6 +39,7 @@ export class FeedbackService {
             description: feedback.description,
             email: feedback.email,
             userId: context?.userId,
+            clientContext: feedback.client_context,
         });
         return feedbackId;
     }

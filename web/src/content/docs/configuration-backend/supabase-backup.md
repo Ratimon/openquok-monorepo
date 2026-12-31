@@ -1,7 +1,7 @@
 ---
 title: Supabase backup
 description: Back up data before a region move.
-order: 7
+order: 10
 lastUpdated: 2026-09-19
 ---
 

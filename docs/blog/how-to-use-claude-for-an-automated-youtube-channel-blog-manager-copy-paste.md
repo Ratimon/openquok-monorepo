@@ -1,12 +1,13 @@
 # Claude faceless YouTube: mini docs, explainers, animation (secret-admin copy & paste)
 
-**Live:** [Claude Faceless YouTube: Mini Documentary, Explainers, Animation](https://www.openquok.com/blog/claude-faceless-youtube-mini-documentary-explainers-animation) (published 2026-11-30). This pack matches the live post.  
+**Live:** [Claude Faceless YouTube: Mini Documentary, Explainers, Animation](https://www.openquok.com/blog/claude-faceless-youtube-mini-documentary-explainers-animation) (published 2026-11-30, **updated 2026-12-31**). **Live OK** — body disclosure copy + FAQ 5 match CMS.  
 **Workflow:** secret-admin → **blog-manager** → **posts**. Paste each fenced block into the matching field. Paste **content** into **Content → HTML source**.  
 **Topic:** [Educational Guides](https://www.openquok.com/blog/topic/educationalguides) (`educationalguides`, id `d5f7a000-0000-4000-a000-000000000201`).  
 **Rule:** FAQ, HowTo, Product, and **Audience card** live in **form fields only**. Do not paste them again into `content` HTML ([web-seo-blog](../../.cursor/rules/web-seo-blog.mdc)).  
 **Voice:** ASD-STE100. Short sentences. Active voice. One name for one thing. No contractions in the public copy.  
 **Cover:** `https://abkydcstowozoggfxaei.supabase.co/storage/v1/object/public/blog_images/aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.4752682376264905.jpg`  
-**Inline images:** already on the live post (14 files in `blog_images`). Algorithm diagram: `aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.5044373145215879.jpg` (`alt`: Youtube Algorithm). Local source: `docs/blog/youtube-recommendation-loop-inline.jpg`.
+**Inline images:** already on the live post (14 files in `blog_images`). Algorithm diagram: `aa1a6c25-d1dc-43d7-9b13-a3e8ac48caf1-0.5044373145215879.jpg` (`alt`: Youtube Algorithm). Local source: `docs/blog/youtube-recommendation-loop-inline.jpg`.  
+**Related blog:** [How to label post as AI-made on each channel in OpenQuok](https://www.openquok.com/blog/how-to-label-post-as-ai-made-on-each-channel-in-openquok) — YouTube upload: <code>made_with_ai</code> → <code>containsSyntheticMedia</code>.
 
 ## SERP brief
 
@@ -239,7 +240,7 @@ Will YouTube pay for videos that Claude helped make?
 ### FAQ 5 answer
 
 ```html
-<p>YouTube allows AI help when the episode is still your original work and gives real information or entertainment value. Mass-produced, repetitive, or reused video is not eligible. You disclose realistic AI scenes in YouTube Studio. You do not need to disclose simple writing help. This guide does not promise approval or income.</p>
+<p>YouTube allows AI help when the episode is still your original work and gives real information or entertainment value. Mass-produced, repetitive, or reused video is not eligible. You disclose realistic AI scenes in YouTube Studio when policy requires it. You do not need to disclose simple writing help. If AI made the voice, picture, or music on the upload, disclose anyway. YouTube and Google can still detect synthetic media. Turn on <strong>Made with AI</strong> on the <a href="/blog/how-to-label-post-as-ai-made-on-each-channel-in-openquok">YouTube chip in OpenQuok</a> before publish.</p>
 ```
 
 ### FAQ 6 question
@@ -587,7 +588,8 @@ Use face-on video when a drawing cannot answer the viewer. The viewer wants a pe
 <p>Optional: one face-on UGC clip of under twenty seconds that states the same claim for paid tests. Do not let that face become the YouTube brand unless the whole channel is face-on.</p></li></ol>
 
 <p>Write the spoken line once. Then adapt length. YouTube can carry chapters and sources. Facebook needs a caption that stands alone in the feed. TikTok needs the claim in the first line and on-screen text. Run wooden captions through the <a href="/tools/humanizer">Humanizer</a> so they sound like a person who knows the niche. Humanizer changes tone. It does not check facts.</p>
-<p>Disclosure follows the picture. YouTube asks you to disclose realistic AI: a real person shown doing something they did not do, altered footage of a real event, a realistic scene that did not happen, or AI music as the focus. A flat diagram and a synthetic narrator usually sit outside that realistic test, but you still answer the upload question honestly. Face-on avatars that look like real people belong in the disclose bucket. Check the current help page when you upload.</p>
+<p>Disclosure follows the picture. YouTube asks you to disclose realistic AI: a real person shown doing something they did not do, altered footage of a real event, a realistic scene that did not happen, or AI music as the focus. A flat diagram alone may sit outside that list. AI voice or AI visuals still need a clear label plan. Face-on avatars that look like real people belong in the disclose bucket. Check the current help page when you upload.</p>
+<p>Turn on disclosure when AI made the voice, picture, or music on the upload—not only when the Studio “realistic” checklist applies. YouTube and Google can detect synthetic media even when you skip that step. Before you approve the row, enable <strong>Made with AI</strong> on the YouTube chip (<code>containsSyntheticMedia</code> on API upload). See the <a href="/blog/how-to-label-post-as-ai-made-on-each-channel-in-openquok">YouTube walkthrough</a> and <a href="/docs/public-api-providers/youtube#ai-disclosure">API fields</a>. For creator context, see <a href="https://www.youtube.com/watch?v=HaPqgjIumq4&amp;t=54">SynthID and faceless channels</a> and <a href="https://www.youtube.com/watch?v=Xp20eOE3H9A&amp;t=10">faceless AI channel overview</a>.</p>
 <h2>YouTube first, then Facebook and TikTok</h2>
 <p><strong>Friday in the week table.</strong> Ship one high-quality long episode on YouTube first. The niche section, the mid-roll length, and the source list all assume a watch page. Put the full argument, the citations, and the retention arc there. Shorts and vertical cuts are derivatives of that master, not a second channel strategy.</p>
 <p>When the long video is solid and evergreen, recycle the same facts into other platforms. Cut signature shots for Shorts. Write a feed caption for Facebook. Trim the sharpest line for TikTok. Change length and packaging. Do not change the claim. This guide does not promise RPM on any network. Read your own numbers in YouTube Studio and each platform's analytics before you scale volume.</p>
@@ -616,3 +618,13 @@ Use face-on video when a drawing cannot answer the viewer. The viewer wants a pe
 <p>Approval means no file goes live because a timer fired on an unseen render. OpenQuok drafts exist so the calendar is full and the publish button is still yours.</p>
 <p>Start with one niche from the table, one style card, and one Monday–Sunday pass. Schedule the approved cut on Friday. Read Studio on Sunday. Then decide whether the niche deserves episode two.</p>
 ```
+
+---
+
+## Post-paste checklist
+
+- [x] **Live OK** 2026-12-31: [claude-faceless-youtube-mini-documentary-explainers-animation](https://www.openquok.com/blog/claude-faceless-youtube-mini-documentary-explainers-animation) — AI disclosure in body + FAQ 5; cross-link [label AI-made posts](https://www.openquok.com/blog/how-to-label-post-as-ai-made-on-each-channel-in-openquok)
+- [ ] Topic = Educational Guides (`educationalguides`, id `d5f7a000-0000-4000-a000-000000000201`)
+- [ ] FAQ / HowTo / Product / Audience card only in form fields (not duplicated in `content`)
+- [ ] Hero = cover `0.4752682376264905.jpg`; 14 inline `data-storage-path` images unchanged on refresh
+- [ ] External YouTube links in body keep `rel="noopener noreferrer nofollow"` after publish normalization

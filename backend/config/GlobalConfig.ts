@@ -144,6 +144,18 @@ export const config: ConfigObject = {
     /** Short-lived diagnostics toggles (Vercel log drains, attribution). */
     observability: {
         /**
+         * When true, emit one structured `http_access` log per finished request (request id, user, path template, status, duration).
+         * Default on in production; off under Jest unless `HTTP_ACCESS_LOG_ENABLED` is set.
+         */
+        accessLogEnabled: (() => {
+            const underJest =
+                getEnv("OPENQUOK_JEST_HARNESS", "") === "1" || getEnv("JEST_WORKER_ID", "") !== "";
+            if (underJest) {
+                return getEnvBoolean("HTTP_ACCESS_LOG_ENABLED", false);
+            }
+            return getEnvBoolean("HTTP_ACCESS_LOG_ENABLED", isProductionEnv);
+        })(),
+        /**
          * When true, emit one structured `http_path` log per finished request with a collapsed path template
          * (enable briefly in production to attribute backend CDN volume).
          */
@@ -601,9 +613,12 @@ export const config: ConfigObject = {
         eligibleFrom: getEnvTrimmed("ACQUISITION_SURVEY_ELIGIBLE_FROM", "2026-08-28T00:00:00.000Z"),
     },
 
-    /** Internal platform ops alerts (acquisition survey, feedback). Comma-separated override for SUPPORT_EMAIL. */
+    /** Internal platform ops alerts (acquisition survey, feedback, authenticated 5xx incidents). */
     ops: {
         alertEmail: getEnvTrimmed("OPS_ALERT_EMAIL", ""),
+        clientIncidentEmailEnabled: getEnvBoolean("OPS_CLIENT_INCIDENT_EMAIL_ENABLED", true),
+        clientIncidentUserRouteDedupeSec: getEnvNumber("OPS_INCIDENT_USER_ROUTE_DEDUPE_SEC", 900),
+        clientIncidentGlobalCapPerMinute: getEnvNumber("OPS_INCIDENT_GLOBAL_CAP_PER_MINUTE", 20),
     },
 
     /** Stripe billing (workspace subscriptions). */

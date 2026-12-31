@@ -18,15 +18,23 @@ if (dsn && sentryEnabled && !Sentry.isInitialized()) {
         transportOptions: Parameters<typeof Sentry.makeNodeTransport>[0]
     ): ReturnType<typeof Sentry.makeNodeTransport> {
         const base = Sentry.makeNodeTransport(transportOptions);
+        const logTransport = serverConfig?.nodeEnv !== "production";
         return {
             send: async (envelope) => {
                 try {
                     const result = await base.send(envelope);
-                    console.log("[Sentry] Transport: event sent to Sentry", result?.statusCode ?? result);
+                    if (logTransport) {
+                        console.log(
+                            "[Sentry] Transport: event sent to Sentry",
+                            result?.statusCode ?? result
+                        );
+                    }
                     return result;
                 } catch (err) {
                     const msg = err instanceof Error ? err.message : String(err);
-                    console.error("[Sentry] Transport: send failed", msg);
+                    if (logTransport) {
+                        console.error("[Sentry] Transport: send failed", msg);
+                    }
                     throw err;
                 }
             },

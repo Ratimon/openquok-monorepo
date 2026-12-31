@@ -3,6 +3,14 @@ import type { CompanyService } from "./CompanyService";
 import type { EmailService } from "./EmailService";
 import type { TransactionalNotificationEmailService } from "./TransactionalNotificationEmailService";
 import { logger } from "../utils/Logger";
+import type { FeedbackClientContextType } from "../data/schemas/feedbackSchemas";
+import {
+    feedbackClientContextToIncidentPayload,
+    formatOpsClientIncidentEmail,
+    type OpsClientIncidentPayload,
+} from "../utils/ops/opsClientIncidentFormat";
+
+export type { OpsClientIncidentPayload } from "../utils/ops/opsClientIncidentFormat";
 
 const DEFAULT_SUPPORT_EMAIL = "admin@openquok.com";
 
@@ -12,6 +20,7 @@ export type OpsEmailFeedbackPayload = {
     description: string;
     email?: string;
     userId?: string;
+    clientContext?: FeedbackClientContextType;
 };
 
 export type OpsEmailAcquisitionSurveyPayload = {
@@ -98,6 +107,15 @@ export class InternalOpsEmailService {
         private readonly transactionalNotificationEmail: TransactionalNotificationEmailService
     ) {}
 
+    notifyClientIncident(payload: OpsClientIncidentPayload): void {
+        const { subject, text } = formatOpsClientIncidentEmail({ payload });
+        void this.sendOpsAlert({
+            subject,
+            text,
+            replyTo: payload.userEmail,
+        });
+    }
+
     notifyFeedbackCreated(payload: OpsEmailFeedbackPayload): void {
         const lines = [
             `Type: ${payload.feedbackType}`,
@@ -107,9 +125,21 @@ export class InternalOpsEmailService {
             payload.userId ? `User id: ${payload.userId}` : null,
         ].filter((line): line is string => Boolean(line));
 
+        let text = lines.join("\n");
+        if (payload.clientContext) {
+            const incidentPayload = feedbackClientContextToIncidentPayload(payload.clientContext, {
+                userEmail: payload.email,
+                authUserId: payload.userId,
+            });
+            const { text: incidentText } = formatOpsClientIncidentEmail({
+                payload: incidentPayload,
+            });
+            text = `${text}\n\n---\nClient-reported technical context\n\n${incidentText}`;
+        }
+
         void this.sendOpsAlert({
             subject: "OpenQuok: feedback",
-            text: lines.join("\n"),
+            text,
             replyTo: payload.email,
         });
     }

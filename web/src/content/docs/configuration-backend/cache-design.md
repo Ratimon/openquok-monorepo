@@ -1,7 +1,7 @@
 ---
 title: Cache design
 description: Where OpenQuok keeps your data, how Redis helps, and how public pages stay fresh after you publish.
-order: 3.5
+order: 4
 lastUpdated: 2026-10-06
 ---
 

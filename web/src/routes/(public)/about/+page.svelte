@@ -54,9 +54,12 @@
 		feedbackType: 'propose' | 'report' | 'feedback',
 		url: string,
 		description: string,
-		email: string
+		email: string,
+		includeTechnicalDetails: boolean
 	) {
-		return generalFeedbackPresenter.createFeedback(feedbackType, url, description, email);
+		return generalFeedbackPresenter.createFeedback(feedbackType, url, description, email, {
+			includeTechnicalDetails
+		});
 	}
 
 	function handleResetFeedback() {
@@ -165,6 +168,8 @@
 		feedbackType="feedback"
 		fixed={true}
 		isLoggedIn={isLoggedIn}
+		showIncludeTechnicalDetails={isLoggedIn}
+		includeTechnicalDetailsDefault={isLoggedIn}
 		toastMessage={feedbackToastMessage}
 		feedbackTitle="Give us feedback"
 		feedbackDescription="What would you like to see improved?"

@@ -31,7 +31,7 @@
 		feedbackIsSubmitting: boolean;
 		feedbackIsSuccess: boolean;
 		feedbackSuccessMessage: string;
-		onFeedbackSubmit: (description: string) => void | Promise<void>;
+		onFeedbackSubmit: (description: string, includeTechnicalDetails: boolean) => void | Promise<void>;
 	};
 
 	let {

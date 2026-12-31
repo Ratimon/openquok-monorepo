@@ -1,7 +1,7 @@
 ---
 title: Resend - Email Setup
 description: Send email or run without outbound mail.
-order: 8
+order: 11
 lastUpdated: 2026-07-27
 ---
 

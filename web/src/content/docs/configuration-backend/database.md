@@ -1,7 +1,7 @@
 ---
 title: Database & migrations
 description: Set up the supabase database , cron jobs, and run migrations.
-order: 6
+order: 8
 lastUpdated: 2026-09-23
 ---
 

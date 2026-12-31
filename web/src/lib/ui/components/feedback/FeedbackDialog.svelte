@@ -19,6 +19,7 @@
 	import { Input } from '$lib/ui/input';
 	import { Textarea } from '$lib/ui/textarea';
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';
+	import { Checkbox } from '$lib/ui/checkbox';
 	import { icons } from '$data/icons';
 
 	// /sign-in
@@ -43,11 +44,14 @@
 		url: string;
 		/** Path (+ query + hash) after sign-in; sent as `redirectURL` (same as protected layout / header). */
 		signinReturnPath?: string;
+		showIncludeTechnicalDetails?: boolean;
+		includeTechnicalDetailsDefault?: boolean;
 		handleCreateFeedback: (
 			feedbackType: 'propose' | 'report' | 'feedback',
 			url: string,
 			description: string,
-			email: string
+			email: string,
+			includeTechnicalDetails: boolean
 		) => Promise<UpsertFeedbackProgrammerModel | null>;
 		handleReset: () => void;
 	};
@@ -65,11 +69,14 @@
 		ModalSuccessMessage,
 		url,
 		signinReturnPath,
+		showIncludeTechnicalDetails = false,
+		includeTechnicalDetailsDefault = false,
 		handleCreateFeedback,
 		handleReset
 	}: Props = $props();
 	let description = $state('');
 	let email = $state('');
+	let includeTechnicalDetails = $state(includeTechnicalDetailsDefault);
 
 	let signinHref = $derived(
 		signinReturnPath
@@ -99,6 +106,7 @@
 		if (!next) {
 			description = '';
 			email = '';
+			includeTechnicalDetails = includeTechnicalDetailsDefault;
 			handleReset();
 		}
 		open = next;
@@ -132,7 +140,13 @@
 		}
 
 		try {
-			const resultPm = await handleCreateFeedback(feedbackType, url, description, email);
+			const resultPm = await handleCreateFeedback(
+				feedbackType,
+				url,
+				description,
+				email,
+				includeTechnicalDetails
+			);
 			if (resultPm?.success) {
 				toast.success(resultPm.message || 'Thank you.');
 			} else {
@@ -212,6 +226,13 @@
 							class="mt-1.5"
 						/>
 					</div>
+
+					{#if showIncludeTechnicalDetails}
+						<label class="flex cursor-pointer items-start gap-2 text-sm text-base-content/80">
+							<Checkbox bind:checked={includeTechnicalDetails} disabled={isSubmitting} />
+							<span>Include technical details from your last failed request (helps us debug).</span>
+						</label>
+					{/if}
 				{/if}
 
 				<div class="mt-2 flex gap-2">
