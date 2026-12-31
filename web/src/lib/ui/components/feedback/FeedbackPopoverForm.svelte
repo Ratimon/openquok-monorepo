@@ -25,7 +25,7 @@
 		onSubmit
 	}: Props = $props();
 
-	let includeTechnicalDetails = $state(includeTechnicalDetailsDefault);
+	let includeTechnicalDetails = $state(false);
 
 	async function handleSubmit(e: Event) {
 		e.preventDefault();
@@ -38,7 +38,7 @@
 	}
 
 	$effect(() => {
-		if (!open) {
+		if (open) {
 			includeTechnicalDetails = includeTechnicalDetailsDefault;
 		}
 	});

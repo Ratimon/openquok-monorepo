@@ -76,7 +76,7 @@
 	}: Props = $props();
 	let description = $state('');
 	let email = $state('');
-	let includeTechnicalDetails = $state(includeTechnicalDetailsDefault);
+	let includeTechnicalDetails = $state(false);
 
 	let signinHref = $derived(
 		signinReturnPath
@@ -103,7 +103,9 @@
 	}
 
 	function onDialogOpenChange(next: boolean) {
-		if (!next) {
+		if (next) {
+			includeTechnicalDetails = includeTechnicalDetailsDefault;
+		} else {
 			description = '';
 			email = '';
 			includeTechnicalDetails = includeTechnicalDetailsDefault;
