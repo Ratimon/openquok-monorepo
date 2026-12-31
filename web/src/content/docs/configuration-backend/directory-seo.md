@@ -1,7 +1,7 @@
 ---
 title: Directory SEO
 description: Domain rating data for Directory analytics. Set DataForSEO credentials on the API and housekeeping worker.
-order: 12
+order: 14
 lastUpdated: 2026-11-06
 ---
 

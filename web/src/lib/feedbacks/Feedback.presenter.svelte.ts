@@ -2,6 +2,8 @@ import type {
 	FeedbackRepository,
 	UpsertFeedbackProgrammerModel
 } from '$lib/feedbacks/Feedback.repository.svelte';
+import { getLastClientIncident } from '$lib/observability/lastClientIncident';
+import { mapClientIncidentToFeedbackContext } from '$lib/observability/mapClientIncidentToFeedbackContext';
 
 export enum FeedbackStatus {
 	UNKNOWN = 'unknown',
@@ -24,15 +26,25 @@ export class FeedbackPresenter {
 		feedbackType: 'propose' | 'report' | 'feedback',
 		url: string,
 		description: string,
-		email: string
+		email: string,
+		options?: { includeTechnicalDetails?: boolean }
 	): Promise<UpsertFeedbackProgrammerModel | null> {
 		this.status = FeedbackStatus.SUBMITTING;
+
+		let client_context: ReturnType<typeof mapClientIncidentToFeedbackContext> | undefined;
+		if (options?.includeTechnicalDetails) {
+			const incident = getLastClientIncident();
+			if (incident) {
+				client_context = mapClientIncidentToFeedbackContext(incident);
+			}
+		}
 
 		const createFeedbackPm = await this.feedbackRepository.createFeedback({
 			feedback_type: feedbackType,
 			url,
 			description,
-			email: email || undefined
+			email: email || undefined,
+			...(client_context ? { client_context } : {})
 		});
 
 		if (createFeedbackPm.success) {

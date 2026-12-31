@@ -165,6 +165,28 @@ describe("Feedback RBAC", () => {
     }
 
     describe("Submit and manage feedback", () => {
+        it("anonymous can submit feedback with optional client_context", async () => {
+            const requestId = faker.string.uuid();
+            const res = await supertest(app)
+                .post(`${feedbackPath}/`)
+                .send({
+                    feedback_type: "feedback",
+                    url: "https://example.com/page",
+                    description: "At least ten characters here for validation.",
+                    client_context: {
+                        occurred_at: new Date().toISOString(),
+                        status: 500,
+                        method: "GET",
+                        url: "https://api.example.com/api/v1/posts",
+                        request_id: requestId,
+                        message: "Unexpected error",
+                    },
+                });
+            expect(res.status).toBe(201);
+            expect(res.body?.data?.id).toBeDefined();
+            createdFeedbackIds.push(res.body.data.id);
+        });
+
         it("anonymous can submit; admin can list and mark handled; unauthenticated cannot list", async () => {
             const superAdmin = await createSuperAdmin();
             const admin = await createUserWithRole(superAdmin.token, "admin");

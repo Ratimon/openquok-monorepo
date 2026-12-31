@@ -105,6 +105,36 @@ describe("FeedbackService", () => {
                 userId: contextUserId,
             });
         });
+
+        it("forwards client_context to ops email when provided", async () => {
+            repo.insert.mockResolvedValue(feedbackId);
+            const internalOpsEmailService = createMockOpsEmail();
+            const service = new FeedbackService(
+                repo,
+                undefined,
+                undefined,
+                internalOpsEmailService as unknown as InternalOpsEmailService
+            );
+            const clientContext = {
+                occurred_at: faker.date.recent().toISOString(),
+                status: 502,
+                method: "POST",
+                url: faker.internet.url(),
+                message: faker.lorem.sentence(),
+                request_id: faker.string.uuid(),
+            };
+
+            await service.createFeedback({
+                feedback_type: "feedback",
+                url,
+                description,
+                client_context: clientContext,
+            });
+
+            expect(internalOpsEmailService.notifyFeedbackCreated).toHaveBeenCalledWith(
+                expect.objectContaining({ clientContext })
+            );
+        });
     });
 
     describe("updateFeedbackIsHandled", () => {

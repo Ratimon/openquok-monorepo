@@ -1,7 +1,7 @@
 ---
 title: Stripe billing
 description: Set up paid plans or run without billing.
-order: 10
+order: 13
 lastUpdated: 2026-10-27
 ---
 

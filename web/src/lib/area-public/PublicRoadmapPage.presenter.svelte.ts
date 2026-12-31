@@ -89,9 +89,12 @@ export class PublicRoadmapPagePresenter {
 		feedbackType: 'propose' | 'report' | 'feedback',
 		url: string,
 		description: string,
-		email: string
+		email: string,
+		includeTechnicalDetails = false
 	) {
-		return this.feedbackPresenter.createFeedback(feedbackType, url, description, email);
+		return this.feedbackPresenter.createFeedback(feedbackType, url, description, email, {
+			includeTechnicalDetails
+		});
 	}
 
 	resetFeedback(): void {

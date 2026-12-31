@@ -118,10 +118,12 @@
 		}
 	});
 
-	async function handleFeedbackSubmit(description: string) {
+	async function handleFeedbackSubmit(description: string, includeTechnicalDetails: boolean) {
 		const url = typeof window !== 'undefined' ? window.location.href : (page.url?.href as string) ?? '';
 		const email = currentUser?.email ?? '';
-		await feedbackPresenter.createFeedback('feedback', url, description, email);
+		await feedbackPresenter.createFeedback('feedback', url, description, email, {
+			includeTechnicalDetails
+		});
 	}
 
 	const dockItems: DockItem[] = $derived([

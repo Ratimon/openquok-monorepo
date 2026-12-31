@@ -129,6 +129,7 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   __defProp(target, "default", { value: mod, enumerable: true }) ,
   mod
 ));
+var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
 // config/apiPrefix.ts
 function normalizeApiPrefix(raw) {
@@ -5283,6 +5284,17 @@ var init_GlobalConfig = __esm({
       /** Short-lived diagnostics toggles (Vercel log drains, attribution). */
       observability: {
         /**
+         * When true, emit one structured `http_access` log per finished request (request id, user, path template, status, duration).
+         * Default on in production; off under Jest unless `HTTP_ACCESS_LOG_ENABLED` is set.
+         */
+        accessLogEnabled: (() => {
+          const underJest = getEnv("OPENQUOK_JEST_HARNESS", "") === "1" || getEnv("JEST_WORKER_ID", "") !== "";
+          if (underJest) {
+            return getEnvBoolean("HTTP_ACCESS_LOG_ENABLED", false);
+          }
+          return getEnvBoolean("HTTP_ACCESS_LOG_ENABLED", isProductionEnv);
+        })(),
+        /**
          * When true, emit one structured `http_path` log per finished request with a collapsed path template
          * (enable briefly in production to attribute backend CDN volume).
          */
@@ -5692,9 +5704,12 @@ var init_GlobalConfig = __esm({
       acquisitionSurvey: {
         eligibleFrom: getEnvTrimmed("ACQUISITION_SURVEY_ELIGIBLE_FROM", "2026-08-28T00:00:00.000Z")
       },
-      /** Internal platform ops alerts (acquisition survey, feedback). Comma-separated override for SUPPORT_EMAIL. */
+      /** Internal platform ops alerts (acquisition survey, feedback, authenticated 5xx incidents). */
       ops: {
-        alertEmail: getEnvTrimmed("OPS_ALERT_EMAIL", "")
+        alertEmail: getEnvTrimmed("OPS_ALERT_EMAIL", ""),
+        clientIncidentEmailEnabled: getEnvBoolean("OPS_CLIENT_INCIDENT_EMAIL_ENABLED", true),
+        clientIncidentUserRouteDedupeSec: getEnvNumber("OPS_INCIDENT_USER_ROUTE_DEDUPE_SEC", 900),
+        clientIncidentGlobalCapPerMinute: getEnvNumber("OPS_INCIDENT_GLOBAL_CAP_PER_MINUTE", 20)
       },
       /** Stripe billing (workspace subscriptions). */
       stripe: {
@@ -6640,15 +6655,23 @@ var init_sentry = __esm({
     if (dsn && sentryEnabled && !Sentry__namespace.isInitialized()) {
       let createLoggingTransport = function(transportOptions) {
         const base = Sentry__namespace.makeNodeTransport(transportOptions);
+        const logTransport = serverConfig2?.nodeEnv !== "production";
         return {
           send: async (envelope) => {
             try {
               const result = await base.send(envelope);
-              console.log("[Sentry] Transport: event sent to Sentry", result?.statusCode ?? result);
+              if (logTransport) {
+                console.log(
+                  "[Sentry] Transport: event sent to Sentry",
+                  result?.statusCode ?? result
+                );
+              }
               return result;
             } catch (err) {
               const msg = err instanceof Error ? err.message : String(err);
-              console.error("[Sentry] Transport: send failed", msg);
+              if (logTransport) {
+                console.error("[Sentry] Transport: send failed", msg);
+              }
               throw err;
             }
           },
@@ -20026,7 +20049,8 @@ var init_FeedbackService = __esm({
           url: feedback.url,
           description: feedback.description,
           email: feedback.email,
-          userId: context?.userId
+          userId: context?.userId,
+          clientContext: feedback.client_context
         });
         return feedbackId;
       }
@@ -47771,6 +47795,72 @@ var init_TrackService = __esm({
   }
 });
 
+// utils/ops/opsClientIncidentFormat.ts
+function buildOpsAgentIncidentBundle(payload) {
+  const bundle = {
+    occurred_at_utc: payload.occurredAtUtc,
+    http_method: payload.method,
+    http_path: payload.path,
+    path_template: payload.pathTemplate,
+    status: payload.status,
+    error_message: payload.errorMessage
+  };
+  if (payload.userEmail) bundle.user_email = payload.userEmail;
+  if (payload.requestId) bundle.request_id = payload.requestId;
+  if (payload.apiErrorType) bundle.api_error_type = payload.apiErrorType;
+  if (payload.authUserId) bundle.auth_user_id = payload.authUserId;
+  if (payload.publicUserId) bundle.public_user_id = payload.publicUserId;
+  return bundle;
+}
+function feedbackClientContextToIncidentPayload(context, options2) {
+  let path7 = context.url;
+  try {
+    path7 = new URL(context.url).pathname;
+  } catch {
+  }
+  return {
+    method: context.method,
+    path: path7,
+    pathTemplate: path7,
+    status: context.status,
+    errorMessage: context.message,
+    requestId: context.request_id,
+    occurredAtUtc: context.occurred_at,
+    userEmail: options2?.userEmail,
+    authUserId: options2?.authUserId,
+    publicUserId: options2?.publicUserId
+  };
+}
+function formatOpsClientIncidentEmail(params) {
+  const { payload } = params;
+  const subject = `OpenQuok incident: ${payload.status} ${payload.method} ${payload.path}`;
+  const factLines = [
+    "FACTS",
+    `Time (UTC): ${payload.occurredAtUtc}`,
+    payload.userEmail ? `User email: ${payload.userEmail}` : null,
+    payload.publicUserId ? `Public user id: ${payload.publicUserId}` : null,
+    payload.authUserId ? `Auth user id: ${payload.authUserId}` : null,
+    `HTTP: ${payload.method} ${payload.path}`,
+    `Path template: ${payload.pathTemplate}`,
+    `Status: ${payload.status}`,
+    payload.requestId ? `Request id: ${payload.requestId}` : null,
+    payload.apiErrorType ? `API error type: ${payload.apiErrorType}` : null,
+    `Message: ${payload.errorMessage}`
+  ].filter((line) => Boolean(line));
+  const bundle = buildOpsAgentIncidentBundle(payload);
+  const text = `${factLines.join("\n")}
+
+OPENQUOK_AGENT_BUNDLE
+\`\`\`json
+${JSON.stringify(bundle, null, 2)}
+\`\`\``;
+  return { subject, text };
+}
+var init_opsClientIncidentFormat = __esm({
+  "utils/ops/opsClientIncidentFormat.ts"() {
+  }
+});
+
 // services/InternalOpsEmailService.ts
 function escapeHtml3(value) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -47786,12 +47876,21 @@ var init_InternalOpsEmailService = __esm({
   "services/InternalOpsEmailService.ts"() {
     init_GlobalConfig();
     init_Logger();
+    init_opsClientIncidentFormat();
     DEFAULT_SUPPORT_EMAIL = "admin@openquok.com";
     InternalOpsEmailService = class {
       constructor(emailService2, companyService2, transactionalNotificationEmail) {
         this.emailService = emailService2;
         this.companyService = companyService2;
         this.transactionalNotificationEmail = transactionalNotificationEmail;
+      }
+      notifyClientIncident(payload) {
+        const { subject, text } = formatOpsClientIncidentEmail({ payload });
+        void this.sendOpsAlert({
+          subject,
+          text,
+          replyTo: payload.userEmail
+        });
       }
       notifyFeedbackCreated(payload) {
         const lines = [
@@ -47801,9 +47900,25 @@ var init_InternalOpsEmailService = __esm({
           payload.email ? `Email: ${payload.email}` : null,
           payload.userId ? `User id: ${payload.userId}` : null
         ].filter((line) => Boolean(line));
+        let text = lines.join("\n");
+        if (payload.clientContext) {
+          const incidentPayload = feedbackClientContextToIncidentPayload(payload.clientContext, {
+            userEmail: payload.email,
+            authUserId: payload.userId
+          });
+          const { text: incidentText } = formatOpsClientIncidentEmail({
+            payload: incidentPayload
+          });
+          text = `${text}
+
+---
+Client-reported technical context
+
+${incidentText}`;
+        }
         void this.sendOpsAlert({
           subject: "OpenQuok: feedback",
-          text: lines.join("\n"),
+          text,
           replyTo: payload.email
         });
       }
@@ -47948,6 +48063,146 @@ var init_InternalOpsEmailService = __esm({
             subject: params.subject,
             error: err instanceof Error ? err.message : String(err)
           });
+        }
+      }
+    };
+  }
+});
+
+// services/OpsIncidentEmailGate.ts
+function isRedisCacheProvider() {
+  return config.cache?.provider === "redis";
+}
+function pruneDegradedRequestIds() {
+  const now = Date.now();
+  for (const [id, expiresAt] of degradedRequestIdSent) {
+    if (expiresAt <= now) {
+      degradedRequestIdSent.delete(id);
+    }
+  }
+}
+function degradedRequestIdWasSent(requestId) {
+  pruneDegradedRequestIds();
+  const expiresAt = degradedRequestIdSent.get(requestId);
+  if (!expiresAt) return false;
+  if (expiresAt <= Date.now()) {
+    degradedRequestIdSent.delete(requestId);
+    return false;
+  }
+  return true;
+}
+function markDegradedRequestIdSent(requestId) {
+  degradedRequestIdSent.set(requestId, Date.now() + L1_REQUEST_TTL_SEC * 1e3);
+}
+function userRouteDedupeKeySegment(pathTemplate) {
+  return pathTemplate.replace(/\//g, "_").replace(/:/g, "-");
+}
+function globalMinuteBucket() {
+  return Math.floor(Date.now() / 6e4);
+}
+var L1_REQUEST_TTL_SEC, L3_BUCKET_TTL_SEC, degradedRequestIdSent, OpsIncidentEmailGate;
+var init_OpsIncidentEmailGate = __esm({
+  "services/OpsIncidentEmailGate.ts"() {
+    init_GlobalConfig();
+    init_Logger();
+    L1_REQUEST_TTL_SEC = 24 * 60 * 60;
+    L3_BUCKET_TTL_SEC = 60;
+    degradedRequestIdSent = /* @__PURE__ */ new Map();
+    OpsIncidentEmailGate = class {
+      constructor(internalOpsEmail, cache) {
+        this.internalOpsEmail = internalOpsEmail;
+        this.cache = cache;
+      }
+      async trySend(payload) {
+        const ops = config.ops;
+        if (ops.clientIncidentEmailEnabled === false) {
+          logger.info({
+            msg: "ops_incident_email_suppressed",
+            reason: "disabled",
+            request_id: payload.requestId,
+            pathTemplate: payload.pathTemplate
+          });
+          return;
+        }
+        const redisDedupe = isRedisCacheProvider() && Boolean(this.cache);
+        if (!redisDedupe) {
+          logger.info({
+            msg: "ops_incident_dedupe_degraded",
+            request_id: payload.requestId,
+            pathTemplate: payload.pathTemplate
+          });
+        }
+        const l1Key = payload.requestId ? `ops:incident:sent:req:${payload.requestId}` : void 0;
+        if (l1Key) {
+          if (redisDedupe) {
+            const alreadySent = await this.cache.get(l1Key);
+            if (alreadySent !== null && alreadySent !== void 0) {
+              logger.info({
+                msg: "ops_incident_email_suppressed",
+                reason: "request_id",
+                request_id: payload.requestId,
+                pathTemplate: payload.pathTemplate
+              });
+              return;
+            }
+          } else if (degradedRequestIdWasSent(payload.requestId)) {
+            logger.info({
+              msg: "ops_incident_email_suppressed",
+              reason: "request_id",
+              request_id: payload.requestId,
+              pathTemplate: payload.pathTemplate
+            });
+            return;
+          }
+        }
+        const userKey = payload.publicUserId ?? payload.authUserId;
+        const l2Key = redisDedupe && userKey ? `ops:incident:sent:ur:${userKey}:${userRouteDedupeKeySegment(payload.pathTemplate)}` : void 0;
+        if (l2Key) {
+          const userRouteSent = await this.cache.get(l2Key);
+          if (userRouteSent !== null && userRouteSent !== void 0) {
+            logger.info({
+              msg: "ops_incident_email_suppressed",
+              reason: "user_route",
+              request_id: payload.requestId,
+              pathTemplate: payload.pathTemplate,
+              public_user_id: payload.publicUserId,
+              auth_user_id: payload.authUserId
+            });
+            return;
+          }
+        }
+        const cap = ops.clientIncidentGlobalCapPerMinute ?? 20;
+        const l3Key = `ops:incident:count:global:${globalMinuteBucket()}`;
+        let countThisMinute = 0;
+        if (redisDedupe) {
+          const raw = await this.cache.get(l3Key);
+          countThisMinute = typeof raw === "number" ? raw : Number.parseInt(String(raw ?? "0"), 10) || 0;
+          if (countThisMinute >= cap) {
+            logger.warn({
+              msg: "ops_incident_email_suppressed",
+              reason: "global_cap",
+              count_this_minute: countThisMinute,
+              cap,
+              sample_request_id: payload.requestId,
+              pathTemplate: payload.pathTemplate
+            });
+            return;
+          }
+        }
+        this.internalOpsEmail.notifyClientIncident(payload);
+        if (l1Key) {
+          if (redisDedupe) {
+            await this.cache.set(l1Key, 1, L1_REQUEST_TTL_SEC);
+          } else if (payload.requestId) {
+            markDegradedRequestIdSent(payload.requestId);
+          }
+        }
+        if (l2Key) {
+          const dedupeSec = ops.clientIncidentUserRouteDedupeSec ?? 900;
+          await this.cache.set(l2Key, 1, dedupeSec);
+        }
+        if (redisDedupe) {
+          await this.cache.set(l3Key, countThisMinute + 1, L3_BUCKET_TTL_SEC);
         }
       }
     };
@@ -50372,7 +50627,84 @@ var init_DirectorySeoWorkspaceService = __esm({
 });
 
 // services/index.ts
-var integrationManager, userService, emailService, transactionalNotificationEmailService, companyService, marketingService, internalOpsEmailService, notificationService, refreshIntegrationService, authenticationService, rbacService, feedbackService, configService, integrationService, plugService, subscriptionService, subscriptionGuard, blogService, listingService, listingTagService, userSessionService, integrationConnectionService, oauthAppService, trialBrowserService, organizationService, oauthService, postsService, stripeService, trackService, acquisitionSurveyService, mediaService, signatureService, setsService, autoLaunchService, directorySeoService, linkDirectoryCatalogMetricsService, linkDirectoryService, directorySeoWorkspaceService, analyticsService;
+var services_exports = {};
+__export(services_exports, {
+  AcquisitionSurveyService: () => AcquisitionSurveyService,
+  AnalyticsService: () => AnalyticsService,
+  AuthenticationService: () => AuthenticationService,
+  AutoLaunchService: () => AutoLaunchService,
+  BlogService: () => BlogService,
+  CompanyService: () => CompanyService,
+  ConfigService: () => ConfigService,
+  DirectorySeoService: () => DirectorySeoService,
+  DirectorySeoWorkspaceService: () => DirectorySeoWorkspaceService,
+  EmailService: () => EmailService,
+  FeedbackService: () => FeedbackService,
+  IntegrationConnectionService: () => IntegrationConnectionService,
+  IntegrationService: () => IntegrationService,
+  InternalOpsEmailService: () => InternalOpsEmailService,
+  LinkDirectoryService: () => LinkDirectoryService,
+  ListingService: () => ListingService,
+  MarketingService: () => MarketingService,
+  MediaService: () => MediaService,
+  NotificationService: () => NotificationService,
+  OpsIncidentEmailGate: () => OpsIncidentEmailGate,
+  OrganizationService: () => OrganizationService,
+  PlugService: () => PlugService,
+  PostsService: () => PostsService,
+  RbacService: () => RbacService,
+  RefreshIntegrationService: () => RefreshIntegrationService,
+  SetsService: () => SetsService,
+  SignatureService: () => SignatureService,
+  StripeService: () => StripeService,
+  SubscriptionGuardService: () => SubscriptionGuardService,
+  SubscriptionService: () => SubscriptionService,
+  TrackService: () => TrackService,
+  TransactionalNotificationEmailService: () => TransactionalNotificationEmailService,
+  TrialBrowserService: () => TrialBrowserService,
+  UserService: () => UserService,
+  acquisitionSurveyService: () => acquisitionSurveyService,
+  analyticsService: () => analyticsService,
+  authenticationService: () => authenticationService,
+  autoLaunchService: () => autoLaunchService,
+  blogService: () => blogService,
+  companyService: () => companyService,
+  configService: () => configService,
+  directorySeoService: () => directorySeoService,
+  directorySeoWorkspaceService: () => directorySeoWorkspaceService,
+  emailService: () => emailService,
+  feedbackService: () => feedbackService,
+  integrationConnectionService: () => integrationConnectionService,
+  integrationManager: () => integrationManager,
+  integrationService: () => integrationService,
+  internalOpsEmailService: () => internalOpsEmailService,
+  linkDirectoryCatalogMetricsService: () => linkDirectoryCatalogMetricsService,
+  linkDirectoryService: () => linkDirectoryService,
+  listingService: () => listingService,
+  listingTagService: () => listingTagService,
+  marketingService: () => marketingService,
+  mediaService: () => mediaService,
+  notificationService: () => notificationService,
+  oauthAppService: () => oauthAppService,
+  oauthService: () => oauthService,
+  opsIncidentEmailGate: () => opsIncidentEmailGate,
+  organizationService: () => organizationService,
+  plugService: () => plugService,
+  postsService: () => postsService,
+  rbacService: () => rbacService,
+  refreshIntegrationService: () => refreshIntegrationService,
+  setsService: () => setsService,
+  signatureService: () => signatureService,
+  stripeService: () => stripeService,
+  subscriptionGuard: () => subscriptionGuard,
+  subscriptionService: () => subscriptionService,
+  trackService: () => trackService,
+  transactionalNotificationEmailService: () => transactionalNotificationEmailService,
+  trialBrowserService: () => trialBrowserService,
+  userService: () => userService,
+  userSessionService: () => userSessionService
+});
+var integrationManager, userService, emailService, transactionalNotificationEmailService, companyService, marketingService, internalOpsEmailService, opsIncidentEmailGate, notificationService, refreshIntegrationService, authenticationService, rbacService, feedbackService, configService, integrationService, plugService, subscriptionService, subscriptionGuard, blogService, listingService, listingTagService, userSessionService, integrationConnectionService, oauthAppService, trialBrowserService, organizationService, oauthService, postsService, stripeService, trackService, acquisitionSurveyService, mediaService, signatureService, setsService, autoLaunchService, directorySeoService, linkDirectoryCatalogMetricsService, linkDirectoryService, directorySeoWorkspaceService, analyticsService;
 var init_services = __esm({
   "services/index.ts"() {
     init_connections();
@@ -50411,6 +50743,7 @@ var init_services = __esm({
     init_TrialBrowserService();
     init_TrackService();
     init_InternalOpsEmailService();
+    init_OpsIncidentEmailGate();
     init_AcquisitionSurveyService();
     init_AutoLaunchService();
     init_DirectorySeoService();
@@ -50449,6 +50782,7 @@ var init_services = __esm({
     init_TrialBrowserService();
     init_TrackService();
     init_InternalOpsEmailService();
+    init_OpsIncidentEmailGate();
     init_AcquisitionSurveyService();
     integrationManager = new IntegrationManager();
     userService = new UserService(
@@ -50469,6 +50803,10 @@ var init_services = __esm({
       emailService,
       companyService,
       transactionalNotificationEmailService
+    );
+    opsIncidentEmailGate = new OpsIncidentEmailGate(
+      internalOpsEmailService,
+      cacheServiceConnection
     );
     notificationService = new NotificationService(
       notificationRepository,
@@ -61975,13 +62313,33 @@ rbacRouter.delete(
 init_controllers();
 init_connections();
 init_repositories();
+var FEEDBACK_CLIENT_CONTEXT_MAX_JSON_BYTES = 4096;
+var feedbackClientContextSchema = zod.z.object({
+  occurred_at: zod.z.string().min(1).max(64),
+  status: zod.z.number().int().min(100).max(599),
+  method: zod.z.string().min(1).max(16),
+  url: zod.z.string().url().max(2048),
+  request_id: zod.z.string().min(1).max(128).optional(),
+  message: zod.z.string().min(1).max(2e3)
+}).strict();
 var feedbackSchema = zod.z.object({
   feedback_type: zod.z.enum(["propose", "report", "feedback"]),
   url: zod.z.string().url("Invalid URL").min(3),
   description: zod.z.string().min(10, "Description must be at least 10 characters"),
   email: zod.z.string().optional().refine((v) => v === void 0 || v === "" || v.length >= 2 && v.includes("@"), {
     message: "Email must be valid if provided"
-  })
+  }),
+  client_context: feedbackClientContextSchema.optional()
+}).superRefine((data, ctx) => {
+  if (!data.client_context) return;
+  const size = JSON.stringify(data.client_context).length;
+  if (size > FEEDBACK_CLIENT_CONTEXT_MAX_JSON_BYTES) {
+    ctx.addIssue({
+      code: zod.z.ZodIssueCode.custom,
+      message: "client_context is too large",
+      path: ["client_context"]
+    });
+  }
 });
 
 // routes/FeedbackRoute.ts
@@ -65789,11 +66147,98 @@ init_AuthError();
 init_InfraError();
 init_AppError();
 init_SubscriptionError();
-function errorHandler(err, _req, res, _next) {
+
+// utils/ops/httpPathTemplateFromRequest.ts
+init_GlobalConfig();
+init_publicRouteRegistry();
+
+// utils/http/httpPathTemplate.ts
+var UUID_RE2 = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
+function collapseVolatilePathSegments(pathname) {
+  let path7 = pathname.trim() || "/";
+  if (path7.length > 1 && path7.endsWith("/")) {
+    path7 = path7.slice(0, -1);
+  }
+  path7 = path7.replace(UUID_RE2, ":id");
+  path7 = path7.replace(/\/\d+(?=\/|$)/g, "/:num");
+  path7 = path7.replace(/\/[0-9a-f]{16,}(?=\/|$)/gi, "/:token");
+  return path7;
+}
+function httpPathTemplateForRequest(req, routePath) {
+  let template = collapseVolatilePathSegments(routePath);
+  if (routePath === "/image/download" && req.method === "GET") {
+    const dbName = typeof req.query?.databaseName === "string" ? req.query.databaseName : "*";
+    template = `/image/download?databaseName=${dbName}`;
+  }
+  if (template.startsWith("/public/")) {
+    const rest = template.slice("/public/".length);
+    const slash = rest.indexOf("/");
+    if (slash === -1) {
+      return `/public/${rest}`;
+    }
+    return `/public/${rest.slice(0, slash)}/:segment`;
+  }
+  return template;
+}
+
+// utils/ops/httpPathTemplateFromRequest.ts
+function httpPathTemplateFromRequest(req) {
+  const rawPrefix = config.api.prefix ?? "/api/v1";
+  const apiPrefix = rawPrefix.replace(/\/+$/, "") || "/";
+  const pathName = req.path;
+  const routePath = pathName.startsWith(apiPrefix) || pathName === apiPrefix ? normalizeApiRoutePath(pathName, apiPrefix) : pathName;
+  return httpPathTemplateForRequest(req, routePath);
+}
+
+// utils/ops/buildOpsClientIncidentPayload.ts
+function buildOpsClientIncidentPayload(req, params) {
+  const authReq = req;
+  const user = authReq.user;
+  const path7 = req.path ?? req.url;
+  return {
+    requestId: authReq.id,
+    method: req.method,
+    path: path7,
+    pathTemplate: httpPathTemplateFromRequest(req),
+    status: params.status,
+    errorMessage: params.errorMessage,
+    apiErrorType: params.apiErrorType,
+    userEmail: user?.email,
+    authUserId: user?.id,
+    publicUserId: user?.publicId,
+    occurredAtUtc: params.occurredAtUtc ?? (/* @__PURE__ */ new Date()).toISOString()
+  };
+}
+
+// controllers/ErrorController.ts
+function requestIdFromReq(req) {
+  return req.id;
+}
+function scheduleAuthenticatedOpsIncidentEmail(req, statusCode, errorMessage, apiErrorType) {
+  if (statusCode < 500) return;
+  const authReq = req;
+  if (!authReq.user?.email && !authReq.user?.id) return;
+  const payload = buildOpsClientIncidentPayload(req, {
+    status: statusCode,
+    errorMessage,
+    apiErrorType
+  });
+  const { opsIncidentEmailGate: opsIncidentEmailGate2 } = (init_services(), __toCommonJS(services_exports));
+  void opsIncidentEmailGate2.trySend(payload).catch((error) => {
+    logger.warn({
+      msg: "ops_incident_email_gate_failed",
+      request_id: payload.requestId,
+      error: error instanceof Error ? error.message : String(error)
+    });
+  });
+}
+function errorHandler(err, req, res, _next) {
+  const requestId = requestIdFromReq(req);
   if (err instanceof RequestError) {
     res.status(400).json({
       success: false,
-      error: err.errorList
+      error: err.errorList,
+      ...requestId ? { requestId } : {}
     });
     return;
   }
@@ -65803,8 +66248,9 @@ function errorHandler(err, _req, res, _next) {
       name: err.name,
       message: err.message,
       statusCode: err.statusCode,
-      path: _req.path ?? _req.url,
-      method: _req.method
+      path: req.path ?? req.url,
+      method: req.method,
+      ...requestId ? { request_id: requestId } : {}
     };
     if (err.metadata && Object.keys(err.metadata).length > 0) {
       errorDetails.metadata = err.metadata;
@@ -65821,7 +66267,8 @@ function errorHandler(err, _req, res, _next) {
       error: {
         type: err.name,
         message: err.message,
-        ...err.metadata
+        ...err.metadata,
+        ...requestId ? { requestId } : {}
       }
     });
     return;
@@ -65833,17 +66280,23 @@ function errorHandler(err, _req, res, _next) {
       error: {
         type: err.name,
         section: err.section,
-        url: err.billingUrl
+        url: err.billingUrl,
+        ...requestId ? { requestId } : {}
       }
     });
     return;
   }
   if (err instanceof ValidationError) {
-    logger.warn({ msg: "ValidationError", name: err.name, message: err.message });
+    logger.warn({
+      msg: "ValidationError",
+      name: err.name,
+      message: err.message,
+      ...requestId ? { request_id: requestId } : {}
+    });
     res.status(400).json({
       success: false,
       message: err.message,
-      error: { type: err.name, message: err.message }
+      error: { type: err.name, message: err.message, ...requestId ? { requestId } : {} }
     });
     return;
   }
@@ -65853,15 +66306,18 @@ function errorHandler(err, _req, res, _next) {
       name: err.name,
       message: err.message,
       statusCode: err.statusCode,
-      ...Object.keys(err.metadata).length > 0 ? { metadata: err.metadata } : {}
+      ...Object.keys(err.metadata).length > 0 ? { metadata: err.metadata } : {},
+      ...requestId ? { request_id: requestId } : {}
     });
+    scheduleAuthenticatedOpsIncidentEmail(req, err.statusCode, err.message, err.name);
     res.status(err.statusCode).json({
       success: false,
       message: err.message,
       error: {
         type: err.name,
         message: err.message,
-        ...Object.keys(err.metadata).length > 0 ? err.metadata : {}
+        ...Object.keys(err.metadata).length > 0 ? err.metadata : {},
+        ...requestId ? { requestId } : {}
       }
     });
     return;
@@ -65874,14 +66330,17 @@ function errorHandler(err, _req, res, _next) {
       statusCode: err.statusCode,
       component: err.component,
       operation: err.operation,
-      cause: err.cause instanceof Error ? { message: err.cause.message, stack: err.cause.stack } : err.cause
+      cause: err.cause instanceof Error ? { message: err.cause.message, stack: err.cause.stack } : err.cause,
+      ...requestId ? { request_id: requestId } : {}
     });
+    scheduleAuthenticatedOpsIncidentEmail(req, err.statusCode, err.message, err.name ?? "InfraError");
     res.status(err.statusCode).json({
       success: false,
       message: err.message,
       error: {
         type: err.name ?? "InfrastructureError",
-        message: err.message
+        message: err.message,
+        ...requestId ? { requestId } : {}
       }
     });
     return;
@@ -65892,27 +66351,35 @@ function errorHandler(err, _req, res, _next) {
       name: err.name,
       message: err.message,
       statusCode: err.statusCode,
-      metadata: err.metadata
+      metadata: err.metadata,
+      ...requestId ? { request_id: requestId } : {}
     };
     if (err instanceof DatabaseEntityNotFoundError) {
       logger.warn(logPayload);
     } else {
       logger.error(logPayload);
     }
+    scheduleAuthenticatedOpsIncidentEmail(req, err.statusCode, err.message, err.name ?? "DatabaseError");
     res.status(err.statusCode).json({
       success: false,
       message: err.message,
       error: {
         type: err.name ?? "DatabaseError",
         message: err.message,
-        ...err.metadata && Object.keys(err.metadata).length > 0 ? err.metadata : {}
+        ...err.metadata && Object.keys(err.metadata).length > 0 ? err.metadata : {},
+        ...requestId ? { requestId } : {}
       }
     });
     return;
   }
   const message = err instanceof Error ? err.message : "Internal server error";
   const status = err.statusCode ?? 500;
-  logger.error({ msg: "Unexpected error", error: message, status });
+  logger.error({
+    msg: "Unexpected error",
+    error: message,
+    status,
+    ...requestId ? { request_id: requestId } : {}
+  });
   let eventId;
   try {
     eventId = Sentry__namespace.captureException(err) ?? void 0;
@@ -65920,24 +66387,37 @@ function errorHandler(err, _req, res, _next) {
       logger.info({
         msg: "Sentry event captured",
         eventId,
-        hint: "If the event does not appear in Sentry: disable 'Filter out events from localhost' in Project Settings \u2192 Inbound Filters, then search by this eventId in Issues."
+        hint: "If the event does not appear in Sentry: disable 'Filter out events from localhost' in Project Settings \u2192 Inbound Filters, then search by this eventId in Issues.",
+        ...requestId ? { request_id: requestId } : {}
       });
     } else {
-      logger.warn({ msg: "Sentry did not capture event (filtered or SDK not inited)" });
+      logger.warn({
+        msg: "Sentry did not capture event (filtered or SDK not inited)",
+        ...requestId ? { request_id: requestId } : {}
+      });
     }
   } catch (sentryErr) {
     logger.error({
       msg: "Sentry.captureException failed; continuing with HTTP response",
-      error: sentryErr instanceof Error ? sentryErr.message : String(sentryErr)
+      error: sentryErr instanceof Error ? sentryErr.message : String(sentryErr),
+      ...requestId ? { request_id: requestId } : {}
     });
   }
   const httpStatus = status >= 400 && status < 600 ? status : 500;
+  const clientMessage = httpStatus >= 500 ? "An unexpected error occurred" : message;
+  scheduleAuthenticatedOpsIncidentEmail(
+    req,
+    httpStatus,
+    clientMessage,
+    err instanceof Error ? err.name : "InternalServerError"
+  );
   res.status(httpStatus).json({
     success: false,
     message: httpStatus >= 500 ? "Internal server error" : message,
     error: {
       type: err instanceof Error ? err.name : "InternalServerError",
-      message: httpStatus >= 500 ? "An unexpected error occurred" : message
+      message: clientMessage,
+      ...requestId ? { requestId } : {}
     }
   });
 }
@@ -66036,41 +66516,16 @@ function applyMaintenanceMode(app2) {
 
 // middlewares/httpPathTemplateLog.ts
 init_publicRouteRegistry();
-
-// utils/http/httpPathTemplate.ts
-var UUID_RE2 = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
-function collapseVolatilePathSegments(pathname) {
-  let path7 = pathname.trim() || "/";
-  if (path7.length > 1 && path7.endsWith("/")) {
-    path7 = path7.slice(0, -1);
-  }
-  path7 = path7.replace(UUID_RE2, ":id");
-  path7 = path7.replace(/\/\d+(?=\/|$)/g, "/:num");
-  path7 = path7.replace(/\/[0-9a-f]{16,}(?=\/|$)/gi, "/:token");
-  return path7;
-}
-function httpPathTemplateForRequest(req, routePath) {
-  let template = collapseVolatilePathSegments(routePath);
-  if (routePath === "/image/download" && req.method === "GET") {
-    const dbName = typeof req.query?.databaseName === "string" ? req.query.databaseName : "*";
-    template = `/image/download?databaseName=${dbName}`;
-  }
-  if (template.startsWith("/public/")) {
-    const rest = template.slice("/public/".length);
-    const slash = rest.indexOf("/");
-    if (slash === -1) {
-      return `/public/${rest}`;
-    }
-    return `/public/${rest.slice(0, slash)}/:segment`;
-  }
-  return template;
-}
-
-// middlewares/httpPathTemplateLog.ts
 init_Logger();
+function apiRoutePathForRequest(req, apiPrefix) {
+  const pathName = req.path;
+  return pathName.startsWith(apiPrefix) || pathName === apiPrefix ? normalizeApiRoutePath(pathName, apiPrefix) : pathName;
+}
 function applyHttpPathTemplateLogging(app2, config2) {
   const observability = config2.observability;
-  if (!observability?.logHttpPathTemplates) {
+  const accessLogEnabled = observability?.accessLogEnabled === true;
+  const logHttpPathTemplates = observability?.logHttpPathTemplates === true;
+  if (!accessLogEnabled && !logHttpPathTemplates) {
     return;
   }
   const rawPrefix = config2.api?.prefix ?? "/api/v1";
@@ -66078,19 +66533,49 @@ function applyHttpPathTemplateLogging(app2, config2) {
   app2.use((req, res, next) => {
     const startedAt = Date.now();
     res.on("finish", () => {
-      const pathName = req.path;
-      const routePath = pathName.startsWith(apiPrefix) || pathName === apiPrefix ? normalizeApiRoutePath(pathName, apiPrefix) : pathName;
-      logger.info({
-        msg: "http_path",
-        method: req.method,
-        pathTemplate: httpPathTemplateForRequest(req, routePath),
-        status: res.statusCode,
-        durationMs: Date.now() - startedAt
-      });
+      const routePath = apiRoutePathForRequest(req, apiPrefix);
+      const pathTemplate = httpPathTemplateForRequest(req, routePath);
+      const durationMs = Date.now() - startedAt;
+      if (accessLogEnabled) {
+        const authReq = req;
+        const payload = {
+          msg: "http_access",
+          request_id: authReq.id,
+          method: req.method,
+          pathTemplate,
+          status: res.statusCode,
+          duration_ms: durationMs
+        };
+        const user = authReq.user;
+        if (user?.id) {
+          payload.user_id = user.id;
+        }
+        if (user?.publicId) {
+          payload.public_user_id = user.publicId;
+        }
+        if (user?.email) {
+          payload.user_email = user.email;
+        }
+        logger.info(payload);
+      }
+      if (logHttpPathTemplates) {
+        logger.info({
+          msg: "http_path",
+          method: req.method,
+          pathTemplate,
+          status: res.statusCode,
+          durationMs
+        });
+      }
     });
     next();
   });
-  logger.info({ msg: "[Setup] HTTP path-template logging enabled" });
+  if (accessLogEnabled) {
+    logger.info({ msg: "[Setup] HTTP access logging enabled" });
+  }
+  if (logHttpPathTemplates) {
+    logger.info({ msg: "[Setup] HTTP path-template logging enabled" });
+  }
 }
 init_GlobalConfig();
 init_publicRouteRegistry();

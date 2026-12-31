@@ -1,3 +1,4 @@
+import { recordClientIncident } from '$lib/observability/lastClientIncident';
 import { normalizeApiBaseUrl } from '$lib/utils/path';
 
 /**
@@ -111,7 +112,37 @@ function sanitizeUserFacingMessage(message: string, fallback: string): string {
 	return trimmed;
 }
 
-export function userFacingApiErrorMessage(error: unknown, fallback: string): string {
+export type UserFacingApiErrorMessageOptions = {
+	/** When false, omits the server reference line (e.g. when persisting incident context). */
+	appendRequestReference?: boolean;
+};
+
+export function resolveRequestIdFromApiResponse(
+	headers: Record<string, string>,
+	data: unknown
+): string | undefined {
+	const fromHeader = headers['x-request-id']?.trim();
+	if (fromHeader) return fromHeader;
+	if (typeof data !== 'object' || data === null) return undefined;
+	const body = data as Record<string, unknown>;
+	if (typeof body.requestId === 'string' && body.requestId.trim()) {
+		return body.requestId.trim();
+	}
+	const nested = body.error;
+	if (typeof nested === 'object' && nested !== null) {
+		const nestedId = (nested as { requestId?: unknown }).requestId;
+		if (typeof nestedId === 'string' && nestedId.trim()) {
+			return nestedId.trim();
+		}
+	}
+	return undefined;
+}
+
+export function userFacingApiErrorMessage(
+	error: unknown,
+	fallback: string,
+	options?: UserFacingApiErrorMessageOptions
+): string {
 	if (!(error instanceof ApiError)) return fallback;
 	const code = apiErrorCodeFromBody(error);
 	if (code && API_ERROR_CODE_MESSAGES[code]) {
@@ -140,7 +171,31 @@ export function userFacingApiErrorMessage(error: unknown, fallback: string): str
 		}
 		return parts.join(' ');
 	}
+	if (
+		options?.appendRequestReference !== false &&
+		error.status >= 500 &&
+		error.requestId
+	) {
+		return `${base} Reference: ${error.requestId}.`;
+	}
 	return base;
+}
+
+function recordFailedApiResponse(error: ApiError): void {
+	const fallback = `Request failed with status ${error.status}`;
+	recordClientIncident({
+		status: error.status,
+		method: error.request.method ?? HttpMethod.GET,
+		url: error.request.url,
+		requestId: error.requestId,
+		message: userFacingApiErrorMessage(error, fallback, { appendRequestReference: false })
+	});
+}
+
+function throwApiError<T>(response: ApiResponse<T>): never {
+	const apiError = new ApiError(`Request failed with status ${response.status}`, response);
+	recordFailedApiResponse(apiError);
+	throw apiError;
 }
 
 export function isApiError(error: unknown): error is ApiError {
@@ -194,6 +249,7 @@ export class ApiError extends Error {
 	public data: unknown;
 	public request: ApiRequestOptions;
 	public code?: string;
+	public requestId?: string;
 
 	constructor(message: string, response: ApiResponse) {
 		super(message);
@@ -202,6 +258,7 @@ export class ApiError extends Error {
 		this.statusText = response.statusText;
 		this.data = response.data;
 		this.request = response.request;
+		this.requestId = resolveRequestIdFromApiResponse(response.headers, response.data);
 		if (
 			typeof this.data === 'object' &&
 			this.data !== null &&
@@ -310,7 +367,7 @@ export class HttpGateway {
 				try {
 					responseData = JSON.parse(text) as T;
 				} catch {
-					throw new ApiError(`Request failed with status ${res.status}`, {
+					throwApiError<T>({
 						status: res.status,
 						statusText: res.statusText,
 						headers: responseHeaders,
@@ -332,7 +389,7 @@ export class HttpGateway {
 			request: options,
 			ok: res.ok
 		};
-		if (!res.ok) throw new ApiError(`Request failed with status ${res.status}`, response);
+		if (!res.ok) throwApiError(response);
 		return response;
 	}
 

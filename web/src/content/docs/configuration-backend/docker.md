@@ -1,7 +1,7 @@
 ---
 title: Docker (local)
 description: Local Redis for contributors developing against the OpenQuok's codebase, or the self-host Compose stack when running on their own machines.
-order: 0.5
+order: 1
 lastUpdated: 2026-07-17
 ---
 

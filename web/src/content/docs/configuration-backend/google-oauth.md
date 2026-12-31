@@ -1,7 +1,7 @@
 ---
 title: Google OAuth
 description: Turn on Sign in with Google + Supabase Auth.
-order: 7
+order: 9
 lastUpdated: 2026-04-14
 ---
 

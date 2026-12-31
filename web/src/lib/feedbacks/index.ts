@@ -45,5 +45,8 @@ export interface FeedbackPopoverViewModel {
 	isSubmitting: boolean;
 	isSuccess: boolean;
 	successMessage: string;
-	onSubmit: (description: string) => void | Promise<void>;
+	onSubmit: (description: string, includeTechnicalDetails: boolean) => void | Promise<void>;
+	/** When true, show the optional technical-details checkbox (signed-in flows). */
+	showIncludeTechnicalDetails?: boolean;
+	includeTechnicalDetailsDefault?: boolean;
 }

@@ -62,6 +62,7 @@ import { StripeService } from "./StripeService";
 import { TrialBrowserService } from "./TrialBrowserService";
 import { TrackService } from "./TrackService";
 import { InternalOpsEmailService } from "./InternalOpsEmailService";
+import { OpsIncidentEmailGate } from "./OpsIncidentEmailGate";
 import { AcquisitionSurveyService } from "./AcquisitionSurveyService";
 import { AutoLaunchService } from "./AutoLaunchService";
 import { DirectorySeoService } from "./DirectorySeoService";
@@ -89,6 +90,10 @@ export const internalOpsEmailService = new InternalOpsEmailService(
     emailService,
     companyService,
     transactionalNotificationEmailService
+);
+export const opsIncidentEmailGate = new OpsIncidentEmailGate(
+    internalOpsEmailService,
+    cacheServiceConnection
 );
 export const notificationService = new NotificationService(
     notificationRepository,
@@ -327,4 +332,5 @@ export { StripeService } from "./StripeService";
 export { TrialBrowserService } from "./TrialBrowserService";
 export { TrackService } from "./TrackService";
 export { InternalOpsEmailService } from "./InternalOpsEmailService";
+export { OpsIncidentEmailGate } from "./OpsIncidentEmailGate";
 export { AcquisitionSurveyService } from "./AcquisitionSurveyService";
