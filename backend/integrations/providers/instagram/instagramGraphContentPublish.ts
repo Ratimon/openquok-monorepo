@@ -18,6 +18,7 @@ export type InstagramResolvedPublishSettings = {
     is_trial_reel: boolean;
     graduation_strategy: InstagramGraduationStrategy;
     collaborators: Array<{ label: string }>;
+    is_ai_generated: boolean;
 };
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -64,11 +65,29 @@ function readGraduationStrategy(source: Record<string, unknown>): InstagramGradu
     return g === "SS_PERFORMANCE" ? "SS_PERFORMANCE" : "MANUAL";
 }
 
+function readBool(source: Record<string, unknown>, ...keys: string[]): boolean {
+    for (const key of keys) {
+        const value = source[key];
+        if (value === true || value === "true") return true;
+    }
+    return false;
+}
+
+/** Query fragment for Meta `is_ai_generated` on container create (omit when disabled or carousel child). */
+export function buildInstagramAiDisclosureQuery(opts: {
+    enabled: boolean;
+    isCarouselChild: boolean;
+}): string {
+    if (!opts.enabled || opts.isCarouselChild) return "";
+    return "&is_ai_generated=true";
+}
+
 const DEFAULT_PUBLISH_SETTINGS: InstagramResolvedPublishSettings = {
     post_type: "post",
     is_trial_reel: false,
     graduation_strategy: "MANUAL",
     collaborators: [],
+    is_ai_generated: false,
 };
 
 /**
@@ -102,6 +121,7 @@ export function resolveInstagramPublishSettings(postDetailsSettings: unknown): I
         is_trial_reel: readTrialReel(source),
         graduation_strategy: readGraduationStrategy(source),
         collaborators: normalizeInstagramCollaborators(source.collaborators),
+        is_ai_generated: readBool(source, "is_ai_generated", "isAiGenerated"),
     };
 }
 
@@ -293,12 +313,17 @@ export async function publishInstagramGraphFeedPost(
     });
 
     const creationIds: string[] = [];
+    const isCarouselItem = medias.length > 1 && !isStory;
+    const collaboratorsJson =
+        igSettings.collaborators.length > 0
+            ? JSON.stringify(igSettings.collaborators.map((p) => p.label))
+            : "";
 
     for (const m of medias) {
         const isVideo = m.path.toLowerCase().includes(".mp4");
         const caption =
             medias.length === 1 && !isStory ? `&caption=${encodeURIComponent(message)}` : "";
-        const isCarousel = medias.length > 1 && !isStory ? "&is_carousel_item=true" : "";
+        const isCarousel = isCarouselItem ? "&is_carousel_item=true" : "";
 
         let mediaQuery: string;
         if (isVideo) {
@@ -328,12 +353,17 @@ export async function publishInstagramGraphFeedPost(
             : "";
 
         const collaborators =
-            igSettings.collaborators.length > 0 && !isStory
-                ? `&collaborators=${encodeURIComponent(JSON.stringify(igSettings.collaborators.map((p) => p.label)))}`
+            collaboratorsJson && medias.length === 1 && !isStory
+                ? `&collaborators=${encodeURIComponent(collaboratorsJson)}`
                 : "";
 
+        const aiDisclosure = buildInstagramAiDisclosureQuery({
+            enabled: igSettings.is_ai_generated,
+            isCarouselChild: isCarouselItem,
+        });
+
         const url =
-            `${root}/${encodeURIComponent(igUserId)}/media?${mediaQuery}${isCarousel}${collaborators}${trialParams}${caption}&access_token=${encodeURIComponent(accessToken)}`;
+            `${root}/${encodeURIComponent(igUserId)}/media?${mediaQuery}${isCarousel}${collaborators}${trialParams}${aiDisclosure}${caption}&access_token=${encodeURIComponent(accessToken)}`;
 
         const createRes = await fetch(url, { method: "POST" });
         const createJson = (await readGraphJson(createRes)) as { id?: string; error?: { message?: string } };
@@ -402,9 +432,17 @@ export async function publishInstagramGraphFeedPost(
         ];
     }
 
+    const carouselCollaborators =
+        collaboratorsJson ? `&collaborators=${encodeURIComponent(collaboratorsJson)}` : "";
+    const carouselAiDisclosure = buildInstagramAiDisclosureQuery({
+        enabled: igSettings.is_ai_generated,
+        isCarouselChild: false,
+    });
+
     const carouselUrl =
         `${root}/${encodeURIComponent(igUserId)}/media?caption=${encodeURIComponent(message)}` +
         `&media_type=CAROUSEL&children=${encodeURIComponent(creationIds.join(","))}` +
+        `${carouselCollaborators}${carouselAiDisclosure}` +
         `&access_token=${encodeURIComponent(accessToken)}`;
 
     const carRes = await fetch(carouselUrl, { method: "POST" });

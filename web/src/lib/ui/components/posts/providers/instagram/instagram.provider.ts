@@ -69,14 +69,27 @@ export function instagramMaxMediaItems(settings: InstagramLaunchProviderSettings
 	return INSTAGRAM_CAROUSEL_MAX_ITEMS;
 }
 
+function readInstagramAiGenerated(
+	source: Record<string, unknown> | undefined
+): boolean {
+	if (!source) return false;
+	return (
+		source.isAiGenerated === true ||
+		source.is_ai_generated === true ||
+		source.is_ai_generated === 'true'
+	);
+}
+
 function mergeInstagramSettings(settings: Record<string, unknown>): InstagramLaunchProviderSettings {
 	const s = (settings as { instagram?: Partial<InstagramLaunchProviderSettings> }).instagram;
 	const graduation = s?.graduationStrategy;
+	const isAiGenerated = readInstagramAiGenerated(s as Record<string, unknown> | undefined);
 	return {
 		postType: s?.postType === 'story' ? 'story' : 'post',
 		collaborators: Array.isArray(s?.collaborators) ? s!.collaborators : [],
 		trialReel: s?.trialReel === true,
-		graduationStrategy: graduation === 'SS_PERFORMANCE' ? 'SS_PERFORMANCE' : 'MANUAL'
+		graduationStrategy: graduation === 'SS_PERFORMANCE' ? 'SS_PERFORMANCE' : 'MANUAL',
+		...(isAiGenerated ? { isAiGenerated: true as const } : {})
 	};
 }
 

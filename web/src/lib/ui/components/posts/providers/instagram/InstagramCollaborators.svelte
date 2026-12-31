@@ -8,13 +8,17 @@
 		collaborators?: string[];
 		trialReel?: boolean;
 		graduationStrategy?: InstagramGraduationStrategy;
+		isAiGenerated?: boolean;
+		disabled?: boolean;
 	};
 
 	let {
 		postType = $bindable('post'),
 		collaborators = $bindable([]),
 		trialReel = $bindable(false),
-		graduationStrategy = $bindable('MANUAL')
+		graduationStrategy = $bindable('MANUAL'),
+		isAiGenerated = $bindable(false),
+		disabled = false
 	}: Props = $props();
 
 	const showCollaborators = $derived(postType !== 'story');
@@ -73,4 +77,30 @@
 			</div>
 		{/if}
 	{/if}
+
+	<div class="space-y-2">
+		<div class="text-xs font-medium text-base-content/70">AI-generated content</div>
+		<label class="flex items-start gap-2 text-sm text-base-content/80">
+			<input
+				type="checkbox"
+				class="checkbox checkbox-primary checkbox-sm mt-0.5"
+				bind:checked={isAiGenerated}
+				{disabled}
+			/>
+			<span>
+				<span class="block">Disclose AI-generated or AI-edited content</span>
+				<span class="mt-0.5 block text-xs text-base-content/50">
+					Applies Meta’s “AI info” self-disclosure.
+				</span>
+			</span>
+		</label>
+		<div
+			class="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-xs leading-relaxed text-base-content/80"
+			role="note"
+		>
+			<strong class="font-medium text-base-content">When it matters.</strong>
+			Meta can detect AI in your content. If you do not disclose it, reach may drop and Meta may
+			restrict or ban your account.
+		</div>
+	</div>
 </div>

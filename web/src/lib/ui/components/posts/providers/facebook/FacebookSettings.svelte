@@ -94,8 +94,8 @@
 				role="note"
 			>
 				<strong class="font-medium text-base-content">When it matters.</strong>
-				Meta may require disclosure for photorealistic AI video or realistic AI audio.
-				Images can still receive automatic labels from file signals.
+				Meta can detect AI in your content. If you do not disclose it, reach may drop and Meta
+				may restrict or ban your account.
 			</div>
 		</div>
 	{/if}

@@ -2,7 +2,7 @@
 title: Instagram Standalone Settings
 description: OpenQuok public API provider settings for Instagram Standalone (IG Login) — same post type, trial reel, and collaborator fields as Business.
 order: 7
-lastUpdated: 2026-09-14
+lastUpdated: 2026-12-31
 sidebar:
   label: Instagram Standalone Settings
 ---
@@ -33,6 +33,7 @@ import { Badge, Callout, CardGrid, LinkCard } from '$lib/ui/components/docs/mdx/
 | <Badge text="is_trial_reel" variant="param" /> | <Badge text="instagram.isTrialReel" variant="param" /> | Trial Reel |
 | <Badge text="graduation_strategy" variant="param" /> | <Badge text="instagram.graduationStrategy" variant="param" /> | Trial reel graduation |
 | <Badge text="collaborators" variant="param" /> | <Badge text="instagram.collaborators" variant="param" /> | Collaborator invites |
+| <Badge text="is_ai_generated" variant="param" /> / <Badge text="isAiGenerated" variant="param" /> | <Badge text="instagram.isAiGenerated" variant="param" /> | Meta “AI info” at media container create |
 | — | <Badge text="instagram.replies" variant="param" /> | Text follow-up comments |
 
 ```json
@@ -54,6 +55,10 @@ import { Badge, Callout, CardGrid, LinkCard } from '$lib/ui/components/docs/mdx/
 ## Field reference
 
 See <a href="/docs/public-api-providers/instagram-business#field-reference">Instagram Business Settings → Field reference</a> for types, defaults, and constraints. Both identifiers share the same backend resolver.
+
+## AI disclosure
+
+Same keys and resolver as Business — see <a href="/docs/public-api-providers/instagram-business#ai-disclosure">Instagram Business Settings → AI disclosure</a> for container-create behavior, carousel parent rules, and JSON examples.
 
 ## Follow-up comments
 

@@ -1,8 +1,8 @@
 ---
 title: Instagram Business Settings
-description: OpenQuok public API provider settings for Instagram Business (FB-linked) — post type, trial reels, collaborators, and follow-up comments.
+description: OpenQuok public API provider settings for Instagram Business (FB-linked) — post type, trial reels, collaborators, AI disclosure, and follow-up comments.
 order: 6
-lastUpdated: 2026-09-14
+lastUpdated: 2026-12-31
 sidebar:
   label: Instagram Business Settings
 ---
@@ -35,6 +35,7 @@ Flat keys merge into <Badge text="providerSettingsByIntegrationId[&lt;integratio
 | <Badge text="is_trial_reel" variant="param" /> | <Badge text="instagram.isTrialReel" variant="param" /> | Trial Reel (single video, feed only) |
 | <Badge text="graduation_strategy" variant="param" /> | <Badge text="instagram.graduationStrategy" variant="param" /> | <Badge text="MANUAL" variant="default" /> or <Badge text="SS_PERFORMANCE" variant="default" /> when trial reel is on |
 | <Badge text="collaborators" variant="param" /> | <Badge text="instagram.collaborators" variant="param" /> | Up to **3** IG usernames (feed/Reel single media only) |
+| <Badge text="is_ai_generated" variant="param" /> / <Badge text="isAiGenerated" variant="param" /> | <Badge text="instagram.isAiGenerated" variant="param" /> | Meta “AI info” self-disclosure at media container create |
 | — | <Badge text="instagram.replies" variant="param" /> | Text follow-up comments |
 
 ```json
@@ -61,9 +62,62 @@ Flat keys merge into <Badge text="providerSettingsByIntegrationId[&lt;integratio
 | <Badge text="is_trial_reel" variant="param" /> | boolean | No | Single MP4 trial reel — not combinable with Stories |
 | <Badge text="graduation_strategy" variant="param" /> | string | No | Used when <Badge text="is_trial_reel" variant="param" /> is <Badge text="true" variant="default" />; defaults to <Badge text="MANUAL" variant="default" /> |
 | <Badge text="collaborators" variant="param" /> | array | No | Strings or <Badge text="&#123; label &#125;" variant="param" /> objects; max **3**; not on Stories or carousels |
+| <Badge text="is_ai_generated" variant="param" /> / <Badge text="instagram.isAiGenerated" variant="param" /> | boolean | No | When <Badge text="true" variant="default" />, sets Meta AI self-disclosure on container create. See <a href="#ai-disclosure">AI disclosure</a>. |
 | <Badge text="instagram.replies" variant="param" /> | array | No | Comments on the published media |
 | <Badge text="instagram.replies[].message" variant="param" /> | string | Yes (per row) | **Text only** — no media on follow-ups |
 | <Badge text="instagram.replies[].delaySeconds" variant="param" /> | number | Yes (per row) | Delay after previous part |
+
+## AI disclosure
+
+Use this when the feed post, Reel, Story, or carousel is **AI-generated or AI-edited** and you want Meta’s **AI info** self-disclosure on the published media. OpenQuok sets Graph API <Badge text="is_ai_generated" variant="param" /> on the **media container** when it is created (before <Badge text="media_publish" variant="default" />). On **carousels**, the flag applies to the carousel **parent** container only — not to <Badge text="is_carousel_item" variant="param" /> children. **Stories** use the same flag on each story container when enabled.
+
+<Callout type="note">
+<p>This differs from <a href="/docs/public-api-providers/facebook#ai-disclosure">Facebook Page settings</a>, where OpenQuok updates the Page post node <strong>after</strong> publish. Meta may still require disclosure for photorealistic AI video or realistic AI audio <strong>before</strong> you share.</p>
+</Callout>
+
+Flat API key:
+
+```json
+{
+  "providerSettingsByIntegrationId": {
+    "<instagram-integration-id>": {
+      "is_ai_generated": true
+    }
+  }
+}
+```
+
+Nested composer bucket (same behavior):
+
+```json
+{
+  "providerSettingsByIntegrationId": {
+    "<instagram-integration-id>": {
+      "instagram": {
+        "isAiGenerated": true
+      }
+    }
+  }
+}
+```
+
+Reel (MP4) with AI disclosure:
+
+```json
+{
+  "body": "Weekly reel — visuals made with AI",
+  "scheduledAt": "2026-05-15T16:00:00.000Z",
+  "status": "scheduled",
+  "integrationIds": ["<instagram-integration-id>"],
+  "isGlobal": true,
+  "media": [{ "id": "reel-1", "path": "FILE_PATH_FROM_UPLOAD" }],
+  "providerSettingsByIntegrationId": {
+    "<instagram-integration-id>": {
+      "is_ai_generated": true
+    }
+  }
+}
+```
 
 ## Follow-up comments
 

@@ -55,6 +55,7 @@
 			collaborators: string[];
 			trialReel: boolean;
 			graduationStrategy: 'MANUAL' | 'SS_PERFORMANCE';
+			isAiGenerated?: boolean;
 		};
 		facebook: {
 			postType: 'post' | 'story';
@@ -195,6 +196,7 @@
 	let igCollaborators = $state<string[]>([]);
 	let igTrialReel = $state(false);
 	let igGraduationStrategy = $state<'MANUAL' | 'SS_PERFORMANCE'>('MANUAL');
+	let igIsAiGenerated = $state(false);
 
 	let fbPostType = $state<'post' | 'story'>('post');
 	let fbUrl = $state('');
@@ -320,6 +322,11 @@
 			igTrialReel = s.instagram.trialReel === true;
 			const gs = (s.instagram as { graduationStrategy?: unknown }).graduationStrategy;
 			igGraduationStrategy = gs === 'SS_PERFORMANCE' ? 'SS_PERFORMANCE' : 'MANUAL';
+			const igAi = s.instagram as {
+				isAiGenerated?: unknown;
+				is_ai_generated?: unknown;
+			};
+			igIsAiGenerated = igAi.isAiGenerated === true || igAi.is_ai_generated === true;
 		}
 		if (s.facebook && typeof s.facebook === 'object') {
 			const fb = s.facebook as {
@@ -596,7 +603,8 @@
 					postType: igPostType,
 					collaborators: igCollaborators,
 					trialReel: igTrialReel,
-					graduationStrategy: igGraduationStrategy
+					graduationStrategy: igGraduationStrategy,
+					...(igIsAiGenerated ? { isAiGenerated: true } : {})
 				}
 			};
 		} else if (identifier === 'facebook') {
@@ -774,6 +782,8 @@
 			bind:collaborators={igCollaborators}
 			bind:trialReel={igTrialReel}
 			bind:graduationStrategy={igGraduationStrategy}
+			bind:isAiGenerated={igIsAiGenerated}
+			{disabled}
 		/>
 	{:else if identifier === 'facebook'}
 		<FacebookSettings

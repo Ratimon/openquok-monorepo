@@ -18,6 +18,7 @@ Settings mechanics: [provider-settings.md](./provider-settings.md). JSON recipes
 | Post a feed image | [instagram-feed-post.json](./examples/instagram-feed-post.json) |
 | Post a carousel | [instagram-carousel.json](./examples/instagram-carousel.json) |
 | Publish a Reel | [instagram-reel.json](./examples/instagram-reel.json) |
+| Reel with AI disclosure | [instagram-reel-ai-disclosure.json](./examples/instagram-reel-ai-disclosure.json) |
 | Publish a Story | [instagram-story.json](./examples/instagram-story.json) |
 | Test a Trial Reel with collaborators | [instagram-trial-reel.json](./examples/instagram-trial-reel.json) |
 | Add text comments after publish | [instagram-follow-up-comments.json](./examples/instagram-follow-up-comments.json) |
@@ -34,6 +35,7 @@ Settings mechanics: [provider-settings.md](./provider-settings.md). JSON recipes
 | Trial Reel | Yes | `is_trial_reel` + single MP4; not combinable with Stories |
 | Collaborators (max 3) | Yes | Feed/Reel **single** media only — not carousel, not Stories |
 | Graduation strategy | Yes | `MANUAL` or `SS_PERFORMANCE` when `is_trial_reel` is true |
+| AI disclosure | Yes | `is_ai_generated` / `instagram.isAiGenerated` — container create (carousel parent; Stories included) |
 | Text follow-up comments | Yes | `instagram.replies` in provider settings |
 | Story link stickers | No | — |
 | Automatic inbox / keyword replies | No | Not visitor-comment or DM bots; use `instagram.replies` for scheduled follow-ups on your post |
@@ -49,6 +51,7 @@ Flat JSON merged into `providerSettingsByIntegrationId` for each `-i` UUID.
 | `is_trial_reel` | `true` \| `false` | `false` | Trial Reel (feed only, one video) |
 | `graduation_strategy` | `"MANUAL"` \| `"SS_PERFORMANCE"` | `"MANUAL"` | Trial Reel graduation |
 | `collaborators` | `["user1","user2"]` or `[{"label":"user1"}]` | `[]` | Max 3; not with carousel or Stories |
+| `is_ai_generated` / `instagram.isAiGenerated` | `true` | omitted | Meta “AI info” on container create (not carousel child items) |
 | `instagram.replies` | `[{ "id": "…", "message": "…", "delaySeconds": 60 }]` | `[]` | Scheduled text comments (nested bucket in JSON) |
 
 ## Run an example

@@ -2,7 +2,7 @@
 title: Per-channel settings
 description: Composer Settings for social networks — and where directory launch stores per-site fields instead.
 order: 3
-lastUpdated: 2026-12-08
+lastUpdated: 2026-12-31
 sidebar:
   label: Per-channel settings
 ---
@@ -88,6 +88,7 @@ Channel keys: <Badge text="instagram-business" variant="param" />, <Badge text="
 | **Trial reel** | Single-video trial reel (not combinable with Story) |
 | **Graduation strategy** | How a trial reel graduates when performance thresholds are met |
 | **Collaborators** | Invite collaborators on feed posts (not on Story or carousel) |
+| **AI disclosure** | Self-disclose AI-generated or AI-edited content on feed posts, Reels, Stories, and carousels (carousel parent only — not per slide) |
 
 <Callout type="warning">
 Instagram (Business) connects through Meta and requires a linked Facebook Page during OAuth. Instagram (Standalone) uses Instagram Login with a separate developer app on self-host.

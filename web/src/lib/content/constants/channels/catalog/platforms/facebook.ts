@@ -150,12 +150,12 @@ export const facebookChannel = {
 		{
 			title: 'Can I add an AI disclosure label to Facebook Page posts?',
 			description:
-				`Yes. Turn on AI disclosure in Facebook settings in the composer, or pass is_ai_generated or facebook.isAiGenerated via the API or CLI. OpenQuok applies Meta’s self-disclosure on feed posts and Reels after publish (Graph API v27+). Meta may still require disclosure for photorealistic AI video or realistic AI audio before you share — the toggle is not available for Stories. See ${faqLink(faqHrefDocs('platforms/per-channel-settings'), 'Facebook per-channel settings')} and ${faqLink(faqHrefDocs('public-api-providers/facebook'), 'Facebook API settings')}.`
+				`Yes. Turn on AI disclosure in the composer, or pass is_ai_generated or facebook.isAiGenerated in the API or CLI. OpenQuok sets Meta’s label after publish on feed posts and Reels. The toggle is not available for Stories. See ${faqLink(faqHrefDocs('platforms/per-channel-settings'), 'Facebook per-channel settings')} and ${faqLink(faqHrefDocs('public-api-providers/facebook'), 'Facebook API settings')}.`
 		},
 		{
 			title: 'Does Meta require an AI label on Facebook Reels and Page posts?',
 			description:
-				`Meta requires you to label photorealistic AI video and realistic-sounding AI audio before you share. Optional self-disclosure covers other AI-generated or AI-edited Page content. OpenQuok sets the API flag when you enable AI disclosure in settings; Meta may also add “AI info” from file signals on images. See ${faqLink(faqHrefDocs('public-api-providers/facebook'), 'Facebook API settings')} and ${faqLink('/channels/tiktok', 'TikTok scheduling')} for AI disclosure on another short-form channel.`
+				`Meta requires labels on realistic AI video and audio before you share. The optional toggle covers other AI-generated or AI-edited Page content. OpenQuok sets the API flag when you enable it. See ${faqLink(faqHrefDocs('public-api-providers/facebook'), 'Facebook API settings')}.`
 		},
 		{
 			title: 'Can I schedule follow-up comments on Facebook?',

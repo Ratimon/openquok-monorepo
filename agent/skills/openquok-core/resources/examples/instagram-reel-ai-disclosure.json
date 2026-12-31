@@ -1,0 +1,12 @@
+{
+  "scheduledAt": "2026-01-01T12:00:00.000Z",
+  "status": "scheduled",
+  "body": "Weekly reel — visuals made with AI",
+  "integrationIds": ["<integration-id>"],
+  "media": [{ "id": "<media-id>", "path": "https://cdn.example.com/reel.mp4" }],
+  "providerSettingsByIntegrationId": {
+    "<integration-id>": {
+      "is_ai_generated": true
+    }
+  }
+}

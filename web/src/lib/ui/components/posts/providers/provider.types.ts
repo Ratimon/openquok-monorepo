@@ -11,6 +11,7 @@ export type InstagramLaunchProviderSettings = {
 	collaborators: string[];
 	trialReel: boolean;
 	graduationStrategy: InstagramGraduationStrategy;
+	isAiGenerated?: boolean;
 };
 
 export type FacebookLaunchProviderSettings = {
