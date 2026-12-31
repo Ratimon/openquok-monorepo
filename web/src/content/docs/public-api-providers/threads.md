@@ -2,7 +2,7 @@
 title: Threads Settings
 description: OpenQuok public API provider settings for Meta Threads — 500-character cap, follow-up replies, thread finisher, internal plugs, and cross-account comments.
 order: 1
-lastUpdated: 2026-09-14
+lastUpdated: 2026-12-31
 sidebar:
   label: Threads Settings
 ---
@@ -29,7 +29,11 @@ import { Badge, Callout, CardGrid, LinkCard } from '$lib/ui/components/docs/mdx/
 
 Pass per-channel options under <Badge text="providerSettingsByIntegrationId[&lt;integration-id&gt;]" variant="param" />. Threads-specific keys nest in the <Badge text="threads" variant="default" /> composer bucket. The worker reads <Badge text="threads.replies" variant="param" />, finisher fields, and plug objects from that bucket at publish time.
 
-**Flat vs nested:** Threads follow-ups, finisher, and plugs use the nested <Badge text="threads.*" variant="param" /> bucket only — there are no flat CLI aliases for reply chains.
+**Flat vs nested:** Threads follow-ups, finisher, and plugs use the nested <Badge text="threads.*" variant="param" /> bucket only — there are no flat CLI aliases for reply chains. **Made with AI** accepts flat <Badge text="made_with_ai" variant="param" /> or nested <Badge text="threads.madeWithAi" variant="param" /> (same keys as <a href="/docs/public-api-providers/x">X</a>, not Meta Page <Badge text="is_ai_generated" variant="param" />).
+
+| Flat CLI / API key | Nested composer bucket | Purpose |
+| --- | --- | --- |
+| <Badge text="made_with_ai" variant="param" /> | <Badge text="threads.madeWithAi" variant="param" /> | Made with AI disclosure |
 
 ```json
 {
@@ -75,6 +79,41 @@ Pass per-channel options under <Badge text="providerSettingsByIntegrationId[&lt;
 | <Badge text="threads.internalEngagementPlug.message" variant="param" /> | string | When plug enabled | Plug reply text |
 | <Badge text="threads.internalEngagementPlug.delaySeconds" variant="param" /> | number | No | Seconds after follow-ups + finisher (default varies by composer) |
 | <Badge text="threads.crossAccountPlugs" variant="param" /> | array | No | Comments from other Threads channels in the workspace |
+| <Badge text="made_with_ai" variant="param" /> / <Badge text="threads.madeWithAi" variant="param" /> | boolean | No | AI-generated or AI-edited disclosure. See <a href="#ai-disclosure">AI disclosure</a>. |
+
+## AI disclosure
+
+Use this when the Threads post is **AI-generated or AI-edited** and you want Meta’s **AI info** self-disclosure. OpenQuok sets Graph API <Badge text="is_made_with_ai" variant="param" /> on the **media container** when it is created. On **carousels**, the flag applies to the carousel **parent** container only — not to carousel item children. Scheduled **follow-up replies** reuse the root disclosure when the root settings had disclosure enabled.
+
+Flat API key:
+
+```json
+{
+  "providerSettingsByIntegrationId": {
+    "<threads-integration-id>": {
+      "made_with_ai": true
+    }
+  }
+}
+```
+
+Nested composer bucket (same behavior):
+
+```json
+{
+  "providerSettingsByIntegrationId": {
+    "<threads-integration-id>": {
+      "threads": {
+        "madeWithAi": true
+      }
+    }
+  }
+}
+```
+
+<Callout type="note">
+<p>Threads uses <Badge text="made_with_ai" variant="param" /> / <Badge text="threads.madeWithAi" variant="param" /> in OpenQuok settings. Instagram and Facebook Pages use <Badge text="is_ai_generated" variant="param" /> instead. Meta may still require disclosure for photorealistic AI video or realistic AI audio <strong>before</strong> you share.</p>
+</Callout>
 
 ## Follow-up comments
 

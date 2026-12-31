@@ -16,6 +16,7 @@
 		title?: string;
 		type?: 'public' | 'private' | 'unlisted';
 		selfDeclaredMadeForKids?: 'yes' | 'no';
+		madeWithAi?: boolean;
 		tags?: YoutubeTagOption[];
 		thumbnail?: { path: string } | undefined;
 		organizationId?: string | null;
@@ -30,6 +31,7 @@
 		title = $bindable(''),
 		type = $bindable<'public' | 'private' | 'unlisted'>('public'),
 		selfDeclaredMadeForKids = $bindable<'yes' | 'no'>('no'),
+		madeWithAi = $bindable(false),
 		tags = $bindable<YoutubeTagOption[]>([]),
 		thumbnail = $bindable<{ path: string } | undefined>(undefined),
 		organizationId = null,
@@ -120,6 +122,32 @@
 			<option value="no">No</option>
 			<option value="yes">Yes</option>
 		</select>
+	</div>
+
+	<div class="space-y-2">
+		<div class="text-xs font-medium text-base-content/70">Altered or synthetic content</div>
+		<label class="flex items-start gap-2 text-sm text-base-content/80">
+			<input
+				type="checkbox"
+				class="checkbox checkbox-primary checkbox-sm mt-0.5"
+				bind:checked={madeWithAi}
+				{disabled}
+			/>
+			<span>
+				<span class="block">Made with AI</span>
+				<span class="mt-0.5 block text-xs text-base-content/50">
+					Disclose when the video is realistic altered or synthetic footage.
+				</span>
+			</span>
+		</label>
+		<div
+			class="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-xs leading-relaxed text-base-content/80"
+			role="note"
+		>
+			YouTube asks for disclosure when a viewer could mistake AI for real people, places, or events.
+			Cartoons, screen recordings, and obvious animation usually do not need it. If you are unsure,
+			turn this on — disclosure does not limit reach.
+		</div>
 	</div>
 
 	<YoutubeTags label="Tags" bind:value={tags} />

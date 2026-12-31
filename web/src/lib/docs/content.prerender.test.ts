@@ -31,4 +31,17 @@ describe('docSlugsSafeForPrerender', () => {
 			'admin/roles'
 		]);
 	});
+
+	it('keeps hyphenated leaves when a sibling slug shares a path prefix (creating-posts)', () => {
+		const slugs = [
+			'creating-posts',
+			'creating-posts/writing-the-post',
+			'creating-posts/threads-and-comments',
+			'cli-examples/threads'
+		];
+
+		expect(isDocSectionHubSlug('creating-posts', slugs)).toBe(true);
+		expect(isDocSectionHubSlug('creating-posts/threads-and-comments', slugs)).toBe(false);
+		expect(docSlugsSafeForPrerender(slugs)).toContain('creating-posts/threads-and-comments');
+	});
 });

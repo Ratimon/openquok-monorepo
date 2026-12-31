@@ -93,7 +93,6 @@
 				class="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-xs leading-relaxed text-base-content/80"
 				role="note"
 			>
-				<strong class="font-medium text-base-content">When it matters.</strong>
 				Meta can detect AI in your content. If you do not disclose it, reach may drop and Meta
 				may restrict or ban your account.
 			</div>

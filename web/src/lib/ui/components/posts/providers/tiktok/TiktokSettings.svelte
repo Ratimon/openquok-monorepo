@@ -159,9 +159,7 @@
 			class="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-xs leading-relaxed text-base-content/80"
 			role="note"
 		>
-			<strong class="font-medium text-base-content">Required disclosure.</strong>
-			If you do not label it, TikTok may keep it
-			out of distribution (including For You).
+			If you do not label it, TikTok may keep it out of distribution (including For You).
 		</div>
 	</div>
 </div>

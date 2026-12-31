@@ -20,6 +20,7 @@ Settings mechanics: [provider-settings.md](./provider-settings.md). JSON recipes
 | Tags | Yes | `tags`: `[{ "value": "…", "label": "…" }]` or string labels |
 | Custom thumbnail | Yes | `thumbnail.path` from a prior `upload` |
 | Made for kids | Yes | `selfDeclaredMadeForKids`: `yes` or `no` |
+| Made with AI disclosure | Yes | Flat `made_with_ai` or `youtube.madeWithAi` → `status.containsSyntheticMedia` on upload |
 | Channel analytics | Yes | `analytics:platform` — views, watch time, subscribers, likes, … |
 | Per-video snapshot | Yes | `analytics:post` — views, likes, comments, favorites |
 | Text-only post | No | Video required |
@@ -55,6 +56,8 @@ Flat JSON on `--settings` or inside `--providerSettingsByIntegrationId` for the 
 | `youtube.type` | privacy enum | Same as `type` |
 | `youtube.tags` | tag array | Same as `tags` |
 | `youtube.thumbnail` | `{ "path": "…" }` | Same as `thumbnail` |
+| `made_with_ai` | `true` | Realistic altered or synthetic video; sets `containsSyntheticMedia` on upload (same flat key as X) |
+| `youtube.madeWithAi` | `true` | Same as `made_with_ai` (composer bucket) |
 
 **Rules:** Attach exactly one MP4 via `-m`. Description comes from the root `-c` segment. Title validation runs at publish time.
 

@@ -150,6 +150,11 @@ export const youtubeChannel = {
 				`Yes. Use YouTube settings in our video editor (or pass flat keys or a youtube bucket via provider Settings in the API). Title, privacy, made-for-kids, tags, and an optional custom thumbnail are supported. See ${faqLink(faqHrefDocs('platforms/per-channel-settings'), 'YouTube per-channel settings')} and ${faqLink(faqHrefDocs('public-api-providers/youtube'), 'YouTube API settings')}.`
 		},
 		{
+			title: 'Can I disclose AI-generated or altered video when I upload?',
+			description:
+				`Yes. Turn on Made with AI in YouTube settings when the video is realistic altered or synthetic footage. OpenQuok passes the disclosure to YouTube on upload. Use flat made_with_ai or youtube.madeWithAi in the API or CLI — same keys as X. See ${faqLink(faqHrefDocs('public-api-providers/youtube#ai-disclosure'), 'YouTube AI disclosure')} and ${faqLink(faqHrefDocs('platforms/per-channel-settings'), 'per-channel settings')}.`
+		},
+		{
 			title: 'Does the post body become the YouTube description?',
 			description:
 				`Yes. The main post text maps to the video description on upload. Keep copy within the 5,000-character limit shown in our video editor. Polish long descriptions in the ${faqLink(youtubeLinks.humanizer.toolChannel, 'YouTube humanizer tool')} before you schedule.`

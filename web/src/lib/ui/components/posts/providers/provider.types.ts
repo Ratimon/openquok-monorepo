@@ -30,6 +30,7 @@ export type YoutubeLaunchProviderSettings = {
 	selfDeclaredMadeForKids: 'yes' | 'no';
 	tags: YoutubeTagOption[];
 	thumbnail?: { path: string };
+	madeWithAi?: boolean;
 };
 
 export type TiktokPrivacyLevel =
@@ -117,6 +118,12 @@ export type SkoolLaunchProviderSettings = {
 export type RedditLaunchProviderSettings = {
 	subreddit: string;
 	title: string;
+};
+
+export type ThreadsLaunchProviderSettings = {
+	enabled?: boolean;
+	message?: string;
+	madeWithAi?: boolean;
 };
 
 export type BlueskyThreadGateSetting =

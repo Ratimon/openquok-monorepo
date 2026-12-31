@@ -30,13 +30,13 @@ Full JSON body: `openquok posts:create --json ./examples/<file>.json` with `prov
 | --- | --- | --- |
 | Facebook Page | `url`, `is_ai_generated` | `facebook.url`, `facebook.isAiGenerated` |
 | Instagram | `post_type`, `is_trial_reel`, `graduation_strategy`, `collaborators`, `is_ai_generated` | `instagram.*` (camelCase in web UI); `instagram.isAiGenerated` for AI disclosure |
-| Threads follow-ups / finisher / plug | — | `threads.replies`, `threads.enabled`, `threads.message`, `threads.internalEngagementPlug`, `threads.crossAccountPlugs` |
+| Threads follow-ups / finisher / plug / AI | `made_with_ai` | `threads.replies`, `threads.enabled`, `threads.message`, `threads.internalEngagementPlug`, `threads.crossAccountPlugs`, `threads.madeWithAi` |
 | Instagram follow-up comments | — | `instagram.replies` (text only) |
 | X article (Premium) | `post_type`, `article_title`, `article_status`, `article_cover` | `x.postType`, `x.articleTitle`, `x.articleStatus`, `x.articleCover` |
 | X follow-ups / finisher / compose / cross-account repost | `who_can_reply_post`, `made_with_ai`, `paid_partnership`, `community` | `x.replies`, `x.enabled`, `x.message`, `x.whoCanReplyPost`, `x.communityUrl`, `x.crossAccountPlugs`, … |
 | LinkedIn / LinkedIn Page follow-up comments | — | `linkedin.replies` (text only; `linkedin-page` uses the same bucket) |
 | Facebook Page follow-up comments | — | `facebook.replies` (optional one image per reply; no video) |
-| YouTube video metadata | `title`, `type`, `selfDeclaredMadeForKids`, `tags`, `thumbnail` / `thumbnailPath` | `youtube.title`, `youtube.type`, `youtube.tags`, `youtube.thumbnail`, … |
+| YouTube video metadata / AI | `title`, `type`, `selfDeclaredMadeForKids`, `tags`, `thumbnail` / `thumbnailPath`, `made_with_ai` | `youtube.title`, `youtube.type`, `youtube.tags`, `youtube.thumbnail`, `youtube.madeWithAi`, … |
 | LinkedIn / LinkedIn Page (main post) | `post_as_images_carousel`, `carousel_name` | `linkedin.postAsImagesCarousel`, `linkedin.carouselName`, `linkedin.crossAccountPlugs` |
 | TikTok privacy / inbox | `privacy_level`, `content_posting_method`, `title`, `comment`, `duet`, `stitch`, … | `tiktok.privacy_level`, `tiktok.content_posting_method`, … |
 | Dev.to article | `title`, `tags`, `article_status`, `published`, `canonical`, `organization`, `series`, `main_image` / `mainImage` | `devto.title`, `devto.tags`, `devto.articleStatus`, `devto.canonical`, `devto.organization`, `devto.series`, `devto.mainImage` |
@@ -204,7 +204,7 @@ Returns `output.rules`, `output.maxLength`, `output.tools` (allow-listed `integr
 | Facebook Page | [facebook-examples.md](./facebook-examples.md) | `url` (link preview), `is_ai_generated` (AI disclosure), `facebook.replies` (optional one image per reply) |
 | Instagram Login | [instagram-standalone-examples.md](./instagram-standalone-examples.md) | `post_type`, trial reel, collaborators, `is_ai_generated`, `instagram.replies` |
 | Instagram Page | [instagram-business-examples.md](./instagram-business-examples.md) | Same as standalone + `instagram.replies` |
-| YouTube | [youtube-examples.md](./youtube-examples.md) | `title`, `type`, tags, thumbnail, made-for-kids |
+| YouTube | [youtube-examples.md](./youtube-examples.md) | `title`, `type`, tags, thumbnail, made-for-kids, `made_with_ai` |
 | LinkedIn | [linkedin-examples.md](./linkedin-examples.md) | `post_as_images_carousel`, `carousel_name` (≥2 images, no video), `linkedin.replies` |
 | LinkedIn Page | [linkedin-page-examples.md](./linkedin-page-examples.md) | Same carousel keys + `linkedin.replies` + Page analytics |
 | TikTok | [tiktok-examples.md](./tiktok-examples.md) | `privacy_level`, `content_posting_method`, toggles, `title` |

@@ -8,11 +8,12 @@ import {
 } from '$lib/docs/index';
 import { resolvePublicSiteUrl } from '$lib/docs/utils/site/resolvePublicSiteUrl';
 import { buildDocsPageLoadExtras } from '$lib/docs/utils/seo/buildDocsPageLoadExtras';
+import { throwIfDocsSectionHubDuringPrerender } from '$lib/docs/utils/prerender/throwIfDocsSectionHubDuringPrerender';
 import { error } from '@sveltejs/kit';
 import type { PageLoad } from './$types';
 
-// Leaf pages are prerendered via `entries()`. Section indexes are omitted from entries
-// (file vs directory conflict) and must SSR — `true` would 404 those hubs at runtime.
+// Leaf pages are prerendered via `entries()`. Section indexes are omitted from entries and
+// return 404 during prerender so crawlers do not write a hub file over child routes.
 export const prerender = 'auto';
 
 export async function entries() {
@@ -23,6 +24,7 @@ export async function entries() {
 
 export const load: PageLoad = async ({ params, url }) => {
 	await preloadDocsRegistry(undefined);
+	throwIfDocsSectionHubDuringPrerender(params.slug);
 	const doc = getDoc(params.slug);
 	if (!doc) throw error(404, `Page not found: ${params.slug}`);
 

@@ -2,7 +2,7 @@
 title: YouTube
 description: CLI examples for YouTube video & short in OpenQuok.
 order: 4
-lastUpdated: 2026-06-10
+lastUpdated: 2026-12-31
 ---
 
 <script>
@@ -64,6 +64,34 @@ openquok posts:create \
   -i "<youtube-integration-id>" \
   --providerSettingsByIntegrationId "$(jq -nc --arg id "<youtube-integration-id>" --arg thumb "$THUMB_PATH" '{($id):{title:"Launch recap",type:"public",selfDeclaredMadeForKids:"no",thumbnail:{path:$thumb}}}')"
 ```
+
+## Made with AI disclosure
+
+Enable YouTube’s altered or synthetic content disclosure with flat <Badge text="made_with_ai" variant="param" /> or nested <Badge text="youtube.madeWithAi" variant="param" />:
+
+```bash
+openquok posts:create \
+  -c "Behind-the-scenes notes in the description." \
+  -m "$VIDEO" \
+  -s "2026-01-01T12:00:00Z" \
+  -i "<youtube-integration-id>" \
+  --settings '{"title":"AI-assisted walkthrough","type":"public","selfDeclaredMadeForKids":"no","made_with_ai":true}'
+```
+
+Nested bucket with the same upload metadata:
+
+```bash
+openquok posts:create \
+  -c "Behind-the-scenes notes in the description." \
+  -m "$VIDEO" \
+  -s "2026-01-01T12:00:00Z" \
+  -i "<youtube-integration-id>" \
+  --providerSettingsByIntegrationId "$(jq -nc --arg id '<youtube-integration-id>' '{($id):{youtube:{title:"AI-assisted walkthrough",type:"public",selfDeclaredMadeForKids:"no",madeWithAi:true}}}')"
+```
+
+| OpenQuok setting | YouTube API |
+| --- | --- |
+| <Badge text="made_with_ai" variant="param" /> / <Badge text="youtube.madeWithAi" variant="param" /> | <Badge text="status.containsSyntheticMedia" variant="param" /> on <Badge text="videos.insert" variant="param" /> |
 
 ## Flat settings on a single channel
 

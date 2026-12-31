@@ -1,5 +1,6 @@
 import type { PostDetails, PostResponse } from "../../social.integrations.interface";
 import { resolveYoutubeSettings } from "./resolveYoutubeSettings";
+import { buildYoutubeVideoInsertStatus } from "./youtubeVideoInsertStatus";
 import {
     extractYoutubeMediaFromSettings,
     resolveYoutubePublicMediaUrl,
@@ -108,10 +109,7 @@ export async function publishYoutubeVideo(
                     description: settings.description,
                     tags: settings.tags.length > 0 ? settings.tags : undefined,
                 },
-                status: {
-                    privacyStatus: settings.privacyStatus,
-                    selfDeclaredMadeForKids: settings.selfDeclaredMadeForKids,
-                },
+                status: buildYoutubeVideoInsertStatus(settings),
             },
             media: {
                 body: videoBody,

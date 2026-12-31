@@ -117,6 +117,7 @@ Channel key: <Badge text="youtube" variant="param" />
 | **Title** | **2–100** characters (required) |
 | **Privacy** | Public, unlisted, or private |
 | **Made for kids** | COPPA self-declaration |
+| **Made with AI** | Disclosure for realistic altered or synthetic video (YouTube <Badge text="containsSyntheticMedia" variant="param" /> on upload) |
 | **Tags** | Optional video tags |
 | **Custom thumbnail** | Optional still image (Settings — not the media strip) |
 
@@ -143,6 +144,10 @@ Follow-up comments support <strong>one image</strong> each (no video). OpenQuok 
 Channel key: <Badge text="threads" variant="param" />
 
 Thread finisher, delayed engagement reply, and plug options live in Settings. See <a href="/docs/creating-posts/threads-and-comments">Threads and comments</a>.
+
+| Setting | Purpose |
+| --- | --- |
+| **Made with AI** | Self-disclose AI-generated or AI-edited content on the root post and carousels (Meta <Badge text="is_made_with_ai" variant="param" /> on container create; not on carousel item children). Follow-up parts inherit the same flag when the root post had disclosure enabled. |
 
 ### Bluesky
 
