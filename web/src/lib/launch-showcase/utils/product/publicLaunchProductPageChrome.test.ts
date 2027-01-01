@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	measureScrollSpyActivationLinePx,
 	resolveActiveTabFromHeadingTops
-} from '$lib/launch-showcase/utils/product/publicPageScrollSpy';
+} from '$lib/launch-showcase/utils/product/publicLaunchProductPageChrome';
 
 const tabOrder = ['overview', 'posts', 'pricing', 'sell'] as const;
 

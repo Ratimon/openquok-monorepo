@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { LaunchShowcasePlatformFilter } from '$lib/launch-showcase/launch-showcase.types';
-	import type { LaunchShowcaseProductPostDisplayMode } from '$lib/launch-showcase/utils/product/publicLaunchShowcaseProductPostDisplayMode';
+	import type { LaunchShowcaseProductPostDisplayMode } from '$lib/launch-showcase/utils/product/launchShowcaseProductPostPreview';
 	import { launchShowcaseRepository } from '$lib/launch-showcase/index';
 	import { resolveLaunchShowcaseLeadPostPlatformLabel } from '$lib/launch-showcase/utils/chart/launchShowcaseLeadPostPreview';
 	import { resolveLaunchShowcaseEmbedPlatform } from '$lib/launch-showcase/utils/embed/resolveLaunchShowcaseEmbedPlatform';

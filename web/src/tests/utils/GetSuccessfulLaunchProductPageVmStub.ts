@@ -265,6 +265,68 @@ export function GetLaunchProductPageWithSecondFacebookPostGroupStub(
 	});
 }
 
+/** Approved listing with TikTok video + Instagram image posts that carry persisted preview URLs. */
+export function GetLaunchProductPageWithVisualPostPreviewsStub(
+	overrides: Partial<LaunchShowcaseProductPageViewModel> = {}
+): LaunchShowcaseProductPageViewModel {
+	const { postGroups: postGroupOverrides, connectedChannels: channelOverrides, ...restOverrides } =
+		overrides;
+
+	const defaultPostGroups: LaunchShowcaseProductPageViewModel['postGroups'] = [
+		{
+			id: 'post-group-visual-launch',
+			onChart: true,
+			publishedAt: '2026-04-10T15:00:00.000Z',
+			posts: [
+				{
+					id: 'post-tiktok-launch',
+					platform: 'tiktok',
+					title: null,
+					caption: 'Product launch on TikTok.',
+					postUrl: 'https://www.tiktok.com/@openquok/video/launch-visual',
+					mediaKind: 'video',
+					previewImageUrl: 'https://cdn.example.test/launch-showcase/tiktok-cover.webp',
+					displayMode: 'apiFallback'
+				},
+				{
+					id: 'post-ig-launch',
+					platform: 'instagram',
+					title: null,
+					caption: 'Instagram launch still.',
+					postUrl: 'https://www.instagram.com/p/launchVisual/',
+					mediaKind: 'image',
+					previewImageUrl: 'https://cdn.example.test/launch-showcase/ig-feed.webp',
+					displayMode: 'embed'
+				}
+			],
+			communityNotes: []
+		}
+	];
+
+	return GetSuccessfulLaunchProductPageVmStub({
+		connectedChannels: channelOverrides ?? [
+			{
+				identifier: 'integration-tiktok-openquok',
+				platform: 'tiktok',
+				label: 'OpenQuok on TikTok',
+				displayHandle: '@openquok',
+				profileUrl: 'https://www.tiktok.com/@openquok',
+				pictureUrl: null
+			},
+			{
+				identifier: 'integration-instagram-openquok',
+				platform: 'instagram',
+				label: 'OpenQuok on Instagram',
+				displayHandle: '@openquok',
+				profileUrl: 'https://www.instagram.com/openquok',
+				pictureUrl: null
+			}
+		],
+		postGroups: postGroupOverrides ?? defaultPostGroups,
+		...restOverrides
+	});
+}
+
 /** Queued / pre-approval listing — noindex paths, sparse discovery, no connected posts. */
 export function GetQueuedLaunchProductPageVmStub(
 	overrides: Partial<LaunchShowcaseProductPageViewModel> = {}

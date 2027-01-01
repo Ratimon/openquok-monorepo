@@ -3,7 +3,7 @@ import type {
 	LaunchShowcaseProductPostViewModel
 } from '$lib/launch-showcase/launch-showcase.types';
 import { emptyLaunchProductPricingPageVm } from '$lib/launch-showcase/utils/product/launchProductPricingPage';
-import { publicLaunchShowcaseProductPostDisplayMode } from '$lib/launch-showcase/utils/product/publicLaunchShowcaseProductPostDisplayMode';
+import { publicLaunchShowcaseProductPostDisplayMode } from '$lib/launch-showcase/utils/product/launchShowcaseProductPostPreview';
 
 const emptyProfileFields = {
 	launchVideoUrl: null,

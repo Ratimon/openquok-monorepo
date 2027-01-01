@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { LaunchShowcaseProductPostViewModel } from '$lib/launch-showcase/launch-showcase.types';
 	import { resolveLaunchShowcaseLeadPostPlatformLabel } from '$lib/launch-showcase/utils/chart/launchShowcaseLeadPostPreview';
-	import { launchShowcaseProductPostHasStoredPreview } from '$lib/launch-showcase/utils/product/launchShowcaseProductPostStoredPreview';
+	import { launchShowcaseProductPostHasStoredPreview } from '$lib/launch-showcase/utils/product/launchShowcaseProductPostPreview';
 	import { launchShowcaseListThumbImageClass } from '$lib/social/platformMediaLayout';
 
 	import Button from '$lib/ui/buttons/Button.svelte';

@@ -1,4 +1,18 @@
-import type { PublicLaunchProductPageTabId } from '$lib/launch-showcase/utils/product/publicPageTabs';
+export const PUBLIC_LAUNCH_PRODUCT_PAGE_TABS = [
+	{ id: 'overview', label: 'Overview' },
+	{ id: 'posts', label: 'All Posts' },
+	{ id: 'pricing', label: 'Pricing' },
+	{ id: 'reviews', label: 'Reviews' },
+	{ id: 'updates', label: 'Updates' },
+	{ id: 'faq', label: 'FAQ' },
+	{ id: 'sell', label: 'Sell' }
+] as const;
+
+export type PublicLaunchProductPageTabId =
+	(typeof PUBLIC_LAUNCH_PRODUCT_PAGE_TABS)[number]['id'];
+
+/** Public `/products/{slug}` Updates tab shows only the newest post; `totalCount` still reflects full history. */
+export const LAUNCH_SHOWCASE_PUBLIC_PRODUCT_UPDATES_LIST_LIMIT = 1;
 
 const DEFAULT_ACTIVATION_FALLBACK_PX = 148;
 /** Headings can sit slightly below the nav bar while that section is considered active. */

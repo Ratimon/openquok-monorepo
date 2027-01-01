@@ -1,4 +1,5 @@
 import type { LaunchShowcasePlatformFilter } from '$lib/launch-showcase/launch-showcase.types';
+import { LAUNCH_SHOWCASE_PUBLIC_PRODUCT_EMBED_PLATFORMS } from '$lib/launch-showcase/constants/launchShowcasePublicProductEmbedPlatforms';
 import {
 	aspectRatioIsPortrait,
 	intrinsicSizeAtWidth,
@@ -8,6 +9,27 @@ import {
 	type ShowcasePreviewHints,
 	tailwindAspectClassForPreset
 } from '$lib/social/platformMediaLayout';
+
+/** Whether the product page may show a persisted showcase preview (R2) for this post. */
+export function launchShowcaseProductPostHasStoredPreview(post: {
+	mediaKind: string;
+	previewImageUrl: string | null | undefined;
+}): boolean {
+	const url = post.previewImageUrl?.trim();
+	if (!url) return false;
+	return post.mediaKind === 'image' || post.mediaKind === 'video';
+}
+
+export type LaunchShowcaseProductPostDisplayMode = 'embed' | 'apiFallback';
+
+export function publicLaunchShowcaseProductPostDisplayMode(
+	platform: LaunchShowcasePlatformFilter,
+	options?: { preferApiFallback?: boolean }
+): LaunchShowcaseProductPostDisplayMode {
+	if (options?.preferApiFallback) return 'apiFallback';
+	if (LAUNCH_SHOWCASE_PUBLIC_PRODUCT_EMBED_PLATFORMS.includes(platform)) return 'embed';
+	return 'apiFallback';
+}
 
 export type LaunchShowcasePreviewFrame = {
 	containerClass: string;

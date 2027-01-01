@@ -6,7 +6,7 @@
 	import {
 		PUBLIC_LAUNCH_PRODUCT_PAGE_TABS,
 		type PublicLaunchProductPageTabId
-	} from '$lib/launch-showcase/utils/product/publicPageTabs';
+	} from '$lib/launch-showcase/utils/product/publicLaunchProductPageChrome';
 	import type {
 		LaunchShowcaseProductPageViewModel,
 		LaunchShowcaseProductReviewsPageViewModel,
@@ -18,7 +18,7 @@
 	import {
 		measureScrollSpyActivationLinePx,
 		resolveActiveTabFromHeadingTops
-	} from '$lib/launch-showcase/utils/product/publicPageScrollSpy';
+	} from '$lib/launch-showcase/utils/product/publicLaunchProductPageChrome';
 
 	import LaunchShowcaseProductRichText from '$lib/ui/components/launch-showcase/LaunchShowcaseProductRichText.svelte';
 	import LaunchShowcasePublicProductGalleryLightbox from '$lib/ui/components/launch-showcase/LaunchShowcasePublicProductGalleryLightbox.svelte';

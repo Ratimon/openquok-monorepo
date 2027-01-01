@@ -27,12 +27,17 @@ import { ProtectedPlugsPagePresenter } from '$lib/area-protected/ProtectedPlugsP
 import { ProtectedTemplatesPagePresenter } from '$lib/area-protected/ProtectedTemplatesPage.presenter.svelte';
 import { ProtectedAccountProductsPagePresenter } from '$lib/area-protected/ProtectedAccountProductsPage.presenter.svelte';
 import { ProtectedAccountProductCoreDetailsPagePresenter } from '$lib/area-protected/ProtectedAccountProductCoreDetailsPage.presenter.svelte';
+import { ProtectedAccountProductOverviewPagePresenter } from '$lib/area-protected/ProtectedAccountProductOverviewPage.presenter.svelte';
+import { ProtectedAccountProductAddPostPagePresenter } from '$lib/area-protected/ProtectedAccountProductAddPostPage.presenter.svelte';
+import { ProtectedAccountProductLayoutPagePresenter } from '$lib/area-protected/ProtectedAccountProductLayoutPage.presenter.svelte';
+import { ProtectedAccountProductHistoryPagePresenter } from '$lib/area-protected/ProtectedAccountProductHistoryPage.presenter.svelte';
+import { ProtectedAccountProductFaqPagePresenter } from '$lib/area-protected/ProtectedAccountProductFaqPage.presenter.svelte';
 import { ProtectedPayloadWizardPagePresenter } from '$lib/area-protected/ProtectedPayloadWizardPage.presenter.svelte';
 import { ProtectedBillingPagePresenter } from '$lib/area-protected/ProtectedBillingPage.presenter.svelte';
 import { ProtectedAccountBuildingBlocksPagePresenter } from '$lib/area-protected/ProtectedAccountBuildingBlocksPage.presenter.svelte';
 import { UserListingEditorPagePresenter } from '$lib/area-protected/UserListingEditorPage.presenter.svelte';
 import { UserListingsManagerPagePresenter } from '$lib/area-protected/UserListingsManagerPage.presenter.svelte';
-import { launchShowcaseOwnerPresenter } from '$lib/launch-showcase/index';
+import { launchShowcaseOwnerPresenter, launchShowcaseRepository } from '$lib/launch-showcase/index';
 import { HumanizePresenter } from '$lib/ai-humanize';
 import { SummarizerPresenter } from '$lib/ai-summarizer';
 import { WriterPresenter } from '$lib/ai-writer';
@@ -188,6 +193,24 @@ const protectedAccountProductCoreDetailsPagePresenter =
 		workspaceSettingsPresenter
 	);
 
+const protectedAccountProductOverviewPagePresenter =
+	new ProtectedAccountProductOverviewPagePresenter(launchShowcaseOwnerPresenter);
+
+const protectedAccountProductAddPostPagePresenter =
+	new ProtectedAccountProductAddPostPagePresenter();
+
+const protectedAccountProductLayoutPagePresenter =
+	new ProtectedAccountProductLayoutPagePresenter();
+
+const protectedAccountProductHistoryPagePresenter =
+	new ProtectedAccountProductHistoryPagePresenter(launchShowcaseRepository);
+
+const protectedAccountProductFaqPagePresenter = new ProtectedAccountProductFaqPagePresenter(
+	launchShowcaseRepository,
+	autoLaunchProductsPresenter,
+	launchShowcaseOwnerPresenter
+);
+
 const protectedPayloadWizardPagePresenter = new ProtectedPayloadWizardPagePresenter(
 	integrationsRepository,
 	workspaceSettingsPresenter,
@@ -255,6 +278,7 @@ const userListingExtensionsManagerPagePresenter = new UserListingsManagerPagePre
 );
 
 export type { ProtectedMediaPagePresenterMediaSettingsVmPublic } from './ProtectedMediaPage.presenter.svelte';
+export type { DeleteListedPostModalDataViewModel } from '$lib/area-protected/ProtectedAccountProductHistoryPage.presenter.svelte';
 export {
 	accountAreaPageHeaderPresenter,
 	AccountAreaPageHeaderPresenter
@@ -295,6 +319,16 @@ export {
 	protectedAccountProductsPagePresenter,
 	ProtectedAccountProductCoreDetailsPagePresenter,
 	protectedAccountProductCoreDetailsPagePresenter,
+	ProtectedAccountProductOverviewPagePresenter,
+	protectedAccountProductOverviewPagePresenter,
+	ProtectedAccountProductAddPostPagePresenter,
+	protectedAccountProductAddPostPagePresenter,
+	ProtectedAccountProductLayoutPagePresenter,
+	protectedAccountProductLayoutPagePresenter,
+	ProtectedAccountProductHistoryPagePresenter,
+	protectedAccountProductHistoryPagePresenter,
+	ProtectedAccountProductFaqPagePresenter,
+	protectedAccountProductFaqPagePresenter,
 	ProtectedPayloadWizardPagePresenter,
 	protectedPayloadWizardPagePresenter,
 	autoLaunchProductsPresenter,

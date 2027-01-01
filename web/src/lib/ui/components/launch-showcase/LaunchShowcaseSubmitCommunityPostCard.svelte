@@ -21,7 +21,7 @@
 	import {
 		resolveLaunchShowcasePreviewFrame,
 		resolveLaunchShowcasePreviewLoadingContainerClass
-	} from '$lib/launch-showcase/utils/product/launchShowcasePreviewFrame';
+	} from '$lib/launch-showcase/utils/product/launchShowcaseProductPostPreview';
 	import { route } from '$lib/utils/path';
 
 	import AbstractIcon from '$lib/ui/icons/AbstractIcon.svelte';

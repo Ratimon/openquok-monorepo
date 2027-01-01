@@ -6,9 +6,10 @@
 	import { businessProfileDataFormSchema } from '$lib/auto-launch/auto-launch.types';
 	import { autoLaunchProductsPresenter } from '$lib/area-protected';
 	import { launchShowcaseOwnerPresenter } from '$lib/launch-showcase/index';
-	import Button from '$lib/ui/buttons/Button.svelte';
 	import { toast } from '$lib/ui/sonner';
 	import { workspaceSettingsPresenter } from '$lib/settings';
+
+	import Button from '$lib/ui/buttons/Button.svelte';
 
 	const workspaceId = $derived(workspaceSettingsPresenter.currentWorkspaceId);
 	const overview = $derived(launchShowcaseOwnerPresenter.overview);

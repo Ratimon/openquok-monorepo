@@ -23,7 +23,7 @@
 		clearAddPostOAuthResume,
 		peekAddPostOAuthResume,
 		persistAddPostOAuthResume
-	} from '$lib/launch-showcase/utils/submit/addPostOAuthStorage';
+	} from '$lib/launch-showcase/utils/submit/launchShowcaseOAuthResumeStorage';
 	import {
 		createLaunchShowcaseChannelContextFlight,
 		runLaunchShowcaseChannelContextLoad

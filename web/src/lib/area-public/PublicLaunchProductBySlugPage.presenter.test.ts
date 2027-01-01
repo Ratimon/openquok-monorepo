@@ -9,6 +9,7 @@ import { workspaceSettingsPresenter } from '$lib/settings';
 
 import {
 	GetLaunchProductPageWithSecondFacebookPostGroupStub,
+	GetLaunchProductPageWithVisualPostPreviewsStub,
 	GetQueuedLaunchProductPageVmStub,
 	GetSuccessfulLaunchProductPageVmStub
 } from '$tests/utils/GetSuccessfulLaunchProductPageVmStub';
@@ -204,6 +205,60 @@ describe('PublicLaunchProductBySlugPagePresenter', () => {
 			presenter.setLoggedInContext(false);
 
 			expect(presenter.viewerOwnsListingFor(productVm)).toBe(false);
+		});
+	});
+
+	describe('when post groups include persisted image and video previews', () => {
+		const visualVm = () => GetLaunchProductPageWithVisualPostPreviewsStub();
+
+		it('should pass TikTok and Instagram preview fields through SSR load', async () => {
+			const productVm = visualVm();
+			vi.mocked(launchShowcaseRepository.getProductBySlug).mockResolvedValue(productVm);
+			vi.mocked(launchShowcaseRepository.getProductReviews).mockResolvedValue({
+				summary: { reviewCount: 0, averageRating: 0 },
+				reviews: []
+			});
+			vi.mocked(launchShowcaseRepository.getProductUpdates).mockResolvedValue({
+				summary: { totalCount: 0 },
+				updates: []
+			});
+
+			const result = await presenter.loadPublicProductDetailStateless({
+				listingSlug: 'openquok-chart-demo',
+				requestUrl: APPROVED_CHART_URL,
+				companyInformationPm: { config: { NAME: 'OpenQuok' } },
+				marketingInformationPm: null
+			});
+
+			const posts = result!.productVm.postGroups[0]!.posts;
+			const tiktok = posts.find((p) => p.platform === 'tiktok');
+			const instagram = posts.find((p) => p.platform === 'instagram');
+			expect(tiktok).toMatchObject({
+				mediaKind: 'video',
+				previewImageUrl: 'https://cdn.example.test/launch-showcase/tiktok-cover.webp',
+				displayMode: 'apiFallback'
+			});
+			expect(instagram).toMatchObject({
+				mediaKind: 'image',
+				previewImageUrl: 'https://cdn.example.test/launch-showcase/ig-feed.webp',
+				displayMode: 'embed'
+			});
+		});
+
+		it('should preserve preview URLs when owner client preview succeeds', async () => {
+			const productVm = visualVm();
+			vi.mocked(authenticationRepository.checkAuth).mockResolvedValue(undefined);
+			vi.mocked(authenticationRepository.isAuthenticated).mockReturnValue(true);
+			vi.mocked(launchShowcaseRepository.getProductBySlug).mockResolvedValue(productVm);
+
+			await presenter.loadOwnerPreviewOnClient({ listingSlug: 'openquok-chart-demo' });
+
+			const tiktok = presenter.clientProductVm?.postGroups[0]?.posts.find(
+				(p) => p.platform === 'tiktok'
+			);
+			expect(tiktok?.previewImageUrl).toBe(
+				'https://cdn.example.test/launch-showcase/tiktok-cover.webp'
+			);
 		});
 	});
 

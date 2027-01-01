@@ -16,8 +16,10 @@
 	import LaunchShowcaseProductPostExportMenu from '$lib/ui/components/launch-showcase/LaunchShowcaseProductPostExportMenu.svelte';
 	import LaunchShowcaseProductPostGroupCommunity from '$lib/ui/components/launch-showcase/LaunchShowcaseProductPostGroupCommunity.svelte';
 	import LaunchShowcasePostEmbed from '$lib/ui/components/launch-showcase/LaunchShowcasePostEmbed.svelte';
-	import { launchShowcaseProductPostHasStoredPreview } from '$lib/launch-showcase/utils/product/launchShowcaseProductPostStoredPreview';
-	import { resolveLaunchShowcasePreviewFrame } from '$lib/launch-showcase/utils/product/launchShowcasePreviewFrame';
+	import {
+		launchShowcaseProductPostHasStoredPreview,
+		resolveLaunchShowcasePreviewFrame
+	} from '$lib/launch-showcase/utils/product/launchShowcaseProductPostPreview';
 	import { cn } from '$lib/ui/helpers/common';
 
 	type PostGroupSlice = {

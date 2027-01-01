@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 
-	import { LAUNCH_SHOWCASE_PUBLIC_PRODUCT_UPDATES_LIST_LIMIT } from '$lib/launch-showcase/utils/product/publicUpdatesListLimit';
+	import { LAUNCH_SHOWCASE_PUBLIC_PRODUCT_UPDATES_LIST_LIMIT } from '$lib/launch-showcase/utils/product/publicLaunchProductPageChrome';
 	import { launchShowcaseProductUpdatesPresenter } from '$lib/launch-showcase/LaunchShowcaseProductUpdates.presenter.svelte';
 	import type {
 		LaunchShowcaseProductUpdateAuthorViewModel,

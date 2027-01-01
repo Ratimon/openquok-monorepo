@@ -116,7 +116,7 @@
 		clearSubmitWizardOAuthResume,
 		peekSubmitWizardOAuthResume,
 		persistSubmitWizardOAuthResume
-	} from '$lib/launch-showcase/utils/submit/submitWizardOAuthStorage';
+	} from '$lib/launch-showcase/utils/submit/launchShowcaseOAuthResumeStorage';
 	import { workspaceSettingsPresenter } from '$lib/settings';
 	import BusinessProfilePickerModal from '$lib/ui/components/auto-launch/BusinessProfilePickerModal.svelte';
 	import LaunchShowcaseSubmitChannelStep from '$lib/ui/components/launch-showcase/LaunchShowcaseSubmitChannelStep.svelte';
